@@ -9,17 +9,15 @@ export class AwsStack extends cdk.Stack {
 
   
     // Define the Lambda function resource
-    const myFunction = new lambda.Function(this, "HelloWorldFunction", {
+    const myFunction = new lambda.Function(this, "blcs-app", {
       runtime: lambda.Runtime.NODEJS_20_X, // Provide any supported Node.js runtime
-      handler: "index.handler",
-      code: lambda.Code.fromInline(`
-        exports.handler = async function(event) {
-          return {
-            statusCode: 200,
-            body: JSON.stringify('Hello World!'),
-          };
-        };
-      `),
+      handler: "run.sh",
+      code: lambda.AssetCode.fromAsset('../app-blcs/.next/standalone/app.zip'),
+      layers:[lambda.LayerVersion.fromLayerVersionArn(this, "lambda-adapter", "arn:aws:lambda:us-east-1:753240598075:layer:LambdaAdapterLayerX86:20")],
+      environment: {
+        PORT: "8000",
+        AWS_LAMBDA_EXEC_WRAPPER: "/opt/bootstrap"
+      }
       // reservedConcurrentExecutions: 11 (work in progress)
       });
 

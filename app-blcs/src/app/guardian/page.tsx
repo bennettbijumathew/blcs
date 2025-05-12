@@ -10,10 +10,9 @@ import { MinusSmallIcon, PlusSmallIcon } from "@heroicons/react/24/outline";
 
 const navigation = [
   { name: "Home", href: "/" },
-  { name: "Services", href: "/services" },
-  { name: "About", href: "/about" },
-  { name: "Contact", href: "/contact" },
-
+  { name: "Financial", href: "/financial" },
+  { name: "Event", href: "/event" },
+  { name: "Children", href: "/children" },
 ];
 
 const CL = [
@@ -46,7 +45,7 @@ export default function Home() {
               <Image
                 priority
                 src={BLCSLogo}
-                alt="Follow us on Twitter"
+                alt="BLCS logo"
                 className="float-left"
               />
             </a>
@@ -63,12 +62,34 @@ export default function Home() {
             ))}
           </div>
           <div className="flex flex-1 justify-end">
-            <a href="#" className="text-sm/6 font-semibold text-gray-900">
+            <a href="#" className="text-sm/6 font-semibold text-white">
               Log in <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
         </nav>
       </header>
+      <div className="bg-lime-100 my-12 w-screen">
+        <div className="px-6 py-24 sm:px-6 sm:py-12 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-balance text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+              For Parents & Guardians.
+            </h2>
+            <p className="mx-auto mt-6 max-w-xl text-pretty text-lg/8 text-gray-600">
+              Join us in nuturing our children's connection to Bengali Langauge,
+              culture, and heritage
+            </p>
+            <div className="mt-10 flex items-center justify-center gap-x-6">
+              <a
+                href="#"
+                className="rounded-md bg-green-300 px-3.5 py-2.5 text-sm font-semibold text-black shadow-sm hover:bg-green-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              >
+                Get Involved
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum vel
         risus nisl. Vestibulum interdum tempor hendrerit. Aliquam pellentesque

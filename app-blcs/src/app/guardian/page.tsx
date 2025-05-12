@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Facebook from "../../../public/icons8-facebook-30.svg";
+import BLCSLogo from "../../../public/Logo.svg";
 import {
   Disclosure,
   DisclosureButton,
@@ -26,7 +27,7 @@ const CL = [
     answer:
       "Our curriculm is tailored to different age groups, ensuring children engage with ",
   },
-  { question: "cultural integration",
+  { question: "Cultural integration",
     answer: "tkhkehd"
   },
 ];
@@ -34,35 +35,41 @@ const CL = [
 export default function Home() {
   return (
     <div className=" content-end justify-items-center min-h-screen    ">
+      <header className=" w-screen bg-emerald-900">
+        <nav
+          aria-label="Global"
+          className=" flex items-center justify-between  lg:px- pt-4"
+        >
+          <div className="flex flex-1">
+            <a href="#" className="-m-1.5 p-1.5">
+              <span className="sr-only">Your Company</span>
+              <Image
+                priority
+                src={BLCSLogo}
+                alt="Follow us on Twitter"
+                className="float-left"
+              />
+            </a>
+          </div>
+          <div className="flex gap-x-12">
+            {navigation.map((item) => (
+              <a
+                key={item.name}
+                href={item.href}
+                className="text-sm/6 font-semibold text-white"
+              >
+                {item.name}
+              </a>
+            ))}
+          </div>
+          <div className="flex flex-1 justify-end">
+            <a href="#" className="text-sm/6 font-semibold text-gray-900">
+              Log in <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </nav>
+      </header>
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <header className=" w-screen bg-emerald-900">
-          <nav
-            aria-label="Global"
-            className="mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-8"
-          >
-            <div className="flex flex-1">
-              <a href="#" className="-m-1.5 p-1.5">
-                <span className="sr-only">Your Company</span>
-              </a>
-            </div>
-            <div className="flex gap-x-12">
-              {navigation.map((item) => (
-                <a
-                  key={item.name}
-                  href={item.href}
-                  className="text-sm/6 font-semibold text-white"
-                >
-                  {item.name}
-                </a>
-              ))}
-            </div>
-            <div className="flex flex-1 justify-end">
-              <a href="#" className="text-sm/6 font-semibold text-gray-900">
-                Log in <span aria-hidden="true">&rarr;</span>
-              </a>
-            </div>
-          </nav>
-        </header>
         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum vel
         risus nisl. Vestibulum interdum tempor hendrerit. Aliquam pellentesque
         feugiat tortor vitae rutrum. Donec laoreet malesuada tellus, non luctus

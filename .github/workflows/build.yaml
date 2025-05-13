@@ -13,9 +13,11 @@ jobs:
         node-version: '22'
 
     - name: Install dependencies
+      working-directory: ./app-blcs
       run: npm install
       
     - name: Run build
+      working-directory: ./app-blcs
       run: npm run build
  
  

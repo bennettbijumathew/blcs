@@ -105,13 +105,13 @@ export default function Home() {
               For Parents & Guardians.
             </h2>
             <p className="mx-auto mt-6 max-w-xl text-pretty text-lg/8 text-gray-600">
-              Join us in nuturing our children's connection to Bengali Langauge,
-              culture, and heritage
+              Join us in nuturing our children&apos;s connection to Bengali
+              Langauge, culture, and heritage
             </p>
             <div className="mt-10 flex items-center justify-center gap-x-6">
               <a
                 href="#"
-                className="rounded-md bg-green-300 px-3.5 py-2.5 text-sm font-semibold text-black shadow-sm hover:bg-green-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="rounded-md bg-green-300 px-3.5 py-2.5 text-sm font-semibold text-black shadow-sm hover:bg-green-200 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
               >
                 Get Involved
               </a>
@@ -133,7 +133,7 @@ export default function Home() {
               className="flex flex-col items-start justify-between"
             >
               <div className="relative w-full">
-                <img
+                <Image
                   alt=""
                   src={post.imageUrl}
                   className="aspect-video w-full rounded-2xl bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]"
@@ -141,10 +141,7 @@ export default function Home() {
                 <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-gray-900/10" />
               </div>
               <div className="max-w-xl">
-                <div className="mt-8 flex items-center gap-x-4 text-xs">
-                  
-          
-                </div>
+                <div className="mt-8 flex items-center gap-x-4 text-xs"></div>
                 <div className="group relative">
                   <h3 className="mt-3 text-lg/6 font-semibold text-gray-900 group-hover:text-gray-600">
                     <a href={post.href}>

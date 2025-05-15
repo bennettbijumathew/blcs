@@ -1,1 +1,15 @@
-
+name: ProjectA-B-build
+on: 
+ push:
+    branches:
+      - main
+jobs: 
+  package:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Install zip
+      uses: montudor/action-zip@v1
+    - name: Zip output
+      run: zip -qq -r function.zip dist node_modules package.json
+      working-directory: ./app-blcs
+   

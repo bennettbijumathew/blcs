@@ -13,12 +13,13 @@ export class AwsStack extends cdk.Stack {
       runtime: lambda.Runtime.NODEJS_20_X, // Provide any supported Node.js runtime
       handler: "run.sh",
       code: lambda.AssetCode.fromAsset('../app-blcs/.next/standalone/app.zip'),
-      layers:[lambda.LayerVersion.fromLayerVersionArn(this, "lambda-adapter", "arn:aws:lambda:us-east-1:753240598075:layer:LambdaAdapterLayerX86:20")],
+      layers:[lambda.LayerVersion.fromLayerVersionArn(this, "lambda-adapter", `arn:aws:lambda:${cdk.Aws.REGION}:753240598075:layer:LambdaAdapterLayerX86:25`)],
       environment: {
         PORT: "8000",
         AWS_LAMBDA_EXEC_WRAPPER: "/opt/bootstrap"
-      }
-      // reservedConcurrentExecutions: 11 (work in progress)
+      },
+      memorySize: 256,
+      // reservedConcurrentExecutions: 10
       });
 
       // Define the Lambda function URL resource

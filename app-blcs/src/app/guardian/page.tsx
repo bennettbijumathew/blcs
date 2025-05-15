@@ -38,8 +38,7 @@ const posts = [
     href: "#",
     description:
       "Help organize and participate in our vibrant cultural celebrations, including Pohela Boishakh, Durga Puja, and more.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1496128858413-b36217c2ce36?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=3603&q=80",
+    imageUrl: "/PohelaBoishakh.jpg",
   },
   {
     id: 2,
@@ -47,8 +46,7 @@ const posts = [
     href: "#",
     description:
       "Share your skills by volunteering as a teaching assistant, helping with reading practice, or preparing educational materials.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1496128858413-b36217c2ce36?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=3603&q=80",
+    imageUrl: "/Classroom.jpg",
   },
   {
     id: 3,
@@ -56,8 +54,7 @@ const posts = [
     href: "#",
     description:
       "Represent our school at multicultural festivals and community events across Melbourne by showcasing the richness of Bengali culture through traditional music, dance, food, clothing, and storytelling, while fostering cross-cultural understanding and pride in our heritage.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1496128858413-b36217c2ce36?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=3603&q=80",
+    imageUrl: "/Dance.jpg",
   },
 ];
 
@@ -136,6 +133,8 @@ export default function Home() {
                 <Image
                   alt=""
                   src={post.imageUrl}
+                  width={500}
+                  height={500}
                   className="aspect-video w-full rounded-2xl bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]"
                 />
                 <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-gray-900/10" />
@@ -165,27 +164,11 @@ export default function Home() {
       </div>
 
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum vel
-        risus nisl. Vestibulum interdum tempor hendrerit. Aliquam pellentesque
-        feugiat tortor vitae rutrum. Donec laoreet malesuada tellus, non luctus
-        elit volutpat vel. Pellentesque nec dui semper, cursus nisi et, dictum
-        erat. Sed non elementum nunc, nec tempor lectus. Nulla gravida hendrerit
-        neque vitae cursus. Proin luctus dictum mi sed ultricies. Donec
-        tristique odio non ex rhoncus, sed euismod velit semper. Suspendisse
-        vitae lectus enim. Nunc mattis sit amet ante at interdum. Proin
-        pellentesque fermentum mi vel efficitur. Nam rhoncus efficitur elit, sit
-        amet venenatis nisl posuere at. Donec maximus augue ut enim vestibulum
-        sollicitudin. Integer sit amet tincidunt odio, a egestas ipsum. Ut vitae
-        tincidunt magna, vitae tristique sapien. Donec eget orci laoreet,
-        ultrices tellus at, eleifend nunc. Etiam quis augue quis orci pharetra
-        vehicula. Sed at nisl massa. Proin commodo egestas mollis. Ut blandit ac
-        nulla vel venenatis. Sed fermentum mollis feugiat. Fusce vitae tortor
-        tellus. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices
-        posuere cubilia curae; Duis vitae molestie dui. Nullam finibus, magna in
-        vulputate vulputate, sem velit tempor dolor, vel fringilla sapien massa
-        eu orci. Donec vehicula lacus sit amet porta posuere. Nam vulputate
-        tortor a nunc faucibus, sed porttitor orci molestie. In hac habitasse
-        platea dictumst.
+        <div className="bg-lime-100 my-12 w-screen">
+          <h2 className="text-balance text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+            Staying Connected
+          </h2>
+        </div>
         <div className="mx-auto max-w-7xl px-6 py-6 sm:py-32 lg:px-8 lg:py-40">
           <div className="mx-auto max-w-4xl">
             <h2 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">

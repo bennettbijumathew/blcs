@@ -58,6 +58,33 @@ const posts = [
   },
 ];
 
+const stayConnecteds = [
+  {
+    id: 1,
+    title: "Parent Portal",
+    href: "#",
+    description:
+      "Access your child's progress reports, curriculum materials, and upcoming events through our secure parent portal.",
+    imageUrl: "/phone.png",
+  },
+  {
+    id: 2,
+    title: "Newsletter",
+    href: "#",
+    description:
+      "Receive our monthly newsletter featuring student achievements, cultural insights, and important announcements.",
+    imageUrl: "/Classroom.jpg",
+  },
+  {
+    id: 3,
+    title: "Parent-Teacher Meetings",
+    href: "#",
+    description:
+      "Schedule regular check-ins with teachers to discuss your child's language development and cultural learning.",
+    imageUrl: "/Dance.jpg",
+  },
+];
+
 export default function Home() {
   return (
     <div className=" content-end justify-items-center min-h-screen    ">
@@ -165,9 +192,47 @@ export default function Home() {
 
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
         <div className="bg-lime-100 my-12 w-screen">
-          <h2 className="text-balance text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+          <h2 className="px-7 text-balance text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
             Staying Connected
           </h2>
+          <div className="mx-auto px-6 mt-16 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-20 lg:mx-0 lg:max-w-none lg:grid-cols-3">
+            {stayConnecteds.map((stayConnected) => (
+              <article
+                key={stayConnected.id}
+                className="flex flex-col items-center justify-center"
+              >
+                <div className="relative w-full ">
+                  <Image
+                    alt=""
+                    src={stayConnected.imageUrl}
+                    width={200}
+                    height={200}
+                    className="aspect-video  w-50 rounded-2xl bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]"
+                  />
+                  <div className="absolute inset-0 rounded-2xl " />
+                </div>
+                <div className="max-w-xl">
+                  <div className="mt-8 flex items-center gap-x-4 text-xs"></div>
+                  <div className="group relative">
+                    <h3 className="mt-3 text-lg/6 font-semibold text-gray-900 group-hover:text-gray-600">
+                      <a href={stayConnected.href}>
+                        <span className="absolute inset-0" />
+                        {stayConnected.title}
+                      </a>
+                    </h3>
+                    <p className="mt-5 line-clamp-3 text-sm/6 text-gray-600">
+                      {stayConnected.description}
+                    </p>
+                  </div>
+                  <div className="relative mt-8 flex items-center gap-x-4">
+                    <div className="text-sm/6">
+                      <p className="font-semibold text-gray-900"></p>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
         <div className="mx-auto max-w-7xl px-6 py-6 sm:py-32 lg:px-8 lg:py-40">
           <div className="mx-auto max-w-4xl">

@@ -19,9 +19,8 @@ const links = [
 
 export default function HomepageLayout({ children, }: { children: React.ReactNode }) {
 	return (
-		<div className="min-h-screen">
-			<header className="flex-1 content-center text-center bg-emerald-800 w-full pt-2">
-			{/* <header className="flex-1 content-center text-center bg-rose-400 sm:bg-fuchsia-400 lg:bg-indigo-400 w-full pt-2"> */}
+		<div className="h-full md:h-screen lg:h-screen flex flex-col">
+			<header className="bg-emerald-800 pt-2">
 				<Image
 					priority
 					src={BLCSLogo}
@@ -30,57 +29,55 @@ export default function HomepageLayout({ children, }: { children: React.ReactNod
 				/>
 			</header>
 
-			<main className="m-2 sm:m-4 lg:m-6 h-svh">
-				<section className="flex justify-between border border-gray-400 p-4 rounded-lg h-fit sm:h-20 lg:h-22 mb-2 sm:mb-4 lg:mb-6">
-					<div className="flex-1 content-center text-left">
-						<h1 className="font-bold"> 
-							Welcome, {student.name} 
+			<section className="flex border border-gray-400 p-4 rounded-lg h-fit mb-0 m-3 sm:h-20 sm:mb-0 sm:m-4 lg:h-24 lg:mb-0 lg:m-6">
+				<div className="flex-1 content-center text-left">
+					<h1 className="font-bold"> 
+						Welcome, {student.name} 
+					</h1>
+				</div>
+
+				<div className="flex-1 content-center text-right">
+					<h1> 
+						{currentDate} 
+					</h1>
+				</div>
+			</section>
+
+			<div className="flex h-full m-3 flex-col sm:flex-row sm:m-4 lg:flex-row lg:m-6">
+				<section className="flex-1 border border-gray-400 p-4 rounded-lg h-auto mb-3 mr-0 sm:mb-0 sm:mr-4 lg:mb-0 lg:mr-6">
+					<div className="h-fit border-b-2 border-gray-500 pb-2">
+						<h1 className="font-bold tessxt-lg"> 
+							Links 
 						</h1>
 					</div>
 
-					<div className="flex-1 content-center text-right">
-						<h1> 
-							{currentDate} 
-						</h1>
+					<div className="grid h-9/10 mt-4 m-auto place-content-center gap-5 grid-cols-1 grid-rows-1 sm:grid-cols-2 sm:grid-rows-3 lg:grid-cols-2 lg:grid-rows-3">
+						{links.map((item) => (
+							<a
+								key={item.name}
+								href={item.href}
+								className="h-full sm:h-full lg:h-9/10 font-semibold"
+							>
+								<div className="flex items-center h-full hover:bg-gray-100 border border-gray-400 p-4 rounded-md">
+									<div className="flex-1"> 
+										{item.icon} 			
+									</div>
+
+									<div className="flex-1 text-right"> 
+										<p>
+											{item.name} 
+										</p>
+									</div>
+								</div>
+							</a>
+						))}
 					</div>
 				</section>
 
-				<div className="flex flex-col sm:flex-row lg:flex-row h-full max-h-auto">
-					<section className="flex-1 justify-between border border-gray-400 p-4 rounded-lg h-auto mr-0 sm:mr-2 lg:mr-3 mb-2 sm:mb-0 lg:mb-0">
-						<div className="border-b-2 border-gray-500 pb-2 h-fit">
-							<h1 className="font-bold text-lg"> 
-								Links 
-							</h1>
-						</div>
-
-						<div className="grid mt-4 mb-4 gap-4 grid-cols-1 grid-rows-1 sm:grid-cols-2 sm:grid-rows-3 lg:grid-cols-2 lg:grid-rows-3">
-							{links.map((item) => (
-								<a
-									key={item.name}
-									href={item.href}
-									className="font-semibold"
-								>
-									<div className="hover:bg-gray-100 flex items-center border border-gray-400 p-4 p-4 rounded-md h-18 sm:h-20 lg:h-28">
-										<div className="flex-1"> 
-											{item.icon} 			
-										</div>
-
-										<div className="flex-1 text-right"> 
-											<p>
-												{item.name} 
-											</p>
-										</div>
-									</div>
-								</a>
-							))}
-						</div>
-					</section>
-
-					<section className="flex-1 justify-between border border-gray-400 p-4 rounded-lg h-auto ml-0 sm:ml-2 lg:ml-3">
-						{children}
-					</section>
-				</div>
-			</main>
+				<section className="flex-1 border border-gray-400 p-4 rounded-lg h-auto">
+					{children}
+				</section>
+			</div>
 		</div>
 	)
 }

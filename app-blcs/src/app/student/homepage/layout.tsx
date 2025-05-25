@@ -2,6 +2,7 @@ import { AcademicCapIcon, InboxIcon, UserCircleIcon, CalendarDaysIcon, FilmIcon,
 import Image from "next/image";
 import BLCSLogo from "../../../../public/Logo.svg";
 
+// These variables are temporary data structures that are used throughout the website.
 const student = {
 	name: 'Cameron Wolley'
 }
@@ -17,10 +18,12 @@ const links = [
 	{ name: "BLCS Website", href: "/", icon: <MapIcon className="size-8 sm:size-9 lg:size-10"/>},
 ]
 
+// This is the basic layout for the homepage section. A child component is given and is placed on the sidebar of the page.
 export default function HomepageLayout({ children, }: { children: React.ReactNode }) {
 	return (
-		<div className="h-full md:h-screen lg:h-screen flex flex-col">
-			<header className="bg-emerald-800 pt-2">
+		<div className="flex flex-col h-screen">
+			{/* Temporary Navigation Bar */}
+			<header className="w-full flex-1 content-center text-center bg-emerald-800 sm:bg-fuchsia-400 lg:bg-indigo-400 pt-2"> 
 				<Image
 					priority
 					src={BLCSLogo}
@@ -29,7 +32,8 @@ export default function HomepageLayout({ children, }: { children: React.ReactNod
 				/>
 			</header>
 
-			<section className="flex border border-gray-400 p-4 rounded-lg h-fit mb-0 m-3 sm:h-20 sm:mb-0 sm:m-4 lg:h-24 lg:mb-0 lg:m-6">
+			<section className="flex h-fit sm:h-20 lg:h-24 mb-0 m-3 sm:mb-0 sm:m-4 lg:mb-0 lg:m-5 p-4 border border-gray-400 rounded-lg">
+				{/* Welcome Bar */}
 				<div className="flex-1 content-center text-left">
 					<h1 className="font-bold"> 
 						Welcome, {student.name} 
@@ -43,22 +47,24 @@ export default function HomepageLayout({ children, }: { children: React.ReactNod
 				</div>
 			</section>
 
-			<div className="flex h-full m-3 flex-col sm:flex-row sm:m-4 lg:flex-row lg:m-6">
-				<section className="flex-1 border border-gray-400 p-4 rounded-lg h-auto mb-3 mr-0 sm:mb-0 sm:mr-4 lg:mb-0 lg:mr-6">
-					<div className="h-fit border-b-2 border-gray-500 pb-2">
-						<h1 className="font-bold tessxt-lg"> 
+			<div className="flex flex-col sm:flex-row lg:flex-row h-auto m-3 sm:m-4 lg:m-5 md:overflow-hidden lg:overflow-hidden">
+				{/* Links Section */}
+				<section className="flex-1 h-auto mb-3 mr-0 sm:mb-0 sm:mr-4 lg:mb-0 lg:mr-5 p-4 border border-gray-400 rounded-lg">
+					<div className="h-fit mb-4 pb-2 border-b-2 border-gray-500">
+						<h1 className="font-bold text-lg"> 
 							Links 
 						</h1>
 					</div>
 
-					<div className="grid h-9/10 mt-4 m-auto place-content-center gap-5 grid-cols-1 grid-rows-1 sm:grid-cols-2 sm:grid-rows-3 lg:grid-cols-2 lg:grid-rows-3">
+					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 grid-rows-1 sm:grid-rows-3 lg:grid-rows-3 h-9/10 mt-4 gap-5">
+						{/* Link Buttons - For each link of the website, a button is shown on the page. */}
 						{links.map((item) => (
 							<a
 								key={item.name}
 								href={item.href}
-								className="h-full sm:h-full lg:h-9/10 font-semibold"
+								className="h-full font-semibold"
 							>
-								<div className="flex items-center h-full hover:bg-gray-100 border border-gray-400 p-4 rounded-md">
+								<div className="flex items-center h-full border border-gray-400 p-4 rounded-md hover:bg-gray-100">
 									<div className="flex-1"> 
 										{item.icon} 			
 									</div>
@@ -74,7 +80,8 @@ export default function HomepageLayout({ children, }: { children: React.ReactNod
 					</div>
 				</section>
 
-				<section className="flex-1 border border-gray-400 p-4 rounded-lg h-auto">
+				{/* Sidebar Space - Using the layout, Next.JS creates a page with a filled in sidebar section based on user's link */}
+				<section className="flex-1 border border-gray-400 p-4 rounded-lg">
 					{children}
 				</section>
 			</div>

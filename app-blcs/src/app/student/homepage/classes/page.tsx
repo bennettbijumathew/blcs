@@ -17,7 +17,7 @@ const classes = [
 export default function Class() {
 	return (
 		<>
-			<div className="border-b-2 border-gray-500 pb-2 h-fit mb-4">
+			<div className="h-fit mb-4 pb-2 border-b-2 border-gray-500">
 				<h1 className="font-bold text-lg"> 
 					Class 
 				</h1>
@@ -28,7 +28,7 @@ export default function Class() {
 				{classes.map((item) => (
 					<div 
 						key={item.code}
-						className="hover:bg-gray-100 border border-gray-400 p-4 rounded-md mb-4 flex justify-between"
+						className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100"
 					>
 						<div className="content-center">
 							<p className="text-sm"> 

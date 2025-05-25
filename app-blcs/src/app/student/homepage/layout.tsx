@@ -14,7 +14,7 @@ const links = [
 	{ name: "Messages", href: "/", icon: <InboxIcon className="size-8 sm:size-9 lg:size-10"/>},
 	{ name: "Timetable", href: "/", icon: <CalendarDaysIcon className="size-8 sm:size-9 lg:size-10"/>},
 	{ name: "My Profile", href: "/", icon: <UserCircleIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "Events", href: "/", icon: <FilmIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "Events", href: "/student/homepage/events", icon: <FilmIcon className="size-8 sm:size-9 lg:size-10"/>},
 	{ name: "BLCS Website", href: "/", icon: <MapIcon className="size-8 sm:size-9 lg:size-10"/>},
 ]
 
@@ -23,7 +23,7 @@ export default function HomepageLayout({ children, }: { children: React.ReactNod
 	return (
 		<div className="flex flex-col h-screen">
 			{/* Temporary Navigation Bar */}
-			<header className="w-full flex-1 content-center text-center bg-emerald-800 sm:bg-fuchsia-400 lg:bg-indigo-400 pt-2"> 
+			<header className="w-full flex-1 content-center text-center bg-emerald-800 pt-2"> 
 				<Image
 					priority
 					src={BLCSLogo}

@@ -6,12 +6,12 @@ import {
   DisclosureButton,
   DisclosurePanel,
 } from "@headlessui/react";
-import { MinusSmallIcon, PlusSmallIcon } from "@heroicons/react/24/outline";
+import { MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
 
 const navigation = [
   { name: "Home", href: "/" },
   { name: "Financial", href: "/financial" },
-  { name: "Event", href: "/event" },
+  { name: "Events", href: "/events" },
   { name: "Children", href: "/children" },
 ];
 
@@ -207,7 +207,7 @@ export default function Home() {
                     src={stayConnected.imageUrl}
                     width={200}
                     height={200}
-                    className="aspect-video  w-50 rounded-2xl bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]"
+                    className=""
                   />
                   <div className="absolute inset-0 rounded-2xl " />
                 </div>
@@ -252,11 +252,11 @@ export default function Home() {
                         {CL.question}
                       </span>
                       <span className="ml-6 flex h-7 items-center">
-                        <PlusSmallIcon
+                        <PlusIcon
                           aria-hidden="true"
                           className="size-6 group-data-[open]:hidden"
                         />
-                        <MinusSmallIcon
+                        <MinusIcon
                           aria-hidden="true"
                           className="size-6 group-[&:not([data-open])]:hidden"
                         />

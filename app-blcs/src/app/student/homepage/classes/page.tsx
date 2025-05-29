@@ -23,29 +23,31 @@ export default function Class() {
 				</h1>
 			</div>
 
-			<div className="h-9/10 md:overflow-y-scroll lg:overflow-y-scroll">
+			<div className="md:overflow-y-scroll lg:overflow-y-scroll">
 				{/* Class Buttons - For each class, a button is shown on the page. */}
 				{classes.map((item) => (
-					<div 
+					<a 
 						key={item.code}
-						className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100"
+						href=""
 					>
-						<div className="content-center">
-							<p className="text-sm"> 
-								{item.code} 
-							</p>
+						<div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100">
+							<div className="content-center">
+								<p className="text-sm"> 
+									{item.code} 
+								</p>
 
-							<h2 className="text-md font-bold"> 
-								{item.title} 
-							</h2>
-						</div>
+								<h2 className="text-md font-bold"> 
+									{item.title} 
+								</h2>
+							</div>
 
-						<div className="h-16 w-16 rounded-sm bg-black">
-							<p> 
-								image 
-							</p>
+							<div className="h-16 w-16 rounded-sm bg-black">
+								<p> 
+									image 
+								</p>
+							</div>
 						</div>
-					</div>
+					</a>
 				))}
 			</div>
 		</>

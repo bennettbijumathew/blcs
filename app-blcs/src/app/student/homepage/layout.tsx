@@ -11,7 +11,7 @@ const currentDate = 'Wednesday, 20 May 2025'
 
 const links = [
 	{ name: "Classes", href: "/student/homepage/classes", icon: <AcademicCapIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "Messages", href: "/", icon: <InboxIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "Messages", href: "/student/homepage/messages", icon: <InboxIcon className="size-8 sm:size-9 lg:size-10"/>},
 	{ name: "Timetable", href: "/", icon: <CalendarDaysIcon className="size-8 sm:size-9 lg:size-10"/>},
 	{ name: "My Profile", href: "/", icon: <UserCircleIcon className="size-8 sm:size-9 lg:size-10"/>},
 	{ name: "Events", href: "/student/homepage/events", icon: <FilmIcon className="size-8 sm:size-9 lg:size-10"/>},
@@ -81,7 +81,7 @@ export default function HomepageLayout({ children, }: { children: React.ReactNod
 				</section>
 
 				{/* Sidebar Space - Using the layout, Next.JS creates a page with a filled in sidebar section based on user's link */}
-				<section className="flex-1 border border-gray-400 p-4 rounded-lg">
+				<section className="flex flex-col flex-1 border border-gray-400 p-4 rounded-lg">
 					{children}
 				</section>
 			</div>

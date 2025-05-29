@@ -15,7 +15,7 @@ const links = [
 	{ name: "Timetable", href: "/", icon: <CalendarDaysIcon className="size-8 sm:size-9 lg:size-10"/>},
 	{ name: "My Profile", href: "/student/homepage/profile", icon: <UserCircleIcon className="size-8 sm:size-9 lg:size-10"/>},
 	{ name: "Events", href: "/student/homepage/events", icon: <FilmIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "BLCS Website", href: "/", icon: <MapIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "BLCS Website", href: "https://blcsmelb.org/", icon: <MapIcon className="size-8 sm:size-9 lg:size-10"/>},
 ]
 
 // This is the basic layout for the homepage section. A child component is given and is placed on the sidebar of the page.

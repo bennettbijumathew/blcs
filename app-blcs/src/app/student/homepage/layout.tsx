@@ -1,6 +1,10 @@
-import { AcademicCapIcon, InboxIcon, UserCircleIcon, CalendarDaysIcon, FilmIcon, MapIcon } from "@heroicons/react/24/solid"
+'use client'
+
+import { AcademicCapIcon, InboxIcon, CalendarDaysIcon, MapIcon, Bars3Icon, XMarkIcon } from "@heroicons/react/24/solid"
 import Image from "next/image";
 import BLCSLogo from "../../../../public/Logo.svg";
+import { useState } from "react";
+import { BellAlertIcon, BuildingLibraryIcon, HomeIcon, PencilIcon, PrinterIcon } from "@heroicons/react/24/outline";
 
 // These variables are temporary data structures that are used throughout the website.
 const student = {
@@ -10,27 +14,114 @@ const student = {
 const currentDate = 'Wednesday, 20 May 2025'
 
 const links = [
-	{ name: "Classes", href: "/student/homepage/classes", icon: <AcademicCapIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "Messages", href: "/", icon: <InboxIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "Timetable", href: "/", icon: <CalendarDaysIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "My Profile", href: "/", icon: <UserCircleIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "Events", href: "/student/homepage/events", icon: <FilmIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "BLCS Website", href: "/", icon: <MapIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "Classes", href: "/", icon: <AcademicCapIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "Calander", href: "/", icon: <CalendarDaysIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "School Home Page", href: "/", icon: <HomeIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "Web Email", href: "/", icon: <InboxIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "Printer", href: "/", icon: <PrinterIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "Library Resources", href: "/", icon: <BuildingLibraryIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "Parent Teacher Interview Booking", href: "/", icon: <PencilIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "Notifications", href: "/", icon: <BellAlertIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "Messages", href: "/", icon: <MapIcon className="size-8 sm:size-9 lg:size-10"/>},
 ]
 
 // This is the basic layout for the homepage section. A child component is given and is placed on the sidebar of the page.
 export default function HomepageLayout({ children, }: { children: React.ReactNode }) {
+	const [isNavOpen, setIsNavOpen] = useState(false);
+
+	const toggleNav = () => {
+		setIsNavOpen(!isNavOpen);
+	};
+
 	return (
 		<div className="flex flex-col h-screen">
-			{/* Temporary Navigation Bar */}
-			<header className="w-full flex-1 content-center text-center bg-emerald-800 pt-2"> 
+			{/* Header with Logo and Hamburger Menu */}
+			<header className="w-full flex-1 content-center text-center bg-emerald-800 pt-2 relative flex items-center justify-between px-4"> 
 				<Image
 					priority
 					src={BLCSLogo}
 					alt="BLCS logo"
-					className="float-left"
+					className=""
 				/>
+				
+				{/* Centered content area */}
+				<div className="flex-1"></div>
+				
+				{/* Navbar Icons and Hamburger Menu */}
+				<div className="flex items-center space-x-2">
+					{/* Home Icon */}
+					<button 
+						className="text-white hover:text-emerald-200 transition-colors p-2"
+						aria-label="Home"
+					>
+						<HomeIcon className="h-6 w-6" />
+					</button>
+					
+					{/* Message Icon */}
+					<button 
+						className="text-white hover:text-emerald-200 transition-colors p-2"
+						aria-label="Messages"
+					>
+						<MapIcon className="h-6 w-6" />
+					</button>
+					
+					{/* Notification Icon */}
+					<button 
+						className="text-white hover:text-emerald-200 transition-colors p-2"
+						aria-label="Notifications"
+					>
+						<BellAlertIcon className="h-6 w-6" />
+					</button>
+					
+					{/* Hamburger Menu Button - Always present but hidden when menu is open */}
+					<button 
+						onClick={toggleNav}
+						className={`text-white hover:text-emerald-200 transition-colors p-2 z-50 ${
+							isNavOpen ? 'invisible' : 'visible'
+						}`}
+						aria-label="Toggle navigation menu"
+					>
+						<Bars3Icon className="h-6 w-6" />
+					</button>
+				</div>
 			</header>
+
+			{/* Side Navigation Menu */}
+			<nav className={`fixed top-0 right-0 h-full w-80 bg-emerald-700 shadow-xl transform transition-transform duration-300 ease-in-out z-40 ${
+				isNavOpen ? 'translate-x-0' : 'translate-x-full'
+			}`}>
+				<div className="p-6">
+					{/* Close button */}
+					<div className="flex justify-end mb-6">
+						<button 
+							onClick={toggleNav}
+							className="text-white hover:text-emerald-200 transition-colors p-2"
+							aria-label="Close navigation menu"
+						>
+							<XMarkIcon className="h-8 w-8" />
+						</button>
+					</div>
+					
+					{/* Navigation Links */}
+					<div className="space-y-4">
+						{links.map((item) => (
+							<a
+								key={item.name}
+								href={item.href}
+								className="flex items-center px-4 py-4 text-white hover:bg-emerald-600 rounded-lg transition-colors border border-emerald-600 hover:border-emerald-500"
+								onClick={() => setIsNavOpen(false)}
+							>
+								<div className="mr-4">
+									<div className="w-6 h-6">
+										{item.icon}
+									</div>
+								</div>
+								<span className="font-medium text-lg">{item.name}</span>
+							</a>
+						))}
+					</div>
+				</div>
+			</nav>
 
 			<section className="flex h-fit sm:h-20 lg:h-24 mb-0 m-3 sm:mb-0 sm:m-4 lg:mb-0 lg:m-5 p-4 border border-gray-400 rounded-lg">
 				{/* Welcome Bar */}

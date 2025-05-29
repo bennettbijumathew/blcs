@@ -4,7 +4,7 @@ import { AcademicCapIcon, InboxIcon, CalendarDaysIcon, MapIcon, Bars3Icon, XMark
 import Image from "next/image";
 import BLCSLogo from "../../../../public/Logo.svg";
 import { useState } from "react";
-import { BellAlertIcon, BuildingLibraryIcon, HomeIcon, PencilIcon, PrinterIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftEndOnRectangleIcon, BellAlertIcon, BuildingLibraryIcon, Cog6ToothIcon, HomeIcon, MicrophoneIcon, PencilIcon, PrinterIcon, UserIcon } from "@heroicons/react/24/outline";
 
 // These variables are temporary data structures that are used throughout the website.
 const student = {
@@ -14,15 +14,19 @@ const student = {
 const currentDate = 'Wednesday, 20 May 2025'
 
 const links = [
+	{ name: "Home", href: "/", icon: <HomeIcon className="size-8 sm:size-9 lg:size-10"/>},
 	{ name: "Classes", href: "/", icon: <AcademicCapIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "Calander", href: "/", icon: <CalendarDaysIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "Timetable", href: "/", icon: <CalendarDaysIcon className="size-8 sm:size-9 lg:size-10"/>},
+
 	{ name: "School Home Page", href: "/", icon: <HomeIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "Web Email", href: "/", icon: <InboxIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "Printer", href: "/", icon: <PrinterIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "Library Resources", href: "/", icon: <BuildingLibraryIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "Parent Teacher Interview Booking", href: "/", icon: <PencilIcon className="size-8 sm:size-9 lg:size-10"/>},
-	{ name: "Notifications", href: "/", icon: <BellAlertIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "Events", href: "/", icon: <MicrophoneIcon className="size-8 sm:size-9 lg:size-10"/>},
 	{ name: "Messages", href: "/", icon: <MapIcon className="size-8 sm:size-9 lg:size-10"/>},
+
+	{ name: "My Profile", href: "/", icon: <UserIcon className="size-8 sm:size-9 lg:size-10"/>},
+	{ name: "Settings", href: "/", icon: <Cog6ToothIcon className="size-8 sm:size-9 lg:size-10"/>},	
+
+	{ name: "Log Out", href: "/", icon: <ArrowLeftEndOnRectangleIcon className="size-8 sm:size-9 lg:size-10"/>},	
+
 ]
 
 // This is the basic layout for the homepage section. A child component is given and is placed on the sidebar of the page.

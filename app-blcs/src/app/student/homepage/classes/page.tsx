@@ -41,11 +41,7 @@ export default function Class() {
 								</h2>
 							</div>
 
-							<div className="h-16 w-16 rounded-sm bg-black">
-								<p> 
-									image 
-								</p>
-							</div>
+							<div className="h-16 w-16 rounded-sm bg-gray-400"> </div>
 						</div>
 					</a>
 				))}

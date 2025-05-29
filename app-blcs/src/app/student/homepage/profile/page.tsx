@@ -80,7 +80,7 @@ export default function Profile() {
 				</div>
 
 				{/* Progress Bars */}
-				<div className="flex flex-col space-between p-4 border border-gray-400 rounded-md">					
+				<div className="flex flex-col content-center p-4 border border-gray-400 rounded-md">					
 					{academicProgress.map((item) => (
 						<div 
 							key={item.name}
@@ -96,7 +96,7 @@ export default function Profile() {
 								</p> 
 							</div>
 
-							<div className="">
+							<div>
 								<div className="flex rounded-md bg-gray-400"> 
 									<div className="w-85/100 relative h-5 rounded-md bg-emerald-700"> </div>
 								</div>

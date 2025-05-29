@@ -47,7 +47,7 @@ export default function HomepageLayout({ children, }: { children: React.ReactNod
 				</div>
 			</section>
 
-			<div className="flex flex-col sm:flex-row lg:flex-row h-auto m-3 sm:m-4 lg:m-5 md:overflow-hidden lg:overflow-hidden">
+			<div className="flex flex-col sm:flex-row lg:flex-row h-full m-3 sm:m-4 lg:m-5 md:overflow-hidden lg:overflow-hidden">
 				{/* Links Section */}
 				<section className="flex-1 h-auto mb-3 mr-0 sm:mb-0 sm:mr-4 lg:mb-0 lg:mr-5 p-4 border border-gray-400 rounded-lg">
 					<div className="h-fit mb-4 pb-2 border-b-2 border-gray-500">

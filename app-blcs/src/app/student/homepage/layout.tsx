@@ -64,7 +64,7 @@ export default function HomepageLayout({ children, }: { children: React.ReactNod
 	return (
 		<div className="flex flex-col h-screen">
 			{/* Header with Logo and Hamburger Menu */}
-			<header className="w-full flex-1 content-center text-center bg-emerald-800 pt-2 relative flex items-center justify-between px-4"> 
+			<header className="w-full flex-1 content-center text-center bg-emerald-800 pt-2 relative flex items-center justify-between"> 
 				<Image
 					priority
 					src={BLCSLogo}
@@ -76,7 +76,7 @@ export default function HomepageLayout({ children, }: { children: React.ReactNod
 				<div className="flex-1"></div>
 				
 				{/* Navbar Icons and Hamburger Menu */}
-				<div className="flex items-center space-x-2">
+				<div className="flex items-center space-x-2 px-4">
 					{/* Home Icon */}
 					<button 
 						className="text-white hover:text-emerald-200 transition-colors p-2"

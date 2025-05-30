@@ -84,25 +84,6 @@ export default function EventsLayout({ children, }: { children: React.ReactNode 
 				</div>
 			</header>
 
-            {/* Welcome Bar */}
-			<section className="flex h-fit sm:h-20 lg:h-24 mb-0 m-3 sm:mb-0 sm:m-4 lg:mb-0 lg:m-5 p-4 border border-gray-400 rounded-lg">
-				<div className="flex-1 content-center text-left">
-					<h1 className="font-bold"> 
-						Events
-					</h1>
-				</div>
-				<div className="flex-1 content-center text-right">
-                    <div className="relative w-full max-w-xs ml-auto">
-                        <div className="absolute inset-y-0 end-3 flex items-center ps-3 pointer-events-none">
-                            <svg className="blockw-4 h-4 text-black" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
-                            </svg>
-                        </div>
-                        <input type="search" id="default-search" className="block w-full p-4 ps-3 text-sm text-black border border-gray-400 rounded-lg bg-white placeholder-black focus:ring-gray-400" placeholder="Search Events" required />
-                    </div>
-				</div>
-			</section>
-
 			{/* Right Side Navigation Menu (Hamburger Menu) */}
 			<nav className={`fixed top-0 right-0 h-full w-80 bg-emerald-700 shadow-xl transform transition-transform duration-300 ease-in-out z-40 ${
 				isNavOpen ? 'translate-x-0' : 'translate-x-full'
@@ -139,12 +120,12 @@ export default function EventsLayout({ children, }: { children: React.ReactNode 
 							))}
 						</div>
 					</div>
-                    {/* Sidebar Space - Using the layout, Next.JS creates a page with a filled in sidebar section based on user's link */}
-					<section className="flex-1 border border-gray-400 p-4 rounded-lg">
-						{children}
-					</section>
+					
 				</div>
 			</nav>
+			<section className="flex-1 border border-gray-400 rounded-lg m-5">
+						{children}
+					</section>
 		</div>
 	)
 }

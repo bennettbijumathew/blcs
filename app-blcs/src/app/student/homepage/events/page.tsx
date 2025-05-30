@@ -24,43 +24,41 @@ export default function Events() {
 				</h1>
 			</div>
 
-			<div className="md:overflow-y-scroll lg:overflow-y-scroll">
+			<div className="h-9/10 md:overflow-y-scroll lg:overflow-y-scroll">
 				{/* Event Buttons - For each class, a button is shown on the page. */}
 				{events.map((item) => (
-					<a 
+					<div 
 						key={item.name}
-						href=""
+						className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100"
 					>
-						<div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100">
-							<div className="content-center">
-								<h2 className="text-md font-bold"> 
-									{item.name} 
-								</h2>
+						<div className="content-center">
+							<h2 className="text-md font-bold"> 
+								{item.name} 
+							</h2>
 
-								<p className="text-sm"> 
-									{item.date} 
+							<p className="text-sm"> 
+								{item.date} 
+							</p>
+						</div>
+
+						{
+							// Shows differents elements based on the consent given for each event. 
+							item.consentGiven === true 
+							?
+							<div className="content-center w-40 pl-2 pr-2 border border-emerald-300 rounded-sm bg-emerald-200">
+								<p className="text-center"> 
+									Consent Given: Yes
 								</p>
 							</div>
+							:
+							<div className="content-center w-40 pl-2 pr-2 border border-red-400 rounded-sm bg-red-300">
+								<p className="text-center"> 
+									Consent Given: No
+								</p>
+							</div>						
+						}
 
-							{
-								// Shows differents elements based on the consent given for each event. 
-								item.consentGiven === true 
-								?
-								<div className="content-center w-40 pl-2 pr-2 border border-emerald-300 rounded-sm bg-emerald-200">
-									<p className="text-center"> 
-										Consent Given: Yes
-									</p>
-								</div>
-								:
-								<div className="content-center w-40 pl-2 pr-2 border border-red-400 rounded-sm bg-red-300">
-									<p className="text-center"> 
-										Consent Given: No
-									</p>
-								</div>						
-							}
-
-						</div>
-					</a>
+					</div>
 				))}
 			</div>
 		</>

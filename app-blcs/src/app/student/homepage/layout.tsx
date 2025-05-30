@@ -118,9 +118,9 @@ export default function HomepageLayout({ children, }: { children: React.ReactNod
 			<nav className={`fixed top-0 right-0 h-full w-80 bg-emerald-700 shadow-xl transform transition-transform duration-300 ease-in-out z-40 ${
 				isNavOpen ? 'translate-x-0' : 'translate-x-full'
 			}`}>
-				<div className="p-6">
-					{/* Close button */}
-					<div className="flex justify-end mb-6">
+				<div className="flex flex-col h-full">
+					{/* Header with close button */}
+					<div className="flex justify-end p-6 pb-0 flex-shrink-0">
 						<button 
 							onClick={toggleNav}
 							className="text-white hover:text-emerald-200 transition-colors p-2"
@@ -130,23 +130,25 @@ export default function HomepageLayout({ children, }: { children: React.ReactNod
 						</button>
 					</div>
 					
-					{/* Main Navigation Links */}
-					<div className="space-y-4">
-						{mainNavLinks.map((item) => (
-							<a
-								key={item.name}
-								href={item.href}
-								className="flex items-center px-4 py-4 text-white hover:bg-emerald-600 rounded-lg transition-colors border border-emerald-600 hover:border-emerald-500"
-								onClick={() => setIsNavOpen(false)}
-							>
-								<div className="mr-4 flex items-center justify-center flex-shrink-0">
-									<div className="w-5 h-5">
-										{item.icon}
+					{/* Scrollable Navigation Content */}
+					<div className="flex-1 overflow-y-auto px-6 pb-6">
+						<div className="space-y-4 pt-2">
+							{mainNavLinks.map((item) => (
+								<a
+									key={item.name}
+									href={item.href}
+									className="flex items-center px-4 py-4 text-white hover:bg-emerald-600 rounded-lg transition-colors border border-emerald-600 hover:border-emerald-500"
+									onClick={() => setIsNavOpen(false)}
+								>
+									<div className="mr-4 flex items-center justify-center flex-shrink-0">
+										<div className="w-5 h-5">
+											{item.icon}
+										</div>
 									</div>
-								</div>
-								<span className="font-medium text-lg leading-5">{item.name}</span>
-							</a>
-						))}
+									<span className="font-medium text-lg leading-5">{item.name}</span>
+								</a>
+							))}
+						</div>
 					</div>
 				</div>
 			</nav>

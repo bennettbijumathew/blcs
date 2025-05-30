@@ -139,12 +139,12 @@ export default function HomepageLayout({ children, }: { children: React.ReactNod
 								className="flex items-center px-4 py-4 text-white hover:bg-emerald-600 rounded-lg transition-colors border border-emerald-600 hover:border-emerald-500"
 								onClick={() => setIsNavOpen(false)}
 							>
-								<div className="mr-4">
-									<div className="w-6 h-6">
+								<div className="mr-4 flex items-center justify-center flex-shrink-0">
+									<div className="w-5 h-5">
 										{item.icon}
 									</div>
 								</div>
-								<span className="font-medium text-lg">{item.name}</span>
+								<span className="font-medium text-lg leading-5">{item.name}</span>
 							</a>
 						))}
 					</div>

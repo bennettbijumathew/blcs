@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react" // Import Suspense
 import { useRouter, useSearchParams } from "next/navigation"
 import {
   StarIcon,
@@ -9,8 +9,8 @@ import {
 } from "@heroicons/react/24/outline"
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid"
 
-// Import the centralized data and helper functions from the dynamic route file
-import { getDiscussionContent, countReplies, countUnreadReplies, formatTimestampToLocal } from "./[discussionId]/page";
+// IMPORTANT: Import from the discussion-data.ts utility file, NOT from "./[discussionId]/page"
+import { getDiscussionContent, countReplies, countUnreadReplies, formatTimestampToLocal } from "./discussions-data";
 
 
 // Define Discussion interface (keep consistent)
@@ -84,8 +84,6 @@ const generateInitialDiscussionsData = (): Discussion[] => {
 
   // Populate static discussions (with default counts if no dynamic content)
   staticDiscussions.forEach(staticDisc => {
-    // If you ever want to make these dynamic, add them to dynamicDiscussionIds
-    // For now, they use hardcoded counts
     allDiscussions.push({
       ...staticDisc,
       unreadCount: 16, // Default for static ones
@@ -98,9 +96,10 @@ const generateInitialDiscussionsData = (): Discussion[] => {
 };
 
 
-export default function Discussions() {
+// Create a separate component that uses useSearchParams
+function DiscussionsContent() {
   const router = useRouter()
-  const searchParams = useSearchParams()
+  const searchParams = useSearchParams() // This is the hook that needs Suspense
   const [searchTerm, setSearchTerm] = useState("")
   const [activeFilter, setActiveFilter] = useState("All")
   // Initialize with the dynamically generated data
@@ -141,7 +140,6 @@ export default function Discussions() {
         const globalMarkAllAsReadFlag = localStorage.getItem('globalMarkAllDiscussionsAsRead');
         if (globalMarkAllAsReadFlag === 'true') {
             setDiscussions(prev => prev.map(d => ({ ...d, unreadCount: 0 })));
-            // Remove the flag immediately after applying it
             localStorage.removeItem('globalMarkAllDiscussionsAsRead');
         }
     }
@@ -152,17 +150,12 @@ export default function Discussions() {
     setSearchTerm(e.target.value);
   };
 
-  // Corrected: filteredTopics is now used in filteredDiscussions
   const allFilteredTopics = discussions.filter(topic =>
     topic.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     topic.id.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleDiscussionClick = (discussion: Discussion): void => {
-    // Only set the 'markWeek4AsReadOnLoad' for week4, not the global one.
-    // This specific flag is for Week 4's initial entry behavior
-    // localStorage.setItem('markWeek4AsReadOnLoad', 'true'); // Remove this line from here.
-    // It's handled by the specific useEffect in page.tsx for week4
     router.push(`/student/classes/discussions/${discussion.id}`);
   };
 
@@ -175,19 +168,18 @@ export default function Discussions() {
   const markAllAsRead = (): void => {
     setDiscussions(prev => prev.map(d => ({ ...d, unreadCount: 0 })));
 
-    // Set a global flag in localStorage. This flag will be removed on page load.
     if (typeof window !== 'undefined') {
       localStorage.setItem('globalMarkAllDiscussionsAsRead', 'true');
     }
   }
 
-  const filteredDiscussions = allFilteredTopics.filter(d => { // Changed from `discussions.filter` to `allFilteredTopics.filter`
+  const filteredDiscussions = allFilteredTopics.filter(d => {
     const matchesFilter =
       activeFilter === "All" ||
       (activeFilter === "Read" && d.unreadCount === 0) ||
       (activeFilter === "Unread" && d.unreadCount > 0) ||
       (activeFilter === "Starred" && d.starred)
-    return matchesFilter // matchesSearch is already handled by allFilteredTopics
+    return matchesFilter
   })
 
   const itemsPerPage = 5
@@ -376,5 +368,14 @@ export default function Discussions() {
         </button>
       </div>
     </div>
+  );
+}
+
+// This is the new default export for the page.tsx
+export default function DiscussionsPageWrapper() {
+  return (
+    <Suspense fallback={<div>Loading discussions...</div>}>
+      <DiscussionsContent />
+    </Suspense>
   );
 }

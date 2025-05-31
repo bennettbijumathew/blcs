@@ -1,4 +1,3 @@
-// src/app/student/classes/discussions/page.tsx
 'use client';
 
 import { useState, useEffect, Suspense, useCallback } from 'react';
@@ -7,7 +6,6 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { EnvelopeIcon, MagnifyingGlassIcon, StarIcon } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 
-// Corrected import path to './discussions-data' as it's in the same directory
 import {
   getAllDiscussions,
   DiscussionContent,
@@ -376,4 +374,3 @@ export default function DiscussionsPageWrapper() {
     </Suspense>
   );
 }
-

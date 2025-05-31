@@ -1,6 +1,7 @@
+// src/app/student/classes/discussions/[discussionId]/page.tsx
 'use client'
 
-import { useState, useEffect, JSX, useCallback } from "react"
+import { useState, useEffect, JSX, useCallback, use } from "react" // 'use' hook imported from React
 import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/react/24/outline"
 import { useRouter } from "next/navigation"
 import RichTextEditor from "../rich-text-editor"
@@ -280,7 +281,7 @@ const CommonDiscussionContent = ({
               />
             </div>
           )}
-          {reply.replies && reply.replies.length > 0 && renderReplies(reply.replies, level + 1)}
+          {reply.repllies && reply.replies.length > 0 && renderReplies(reply.replies, level + 1)}
         </div>
       );
     });
@@ -371,24 +372,24 @@ const CommonDiscussionContent = ({
 // Main Dynamic Page Component
 // ===============================================================================
 
-// Define the shape of the parameters object for client components
 interface DiscussionParams {
   discussionId: string;
 }
 
-// For client components, params is directly available as an object.
-// The `use` hook is typically for unwrapping Promises from Server Components or async data.
+// Updated type definition for PageProps to satisfy Next.js's constraint
 interface DiscussionTopicPageProps {
-  params: DiscussionParams;
+  params: Promise<any> | undefined; // Changed to Promise<any> | undefined
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
   const router = useRouter();
 
-  // discussionId is directly available from params
-  const { discussionId } = params;
+  let resolvedDiscussionId: string;
 
-  // Fetch content using the centralized function and explicitly type it
+  // Conditionally use the `use` hook if params is a Promise or directly access if it's an object
+  const resolvedParams: DiscussionParams = (params ? use(params) : {}) as DiscussionParams;
+  const { discussionId } = resolvedParams;
+
   const discussionContent: DiscussionContent | null = getDiscussionContent(discussionId);
 
   const handleReturnToMainDiscussions = (unreadCount: number, totalCount: number, lastPostTime: number) => {
@@ -403,14 +404,11 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
 
   useEffect(() => {
     if (!discussionContent) {
-      // Use router.replace to prevent adding to history if discussion is not found
-      console.warn(`Discussion with ID "${discussionId}" not found. Redirecting to discussions list.`);
       router.replace("/student/classes/discussions");
     }
-  }, [discussionContent, router, discussionId]); // Dependency array: discussionContent, router, discussionId
+  }, [discussionContent, router]);
 
   if (!discussionContent) {
-    // Show a loading/redirecting message while `useEffect` handles the redirect
     return <div className="p-6 text-center text-gray-500">Discussion topic not found. Redirecting...</div>;
   }
 

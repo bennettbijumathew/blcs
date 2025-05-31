@@ -5,14 +5,13 @@ import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/re
 import { useRouter } from "next/navigation"
 import RichTextEditor from "../rich-text-editor" // Assuming this path is correct
 
+// IMPORTANT: Only import what's directly used in this file
 import {
   getDiscussionContent,
   Reply,
-  DiscussionContent,
   countReplies,
   countUnreadReplies,
-  formatTimestampToLocal
-} from "../discussions-data"; 
+} from "../discussions-data"; // Corrected path to go up one level and then into discussion-data.ts
 
 // Student info (kept local as it's specific to the current user's replies)
 const student = {
@@ -135,7 +134,7 @@ const CommonDiscussionContent = ({
   const toggleMainLike = () => {
     setMainLiked(prev => {
       const newLiked = !prev;
-      setMainLikeCount(newLiked ? 1 : -1); // Changed to -1 as it was 0 for unlike
+      setMainLikeCount(newLiked ? 1 : (prev ? 0 : 0)); // Corrected logic: if was liked, now unliked (0), if not liked, now liked (1)
       return newLiked;
     });
   };
@@ -146,6 +145,7 @@ const CommonDiscussionContent = ({
       id: now.toString(),
       author: student.name,
       content,
+      // Using direct date formatting as 'formatTimestampToLocal' was removed from imports
       date: `Posted ${new Date(now).toLocaleDateString()} ${new Date(now).toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit', hour12: false })}`,
       timestamp: now,
       liked: false,

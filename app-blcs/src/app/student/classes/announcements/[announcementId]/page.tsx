@@ -118,7 +118,7 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
           </div>
         </div>
 
-        {/* Placeholder for any future action buttons (e.g., reply, print, share) */}
+        {/* Placeholder for any future action buttons (e.g., share, comment, print) */}
         <div className="flex gap-4 mt-6">
           {/* Add more interactive elements or buttons here if desired */}
         </div>

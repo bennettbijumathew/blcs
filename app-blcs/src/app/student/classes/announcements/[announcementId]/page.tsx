@@ -1,424 +1,112 @@
+// student/classes/announcements/[announcementId]/page.tsx
 'use client'
 
-import { useState, useEffect, JSX, useCallback, use } from "react"
-import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/react/24/outline"
-import { useRouter } from "next/navigation"
-import RichTextEditor from "../rich-text-editor" // Assuming this path is correct
+import { useState, useEffect, JSX } from "react"
+import { ChevronLeftIcon, UserIcon } from "@heroicons/react/24/outline"
+import { useRouter, useSearchParams } from "next/navigation"
 
-// IMPORTANT: Import from the discussion-data.ts utility file, NOT from "./[discussionId]/page"
-import {
-  getDiscussionContent,
-  Reply,
-  DiscussionContent,
-  countReplies,
-  countUnreadReplies,
-  formatTimestampToLocal
-} from "../discussions-data"; // Corrected path to go up one level and then into discussion-data.ts
-
-// Student info (kept local as it's specific to the current user's replies)
-const student = {
-  name: 'Cameron Wolley'
+interface DynamicAnnouncementData {
+  id: number
+  title: string
+  content: string[]
+  author: string
+  date: string
 }
 
-// ===============================================================================
-// Common Discussion Content Component (Wrapper for dynamic content)
-// ===============================================================================
-
-interface CommonDiscussionContentProps {
-  discussionId: string;
-  title: string;
-  author: string;
-  datePosted: string;
-  mainContent: string[];
-  initialReplies: Reply[];
-  initialMainPostTimestamp: number;
-  onReturnToDiscussions: (unreadCount: number, totalCount: number, lastPostTime: number) => void;
-}
-
-const CommonDiscussionContent = ({
-  discussionId,
-  title,
-  author,
-  datePosted,
-  mainContent,
-  initialReplies,
-  initialMainPostTimestamp,
-  onReturnToDiscussions,
-}: CommonDiscussionContentProps): JSX.Element => {
-  const [mainLiked, setMainLiked] = useState(false);
-  const [mainLikeCount, setMainLikeCount] = useState(0);
-
-  const [lastPostTime, setLastPostTime] = useState<number>(initialMainPostTimestamp);
-
-  // Helper to mark all replies as read recursively
-  const markRepliesAsReadRecursive = useCallback((repliesList?: Reply[]): Reply[] => {
-    if (!repliesList) return [];
-    return repliesList.map(reply => ({
-      ...reply,
-      read: true,
-      replies: markRepliesAsReadRecursive(reply.replies)
-    }));
-  }, []);
-
-  // Use this state to store the replies, which can be modified
-  const [replies, setReplies] = useState<Reply[]>(initialReplies);
-
-
-  useEffect(() => {
-    let updatedReplies = [...initialReplies];
-
-    if (typeof window !== 'undefined') {
-      const globalMarkAllAsReadFlag = localStorage.getItem('globalMarkAllDiscussionsAsRead');
-      if (globalMarkAllAsReadFlag === 'true') {
-        updatedReplies = markRepliesAsReadRecursive(initialReplies);
-      }
-    }
-
-    setReplies(updatedReplies);
-    setMainLiked(false);
-    setMainLikeCount(0);
-    setLastPostTime(initialMainPostTimestamp);
-    setReplyingTo(null);
-    setShowMainReplyEditor(false);
-  }, [initialReplies, discussionId, initialMainPostTimestamp, markRepliesAsReadRecursive]);
-
-
-  const [replyingTo, setReplyingTo] = useState<string | null>(null);
-  const [showMainReplyEditor, setShowMainReplyEditor] = useState(false);
-
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [totalCount, setTotalCount] = useState(0);
-
-  const calculateCounts = useCallback(() => {
-    const total = countReplies(replies);
-    const unread = countUnreadReplies(replies);
-    setTotalCount(total);
-    setUnreadCount(unread);
-
-    let currentLatestTimestamp = initialMainPostTimestamp;
-    const findLatestReplyTimestamp = (replyList: Reply[]) => {
-      replyList.forEach(reply => {
-        if (reply.timestamp > currentLatestTimestamp) {
-          currentLatestTimestamp = reply.timestamp;
-        }
-        if (reply.replies && reply.replies.length > 0) {
-          findLatestReplyTimestamp(reply.replies);
-        }
-      });
-    };
-    findLatestReplyTimestamp(replies);
-    setLastPostTime(currentLatestTimestamp);
-  }, [replies, initialMainPostTimestamp]);
-
-  useEffect(() => {
-    calculateCounts();
-  }, [calculateCounts]);
-
-  const markAllRepliesAsRead = useCallback(() => {
-    setReplies(prev => markRepliesAsReadRecursive(prev));
-  }, [markRepliesAsReadRecursive]);
-
-  useEffect(() => {
-    if (discussionId === "week4" && typeof window !== 'undefined') {
-      const markAsReadFlag = localStorage.getItem('markWeek4AsReadOnLoad');
-      if (markAsReadFlag === 'true') {
-        markAllRepliesAsRead();
-        localStorage.removeItem('markWeek4AsReadOnLoad');
-      }
-    }
-  }, [discussionId, markAllRepliesAsRead]);
-
-
-  const handleBackToDiscussions = () => {
-    onReturnToDiscussions(unreadCount, totalCount, lastPostTime);
-  };
-
-  const toggleMainLike = () => {
-    setMainLiked(prev => {
-      const newLiked = !prev;
-      setMainLikeCount(newLiked ? 1 : -1); // Changed to -1 as it was 0 for unlike
-      return newLiked;
-    });
-  };
-
-  const handleSendReply = (content: string, parentId?: string) => {
-    const now = Date.now();
-    const newReply: Reply = {
-      id: now.toString(),
-      author: student.name,
-      content,
-      date: `Posted ${new Date(now).toLocaleDateString()} ${new Date(now).toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit', hour12: false })}`,
-      timestamp: now,
-      liked: false,
-      likeCount: 0,
-      read: true,
-      parentId,
-    };
-
-    if (parentId) {
-      setReplies(prev => addReplyToParent(prev, parentId, newReply));
-    } else {
-      setReplies(prev => [...prev, newReply]);
-    }
-
-    setReplyingTo(null);
-    setShowMainReplyEditor(false);
-  };
-
-  const addReplyToParent = (repliesList: Reply[], parentId: string, newReply: Reply): Reply[] => {
-    return repliesList.map(reply => {
-      if (reply.id === parentId) {
-        const existingReplies = reply.replies || [];
-        return {
-          ...reply,
-          replies: [...existingReplies, newReply],
-        };
-      } else if (reply.replies && reply.replies.length > 0) {
-        return {
-          ...reply,
-          replies: addReplyToParent(reply.replies, parentId, newReply),
-        };
-      }
-      return reply;
-    });
-  };
-
-  const toggleLike = (replyId: string) => {
-    setReplies(prev => toggleReplyLike(prev, replyId));
-  };
-
-  const toggleReplyLike = (repliesList: Reply[], replyId: string): Reply[] => {
-    return repliesList.map(reply => {
-      if (reply.id === replyId) {
-        const newLiked = !reply.liked;
-        return {
-          ...reply,
-          liked: newLiked,
-          likeCount: reply.likeCount + (newLiked ? 1 : -1),
-        };
-      } else if (reply.replies && reply.replies.length > 0) {
-        return {
-          ...reply,
-          replies: toggleReplyLike(reply.replies, replyId),
-        };
-      }
-      return reply;
-    });
-  };
-
-
-  const markReplyAsRead = (replyId: string) => {
-    setReplies(prev => markReplyInList(prev, replyId));
-  };
-
-  const markReplyInList = (repliesList: Reply[], replyId: string): Reply[] => {
-    return repliesList.map(reply => {
-      if (reply.id === replyId) {
-        return { ...reply, read: true };
-      } else if (reply.replies && reply.replies.length > 0) {
-        return {
-          ...reply,
-          replies: markReplyInList(reply.replies, replyId),
-        };
-      }
-      return reply;
-    });
-  };
-
-  const renderReplies = (repliesList: Reply[], level: number = 0) => {
-    return repliesList.map(reply => {
-      return (
-        <div key={reply.id} className="bg-white border rounded-lg p-4 mb-3" style={{ marginLeft: level * 20 }}>
-          {/* Reply Header */}
-          <div className="flex items-center mb-2">
-            <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center mr-2">
-              <span className="text-xs font-medium">{reply.author.charAt(0)}</span>
-            </div>
-            <div>
-              <h4 className="font-semibold text-sm">{reply.author}</h4>
-              <p className="text-xs text-gray-600">{reply.date}</p>
-            </div>
-          </div>
-          {/* Content */}
-          <p className={`mb-2 ${reply.read ? "font-normal" : "font-semibold"}`}>{reply.content}</p>
-          {/* Buttons */}
-          <div className="flex items-center space-x-3 text-sm mb-2">
-            <button
-              onClick={() => setReplyingTo(reply.id)}
-              className="flex items-center space-x-1 text-gray-600 hover:text-blue-600"
-            >
-              <ChatBubbleLeftIcon className="w-4 h-4" />
-              <span>Reply</span>
-            </button>
-            <button
-              onClick={() => toggleLike(reply.id)}
-              className={`flex items-center space-x-1 ${reply.liked ? "text-blue-600" : "text-gray-600 hover:text-blue-600"}`}
-            >
-              <HandThumbUpIcon className="w-4 h-4" />
-              <span>Like {reply.likeCount > 0 && `(${reply.likeCount})`}</span>
-            </button>
-            {!reply.read && (
-              <button
-                onClick={() => {
-                  markReplyAsRead(reply.id)
-                }}
-                className="flex items-center space-x-1 text-gray-600 hover:text-blue-600"
-              >
-                <EnvelopeIcon className="w-4 h-4" />
-                <span>Mark as Read</span>
-              </button>
-            )}
-          </div>
-          {/* Nested replies */}
-          {replyingTo === reply.id && (
-            <div className="mt-4">
-              <RichTextEditor
-                onSend={(content) => handleSendReply(content, reply.id)}
-                onCancel={() => setReplyingTo(null)}
-                placeholder={`Replying to ${reply.author}...`}
-              />
-            </div>
-          )}
-          {reply.replies && reply.replies.length > 0 && renderReplies(reply.replies, level + 1)}
-        </div>
-      );
-    });
-  };
-
-  return (
-    <div className="px-6 py-6 max-w-6xl mx-auto">
-      {/* Header with reply counts */}
-      <div className="flex items-center justify-between mb-6">
-        <button onClick={handleBackToDiscussions} className="text-blue-600 hover:text-blue-800 font-medium">
-          ← Back to Discussions
-        </button>
-        <div className="flex items-center space-x-2">
-          <button
-            onClick={markAllRepliesAsRead}
-            className="bg-gray-100 px-3 py-1 rounded text-sm flex items-center space-x-1 hover:bg-gray-200"
-          >
-            <EnvelopeIcon className="w-4 h-4" />
-            <span>
-              {unreadCount} Unread, {totalCount} Replies
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* Main Post */}
-      <div className="bg-white border rounded-lg p-6 mb-6">
-        {/* author and date */}
-        <div className="flex items-center mb-4">
-          <div className="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center mr-3">
-            <span className="text-sm font-medium">{author.charAt(0)}</span>
-          </div>
-          <div>
-            <h3 className="font-semibold">{author}</h3>
-            <p className="text-sm text-gray-600">{datePosted}</p>
-          </div>
-        </div>
-        {/* content */}
-        <h1 className="text-xl font-bold mb-4">{title}</h1>
-        <div className="text-gray-700 mb-4">
-          {mainContent.map((paragraph, index) => (
-            <p key={index} className={index > 0 ? "mt-2" : ""}>
-              {paragraph}
-            </p>
-          ))}
-        </div>
-        {/* Action buttons */}
-        <div className="flex items-center space-x-4 pt-4 border-t">
-          <button
-            onClick={() => {
-              setReplyingTo(null)
-              setShowMainReplyEditor(!showMainReplyEditor)
-            }}
-            className="flex items-center space-x-1 text-gray-600 hover:text-blue-600"
-          >
-            <ChatBubbleLeftIcon className="w-4 h-4" />
-            <span>Reply</span>
-          </button>
-          {/* Like Button */}
-          <button
-            onClick={toggleMainLike}
-            className={`flex items-center space-x-1 ${mainLiked ? "text-blue-600" : "text-gray-600 hover:text-blue-600"}`}
-          >
-            <HandThumbUpIcon className="w-4 h-4" />
-            <span>Like {mainLikeCount > 0 && `(${mainLikeCount})`}</span>
-          </button>
-        </div>
-        {/* reply editor */}
-        {showMainReplyEditor && (
-          <div className="mb-4">
-            <RichTextEditor
-              onSend={(content) => handleSendReply(content, undefined)}
-              onCancel={() => setShowMainReplyEditor(false)}
-              placeholder="Enter your reply..."
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Render nested replies */}
-      {renderReplies(replies)}
-    </div>
-  );
+const dynamicAnnouncementsData: Record<string, DynamicAnnouncementData> = {
+  "1": { // Corresponds to Prayer (id: 1)
+    id: 1,
+    title: "Prayer",
+    content: [
+      "Heavenly Father, we come before You with humble hearts and open minds. Thank You for the gift of this day, for Your endless mercy and unending love. Guide us in our actions, fill us with compassion, and grant us wisdom to walk in Your light. May Your peace reign in our hearts and in the world around us. Strengthen us to serve others with kindness and grace. We trust in Your divine plan and seek Your presence in all that we do. Amen.",
+    ],
+    author: "Kevin Knowles",
+    date: "Monday, 7 April 2025",
+  },
+  "2": { // Corresponds to Chess Club Meet! (id: 2)
+    id: 2,
+    title: "Chess Club Meet!",
+    content: [
+      "Attention all chess enthusiasts! Join us this Wednesday at 5 PM in the main hall for our weekly Chess Club meeting. Whether you're a beginner or a seasoned player, everyone is welcome to participate. Bring your best strategies, and let's enjoy an evening of exciting matches and learning. Don't forget to bring your chess set if you have one! Looking forward to seeing you all there. Check out the tournament brackets and more details on our club page.",
+    ],
+    author: "Zach Edey",
+    date: "Monday, 7 April 2025",
+  },
 };
 
-
-// ===============================================================================
-// Main Dynamic Page Component
-// ===============================================================================
-
-interface DiscussionTopicPageProps {
-  params: Promise<{ discussionId: string }> | { discussionId: string };
+// MODIFIED: Define the props for the dynamic page, including 'params'
+interface AnnouncementPageProps {
+  params: { announcementId: string }; 
 }
 
-export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
+export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX.Element {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const { announcementId } = params; // Get the dynamic ID from the URL
 
-  // Handle both Promise and direct object for params
-  const unwrappedParams = typeof (params as Promise<{ discussionId: string }>).then === 'function'
-    ? use(params as Promise<{ discussionId: string }>) // use React's use hook for Promises
-    : (params as { discussionId: string });
-
-  const { discussionId } = unwrappedParams;
-
-  // Fetch content using the centralized function
-  const discussionContent = getDiscussionContent(discussionId);
-
-  const handleReturnToMainDiscussions = (unreadCount: number, totalCount: number, lastPostTime: number) => {
-    const queryParams = new URLSearchParams();
-    queryParams.set('returnedDiscussionId', discussionId);
-    queryParams.set('returnedUnread', unreadCount.toString());
-    queryParams.set('returnedTotal', totalCount.toString());
-    queryParams.set('returnedLastPost', lastPostTime.toString());
-
-    router.push(`/student/classes/discussions?${queryParams.toString()}`);
-  };
+  const [announcement, setAnnouncement] = useState<DynamicAnnouncementData | null>(null);
 
   useEffect(() => {
-    if (!discussionContent) {
-      // Use router.replace to prevent adding to history if discussion is not found
-      router.replace("/student/classes/discussions");
+    // MODIFIED: Use announcementId to fetch the data
+    const foundAnnouncement = dynamicAnnouncementsData[announcementId];
+    if (foundAnnouncement) {
+      setAnnouncement(foundAnnouncement);
+    } else {
+      router.push("/student/classes/announcements");
     }
-  }, [discussionContent, router]); // Dependency array: discussionContent, router
+  }, [announcementId, router]); // Depend on announcementId
 
-  if (!discussionContent) {
-    // Show a loading/redirecting message while `useEffect` handles the redirect
-    return <div className="p-6 text-center text-gray-500">Discussion topic not found. Redirecting...</div>;
+  const handleBackToAnnouncements = (): void => {
+    const readTimestamp = searchParams.get("readTimestamp");
+
+    // MODIFIED: Pass announcementId back as readId
+    router.push(`/student/classes/announcements?readId=${announcementId}&readTimestamp=${readTimestamp}`);
+  };
+
+  if (!announcement) {
+    return <div className="p-6 text-center text-gray-500">Loading announcement...</div>;
   }
 
   return (
-    <CommonDiscussionContent
-      discussionId={discussionId}
-      title={discussionContent.title}
-      author={discussionContent.author}
-      datePosted={discussionContent.title === "Week 4 Content" ? "Posted 7 April 18:30" : discussionContent.datePosted}
-      mainContent={discussionContent.mainContent}
-      initialReplies={discussionContent.initialReplies}
-      initialMainPostTimestamp={discussionContent.initialMainPostTimestamp}
-      onReturnToDiscussions={handleReturnToMainDiscussions}
-    />
+    <div className="p-6">
+      {/* Header with title and back button */}
+      <div className="h-fit mb-4 pb-2 border-b-2 border-gray-500 flex items-center justify-between">
+        <h1 className="font-bold text-lg">{announcement.title}</h1>
+        <button
+          onClick={handleBackToAnnouncements}
+          className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2"
+        >
+          <ChevronLeftIcon className="w-4 h-4" />
+          Back to Announcements
+        </button>
+      </div>
+
+      {/* Announcement Content */}
+      <div className="space-y-4">
+        {/* Post Header */}
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
+            <UserIcon className="w-6 h-6 text-gray-600" />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-black">{announcement.author}</h3>
+            <p className="text-gray-500 text-sm">Posted {announcement.date}</p>
+          </div>
+        </div>
+
+        {/* Text Content */}
+        <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
+          <div className="text-gray-800 leading-relaxed space-y-4">
+            {announcement.content.map((paragraph: string, index: number) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+
+        {/* Action Buttons (if any) */}
+        <div className="flex gap-4 mt-6">
+        </div>
+      </div>
+    </div>
   );
 }

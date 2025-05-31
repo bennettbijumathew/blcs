@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, JSX, use } from 'react'; // Added 'use' back to imports
+import { useState, useEffect, JSX, use } from 'react';
 import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -134,5 +134,4 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
       </div>
     </div>
   );
-}
 }

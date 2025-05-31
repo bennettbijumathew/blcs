@@ -7,11 +7,12 @@ import { useRouter, useSearchParams } from "next/navigation"
 interface Announcement {
   id: number
   title: string
-  date: string
+  date: string // Keep original date format for display
   author: string
   type: string
   priority: "normal" | "important"
   read: boolean
+  lastReadTimestamp?: number; // Added to track when it was read for URL param
 }
 
 type FilterOption = "All" | "Important" | "Tasks" | "Assignments" | "Notices"
@@ -107,91 +108,83 @@ const initialAnnouncements: Announcement[] = [
     priority: "important",
     read: false,
   },
-]
+];
 
-const filterOptions: FilterOption[] = ["All", "Important", "Tasks", "Assignments", "Notices"]
+const filterOptions: FilterOption[] = ["All", "Important", "Tasks", "Assignments", "Notices"];
 
 export default function Announcements(): JSX.Element {
-  const [searchTerm, setSearchTerm] = useState<string>("")
-  const [activeFilter, setActiveFilter] = useState<FilterOption>("All")
-  const [currentPage, setCurrentPage] = useState<number>(1)
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [activeFilter, setActiveFilter] = useState<FilterOption>("All");
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
-  const [announcements, setAnnouncements] = useState<Announcement[]>(initialAnnouncements)
-  const router = useRouter()
-  const searchParams = useSearchParams()
+  const [announcements, setAnnouncements] = useState<Announcement[]>(initialAnnouncements);
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
-  // Effect to handle URL params for 'readPrayer' and 'readChess'
   useEffect(() => {
-    const readPrayerParam = searchParams.get("readPrayer")
-    const readChessParam = searchParams.get("readChess")
-    setAnnouncements(prev => {
-      const updated = [...prev]
-      if (readPrayerParam === "true") {
-        const prayerIndex = updated.findIndex(ann => ann.title === "Prayer")
-        if (prayerIndex !== -1 && !updated[prayerIndex].read) {
-          updated[prayerIndex] = { ...updated[prayerIndex], read: true }
-        }
-      }
-      if (readChessParam === "true") {
-        const chessIndex = updated.findIndex(ann => ann.title === "Chess Club Meet!")
-        if (chessIndex !== -1 && !updated[chessIndex].read) {
-          updated[chessIndex] = { ...updated[chessIndex], read: true }
-        }
-      }
-      return updated
-    })
-  }, [searchParams])
+    const readIdParam = searchParams.get("readId");
+    const readTimestampParam = searchParams.get("readTimestamp");
 
-  const itemsPerPage = 5
+    if (readIdParam && readTimestampParam) {
+      const idToMark = parseInt(readIdParam, 10);
+      const timestamp = parseInt(readTimestampParam, 10);
 
-  // Filtered announcements based on search and filter
+      setAnnouncements(prev => {
+        return prev.map(ann => {
+          if (ann.id === idToMark && !ann.read) {
+            return { ...ann, read: true, lastReadTimestamp: timestamp };
+          }
+          return ann;
+        });
+      });
+    }
+  }, [searchParams]);
+
+  const itemsPerPage = 5;
+
   const filteredAnnouncements: Announcement[] = announcements.filter((announcement: Announcement) => {
     const matchesSearch =
       announcement.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      announcement.author.toLowerCase().includes(searchTerm.toLowerCase())
+      announcement.author.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesFilter =
       activeFilter === "All" ||
       (activeFilter === "Important" && announcement.priority === "important") ||
-      (activeFilter !== "Important" && announcement.type === activeFilter)
+      (activeFilter !== "Important" && announcement.type === activeFilter);
 
-    return matchesSearch && matchesFilter
-  })
+    return matchesSearch && matchesFilter;
+  });
 
-  const totalPages = Math.ceil(filteredAnnouncements.length / itemsPerPage)
+  const totalPages = Math.ceil(filteredAnnouncements.length / itemsPerPage);
 
   const paginatedAnnouncements = filteredAnnouncements.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
-  )
+  );
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setSearchTerm(e.target.value)
-    setCurrentPage(1)
-  }
+    setSearchTerm(e.target.value);
+    setCurrentPage(1);
+  };
 
   const handleFilterChange = (filter: FilterOption): void => {
-    setActiveFilter(filter)
-    setCurrentPage(1)
-  }
+    setActiveFilter(filter);
+    setCurrentPage(1);
+  };
 
   const handlePageChange = (page: number): void => {
-    if (page < 1 || page > totalPages) return
-    setCurrentPage(page)
-  }
+    if (page < 1 || page > totalPages) return;
+    setCurrentPage(page);
+  };
 
   const markAllAsRead = (): void => {
-    setAnnouncements(prev => prev.map(ann => ({ ...ann, read: true })))
-  }
+    setAnnouncements(prev => prev.map(ann => ({ ...ann, read: true })));
+  };
 
+  // MODIFIED: Navigate to the new dynamic segment name
   const handleAnnouncementClick = (announcement: Announcement): void => {
-    if (announcement.title === "Prayer") {
-      router.push("/student/classes/announcements/prayer")
-    } else if (announcement.title === "Chess Club Meet!") {
-      router.push("/student/classes/announcements/chess")
-    }
-    // Additional interactions can be added here (Wont need to as this is only front end)
-  }
+    router.push(`/student/classes/announcements/${announcement.id}?readTimestamp=${Date.now()}`);
+  };
 
   return (
     <div className="p-6">
@@ -333,5 +326,5 @@ export default function Announcements(): JSX.Element {
         </button>
       </div>
     </div>
-  )
+  );
 }

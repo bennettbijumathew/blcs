@@ -1,4 +1,3 @@
-// student/classes/announcements/[announcementId]/page.tsx
 'use client'
 
 import { useState, useEffect, JSX } from "react"
@@ -36,7 +35,7 @@ const dynamicAnnouncementsData: Record<string, DynamicAnnouncementData> = {
 
 // MODIFIED: Define the props for the dynamic page, including 'params'
 interface AnnouncementPageProps {
-  params: { announcementId: string }; 
+  params: { announcementId: string };
 }
 
 export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX.Element {
@@ -52,18 +51,23 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
     if (foundAnnouncement) {
       setAnnouncement(foundAnnouncement);
     } else {
+      // If announcement not found, redirect to the main announcements page.
+      // This is good practice.
       router.push("/student/classes/announcements");
     }
-  }, [announcementId, router]); // Depend on announcementId
+  }, [announcementId, router]); // Depend on announcementId and router
 
   const handleBackToAnnouncements = (): void => {
     const readTimestamp = searchParams.get("readTimestamp");
 
     // MODIFIED: Pass announcementId back as readId
-    router.push(`/student/classes/announcements?readId=${announcementId}&readTimestamp=${readTimestamp}`);
+    // Ensure readTimestamp is not null before using it, or provide a default
+    const timestampParam = readTimestamp ? `&readTimestamp=${readTimestamp}` : '';
+    router.push(`/student/classes/announcements?readId=${announcementId}${timestampParam}`);
   };
 
   if (!announcement) {
+    // Show a loading state while fetching or redirecting
     return <div className="p-6 text-center text-gray-500">Loading announcement...</div>;
   }
 
@@ -109,4 +113,5 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
       </div>
     </div>
   );
+}
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, JSX } from 'react'; // Removed 'use' from import as it's no longer needed for params
+import { useState, useEffect, JSX, use } from 'react'; // Re-imported 'use' hook
 import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -35,27 +35,36 @@ const dynamicAnnouncementsData: Record<string, DynamicAnnouncementData> = {
   // Add more data as needed
 };
 
-// Define the shape of the params object
+// Define the shape of the resolved params object
 interface AnnouncementParams {
   announcementId: string;
 }
 
-// The props for the page component will directly receive AnnouncementParams
+// The props for the page component, aligning with Next.js's PageProps constraint
+// `params` can be a Promise<any> (represented as unknown for type safety) or undefined.
 interface AnnouncementPageProps {
-  params: AnnouncementParams;
+  params: Promise<unknown> | undefined;
 }
 
 export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // announcementId is directly available from params
-  const { announcementId } = params;
+  // Safely unwrap 'params' using the 'use' hook.
+  // If 'params' is undefined, default to an empty object.
+  const resolvedParams: AnnouncementParams = (params ? use(params) : {}) as AnnouncementParams;
+  const { announcementId } = resolvedParams;
 
   const [announcement, setAnnouncement] = useState<DynamicAnnouncementData | null>(null);
 
   // Fetch announcement data based on the ID
   useEffect(() => {
+    // Ensure announcementId is available before attempting to fetch
+    if (!announcementId) {
+      console.warn("Announcement ID not available yet. Waiting for params to resolve.");
+      return;
+    }
+
     const foundAnnouncement = dynamicAnnouncementsData[announcementId];
     if (foundAnnouncement) {
       setAnnouncement(foundAnnouncement);
@@ -73,6 +82,7 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
     router.push(`/student/classes/announcements?readId=${announcementId}${timestampParam}`);
   };
 
+  // Render a loading state or redirect message if announcement data is not yet available
   if (!announcement) {
     return <div className="p-6 text-center text-gray-500">Loading announcement...</div>;
   }
@@ -120,4 +130,5 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
       </div>
     </div>
   );
+}
 }

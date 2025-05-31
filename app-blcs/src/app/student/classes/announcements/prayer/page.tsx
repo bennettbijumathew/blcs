@@ -26,7 +26,6 @@ const prayerData: PrayerData = {
 
 export default function Prayer(): JSX.Element {
   const router = useRouter()
-  const searchParams = useSearchParams()
 
   const [prayer, setPrayer] = useState<PrayerData>(prayerData)
 

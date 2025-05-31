@@ -1,6 +1,6 @@
 'use client'
 
-import { AcademicCapIcon, InboxIcon, CalendarDaysIcon, MapIcon, Bars3Icon, XMarkIcon, HomeModernIcon } from "@heroicons/react/24/solid"
+import { AcademicCapIcon, CalendarDaysIcon, Bars3Icon, XMarkIcon, HomeModernIcon } from "@heroicons/react/24/solid"
 import Image from "next/image";
 import BLCSLogo from "../../../../public/Logo.svg";
 import { useState } from "react";

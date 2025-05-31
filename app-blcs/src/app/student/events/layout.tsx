@@ -27,10 +27,6 @@ export default function EventsLayout({ children, }: { children: React.ReactNode 
 		setIsNavOpen(!isNavOpen);
 	};
 
-	const toggleLeftMenu = () => {
-		setIsLeftMenuOpen(!isLeftMenuOpen);
-	};
-
 	return (
 		<div className="flex flex-col h-screen">
 			{/* Header with Logo and Hamburger Menu */}

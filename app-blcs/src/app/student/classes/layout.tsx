@@ -49,11 +49,15 @@ const quickAccessLinks = [
   { name: "Announcements", href: "/student/classes/announcements", icon: <SpeakerWaveIcon className="w-5 h-5" /> },
   { name: "Zoom", href: "/student/classes/zoom", icon: <CameraIcon className="w-5 h-5" /> },
   { name: "Moodle", href: "/student/classes/moodle", icon: <MicrophoneIcon className="w-5 h-5" /> },
-  { name: "Discussion", href: "/student/classes/discussion", icon: <ChatBubbleBottomCenterIcon className="w-5 h-5" /> },
+  { name: "Discussion", href: "/student/classes/discussions", icon: <ChatBubbleBottomCenterIcon className="w-5 h-5" /> },
   { name: "Assignment", href: "/student/classes/assignment", icon: <BookOpenIcon className="w-5 h-5" /> },
   { name: "Results", href: "/student/classes/results", icon: <TicketIcon className="w-5 h-5" /> },
   { name: "Schedule", href: "/student/classes/schedule", icon: <CalendarIcon className="w-5 h-5" /> },
 ]
+
+const student = {
+	name: 'Cameron Wolley'
+}
 
 export default function ClassesLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()

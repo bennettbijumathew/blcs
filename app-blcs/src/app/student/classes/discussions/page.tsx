@@ -1,19 +1,20 @@
 // src/app/student/classes/discussions/page.tsx
 'use client';
 
-import { useState, useEffect, Suspense, useCallback } from 'react'; // Added useCallback
-import Link from 'next/link'; // Link is now used
+import { useState, useEffect, Suspense, useCallback } from 'react';
+import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { EnvelopeIcon, MagnifyingGlassIcon, StarIcon } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 
 // Corrected import path to './discussions-data' as it's in the same directory
 import {
-  getAllDiscussions, // Now correctly exported from discussions-data.ts
-  DiscussionContent, // Import the DiscussionContent interface
-  formatTimestampToLocal, // Import for consistent display of last post time
-  // countReplies and countUnreadReplies are now used internally by getAllDiscussions
-  // so direct import here is not strictly necessary unless used elsewhere.
+  getAllDiscussions,
+  DiscussionContent,
+  formatTimestampToLocal,
+  countReplies,
+  countUnreadReplies,
+  Reply // Import Reply interface for type safety in generateInitialDiscussionsData
 } from './discussions-data';
 
 // Define Discussion interface (keep consistent)
@@ -28,6 +29,45 @@ interface Discussion {
   lastPostTimestamp: number; // Raw timestamp for sorting/comparison
 }
 
+// Function to generate the initial discussion data for the main page
+// MOVED OUTSIDE THE COMPONENT to resolve "Cannot find name 'generateInitialDiscussionsData'"
+const generateInitialDiscussionsData = (): Discussion[] => {
+  const fetchedDiscussions: DiscussionContent[] = getAllDiscussions();
+
+  const allDiscussions: Discussion[] = fetchedDiscussions.map(content => {
+    const total = countReplies(content.initialReplies);
+    const unread = countUnreadReplies(content.initialReplies);
+
+    let lastPostTime = content.initialMainPostTimestamp;
+    const findLatestReplyTimestamp = (repliesList?: Reply[]) => { // Corrected type from any[] to Reply[]
+      if (!repliesList) return;
+      repliesList.forEach(reply => {
+        if (reply.timestamp > lastPostTime) {
+          lastPostTime = reply.timestamp;
+        }
+        if (reply.replies && reply.replies.length > 0) {
+          findLatestReplyTimestamp(reply.replies);
+        }
+      });
+    };
+    findLatestReplyTimestamp(content.initialReplies);
+
+    return {
+      id: content.id || '',
+      name: content.title,
+      starred: content.id === "assignment1", // Adjust as needed
+      unreadCount: unread,
+      totalCount: total,
+      dateOpened: content.datePosted,
+      lastPost: formatTimestampToLocal(lastPostTime),
+      lastPostTimestamp: lastPostTime,
+    };
+  });
+
+  return allDiscussions;
+};
+
+
 // Create a separate component that uses useSearchParams, wrapped by Suspense
 function DiscussionsContent() {
   const router = useRouter();
@@ -38,19 +78,11 @@ function DiscussionsContent() {
   const [discussions, setDiscussions] = useState<Discussion[]>(() => generateInitialDiscussionsData());
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Function to generate the initial discussion data for the main page
-  // Moved inside DiscussionsContent to avoid re-running on every render if not memoized,
-  // or if it depends on state/props. If it doesn't depend on them, it can stay outside.
-  // For simplicity, I've kept it outside and made it a regular function that will be called once.
-  // If it needs to be dynamic based on component state, it should be inside and memoized.
-  // For now, it's fine as a simple initializer.
-
   // Use useCallback for refreshDiscussions to prevent unnecessary re-creations
   const refreshDiscussions = useCallback(() => {
     const fetchedDiscussions: DiscussionContent[] = getAllDiscussions();
 
     const summaries: Discussion[] = fetchedDiscussions.map(content => {
-      // These counts and timestamps are now expected to be pre-calculated in getAllDiscussions
       const unread = content.unreadCount !== undefined ? content.unreadCount : 0;
       const total = content.totalReplies !== undefined ? content.totalReplies : 0;
       const lastPostTime = content.lastPostTimestamp !== undefined ? content.lastPostTimestamp : content.initialMainPostTimestamp;
@@ -58,7 +90,7 @@ function DiscussionsContent() {
       return {
         id: content.id,
         name: content.title,
-        starred: content.id === "assignment1", // Adjust as needed
+        starred: content.id === "assignment1",
         unreadCount: unread,
         totalCount: total,
         dateOpened: content.datePosted,
@@ -67,7 +99,6 @@ function DiscussionsContent() {
       };
     });
 
-    // Check for returned parameters from a specific discussion page
     const returnedDiscussionId = searchParams.get('returnedDiscussionId');
     if (returnedDiscussionId) {
       const returnedUnread = parseInt(searchParams.get('returnedUnread') || '0', 10);
@@ -88,7 +119,6 @@ function DiscussionsContent() {
           return d;
         })
       );
-      // Clean up URL parameters after processing
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.delete('returnedDiscussionId');
       newUrl.searchParams.delete('returnedUnread');
@@ -96,15 +126,13 @@ function DiscussionsContent() {
       newUrl.searchParams.delete('returnedLastPost');
       router.replace(newUrl.pathname + newUrl.search);
     } else {
-        setDiscussions(summaries); // Set initial summaries if no return params
+        setDiscussions(summaries);
     }
-  }, [searchParams, router]); // Dependencies for useCallback
+  }, [searchParams, router]);
 
   useEffect(() => {
-    // Initial load and updates when query params change
     refreshDiscussions();
 
-    // Handle global "Mark All as Read" flag
     if (typeof window !== 'undefined') {
         const globalMarkAllAsReadFlag = localStorage.getItem('globalMarkAllDiscussionsAsRead');
         if (globalMarkAllAsReadFlag === 'true') {
@@ -113,7 +141,7 @@ function DiscussionsContent() {
         }
     }
 
-  }, [refreshDiscussions]); // Dependency for useEffect
+  }, [refreshDiscussions]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setSearchTerm(e.target.value);
@@ -124,7 +152,6 @@ function DiscussionsContent() {
     topic.id.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Changed to use Link component directly
   const handleDiscussionLink = (discussionId: string): string => {
     return `/student/classes/discussions/${discussionId}`;
   };

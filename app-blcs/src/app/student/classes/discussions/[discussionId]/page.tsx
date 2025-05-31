@@ -1,4 +1,3 @@
-// src/app/student/classes/discussions/[discussionId]/page.tsx
 'use client'
 
 import { useState, useEffect, JSX, useCallback, use } from "react"
@@ -6,7 +5,6 @@ import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/re
 import { useRouter } from "next/navigation"
 import RichTextEditor from "../rich-text-editor"
 
-// IMPORTANT: Only import what's directly used in this file
 import {
   getDiscussionContent,
   Reply,
@@ -378,14 +376,16 @@ interface DiscussionParams {
 }
 
 // Updated type definition for PageProps to satisfy Next.js's constraint
+// `params` is typed as Promise<DiscussionParams> | undefined to remove 'any'
 interface DiscussionTopicPageProps {
-  params: Promise<DiscussionParams> | undefined; // Changed to Promise<DiscussionParams> | undefined
+  params: Promise<DiscussionParams> | undefined;
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
   const router = useRouter();
 
-  // Conditionally use the `use` hook if params is a Promise or directly access if it's an object
+  // Safely unwrap 'params' using the 'use' hook.
+  // If 'params' is undefined (e.g., during initial render), default to an empty object.
   const resolvedParams: DiscussionParams = (params ? use(params as Promise<DiscussionParams>) : {}) as DiscussionParams;
   const { discussionId } = resolvedParams; // Directly use discussionId from resolvedParams
 
@@ -402,6 +402,11 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
   };
 
   useEffect(() => {
+    // Ensure discussionId is available before attempting to fetch
+    if (!discussionId) {
+      console.warn("Discussion ID not available yet. Waiting for params to resolve.");
+      return;
+    }
     if (!discussionContent) {
       console.warn(`Discussion with ID "${discussionId}" not found. Redirecting to discussions list.`);
       router.replace("/student/classes/discussions");
@@ -425,4 +430,3 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
     />
   );
 }
-

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, JSX, use } from 'react'; // Import 'use' hook for Promise handling
+import { useState, useEffect, JSX, use } from 'react';
 import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -12,9 +12,8 @@ interface DynamicAnnouncementData {
   date: string;
 }
 
-// Mock data for announcements, acting as a database or API fetch
 const dynamicAnnouncementsData: Record<string, DynamicAnnouncementData> = {
-  '1': { // Corresponds to Prayer (id: 1)
+  '1': {
     id: 1,
     title: 'Prayer',
     content: [
@@ -23,7 +22,7 @@ const dynamicAnnouncementsData: Record<string, DynamicAnnouncementData> = {
     author: 'Kevin Knowles',
     date: 'Monday, 7 April 2025',
   },
-  '2': { // Corresponds to Chess Club Meet! (id: 2)
+  '2': {
     id: 2,
     title: 'Chess Club Meet!',
     content: [
@@ -32,54 +31,56 @@ const dynamicAnnouncementsData: Record<string, DynamicAnnouncementData> = {
     author: 'Zach Edey',
     date: 'Monday, 7 April 2025',
   },
-  // Add more dynamic announcement data as needed
 };
 
-// Props interface for the dynamic page component
-interface AnnouncementPageProps {
-  params: { announcementId: string } | Promise<{ announcementId: string }>;
+
+// We define the parameters we expect AFTER the potential Promise unwrapping.
+// The top-level 'params' prop from Next.js is often treated as 'Promise<any> | undefined'
+// even in client components for the App Router.
+interface AnnouncementParams {
+    announcementId: string;
 }
 
-export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX.Element {
+interface AnnouncementPageProps {
+
+  params: AnnouncementParams; // 
+}
+
+export default function AnnouncementPage({ params: rawParams }: AnnouncementPageProps): JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Use React's `use` hook to unwrap the params Promise.
-  // This handles scenarios where `params` might be passed as a Promise (common in Next.js 14+/App Router).
-  const unwrappedParams = typeof (params as Promise<{ announcementId: string }>).then === 'function'
-    ? use(params as Promise<{ announcementId: string }>)
-    : (params as { announcementId: string });
+  // Handle params that might be a Promise from Next.js's internal routing
+  // The 'use' hook is designed for this pattern in React.
+  const unwrappedParams = typeof (rawParams as Promise<AnnouncementParams>).then === 'function'
+    ? use(rawParams as Promise<AnnouncementParams>)
+    : (rawParams as AnnouncementParams); // Cast to our expected shape if not a promise
 
-  const { announcementId } = unwrappedParams; // Extract the dynamic ID
+  const { announcementId } = unwrappedParams;
 
   const [announcement, setAnnouncement] = useState<DynamicAnnouncementData | null>(null);
 
-  // Fetch announcement data based on the ID from the URL
   useEffect(() => {
     const foundAnnouncement = dynamicAnnouncementsData[announcementId];
     if (foundAnnouncement) {
       setAnnouncement(foundAnnouncement);
     } else {
-      // Redirect if the announcement ID is not found in the mock data
       router.push('/student/classes/announcements');
     }
-  }, [announcementId, router]); // Re-run effect if ID or router changes
+  }, [announcementId, router]);
 
-  // Handles navigation back to the main announcements page, preserving read status
   const handleBackToAnnouncements = (): void => {
     const readTimestamp = searchParams.get('readTimestamp');
     const timestampParam = readTimestamp ? `&readTimestamp=${readTimestamp}` : '';
     router.push(`/student/classes/announcements?readId=${announcementId}${timestampParam}`);
   };
 
-  // Show a loading state or redirect message while data is being fetched or processed
   if (!announcement) {
     return <div className="p-6 text-center text-gray-500">Loading announcement...</div>;
   }
 
   return (
     <div className="p-6">
-      {/* Header section with announcement title and back button */}
       <div className="mb-4 pb-2 border-b-2 border-gray-500 flex items-center justify-between">
         <h1 className="font-bold text-lg">{announcement.title}</h1>
         <button
@@ -91,9 +92,7 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
         </button>
       </div>
 
-      {/* Main announcement content area */}
       <div className="space-y-4">
-        {/* Post header with author and date */}
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
             <UserIcon className="w-6 h-6 text-gray-600" />
@@ -104,7 +103,6 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
           </div>
         </div>
 
-        {/* Text content of the announcement */}
         <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
           <div className="text-gray-800 leading-relaxed space-y-4">
             {announcement.content.map((paragraph: string, index: number) => (
@@ -113,10 +111,7 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
           </div>
         </div>
 
-        {/* Placeholder for any action buttons (e.g., share, comment, print) */}
-        <div className="flex gap-4 mt-6">
-          {/* Add buttons here if needed */}
-        </div>
+        <div className="flex gap-4 mt-6"></div>
       </div>
     </div>
   );

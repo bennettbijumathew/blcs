@@ -341,7 +341,7 @@ function DiscussionsContent() {
             className={`px-3 py-2 rounded-md transition-colors ${
               currentPage === page
                 ? "bg-green-600 text-white hover:bg-green-700"
-                  : "text-black border border-gray-300 hover:bg-gray-50"
+                : "text-black border border-gray-300 hover:bg-gray-50"
             }`}
           >
             {page}

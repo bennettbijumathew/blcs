@@ -1,4 +1,3 @@
-
 // --- Interfaces ---
 export interface Reply {
   id: string;
@@ -14,24 +13,33 @@ export interface Reply {
 }
 
 export interface DiscussionContent {
+  id: string; // Added ID to DiscussionContent
   title: string;
   author: string;
   datePosted: string;
   mainContent: string[];
   initialReplies: Reply[];
   initialMainPostTimestamp: number;
+  // Optional properties for pre-calculated summary data, used by the list page
+  unreadCount?: number;
+  totalReplies?: number;
+  lastPostTimestamp?: number;
 }
 
 // --- Helper Functions ---
-export const formatTimestampToLocal = (timestamp: number | string): string => {
+export const formatTimestampToLocal = (timestamp: number): string => {
   try {
-    const date = new Date(Number(timestamp));
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = String(date.getFullYear()).slice(2);
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `${day}/${month}/${year} ${hours}:${minutes}`;
+    const date = new Date(timestamp);
+    // Use 'en-AU' locale for consistent Australian date/time formatting.
+    // This will format as DD/MM/YY HH:MM (24-hour)
+    return date.toLocaleString('en-AU', {
+      day: '2-digit',
+      month: '2-digit',
+      year: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false, // Ensure 24-hour format
+    });
   } catch (e) {
     console.error("Error formatting timestamp:", timestamp, e);
     return 'N/A';
@@ -62,10 +70,13 @@ export const countUnreadReplies = (repliesList?: Reply[]): number => {
 };
 
 // --- Centralized Discussion Data Function ---
+// This function now returns the detailed content for a single discussion
 export function getDiscussionContent(discussionId: string): DiscussionContent | null {
+  // Directly return the detailed content for dynamic discussions
   switch (discussionId) {
     case "week4":
       return {
+        id: "week4",
         title: "Week 4 Content",
         author: "Kevin Knowles",
         datePosted: "Posted 7 April 18:30",
@@ -87,7 +98,7 @@ export function getDiscussionContent(discussionId: string): DiscussionContent | 
           {
             id: "2",
             author: "Gumball Waterson",
-            content: "Is there a section where we can revise last weeks contents?",
+            content: "Is there a section where we can revise last week's contents?",
             date: "Posted 9 April 10:23",
             timestamp: new Date('2025-04-09T10:23:00').getTime(),
             liked: false,
@@ -97,7 +108,7 @@ export function getDiscussionContent(discussionId: string): DiscussionContent | 
           {
             id: "3",
             author: "Jimmy Neutron",
-            content: "Where's next weeks work im already finished this weeks.",
+            content: "Where's next week's work? I'm already finished this week's.",
             date: "Posted 11 April 9:23",
             timestamp: new Date('2025-04-11T09:23:00').getTime(),
             liked: false,
@@ -109,6 +120,7 @@ export function getDiscussionContent(discussionId: string): DiscussionContent | 
       };
     case "assignment1":
       return {
+        id: "assignment1",
         title: "Assignment 1 HELP!!!!",
         author: "Sarah Reids",
         datePosted: "Posted 7 April 13:00",
@@ -122,6 +134,7 @@ export function getDiscussionContent(discussionId: string): DiscussionContent | 
       };
     case "week5":
       return {
+        id: "week5",
         title: "Week 5 Discussion Task",
         author: "Mr. Adams",
         datePosted: "Posted 14 April 09:00",
@@ -156,4 +169,85 @@ export function getDiscussionContent(discussionId: string): DiscussionContent | 
     default:
       return null;
   }
+}
+
+// --- New: Function to get all discussions for the list page ---
+export function getAllDiscussions(): DiscussionContent[] {
+  // Define the IDs of your dynamic discussions
+  const dynamicDiscussionIds = ["week4", "assignment1", "week5"];
+
+  // Define static discussions (those without a dedicated dynamic page content)
+  // These will have default values for counts/timestamps
+  const staticDiscussions: Omit<DiscussionContent, 'mainContent' | 'initialReplies' | 'initialMainPostTimestamp'>[] = [
+    {
+      id: "parent-teacher",
+      title: "Parent Teacher Conference",
+      author: "Admin",
+      datePosted: "Posted 7 April 2025 8:00",
+    },
+    {
+      id: "holiday",
+      title: "What You Did On Holiday!",
+      author: "Student Council",
+      datePosted: "Posted 7 April 2025 9:00",
+    },
+    {
+      id: "assignment2-team",
+      title: "Assignment 2 Find Team",
+      author: "Mr. Adams",
+      datePosted: "Posted 7 April 2025 11:00",
+    },
+    {
+      id: "assignment2-discussion",
+      title: "Assignment 2 Discussion",
+      author: "Mr. Adams",
+      datePosted: "Posted 7 April 2025 13:00",
+    },
+  ];
+
+  const allDiscussions: DiscussionContent[] = [];
+
+  // Populate dynamic discussions with their full content and calculated summaries
+  dynamicDiscussionIds.forEach(id => {
+    const content = getDiscussionContent(id);
+    if (content) {
+      const total = countReplies(content.initialReplies);
+      const unread = countUnreadReplies(content.initialReplies);
+
+      let lastPostTime = content.initialMainPostTimestamp;
+      const findLatestReplyTimestamp = (repliesList: Reply[]) => {
+        repliesList.forEach(reply => {
+          if (reply.timestamp > lastPostTime) {
+            lastPostTime = reply.timestamp;
+          }
+          if (reply.replies && reply.replies.length > 0) {
+            findLatestReplyTimestamp(reply.replies);
+          }
+        });
+      };
+      findLatestReplyTimestamp(content.initialReplies);
+
+      allDiscussions.push({
+        ...content, // Include all original content properties
+        unreadCount: unread,
+        totalReplies: total,
+        lastPostTimestamp: lastPostTime,
+      });
+    }
+  });
+
+  // Populate static discussions with default summary data
+  staticDiscussions.forEach(staticDisc => {
+    allDiscussions.push({
+      ...staticDisc,
+      mainContent: ["Default content for static discussion."], // Provide dummy content
+      initialReplies: [], // No initial replies for static mock
+      initialMainPostTimestamp: new Date(staticDisc.datePosted).getTime(), // Convert datePosted to timestamp
+      unreadCount: 16, // Default for static ones
+      totalReplies: 24,  // Default for static ones
+      lastPostTimestamp: new Date('2025-04-24T18:00:00').getTime(), // Default for static ones
+    });
+  });
+
+  return allDiscussions;
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, JSX, Suspense } from "react" // Import Suspense
+import { useState, useEffect, JSX, Suspense } from "react"
 import { MagnifyingGlassIcon, ChevronUpIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline"
 import { useRouter, useSearchParams } from "next/navigation"
 
@@ -120,7 +120,7 @@ function AnnouncementsContent(): JSX.Element {
 
     const [announcements, setAnnouncements] = useState<Announcement[]>(initialAnnouncements);
     const router = useRouter();
-    const searchParams = useSearchParams(); // This is the hook causing the issue
+    const searchParams = useSearchParams();
 
     useEffect(() => {
         const readIdParam = searchParams.get("readId");
@@ -139,14 +139,12 @@ function AnnouncementsContent(): JSX.Element {
                 });
             });
             // Clear the URL parameters after processing them
-            // This prevents the effect from re-running unnecessarily on subsequent renders
-            // and cleans up the URL for the user.
             const newUrl = new URL(window.location.href);
             newUrl.searchParams.delete('readId');
             newUrl.searchParams.delete('readTimestamp');
             router.replace(newUrl.pathname + newUrl.search);
         }
-    }, [searchParams, router]); // Add router to dependency array as it's used inside useEffect
+    }, [searchParams, router]);
 
     const itemsPerPage = 5;
 

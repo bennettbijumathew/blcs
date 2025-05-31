@@ -1,10 +1,12 @@
+// src/app/student/classes/discussions/[discussionId]/page.tsx
 'use client'
 
-import { useState, useEffect, JSX, useCallback, use } from "react"
+import { useState, useEffect, JSX, useCallback, use } from "react" // 'use' hook imported from React
 import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/react/24/outline"
 import { useRouter } from "next/navigation"
 import RichTextEditor from "../rich-text-editor"
 
+// IMPORTANT: Only import what's directly used in this file
 import {
   getDiscussionContent,
   Reply,
@@ -279,7 +281,6 @@ const CommonDiscussionContent = ({
               />
             </div>
           )}
-          {/* Corrected typo: reply.repllies -> reply.replies */}
           {reply.replies && reply.replies.length > 0 && renderReplies(reply.replies, level + 1)}
         </div>
       );

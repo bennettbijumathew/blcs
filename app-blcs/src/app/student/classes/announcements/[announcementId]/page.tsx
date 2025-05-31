@@ -1,9 +1,13 @@
 'use client';
 
-import { useState, useEffect, JSX } from 'react'; // Removed 'use' hook from import
+import { useState, useEffect, JSX } from 'react';
 import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { use } from 'react'; // Import 'use' hook
+// The 'use' hook is only necessary if 'params' was genuinely a Promise
+// passed from a Server Component. For client components, 'params' is usually
+// a direct object. If you still encounter a type error forcing 'params' to be
+// a Promise, you might need to re-introduce the `use` hook and handle it
+// conditionally or assume it's always a Promise (which is less common for client page.tsx).
 
 interface DynamicAnnouncementData {
   id: number;
@@ -41,17 +45,21 @@ interface AnnouncementParams {
   announcementId: string;
 }
 
-// The props for the page component, where 'params' is a Promise
+// The props for the page component.
+// In client components, `params` is usually a direct object.
 interface AnnouncementPageProps {
-  params: Promise<AnnouncementParams>;
+  params: AnnouncementParams;
 }
 
 export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Await the params promise to get the announcementId
-  const { announcementId } = use(params); // 'params' is a Promise<AnnouncementParams>
+  // Directly destructure announcementId from params.
+  // The 'use' hook is typically for unwrapping Promises passed from Server Components,
+  // or Promises initiated within the Client Component. For route params in a client
+  // page.tsx, they are generally already resolved to a plain object.
+  const { announcementId } = params;
 
   const [announcement, setAnnouncement] = useState<DynamicAnnouncementData | null>(null);
 

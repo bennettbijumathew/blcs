@@ -1,3 +1,4 @@
+// ./src/app/student/classes/discussions/[discussionId]/page.tsx
 'use client'
 
 import { useState, useEffect, JSX, useCallback, use } from "react"
@@ -397,7 +398,8 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
   const { discussionId } = resolvedParams;
 
   // Fetch content using the centralized function and explicitly type it
-  const discussionContent: DiscussionContent | undefined = getDiscussionContent(discussionId);
+  // FIX: Allow 'null' as a possible return type for discussionContent
+  const discussionContent: DiscussionContent | null = getDiscussionContent(discussionId);
 
   const handleReturnToMainDiscussions = (unreadCount: number, totalCount: number, lastPostTime: number) => {
     const queryParams = new URLSearchParams();

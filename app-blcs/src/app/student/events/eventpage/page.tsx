@@ -54,15 +54,17 @@ export default function EventPage() {
 			</div>
 		</section>
 		
-		<button className="fixed bottom-3 left-14 bg-white text-black py-2 px-4 rounded-xl border border-gray-400">
-			<Link href="/student/events/eventslist">
-			Return to Event List
-			</Link>
-            
-		</button>
-		<button className={`fixed bottom-3 right-14 text-black py-2 px-4 rounded-xl border border-gray-400 ${eventConsent === "Yes" ? "bg-green-200" : eventConsent === "No" ? "bg-red-200" : ""}`}>
-            Consent Given: {eventConsent}
-		</button>
+		<div>
+			<button className="fixed bottom-3 left-14 bg-white text-black py-2 px-4 rounded-xl border border-gray-400">
+				<Link href="/student/events/eventslist">
+				Return to Event List
+				</Link>
+				
+			</button>
+			<button className={`fixed bottom-3 right-14 text-black py-2 px-4 rounded-xl border border-gray-400 ${eventConsent === "Yes" ? "bg-green-200" : eventConsent === "No" ? "bg-red-200" : ""}`}>
+				Consent Given: {eventConsent}
+			</button>
+		</div>
 	</>
 	)
 }

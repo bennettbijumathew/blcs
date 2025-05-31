@@ -80,9 +80,11 @@ export default function EventsList() {
                 </table>
             </div>
 
-            <button className="fixed bottom-7 left-1/2 transform -translate-x-1/2 bg-green-700 hover:bg-green-800 text-white font-bold py-2 px-4 rounded-xl">
-                1
-            </button>
+            <div>
+                <button className="fixed bottom-7 left-1/2 transform -translate-x-1/2 bg-green-700 hover:bg-green-800 text-white font-bold py-2 px-4 rounded-xl">
+                    1
+                </button>
+            </div>
         </>
     )
 }

@@ -1,6 +1,7 @@
+// src/app/student/classes/announcements/[announcementId]/page.tsx
 'use client';
 
-import { useState, useEffect, JSX, use } from 'react';
+import { useState, useEffect, JSX, use } from 'react'; // 'use' hook imported from React
 import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -41,9 +42,9 @@ interface AnnouncementParams {
 }
 
 // The props for the page component, aligning with Next.js's PageProps constraint
-// `params` can be a Promise<any> (represented as unknown for type safety) or undefined.
+// `params` is typed as Promise<any> | undefined to satisfy Next.js's internal types.
 interface AnnouncementPageProps {
-  params: Promise<unknown> | undefined;
+  params: Promise<any> | undefined;
 }
 
 export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX.Element {
@@ -51,7 +52,8 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
   const searchParams = useSearchParams();
 
   // Safely unwrap 'params' using the 'use' hook.
-  // If 'params' is undefined, default to an empty object.
+  // If 'params' is undefined (e.g., during initial render), default to an empty object.
+  // Then cast to AnnouncementParams for type safety after unwrapping.
   const resolvedParams: AnnouncementParams = (params ? use(params) : {}) as AnnouncementParams;
   const { announcementId } = resolvedParams;
 
@@ -105,8 +107,8 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
       <div className="space-y-4">
         {/* Post header */}
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
-            <UserIcon className="w-6 h-6 text-gray-600" />
+          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mr-2">
+            <span className="text-sm font-medium">{announcement.author.charAt(0)}</span>
           </div>
           <div>
             <h3 className="text-lg font-semibold text-black">{announcement.author}</h3>

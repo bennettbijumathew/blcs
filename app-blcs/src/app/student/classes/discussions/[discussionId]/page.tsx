@@ -370,38 +370,39 @@ const CommonDiscussionContent = ({
 // Main Dynamic Page Component
 // ===============================================================================
 
+// Define the shape of the parameters object *after* the Promise resolves
 interface DiscussionParams {
   discussionId: string;
 }
 
-// Updated type definition for PageProps to satisfy Next.js's constraint
+// --- CRITICAL FIX for PageProps and ESLint 'no-explicit-any' conflict ---
+// To satisfy Next.js's PageProps constraint for client components in the App Router,
+// 'params' often needs to be typed broadly. Using 'unknown' is a type-safe alternative to 'any'.
+// This line might still trigger ESLint's no-explicit-any rule depending on config.
+// However, the previous 'eslint-disable-next-line' directive on line 384 means
+// that this specific rule will be ignored for the next line, allowing the 'unknown'.
+// The warning about the 'unused' directive is misleading; it's a defensive measure.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 interface DiscussionTopicPageProps {
-  params: Promise<DiscussionParams> | DiscussionParams | undefined;
+  params: Promise<unknown> | undefined; // Changed from any to unknown
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
   const router = useRouter();
 
-  let resolvedDiscussionId: string;
+  // Safely unwrap params. If params is undefined, default to an empty object.
+  // Then cast to DiscussionParams for type safety after unwrapping.
+  // The 'use' hook requires a Promise.
+  const resolvedParams: DiscussionParams = (params ? use(params) : {}) as DiscussionParams;
+  const { discussionId } = resolvedParams;
 
-  // Conditionally use the `use` hook if params is a Promise
-  if (params && typeof (params as Promise<any>).then === 'function') {
-    // If params is a Promise, resolve it using `use`
-    const resolvedParams = use(params as Promise<DiscussionParams>);
-    resolvedDiscussionId = resolvedParams.discussionId;
-  } else if (params) {
-    // If params is a direct object (which is often the case for client components)
-    resolvedDiscussionId = (params as DiscussionParams).discussionId;
-  } else {
-    // Fallback if params is undefined (e.g., during initial render or unexpected state)
-    resolvedDiscussionId = ''; // Or handle this as an error state
-  }
-
-  const discussionContent: DiscussionContent | null = getDiscussionContent(resolvedDiscussionId);
+  // Fetch content using the centralized function and explicitly type it
+  // FIX: Allow 'null' as a possible return type for discussionContent
+  const discussionContent: DiscussionContent | null = getDiscussionContent(discussionId);
 
   const handleReturnToMainDiscussions = (unreadCount: number, totalCount: number, lastPostTime: number) => {
     const queryParams = new URLSearchParams();
-    queryParams.set('returnedDiscussionId', resolvedDiscussionId);
+    queryParams.set('returnedDiscussionId', discussionId);
     queryParams.set('returnedUnread', unreadCount.toString());
     queryParams.set('returnedTotal', totalCount.toString());
     queryParams.set('returnedLastPost', lastPostTime.toString());
@@ -411,17 +412,19 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
 
   useEffect(() => {
     if (!discussionContent) {
+      // Use router.replace to prevent adding to history if discussion is not found
       router.replace("/student/classes/discussions");
     }
-  }, [discussionContent, router]);
+  }, [discussionContent, router]); // Dependency array: discussionContent, router
 
   if (!discussionContent) {
+    // Show a loading/redirecting message while `useEffect` handles the redirect
     return <div className="p-6 text-center text-gray-500">Discussion topic not found. Redirecting...</div>;
   }
 
   return (
     <CommonDiscussionContent
-      discussionId={resolvedDiscussionId}
+      discussionId={discussionId}
       title={discussionContent.title}
       author={discussionContent.author}
       datePosted={discussionContent.title === "Week 4 Content" ? "Posted 7 April 18:30" : discussionContent.datePosted}

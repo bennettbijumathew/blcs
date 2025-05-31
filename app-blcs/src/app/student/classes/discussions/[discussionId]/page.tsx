@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState, useCallback, JSX } from 'react'; // Removed use from here as it's not directly used for params now
+import { useEffect, useState, useCallback, JSX } from 'react';
 import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/react/24/outline";
-import { useParams, useRouter } from 'next/navigation'; // Removed useSearchParams
+import { useParams, useRouter } from 'next/navigation';
 import RichTextEditor from "../rich-text-editor";
 
 // IMPORTANT: Only import what's directly used in this file
@@ -328,7 +328,7 @@ interface DiscussionParams {
 }
 
 interface DiscussionTopicPageProps {
-  params: { discussionsId: string }; // params is an object, not a Promise in client components
+  params: DiscussionParams; // Changed from Promise<DiscussionParams> | undefined to direct object
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
@@ -338,7 +338,7 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
   const [discussionContent, setDiscussionContent] = useState<DiscussionContent | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch discussion content on component mount or discussionId change
+  // Fetch discussion content on component mount or discussionsId change
   useEffect(() => {
     if (discussionsId) {
       const content = getDiscussionContent(discussionsId);
@@ -350,7 +350,7 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
       }
     }
     setIsLoading(false);
-  }, [discussionsId, router]);
+  }, [discussionsId, router]); // Dependencies for useEffect
 
   const handleReturnToMainDiscussions = useCallback((unreadCount: number, totalCount: number, lastPostTime: number) => {
     const queryParams = new URLSearchParams();
@@ -398,7 +398,7 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
         id: now.toString(),
         author: student.name, // Using student.name from outer scope
         content,
-        date: formatTimestampToLocal(now),
+        // date: formatTimestampToLocal(now), // Date string will be formatted by CommonDiscussionContent
         timestamp: now,
         liked: false,
         likeCount: 0,
@@ -450,5 +450,8 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
       onMarkReplyAsRead={handleMarkReplyAsRead}
       onMarkReplyAsUnread={handleMarkReplyAsUnread}
     />
+  );
+}
+
   );
 }

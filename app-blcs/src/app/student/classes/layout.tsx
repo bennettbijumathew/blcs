@@ -55,10 +55,6 @@ const quickAccessLinks = [
   { name: "Schedule", href: "/student/classes/schedule", icon: <CalendarIcon className="w-5 h-5" /> },
 ]
 
-const student = {
-	name: 'Cameron Wolley'
-}
-
 export default function ClassesLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()

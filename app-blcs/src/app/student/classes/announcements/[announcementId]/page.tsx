@@ -1,13 +1,8 @@
 'use client';
 
-import { useState, useEffect, JSX } from 'react';
+import { useState, useEffect, JSX, use } from 'react'; // Added 'use' back to imports
 import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline';
 import { useRouter, useSearchParams } from 'next/navigation';
-// The 'use' hook is only necessary if 'params' was genuinely a Promise
-// passed from a Server Component. For client components, 'params' is usually
-// a direct object. If you still encounter a type error forcing 'params' to be
-// a Promise, you might need to re-introduce the `use` hook and handle it
-// conditionally or assume it's always a Promise (which is less common for client page.tsx).
 
 interface DynamicAnnouncementData {
   id: number;
@@ -45,21 +40,32 @@ interface AnnouncementParams {
   announcementId: string;
 }
 
-// The props for the page component.
-// In client components, `params` is usually a direct object.
+// Custom type guard to check if an object is Promise-like
+// This avoids using `any` directly in the type check logic
+function isPromiseLike<T>(obj: unknown): obj is Promise<T> {
+  return obj !== null && typeof obj === 'object' && typeof (obj as Promise<T>).then === 'function';
+}
+
+// The props for the page component, where 'params' can be a direct object or a Promise
 interface AnnouncementPageProps {
-  params: AnnouncementParams;
+  params: AnnouncementParams | Promise<AnnouncementParams>; // Updated to reflect the constraint
 }
 
 export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Directly destructure announcementId from params.
-  // The 'use' hook is typically for unwrapping Promises passed from Server Components,
-  // or Promises initiated within the Client Component. For route params in a client
-  // page.tsx, they are generally already resolved to a plain object.
-  const { announcementId } = params;
+  let announcementId: string;
+
+  // Conditionally unwrap 'params' using the 'use' hook if it's a Promise
+  // Otherwise, use it directly as an object.
+  if (isPromiseLike<AnnouncementParams>(params)) {
+    const resolvedParams = use(params); // Use the `use` hook to unwrap the Promise
+    announcementId = resolvedParams.announcementId;
+  } else {
+    // If it's not a Promise, it's the direct AnnouncementParams object
+    announcementId = params.announcementId;
+  }
 
   const [announcement, setAnnouncement] = useState<DynamicAnnouncementData | null>(null);
 
@@ -128,4 +134,5 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
       </div>
     </div>
   );
+}
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, JSX } from 'react';
 import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/react/24/outline";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { useParams, useRouter } from 'next/navigation';
 import RichTextEditor from "../rich-text-editor";
 

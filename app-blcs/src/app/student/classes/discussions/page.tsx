@@ -149,6 +149,7 @@ function DiscussionsContent() {
     setSearchTerm(e.target.value);
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const allFilteredTopics = discussions.filter(topic =>
     topic.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     topic.id.toLowerCase().includes(searchTerm.toLowerCase())

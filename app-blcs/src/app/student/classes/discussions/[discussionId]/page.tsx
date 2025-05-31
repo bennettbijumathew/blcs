@@ -452,6 +452,3 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
     />
   );
 }
-
-  );
-}

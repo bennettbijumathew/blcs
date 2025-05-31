@@ -1,3 +1,4 @@
+// ./src/app/student/classes/discussions/[discussionId]/page.tsx
 'use client'
 // ===============================================================================
 // Fking i have no idea what i made.
@@ -5,7 +6,7 @@
 
 import { useState, useEffect, JSX, useCallback, use } from "react" // Import `use` hook
 import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/react/24/outline"
-import { useRouter, useSearchParams } from "next/navigation" // Keep useRouter, useSearchParams as they are used indirectly or for cleanup
+import { useRouter } from "next/navigation" // Removed useSearchParams from here
 import RichTextEditor from "../rich-text-editor"
 
 
@@ -205,8 +206,8 @@ const CommonDiscussionContent = ({
   initialMainPostTimestamp,
   onReturnToDiscussions,
 }: CommonDiscussionContentProps): JSX.Element => {
-  // const router = useRouter(); // Error: 'router' is assigned a value but never used. Removed as it's not directly used here.
-  // const searchParams = useSearchParams(); // Error: 'useSearchParams' is defined but never used. Removed as it's not directly used here.
+  // const router = useRouter(); // Removed these as they are not used here.
+  // const searchParams = useSearchParams();
 
   const [mainLiked, setMainLiked] = useState(false);
   const [mainLikeCount, setMainLikeCount] = useState(0);
@@ -556,7 +557,6 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
   const router = useRouter();
 
   // Use React.use() to unwrap the params promise if it's a promise
-  // Corrected: Removed `any` type
   const unwrappedParams = typeof (params as Promise<{ discussionId: string }>).then === 'function'
     ? use(params as Promise<{ discussionId: string }>)
     : (params as { discussionId: string });
@@ -578,9 +578,6 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
     router.push(`/student/classes/discussions?${queryParams.toString()}`);
   };
 
-  // Corrected: Moved conditional useEffect inside a useCallback or ensure it's not conditional
-  // The original conditional `useEffect` was violating the Rules of Hooks.
-  // Instead, we will always call `useEffect` and put the condition inside it.
   useEffect(() => {
     if (!discussionContent) {
       // If it's any other discussionId, immediately redirect back to the main discussions page
@@ -610,5 +607,4 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
     />
   );
 }
-
 

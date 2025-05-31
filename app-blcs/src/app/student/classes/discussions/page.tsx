@@ -149,7 +149,6 @@ function DiscussionsContent() {
     setSearchTerm(e.target.value);
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const allFilteredTopics = discussions.filter(topic =>
     topic.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     topic.id.toLowerCase().includes(searchTerm.toLowerCase())
@@ -342,7 +341,7 @@ function DiscussionsContent() {
             className={`px-3 py-2 rounded-md transition-colors ${
               currentPage === page
                 ? "bg-green-600 text-white hover:bg-green-700"
-                : "text-black border border-gray-300 hover:bg-gray-50"
+                  : "text-black border border-gray-300 hover:bg-gray-50"
             }`}
           >
             {page}

@@ -1,3 +1,4 @@
+// src/app/student/classes/layout.tsx
 'use client'
 
 import React, { useState, useEffect } from "react"
@@ -55,8 +56,10 @@ const quickAccessLinks = [
   { name: "Schedule", href: "/student/classes/schedule", icon: <CalendarIcon className="w-5 h-5" /> },
 ]
 
+
 export default function ClassesLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const router = useRouter()
 
   // Redirect from /student/classes to /student/classes/about (This will be in effect when Akaash makes it)

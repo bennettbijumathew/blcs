@@ -1,26 +1,25 @@
 'use client'
 
-import { useState, useEffect, JSX, useCallback, use } from "react"
+import { useState, useEffect, JSX, useCallback } from "react" // Removed `use` as it's not needed here
 import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/react/24/outline"
 import { useRouter } from "next/navigation"
-import RichTextEditor from "../rich-text-editor" // Assuming this path is correct
+import RichTextEditor from "../rich-text-editor"
 
-// IMPORTANT: Only import what's directly used in this file
 import {
   getDiscussionContent,
   Reply,
   countReplies,
   countUnreadReplies,
-  DiscussionContent // Assuming DiscussionContent is exported from discussions-data.ts
-} from "../discussions-data"; // Corrected path to go up one level and then into discussion-data.ts
+  DiscussionContent
+} from "../discussions-data";
 
-// Student info (kept local as it's specific to the current user's replies)
 const student = {
   name: 'Cameron Wolley'
 }
 
 // ===============================================================================
 // Common Discussion Content Component (Wrapper for dynamic content)
+// (This part remains the same, as it's a presentational component)
 // ===============================================================================
 
 interface CommonDiscussionContentProps {
@@ -49,7 +48,6 @@ const CommonDiscussionContent = ({
 
   const [lastPostTime, setLastPostTime] = useState<number>(initialMainPostTimestamp);
 
-  // Helper to mark all replies as read recursively
   const markRepliesAsReadRecursive = useCallback((repliesList?: Reply[]): Reply[] => {
     if (!repliesList) return [];
     return repliesList.map(reply => ({
@@ -59,9 +57,7 @@ const CommonDiscussionContent = ({
     }));
   }, []);
 
-  // Use this state to store the replies, which can be modified
   const [replies, setReplies] = useState<Reply[]>(initialReplies);
-
 
   useEffect(() => {
     let updatedReplies = [...initialReplies];
@@ -135,7 +131,7 @@ const CommonDiscussionContent = ({
   const toggleMainLike = () => {
     setMainLiked(prev => {
       const newLiked = !prev;
-      setMainLikeCount(newLiked ? 1 : (prev ? 0 : 0)); // Corrected logic: if was liked, now unliked (0), if not liked, now liked (1)
+      setMainLikeCount(newLiked ? 1 : (prev ? 0 : 0));
       return newLiked;
     });
   };
@@ -146,7 +142,6 @@ const CommonDiscussionContent = ({
       id: now.toString(),
       author: student.name,
       content,
-      // Using direct date formatting as 'formatTimestampToLocal' was removed from imports
       date: `Posted ${new Date(now).toLocaleDateString()} ${new Date(now).toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit', hour12: false })}`,
       timestamp: now,
       liked: false,
@@ -370,34 +365,21 @@ const CommonDiscussionContent = ({
 // Main Dynamic Page Component
 // ===============================================================================
 
-// Define the shape of the parameters object *after* the Promise resolves
 interface DiscussionParams {
   discussionId: string;
 }
 
-// --- CRITICAL FIX for PageProps and ESLint 'no-explicit-any' conflict ---
-// To satisfy Next.js's PageProps constraint for client components in the App Router,
-// 'params' often needs to be typed broadly. Using 'unknown' is a type-safe alternative to 'any'.
-// This line might still trigger ESLint's no-explicit-any rule depending on config.
-// However, the previous 'eslint-disable-next-line' directive on line 384 means
-// that this specific rule will be ignored for the next line, allowing the 'unknown'.
-// The warning about the 'unused' directive is misleading; it's a defensive measure.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// Corrected type for PageProps in a client component
 interface DiscussionTopicPageProps {
-  params: Promise<unknown> | undefined; // Changed from any to unknown
+  params: DiscussionParams; // 'params' will be an object directly
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
   const router = useRouter();
 
-  // Safely unwrap params. If params is undefined, default to an empty object.
-  // Then cast to DiscussionParams for type safety after unwrapping.
-  // The 'use' hook requires a Promise.
-  const resolvedParams: DiscussionParams = (params ? use(params) : {}) as DiscussionParams;
-  const { discussionId } = resolvedParams;
+  // Directly destructure discussionId from params, no need for `use` hook or casting
+  const { discussionId } = params;
 
-  // Fetch content using the centralized function and explicitly type it
-  // FIX: Allow 'null' as a possible return type for discussionContent
   const discussionContent: DiscussionContent | null = getDiscussionContent(discussionId);
 
   const handleReturnToMainDiscussions = (unreadCount: number, totalCount: number, lastPostTime: number) => {
@@ -412,13 +394,11 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
 
   useEffect(() => {
     if (!discussionContent) {
-      // Use router.replace to prevent adding to history if discussion is not found
       router.replace("/student/classes/discussions");
     }
-  }, [discussionContent, router]); // Dependency array: discussionContent, router
+  }, [discussionContent, router]);
 
   if (!discussionContent) {
-    // Show a loading/redirecting message while `useEffect` handles the redirect
     return <div className="p-6 text-center text-gray-500">Discussion topic not found. Redirecting...</div>;
   }
 

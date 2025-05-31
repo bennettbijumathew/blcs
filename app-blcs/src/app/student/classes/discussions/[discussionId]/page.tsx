@@ -1,6 +1,6 @@
 // discussions-data.ts content (for reference, assume this is correctly imported)
 // You should import this from your actual file, e.g.:
-import { DiscussionContent, Reply, getDiscussionContent } from '@/lib/discussions-data'; // Adjust path as needed
+import { DiscussionContent, Reply, getDiscussionContent } from "../discussions-data";; // Adjust path as needed
 
 // Define the type for the props passed to the page component
 interface DiscussionDetailPageProps {

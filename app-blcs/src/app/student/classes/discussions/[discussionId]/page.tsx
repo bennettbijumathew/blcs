@@ -369,19 +369,25 @@ const CommonDiscussionContent = ({
 // Main Dynamic Page Component
 // ===============================================================================
 
+// Define the shape of the parameters object *after* the Promise resolves
+interface DiscussionParams {
+  discussionId: string;
+}
+
+// --- CRITICAL FIX FOR THE TYPE ERROR (Same as announcements page) ---
+// We must declare 'params' as 'Promise<any>' in the component's props interface
+// to satisfy Next.js's internal 'PageProps' constraint for top-level pages
+// in the App Router, especially when they are client components.
 interface DiscussionTopicPageProps {
-  params: Promise<{ discussionId: string }> | { discussionId: string };
+  params: Promise<any>; // This satisfies Next.js's strict type expectation
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
   const router = useRouter();
 
-  // Handle both Promise and direct object for params
-  const unwrappedParams = typeof (params as Promise<{ discussionId: string }>).then === 'function'
-    ? use(params as Promise<{ discussionId: string }>) // use React's use hook for Promises
-    : (params as { discussionId: string });
-
-  const { discussionId } = unwrappedParams;
+  // Use React's `use` hook to unwrap the `params` Promise.
+  // Immediately assert its type to `DiscussionParams` to work with its specific properties.
+  const { discussionId } = use(params) as DiscussionParams;
 
   // Fetch content using the centralized function
   const discussionContent = getDiscussionContent(discussionId);

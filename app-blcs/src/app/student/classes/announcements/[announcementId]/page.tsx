@@ -1,43 +1,41 @@
-// src/app/student/classes/announcements/[announcementId]/page.tsx
-'use client'
+'use client';
 
-import { useState, useEffect, JSX, use } from "react" // Import 'use' hook
-import { ChevronLeftIcon, UserIcon } from "@heroicons/react/24/outline"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useState, useEffect, JSX, use } from 'react'; // Import 'use' hook for Promise handling
+import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 interface DynamicAnnouncementData {
-  id: number
-  title: string
-  content: string[]
-  author: string
-  date: string
+  id: number;
+  title: string;
+  content: string[];
+  author: string;
+  date: string;
 }
 
+// Mock data for announcements, acting as a database or API fetch
 const dynamicAnnouncementsData: Record<string, DynamicAnnouncementData> = {
-  "1": { // Corresponds to Prayer (id: 1)
+  '1': { // Corresponds to Prayer (id: 1)
     id: 1,
-    title: "Prayer",
+    title: 'Prayer',
     content: [
-      "Heavenly Father, we come before You with humble hearts and open minds. Thank You for the gift of this day, for Your endless mercy and unending love. Guide us in our actions, fill us with compassion, and grant us wisdom to walk in Your light. May Your peace reign in our hearts and in the world around us. Strengthen us to serve others with kindness and grace. We trust in Your divine plan and seek Your presence in all that we do. Amen.",
+      'Heavenly Father, we come before You with humble hearts and open minds. Thank You for the gift of this day, for Your endless mercy and unending love. Guide us in our actions, fill us with compassion, and grant us wisdom to walk in Your light. May Your peace reign in our hearts and in the world around us. Strengthen us to serve others with kindness and grace. We trust in Your divine plan and seek Your presence in all that we do. Amen.',
     ],
-    author: "Kevin Knowles",
-    date: "Monday, 7 April 2025",
+    author: 'Kevin Knowles',
+    date: 'Monday, 7 April 2025',
   },
-  "2": { // Corresponds to Chess Club Meet! (id: 2)
+  '2': { // Corresponds to Chess Club Meet! (id: 2)
     id: 2,
-    title: "Chess Club Meet!",
+    title: 'Chess Club Meet!',
     content: [
       "Attention all chess enthusiasts! Join us this Wednesday at 5 PM in the main hall for our weekly Chess Club meeting. Whether you're a beginner or a seasoned player, everyone is welcome to participate. Bring your best strategies, and let's enjoy an evening of exciting matches and learning. Don't forget to bring your chess set if you have one! Looking forward to seeing you all there. Check out the tournament brackets and more details on our club page.",
     ],
-    author: "Zach Edey",
-    date: "Monday, 7 April 2025",
+    author: 'Zach Edey',
+    date: 'Monday, 7 April 2025',
   },
+  // Add more dynamic announcement data as needed
 };
 
-// Define the props for the dynamic page, including 'params'
-// The params can be either a direct object OR a Promise,
-// consistent with how Next.js 14/15 handles this for server components,
-// and how you're choosing to handle it with React's `use` in client components.
+// Props interface for the dynamic page component
 interface AnnouncementPageProps {
   params: { announcementId: string } | Promise<{ announcementId: string }>;
 }
@@ -46,40 +44,43 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // IMPORTANT FIX: Use React's `use` hook to unwrap the params Promise.
-  // This is the correct way to handle params if they are passed as a Promise.
+  // Use React's `use` hook to unwrap the params Promise.
+  // This handles scenarios where `params` might be passed as a Promise (common in Next.js 14+/App Router).
   const unwrappedParams = typeof (params as Promise<{ announcementId: string }>).then === 'function'
     ? use(params as Promise<{ announcementId: string }>)
     : (params as { announcementId: string });
 
-  const { announcementId } = unwrappedParams; // Get the dynamic ID from the unwrapped object
+  const { announcementId } = unwrappedParams; // Extract the dynamic ID
 
   const [announcement, setAnnouncement] = useState<DynamicAnnouncementData | null>(null);
 
+  // Fetch announcement data based on the ID from the URL
   useEffect(() => {
     const foundAnnouncement = dynamicAnnouncementsData[announcementId];
     if (foundAnnouncement) {
       setAnnouncement(foundAnnouncement);
     } else {
-      router.push("/student/classes/announcements");
+      // Redirect if the announcement ID is not found in the mock data
+      router.push('/student/classes/announcements');
     }
-  }, [announcementId, router]); // Depend on announcementId and router
+  }, [announcementId, router]); // Re-run effect if ID or router changes
 
+  // Handles navigation back to the main announcements page, preserving read status
   const handleBackToAnnouncements = (): void => {
-    const readTimestamp = searchParams.get("readTimestamp");
-
+    const readTimestamp = searchParams.get('readTimestamp');
     const timestampParam = readTimestamp ? `&readTimestamp=${readTimestamp}` : '';
     router.push(`/student/classes/announcements?readId=${announcementId}${timestampParam}`);
   };
 
+  // Show a loading state or redirect message while data is being fetched or processed
   if (!announcement) {
     return <div className="p-6 text-center text-gray-500">Loading announcement...</div>;
   }
 
   return (
     <div className="p-6">
-      {/* Header with title and back button */}
-      <div className="h-fit mb-4 pb-2 border-b-2 border-gray-500 flex items-center justify-between">
+      {/* Header section with announcement title and back button */}
+      <div className="mb-4 pb-2 border-b-2 border-gray-500 flex items-center justify-between">
         <h1 className="font-bold text-lg">{announcement.title}</h1>
         <button
           onClick={handleBackToAnnouncements}
@@ -90,9 +91,9 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
         </button>
       </div>
 
-      {/* Announcement Content */}
+      {/* Main announcement content area */}
       <div className="space-y-4">
-        {/* Post Header */}
+        {/* Post header with author and date */}
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
             <UserIcon className="w-6 h-6 text-gray-600" />
@@ -103,7 +104,7 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
           </div>
         </div>
 
-        {/* Text Content */}
+        {/* Text content of the announcement */}
         <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
           <div className="text-gray-800 leading-relaxed space-y-4">
             {announcement.content.map((paragraph: string, index: number) => (
@@ -112,11 +113,11 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
           </div>
         </div>
 
-        {/* Action Buttons (if any) */}
+        {/* Placeholder for any action buttons (e.g., share, comment, print) */}
         <div className="flex gap-4 mt-6">
+          {/* Add buttons here if needed */}
         </div>
       </div>
     </div>
   );
-}
 }

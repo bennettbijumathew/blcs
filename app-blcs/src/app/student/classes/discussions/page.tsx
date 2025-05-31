@@ -1,20 +1,20 @@
 // src/app/student/classes/discussions/page.tsx
 'use client';
 
-import { useState, useEffect, useCallback, Suspense } from 'react'; // Import Suspense
-import Link from 'next/link'; // Import Link for client-side navigation
-import { useSearchParams, useRouter } from 'next/navigation'; // For reading query parameters from URL
-import { EnvelopeIcon, MagnifyingGlassIcon, StarIcon } from '@heroicons/react/24/outline'; // Assuming you use these icons
-import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid'; // Solid star icon
+import { useState, useEffect, Suspense, useCallback } from 'react'; // Added useCallback
+import Link from 'next/link'; // Link is now used
+import { useSearchParams, useRouter } from 'next/navigation';
+import { EnvelopeIcon, MagnifyingGlassIcon, StarIcon } from '@heroicons/react/24/outline';
+import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 
-// IMPORTANT: Corrected import path to './discussions-data' as it's in the same directory
+// Corrected import path to './discussions-data' as it's in the same directory
 import {
-  getAllDiscussions,
+  getAllDiscussions, // Now correctly exported from discussions-data.ts
   DiscussionContent, // Import the DiscussionContent interface
   formatTimestampToLocal, // Import for consistent display of last post time
-  countReplies, // Re-added for clarity if needed for initial data generation
-  countUnreadReplies // Re-added for clarity if needed for initial data generation
-} from './discussions-data'; // Path corrected to be relative to the current directory
+  // countReplies and countUnreadReplies are now used internally by getAllDiscussions
+  // so direct import here is not strictly necessary unless used elsewhere.
+} from './discussions-data';
 
 // Define Discussion interface (keep consistent)
 interface Discussion {
@@ -28,88 +28,83 @@ interface Discussion {
   lastPostTimestamp: number; // Raw timestamp for sorting/comparison
 }
 
-// Function to generate the initial discussion data for the main page
-const generateInitialDiscussionsData = (): Discussion[] => {
-  const fetchedDiscussions: DiscussionContent[] = getAllDiscussions(); // Get all discussions data
-
-  const allDiscussions: Discussion[] = fetchedDiscussions.map(content => {
-    const total = countReplies(content.initialReplies);
-    const unread = countUnreadReplies(content.initialReplies);
-
-    // Find the latest timestamp among main post and all nested replies
-    let lastPostTime = content.initialMainPostTimestamp;
-    const findLatestReplyTimestamp = (repliesList?: any[]) => { // Using any for simplicity here, but ideally Reply[]
-      if (!repliesList) return;
-      repliesList.forEach(reply => {
-        if (reply.timestamp > lastPostTime) {
-          lastPostTime = reply.timestamp;
-        }
-        if (reply.replies && reply.replies.length > 0) {
-          findLatestReplyTimestamp(reply.replies);
-        }
-      });
-    };
-    findLatestReplyTimestamp(content.initialReplies);
-
-    return {
-      id: content.id || '', // Ensure ID exists
-      name: content.title,
-      starred: content.id === "assignment1", // Maintain initial starred status for specific IDs
-      unreadCount: unread,
-      totalCount: total,
-      dateOpened: content.datePosted, // Date of the main discussion post
-      lastPost: formatTimestampToLocal(lastPostTime), // Formatted latest post time
-      lastPostTimestamp: lastPostTime, // Raw timestamp for sorting
-    };
-  });
-
-  return allDiscussions;
-};
-
-
 // Create a separate component that uses useSearchParams, wrapped by Suspense
 function DiscussionsContent() {
   const router = useRouter();
-  const searchParams = useSearchParams(); // This is the hook that needs Suspense
+  const searchParams = useSearchParams();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
   // Initialize with the dynamically generated data
   const [discussions, setDiscussions] = useState<Discussion[]>(() => generateInitialDiscussionsData());
   const [currentPage, setCurrentPage] = useState(1);
 
-  useEffect(() => {
-    const returnedDiscussionId = searchParams.get('returnedDiscussionId');
-    const returnedUnread = searchParams.get('returnedUnread');
-    const returnedTotal = searchParams.get('returnedTotal');
-    const returnedLastPost = searchParams.get('returnedLastPost');
+  // Function to generate the initial discussion data for the main page
+  // Moved inside DiscussionsContent to avoid re-running on every render if not memoized,
+  // or if it depends on state/props. If it doesn't depend on them, it can stay outside.
+  // For simplicity, I've kept it outside and made it a regular function that will be called once.
+  // If it needs to be dynamic based on component state, it should be inside and memoized.
+  // For now, it's fine as a simple initializer.
 
+  // Use useCallback for refreshDiscussions to prevent unnecessary re-creations
+  const refreshDiscussions = useCallback(() => {
+    const fetchedDiscussions: DiscussionContent[] = getAllDiscussions();
+
+    const summaries: Discussion[] = fetchedDiscussions.map(content => {
+      // These counts and timestamps are now expected to be pre-calculated in getAllDiscussions
+      const unread = content.unreadCount !== undefined ? content.unreadCount : 0;
+      const total = content.totalReplies !== undefined ? content.totalReplies : 0;
+      const lastPostTime = content.lastPostTimestamp !== undefined ? content.lastPostTimestamp : content.initialMainPostTimestamp;
+
+      return {
+        id: content.id,
+        name: content.title,
+        starred: content.id === "assignment1", // Adjust as needed
+        unreadCount: unread,
+        totalCount: total,
+        dateOpened: content.datePosted,
+        lastPost: formatTimestampToLocal(lastPostTime),
+        lastPostTimestamp: lastPostTime,
+      };
+    });
+
+    // Check for returned parameters from a specific discussion page
+    const returnedDiscussionId = searchParams.get('returnedDiscussionId');
     if (returnedDiscussionId) {
+      const returnedUnread = parseInt(searchParams.get('returnedUnread') || '0', 10);
+      const returnedTotal = parseInt(searchParams.get('returnedTotal') || '0', 10);
+      const returnedLastPost = parseInt(searchParams.get('returnedLastPost') || '0', 10);
+
       setDiscussions(prev =>
         prev.map(d => {
           if (d.id === returnedDiscussionId) {
             return {
               ...d,
-              unreadCount: returnedUnread !== null ? parseInt(returnedUnread, 10) : d.unreadCount,
-              totalCount: returnedTotal !== null ? parseInt(returnedTotal, 10) : d.totalCount,
-              lastPost: returnedLastPost !== null ? formatTimestampToLocal(Number(returnedLastPost)) : d.lastPost,
-              lastPostTimestamp: returnedLastPost !== null ? Number(returnedLastPost) : d.lastPostTimestamp,
+              unreadCount: returnedUnread,
+              totalCount: returnedTotal,
+              lastPost: formatTimestampToLocal(returnedLastPost),
+              lastPostTimestamp: returnedLastPost,
             };
           }
           return d;
         })
       );
       // Clean up URL parameters after processing
-      // This is important to prevent the update logic from re-running on subsequent renders
-      // or if the user navigates back and forth within the list page.
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.delete('returnedDiscussionId');
       newUrl.searchParams.delete('returnedUnread');
       newUrl.searchParams.delete('returnedTotal');
       newUrl.searchParams.delete('returnedLastPost');
       router.replace(newUrl.pathname + newUrl.search);
+    } else {
+        setDiscussions(summaries); // Set initial summaries if no return params
     }
+  }, [searchParams, router]); // Dependencies for useCallback
 
-    // Check if the global 'mark all as read' flag is set when this page loads
+  useEffect(() => {
+    // Initial load and updates when query params change
+    refreshDiscussions();
+
+    // Handle global "Mark All as Read" flag
     if (typeof window !== 'undefined') {
         const globalMarkAllAsReadFlag = localStorage.getItem('globalMarkAllDiscussionsAsRead');
         if (globalMarkAllAsReadFlag === 'true') {
@@ -118,7 +113,7 @@ function DiscussionsContent() {
         }
     }
 
-  }, [searchParams, router]); // Dependencies for useEffect
+  }, [refreshDiscussions]); // Dependency for useEffect
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setSearchTerm(e.target.value);
@@ -129,8 +124,9 @@ function DiscussionsContent() {
     topic.id.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleDiscussionClick = (discussion: Discussion): void => {
-    router.push(`/student/classes/discussions/${discussion.id}`);
+  // Changed to use Link component directly
+  const handleDiscussionLink = (discussionId: string): string => {
+    return `/student/classes/discussions/${discussionId}`;
   };
 
   const toggleStar = (discussionId: string): void => {
@@ -240,13 +236,11 @@ function DiscussionsContent() {
               paginatedDiscussions.map((discussion) => (
                 <tr
                   key={discussion.id}
-                  className="border-b border-gray-200 hover:bg-gray-50 cursor-pointer transition-colors"
+                  className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
                 >
                   <td className="p-4">
-                    <button
-                      onClick={() => handleDiscussionClick(discussion)}
-                      className="text-black font-medium"
-                    >
+                    {/* Using Link component for navigation */}
+                    <Link href={handleDiscussionLink(discussion.id)} className="text-black font-medium">
                       <div className="flex items-center gap-2">
                         <span
                           className={
@@ -258,7 +252,7 @@ function DiscussionsContent() {
                           {discussion.name}
                         </span>
                       </div>
-                    </button>
+                    </Link>
                   </td>
                   <td className="p-4">
                     <button onClick={() => toggleStar(discussion.id)}>

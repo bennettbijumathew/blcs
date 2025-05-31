@@ -1,4 +1,3 @@
-// src/app/student/classes/announcements/[announcementId]/page.tsx
 'use client';
 
 import { useState, useEffect, JSX, use } from 'react'; // 'use' hook imported from React

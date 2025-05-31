@@ -1,110 +1,81 @@
-'use client'
+// src/app/student/classes/discussions/page.tsx
+'use client';
 
-import { useState, useEffect, Suspense } from "react" // Import Suspense
-import { useRouter, useSearchParams } from "next/navigation"
+import { useState, useEffect, useCallback, Suspense } from 'react'; // Import Suspense
+import Link from 'next/link'; // Import Link for client-side navigation
+import { useSearchParams, useRouter } from 'next/navigation'; // For reading query parameters from URL
+import { EnvelopeIcon, MagnifyingGlassIcon, StarIcon } from '@heroicons/react/24/outline'; // Assuming you use these icons
+import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid'; // Solid star icon
+
+// IMPORTANT: Adjust this import path if discussions-data.ts is not directly in the parent directory
 import {
-  StarIcon,
-  MagnifyingGlassIcon,
-  EnvelopeIcon,
-} from "@heroicons/react/24/outline"
-import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid"
-
-// IMPORTANT: Import from the discussion-data.ts utility file, NOT from "./[discussionId]/page"
-import { getDiscussionContent, countReplies, countUnreadReplies, formatTimestampToLocal } from "./discussions-data";
-
+  getAllDiscussions,
+  DiscussionContent, // Import the DiscussionContent interface
+  formatTimestampToLocal, // Import for consistent display of last post time
+  countReplies, // Re-added for clarity if needed for initial data generation
+  countUnreadReplies // Re-added for clarity if needed for initial data generation
+} from '../discussions-data'; // Path adjusted to go up one level to discussions-data.ts
 
 // Define Discussion interface (keep consistent)
 interface Discussion {
-  id: string
-  name: string
-  starred: boolean
-  unreadCount: number
-  totalCount: number
-  dateOpened: string
-  lastPost: string
+  id: string;
+  name: string;
+  starred: boolean;
+  unreadCount: number;
+  totalCount: number;
+  dateOpened: string; // This is the date the main discussion was opened/posted
+  lastPost: string; // This is the formatted string of the latest reply/main post
+  lastPostTimestamp: number; // Raw timestamp for sorting/comparison
 }
 
 // Function to generate the initial discussion data for the main page
 const generateInitialDiscussionsData = (): Discussion[] => {
-  // Define the IDs of your dynamic discussions
-  const dynamicDiscussionIds = ["week4", "assignment1", "week5"]; // Add all dynamic discussion IDs here
+  const fetchedDiscussions: DiscussionContent[] = getAllDiscussions(); // Get all discussions data
 
-  // Define static discussions if any (those without a dedicated dynamic page)
-  const staticDiscussions: Omit<Discussion, 'unreadCount' | 'totalCount' | 'lastPost'>[] = [
-    {
-      id: "parent-teacher",
-      name: "Parent Teacher Conference",
-      starred: true,
-      dateOpened: "07/04/25 8:00",
-    },
-    {
-      id: "holiday",
-      name: "What You Did On Holiday!",
-      starred: false,
-      dateOpened: "07/04/25 9:00",
-    },
-    {
-      id: "assignment2-team",
-      name: "Assignment 2 Find Team",
-      starred: false,
-      dateOpened: "07/04/25 11:00",
-    },
-    {
-      id: "assignment2-discussion",
-      name: "Assignment 2 Discussion",
-      starred: false,
-      dateOpened: "07/04/25 13:00",
-    },
-  ];
+  const allDiscussions: Discussion[] = fetchedDiscussions.map(content => {
+    const total = countReplies(content.initialReplies);
+    const unread = countUnreadReplies(content.initialReplies);
 
-  // Combine and populate data
-  const allDiscussions: Discussion[] = [];
-
-  // Populate dynamic discussions
-  dynamicDiscussionIds.forEach(id => {
-    const content = getDiscussionContent(id);
-    if (content) {
-      const total = countReplies(content.initialReplies);
-      const unread = countUnreadReplies(content.initialReplies);
-      const lastPostTime = content.initialReplies.reduce((latest, reply) => {
-        return Math.max(latest, reply.timestamp);
-      }, content.initialMainPostTimestamp); // Find the latest timestamp among main post and replies
-
-      allDiscussions.push({
-        id: id,
-        name: content.title,
-        starred: id === "assignment1", // Maintain initial starred status if desired
-        unreadCount: unread,
-        totalCount: total,
-        dateOpened: content.datePosted,
-        lastPost: formatTimestampToLocal(lastPostTime),
+    // Find the latest timestamp among main post and all nested replies
+    let lastPostTime = content.initialMainPostTimestamp;
+    const findLatestReplyTimestamp = (repliesList?: any[]) => { // Using any for simplicity here, but ideally Reply[]
+      if (!repliesList) return;
+      repliesList.forEach(reply => {
+        if (reply.timestamp > lastPostTime) {
+          lastPostTime = reply.timestamp;
+        }
+        if (reply.replies && reply.replies.length > 0) {
+          findLatestReplyTimestamp(reply.replies);
+        }
       });
-    }
-  });
+    };
+    findLatestReplyTimestamp(content.initialReplies);
 
-  // Populate static discussions (with default counts if no dynamic content)
-  staticDiscussions.forEach(staticDisc => {
-    allDiscussions.push({
-      ...staticDisc,
-      unreadCount: 16, // Default for static ones
-      totalCount: 24,  // Default for static ones
-      lastPost: "24/04/25 18:00", // Default for static ones
-    });
+    return {
+      id: content.id || '', // Ensure ID exists
+      name: content.title,
+      starred: content.id === "assignment1", // Maintain initial starred status for specific IDs
+      unreadCount: unread,
+      totalCount: total,
+      dateOpened: content.datePosted, // Date of the main discussion post
+      lastPost: formatTimestampToLocal(lastPostTime), // Formatted latest post time
+      lastPostTimestamp: lastPostTime, // Raw timestamp for sorting
+    };
   });
 
   return allDiscussions;
 };
 
 
-// Create a separate component that uses useSearchParams
+// Create a separate component that uses useSearchParams, wrapped by Suspense
 function DiscussionsContent() {
-  const router = useRouter()
-  const searchParams = useSearchParams() // This is the hook that needs Suspense
-  const [searchTerm, setSearchTerm] = useState("")
-  const [activeFilter, setActiveFilter] = useState("All")
+  const router = useRouter();
+  const searchParams = useSearchParams(); // This is the hook that needs Suspense
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeFilter, setActiveFilter] = useState("All");
   // Initialize with the dynamically generated data
   const [discussions, setDiscussions] = useState<Discussion[]>(() => generateInitialDiscussionsData());
-  const [currentPage, setCurrentPage] = useState(1)
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     const returnedDiscussionId = searchParams.get('returnedDiscussionId');
@@ -120,13 +91,16 @@ function DiscussionsContent() {
               ...d,
               unreadCount: returnedUnread !== null ? parseInt(returnedUnread, 10) : d.unreadCount,
               totalCount: returnedTotal !== null ? parseInt(returnedTotal, 10) : d.totalCount,
-              lastPost: returnedLastPost !== null ? formatTimestampToLocal(Number(returnedLastPost)) : d.lastPost, // Ensure timestamp is number
+              lastPost: returnedLastPost !== null ? formatTimestampToLocal(Number(returnedLastPost)) : d.lastPost,
+              lastPostTimestamp: returnedLastPost !== null ? Number(returnedLastPost) : d.lastPostTimestamp,
             };
           }
           return d;
         })
       );
       // Clean up URL parameters after processing
+      // This is important to prevent the update logic from re-running on subsequent renders
+      // or if the user navigates back and forth within the list page.
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.delete('returnedDiscussionId');
       newUrl.searchParams.delete('returnedUnread');
@@ -144,7 +118,7 @@ function DiscussionsContent() {
         }
     }
 
-  }, [searchParams, router]);
+  }, [searchParams, router]); // Dependencies for useEffect
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setSearchTerm(e.target.value);
@@ -162,37 +136,36 @@ function DiscussionsContent() {
   const toggleStar = (discussionId: string): void => {
     setDiscussions(prev =>
       prev.map(d => (d.id === discussionId ? { ...d, starred: !d.starred } : d))
-    )
-  }
+    );
+  };
 
   const markAllAsRead = (): void => {
     setDiscussions(prev => prev.map(d => ({ ...d, unreadCount: 0 })));
-
     if (typeof window !== 'undefined') {
       localStorage.setItem('globalMarkAllDiscussionsAsRead', 'true');
     }
-  }
+  };
 
   const filteredDiscussions = allFilteredTopics.filter(d => {
     const matchesFilter =
       activeFilter === "All" ||
       (activeFilter === "Read" && d.unreadCount === 0) ||
       (activeFilter === "Unread" && d.unreadCount > 0) ||
-      (activeFilter === "Starred" && d.starred)
-    return matchesFilter
-  })
+      (activeFilter === "Starred" && d.starred);
+    return matchesFilter;
+  });
 
-  const itemsPerPage = 5
-  const totalPages = Math.ceil(filteredDiscussions.length / itemsPerPage)
+  const itemsPerPage = 5;
+  const totalPages = Math.ceil(filteredDiscussions.length / itemsPerPage);
   const paginatedDiscussions = filteredDiscussions.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
-  )
+  );
 
   const handlePageChange = (page: number) => {
-    if (page < 1 || page > totalPages) return
-    setCurrentPage(page)
-  }
+    if (page < 1 || page > totalPages) return;
+    setCurrentPage(page);
+  };
 
   return (
     <div className="p-6">
@@ -371,7 +344,7 @@ function DiscussionsContent() {
   );
 }
 
-// This is the new default export for the page.tsx
+// This is the new default export for the page.tsx, wrapping the content in Suspense
 export default function DiscussionsPageWrapper() {
   return (
     <Suspense fallback={<div>Loading discussions...</div>}>

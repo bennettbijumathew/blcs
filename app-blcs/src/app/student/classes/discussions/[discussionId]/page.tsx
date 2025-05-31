@@ -1,184 +1,23 @@
 'use client'
-// ===============================================================================
-// Fking i have no idea what i made.
-// ===============================================================================
 
-import { useState, useEffect, JSX, useCallback, use } from "react" // Import `use` hook
+import { useState, useEffect, JSX, useCallback, use } from "react"
 import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/react/24/outline"
-import { useRouter } from "next/navigation" // Removed useSearchParams from here
-import RichTextEditor from "../rich-text-editor"
+import { useRouter } from "next/navigation"
+import RichTextEditor from "../rich-text-editor" // Assuming this path is correct
 
-
-// Define Reply interface
-interface Reply {
-  id: string
-  author: string
-  content: string
-  date: string // Keep for display
-  timestamp: number // For sorting/comparison
-  liked: boolean
-  likeCount: number
-  read: boolean
-  parentId?: string
-  replies?: Reply[]
-}
-
-// Define DiscussionContent interface for the data structure
-interface DiscussionContent {
-  title: string;
-  author: string;
-  datePosted: string;
-  mainContent: string[];
-  initialReplies: Reply[];
-  initialMainPostTimestamp: number;
-}
+import {
+  getDiscussionContent,
+  Reply,
+  DiscussionContent,
+  countReplies,
+  countUnreadReplies,
+  formatTimestampToLocal
+} from "../discussions-data"; 
 
 // Student info (kept local as it's specific to the current user's replies)
 const student = {
   name: 'Cameron Wolley'
 }
-
-// Helper to format a timestamp to "DD/MM/YY HH:MM"
-export const formatTimestampToLocal = (timestamp: number | string): string => { // Exported for use in Discussions.tsx
-  try {
-    const date = new Date(Number(timestamp));
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
-    const year = String(date.getFullYear()).slice(2); // Get last two digits of year
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `${day}/${month}/${year} ${hours}:${minutes}`;
-  } catch (e) {
-    console.error("Error formatting timestamp:", timestamp, e);
-    return 'N/A'; // Fallback for invalid timestamps
-  }
-};
-
-// ===============================================================================
-// CENTRALIZED DISCUSSION DATA FUNCTION
-// This function contains all initial content and replies for each discussion
-// ===============================================================================
-export function getDiscussionContent(discussionId: string): DiscussionContent | null {
-  switch (discussionId) {
-    case "week4":
-      return {
-        title: "Week 4 Content",
-        author: "Kevin Knowles",
-        datePosted: "Posted 7 April 18:30",
-        mainContent: [
-          "Dear Students,",
-          "This week, we focused on expanding our vocabulary by exploring a variety of new words. We learned terms related to everyday activities, emotions, and descriptive adjectives that help us communicate more effectively. Understanding the meanings and proper usage of these words enhances our ability to express ideas clearly and confidently. Additionally, we practiced incorporating these words into sentences and conversations, which aids in reinforcing our learning and improving overall language skills. Engaging with new vocabulary not only enriches our language but also boosts our confidence in speaking and writing.",
-        ],
-        initialReplies: [
-          {
-            id: "1",
-            author: "Darwin Waterson",
-            content: "Where would I find week 4 learning materials?",
-            date: "Posted 7 April 23:08",
-            timestamp: new Date('2025-04-07T23:08:00').getTime(),
-            liked: false,
-            likeCount: 0,
-            read: false,
-          },
-          {
-            id: "2",
-            author: "Gumball Waterson",
-            content: "Is there a section where we can revise last weeks contents?",
-            date: "Posted 9 April 10:23",
-            timestamp: new Date('2025-04-09T10:23:00').getTime(),
-            liked: false,
-            likeCount: 0,
-            read: false,
-          },
-          {
-            id: "3",
-            author: "Jimmy Neutron",
-            content: "Where's next weeks work im already finished this weeks.",
-            date: "Posted 11 April 9:23",
-            timestamp: new Date('2025-04-11T09:23:00').getTime(),
-            liked: false,
-            likeCount: 0,
-            read: false,
-          },
-        ],
-        initialMainPostTimestamp: new Date('2025-04-07T18:30:00').getTime(),
-      };
-    case "assignment1":
-      return {
-        title: "Assignment 1 HELP!!!!",
-        author: "Sarah Reids",
-        datePosted: "Posted 7 April 13:00",
-        mainContent: [
-          "Hi everyone,",
-          "I'm really struggling with Assignment 1. I'm having trouble understanding the requirements for Question 3, particularly with the data analysis section. Has anyone started working on this, or could anyone offer some tips on how to approach it?",
-          "Any help or guidance would be greatly appreciated! Good luck to everyone else working on it.",
-        ],
-        initialReplies: [], // No initial replies for Assignment 1
-        initialMainPostTimestamp: new Date('2025-04-07T13:00:00').getTime(),
-      };
-    // Add other discussions here if they become dynamic
-    case "week5": // Example for a new dynamic discussion
-      return {
-        title: "Week 5 Discussion Task",
-        author: "Mr. Adams",
-        datePosted: "Posted 14 April 09:00",
-        mainContent: [
-          "Hello class,",
-          "This week's discussion task focuses on critical thinking and problem-solving. Please review the case study provided in your learning materials and be prepared to discuss your proposed solutions.",
-        ],
-        initialReplies: [
-          {
-            id: "w5r1",
-            author: "Lisa Simpson",
-            content: "Do we need to submit our solutions in writing before the discussion?",
-            date: "Posted 14 April 10:05",
-            timestamp: new Date('2025-04-14T10:05:00').getTime(),
-            liked: false,
-            likeCount: 0,
-            read: false,
-          },
-          {
-            id: "w5r2",
-            author: "Bart Simpson",
-            content: "Can we work in groups for this task?",
-            date: "Posted 14 April 10:30",
-            timestamp: new Date('2025-04-14T10:30:00').getTime(),
-            liked: false,
-            likeCount: 0,
-            read: false,
-          },
-        ],
-        initialMainPostTimestamp: new Date('2025-04-14T09:00:00').getTime(),
-      };
-    default:
-      return null;
-  }
-}
-
-// Helper to count replies (re-exported for use in Discussions.tsx)
-export const countReplies = (repliesList?: Reply[]): number => { // Make it accept optional
-  if (!repliesList) return 0;
-  let count = repliesList.length;
-  repliesList.forEach(r => {
-    if (r.replies && r.replies.length > 0) {
-      count += countReplies(r.replies);
-    }
-  });
-  return count;
-};
-
-// Helper to count unread replies (re-exported for use in Discussions.tsx)
-export const countUnreadReplies = (repliesList?: Reply[]): number => { // Make it accept optional
-  if (!repliesList) return 0;
-  let count = 0;
-  repliesList.forEach(r => {
-    if (!r.read) count++;
-    if (r.replies && r.replies.length > 0) {
-      count += countUnreadReplies(r.replies);
-    }
-  });
-  return count;
-};
 
 // ===============================================================================
 // Common Discussion Content Component (Wrapper for dynamic content)
@@ -205,9 +44,6 @@ const CommonDiscussionContent = ({
   initialMainPostTimestamp,
   onReturnToDiscussions,
 }: CommonDiscussionContentProps): JSX.Element => {
-  // const router = useRouter(); // Removed these as they are not used here.
-  // const searchParams = useSearchParams();
-
   const [mainLiked, setMainLiked] = useState(false);
   const [mainLikeCount, setMainLikeCount] = useState(0);
 
@@ -221,35 +57,28 @@ const CommonDiscussionContent = ({
       read: true,
       replies: markRepliesAsReadRecursive(reply.replies)
     }));
-  }, []); // Memoize this function, it doesn't depend on external state
+  }, []);
 
   // Use this state to store the replies, which can be modified
   const [replies, setReplies] = useState<Reply[]>(initialReplies);
 
 
   useEffect(() => {
-    // This effect runs when initialReplies prop changes (due to discussionId change)
-    // or when the component mounts/re-renders for a new discussion.
+    let updatedReplies = [...initialReplies];
 
-    let updatedReplies = [...initialReplies]; // Start with a fresh copy of initial replies
-
-    // 1. Check for global "mark all as read" flag
     if (typeof window !== 'undefined') {
       const globalMarkAllAsReadFlag = localStorage.getItem('globalMarkAllDiscussionsAsRead');
       if (globalMarkAllAsReadFlag === 'true') {
         updatedReplies = markRepliesAsReadRecursive(initialReplies);
-        // IMPORTANT: DO NOT REMOVE THE FLAG HERE. Discussions.tsx will remove it on its load.
-        // localStorage.removeItem('globalMarkAllDiscussionsAsRead'); // REMOVE THIS LINE
       }
     }
 
-    setReplies(updatedReplies); // Set the replies state based on the flag
-
-    setMainLiked(false); // Reset like state for main post
+    setReplies(updatedReplies);
+    setMainLiked(false);
     setMainLikeCount(0);
-    setLastPostTime(initialMainPostTimestamp); // Reset last post time
-    setReplyingTo(null); // Clear any active reply editor
-    setShowMainReplyEditor(false); // Hide the main reply editor
+    setLastPostTime(initialMainPostTimestamp);
+    setReplyingTo(null);
+    setShowMainReplyEditor(false);
   }, [initialReplies, discussionId, initialMainPostTimestamp, markRepliesAsReadRecursive]);
 
 
@@ -259,7 +88,6 @@ const CommonDiscussionContent = ({
   const [unreadCount, setUnreadCount] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
 
-  // This effect recalculates counts and lastPostTime whenever replies state changes.
   const calculateCounts = useCallback(() => {
     const total = countReplies(replies);
     const unread = countUnreadReplies(replies);
@@ -279,28 +107,22 @@ const CommonDiscussionContent = ({
     };
     findLatestReplyTimestamp(replies);
     setLastPostTime(currentLatestTimestamp);
-  }, [replies, initialMainPostTimestamp]); // Dependencies for recalculation
+  }, [replies, initialMainPostTimestamp]);
 
   useEffect(() => {
-    calculateCounts(); // Recalculate on replies or initialMainPostTimestamp change
-  }, [calculateCounts]); // Dependency on the memoized function
+    calculateCounts();
+  }, [calculateCounts]);
 
-  // This effect handles the specific 'mark all as read' behavior for 'week4'
-  // based on localStorage. It needs to check the specific discussionId.
-  // This is separate from the global "mark all as read" which applies to all.
   const markAllRepliesAsRead = useCallback(() => {
     setReplies(prev => markRepliesAsReadRecursive(prev));
-    // Do NOT clear the global flag here. The global flag is only cleared by Discussions.tsx
-    // or when this page loads (if the global flag was set by Discussions.tsx).
-    // This button only affects the local state of *this* discussion.
-  }, [markRepliesAsReadRecursive]); // markAllRepliesAsRead depends on markRepliesAsReadRecursive
+  }, [markRepliesAsReadRecursive]);
 
   useEffect(() => {
     if (discussionId === "week4" && typeof window !== 'undefined') {
       const markAsReadFlag = localStorage.getItem('markWeek4AsReadOnLoad');
       if (markAsReadFlag === 'true') {
         markAllRepliesAsRead();
-        localStorage.removeItem('markWeek4AsReadOnLoad'); // Clear the specific flag after use
+        localStorage.removeItem('markWeek4AsReadOnLoad');
       }
     }
   }, [discussionId, markAllRepliesAsRead]);
@@ -313,7 +135,7 @@ const CommonDiscussionContent = ({
   const toggleMainLike = () => {
     setMainLiked(prev => {
       const newLiked = !prev;
-      setMainLikeCount(newLiked ? 1 : 0);
+      setMainLikeCount(newLiked ? 1 : -1); // Changed to -1 as it was 0 for unlike
       return newLiked;
     });
   };
@@ -328,7 +150,7 @@ const CommonDiscussionContent = ({
       timestamp: now,
       liked: false,
       likeCount: 0,
-      read: true, // Mark own replies as read by default
+      read: true,
       parentId,
     };
 
@@ -340,7 +162,6 @@ const CommonDiscussionContent = ({
 
     setReplyingTo(null);
     setShowMainReplyEditor(false);
-    // lastPostTime will be updated by the calculateCounts effect
   };
 
   const addReplyToParent = (repliesList: Reply[], parentId: string, newReply: Reply): Reply[] => {
@@ -549,15 +370,15 @@ const CommonDiscussionContent = ({
 // ===============================================================================
 
 interface DiscussionTopicPageProps {
-  params: Promise<{ discussionId: string }> | { discussionId: string }; // params can be a Promise or object
+  params: Promise<{ discussionId: string }> | { discussionId: string };
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
   const router = useRouter();
 
-  // Use React.use() to unwrap the params promise if it's a promise
+  // Handle both Promise and direct object for params
   const unwrappedParams = typeof (params as Promise<{ discussionId: string }>).then === 'function'
-    ? use(params as Promise<{ discussionId: string }>)
+    ? use(params as Promise<{ discussionId: string }>) // use React's use hook for Promises
     : (params as { discussionId: string });
 
   const { discussionId } = unwrappedParams;
@@ -566,12 +387,10 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
   const discussionContent = getDiscussionContent(discussionId);
 
   const handleReturnToMainDiscussions = (unreadCount: number, totalCount: number, lastPostTime: number) => {
-    // Navigate back to the main discussions page, passing updated counts and last post time
     const queryParams = new URLSearchParams();
     queryParams.set('returnedDiscussionId', discussionId);
     queryParams.set('returnedUnread', unreadCount.toString());
     queryParams.set('returnedTotal', totalCount.toString());
-    // Ensure the timestamp is passed as a string representation of a number
     queryParams.set('returnedLastPost', lastPostTime.toString());
 
     router.push(`/student/classes/discussions?${queryParams.toString()}`);
@@ -579,17 +398,13 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
 
   useEffect(() => {
     if (!discussionContent) {
-      // If it's any other discussionId, immediately redirect back to the main discussions page
-      // Using window.location.replace for a full reload in case of an invalid ID,
-      // ensuring Discussions.tsx is fresh.
-      if (typeof window !== 'undefined') {
-        window.location.replace("/student/classes/discussions");
-      }
+      // Use router.replace to prevent adding to history if discussion is not found
+      router.replace("/student/classes/discussions");
     }
-  }, [discussionContent, router]); // Add discussionContent to dependencies
+  }, [discussionContent, router]); // Dependency array: discussionContent, router
 
   if (!discussionContent) {
-    // Optionally render a loading/redirecting message while the effect runs
+    // Show a loading/redirecting message while `useEffect` handles the redirect
     return <div className="p-6 text-center text-gray-500">Discussion topic not found. Redirecting...</div>;
   }
 
@@ -598,7 +413,7 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
       discussionId={discussionId}
       title={discussionContent.title}
       author={discussionContent.author}
-      datePosted={discussionContent.datePosted}
+      datePosted={discussionContent.title === "Week 4 Content" ? "Posted 7 April 18:30" : discussionContent.datePosted}
       mainContent={discussionContent.mainContent}
       initialReplies={discussionContent.initialReplies}
       initialMainPostTimestamp={discussionContent.initialMainPostTimestamp}
@@ -606,4 +421,3 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
     />
   );
 }
-

@@ -1,4 +1,3 @@
-// ./src/app/student/classes/discussions/[discussionId]/page.tsx
 'use client'
 // ===============================================================================
 // Fking i have no idea what i made.

@@ -152,7 +152,8 @@ export default function Discussions() {
     setSearchTerm(e.target.value);
   };
 
-  const filteredTopics = discussions.filter(topic =>
+  // Corrected: filteredTopics is now used in filteredDiscussions
+  const allFilteredTopics = discussions.filter(topic =>
     topic.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     topic.id.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -180,14 +181,13 @@ export default function Discussions() {
     }
   }
 
-  const filteredDiscussions = discussions.filter(d => {
-    const matchesSearch = d.name.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredDiscussions = allFilteredTopics.filter(d => { // Changed from `discussions.filter` to `allFilteredTopics.filter`
     const matchesFilter =
       activeFilter === "All" ||
       (activeFilter === "Read" && d.unreadCount === 0) ||
       (activeFilter === "Unread" && d.unreadCount > 0) ||
       (activeFilter === "Starred" && d.starred)
-    return matchesSearch && matchesFilter
+    return matchesFilter // matchesSearch is already handled by allFilteredTopics
   })
 
   const itemsPerPage = 5

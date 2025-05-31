@@ -39,18 +39,21 @@ const generateInitialDiscussionsData = (): Discussion[] => {
     const unread = countUnreadReplies(content.initialReplies);
 
     let lastPostTime = content.initialMainPostTimestamp;
-    const findLatestReplyTimestamp = (repliesList?: Reply[]) => { // Corrected type from any[] to Reply[]
+
+    // Explicitly define the recursive helper function for finding the latest timestamp
+    function findLatestReplyTimestampRecursive(repliesList?: Reply[]) {
       if (!repliesList) return;
       repliesList.forEach(reply => {
         if (reply.timestamp > lastPostTime) {
           lastPostTime = reply.timestamp;
         }
         if (reply.replies && reply.replies.length > 0) {
-          findLatestReplyTimestamp(reply.replies);
+          findLatestReplyTimestampRecursive(reply.replies);
         }
       });
-    };
-    findLatestReplyTimestamp(content.initialReplies);
+    }
+
+    findLatestReplyTimestampRecursive(content.initialReplies); // Call the helper
 
     return {
       id: content.id || '',
@@ -373,3 +376,4 @@ export default function DiscussionsPageWrapper() {
     </Suspense>
   );
 }
+

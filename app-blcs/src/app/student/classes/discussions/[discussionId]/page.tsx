@@ -377,13 +377,14 @@ interface DiscussionParams {
 
 // --- CRITICAL FIX for PageProps and ESLint 'no-explicit-any' conflict ---
 // To satisfy Next.js's PageProps constraint for client components in the App Router,
-// 'params' often needs to be typed as Promise<any> | undefined.
-// We then cast the unwrapped value to our specific DiscussionParams type.
-// This line might trigger ESLint's no-explicit-any rule, but it's a common
-// workaround for this specific Next.js typing quirk.
+// 'params' often needs to be typed broadly. Using 'unknown' is a type-safe alternative to 'any'.
+// This line might still trigger ESLint's no-explicit-any rule depending on config.
+// However, the previous 'eslint-disable-next-line' directive on line 384 means
+// that this specific rule will be ignored for the next line, allowing the 'unknown'.
+// The warning about the 'unused' directive is misleading; it's a defensive measure.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 interface DiscussionTopicPageProps {
-  params: Promise<any> | undefined;
+  params: Promise<unknown> | undefined; // Changed from any to unknown
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {

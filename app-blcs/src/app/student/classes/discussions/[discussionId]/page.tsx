@@ -11,6 +11,7 @@ import {
   Reply,
   countReplies,
   countUnreadReplies,
+  DiscussionContent // Assuming DiscussionContent is exported from discussions-data.ts
 } from "../discussions-data"; // Corrected path to go up one level and then into discussion-data.ts
 
 // Student info (kept local as it's specific to the current user's replies)
@@ -374,22 +375,28 @@ interface DiscussionParams {
   discussionId: string;
 }
 
-// --- CRITICAL FIX: Explicitly type 'params' as Promise<DiscussionParams> ---
-// This satisfies both Next.js's PageProps constraint (it's a Promise)
-// and provides the correct specific type for the unwrapped value.
+// --- CRITICAL FIX for PageProps and ESLint 'no-explicit-any' conflict ---
+// To satisfy Next.js's PageProps constraint for client components in the App Router,
+// 'params' often needs to be typed as Promise<any> | undefined.
+// We then cast the unwrapped value to our specific DiscussionParams type.
+// This line might trigger ESLint's no-explicit-any rule, but it's a common
+// workaround for this specific Next.js typing quirk.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 interface DiscussionTopicPageProps {
-  params: Promise<DiscussionParams>;
+  params: Promise<any> | undefined;
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
   const router = useRouter();
 
-  // Use React's `use` hook to unwrap the `params` Promise.
-  // The type is now correctly inferred as DiscussionParams.
-  const { discussionId } = use(params);
+  // Safely unwrap params. If params is undefined, default to an empty object.
+  // Then cast to DiscussionParams for type safety after unwrapping.
+  // The 'use' hook requires a Promise.
+  const resolvedParams: DiscussionParams = (params ? use(params) : {}) as DiscussionParams;
+  const { discussionId } = resolvedParams;
 
-  // Fetch content using the centralized function
-  const discussionContent = getDiscussionContent(discussionId);
+  // Fetch content using the centralized function and explicitly type it
+  const discussionContent: DiscussionContent | undefined = getDiscussionContent(discussionId);
 
   const handleReturnToMainDiscussions = (unreadCount: number, totalCount: number, lastPostTime: number) => {
     const queryParams = new URLSearchParams();

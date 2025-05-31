@@ -398,7 +398,7 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
         id: now.toString(),
         author: student.name, // Using student.name from outer scope
         content,
-        // date: formatTimestampToLocal(now), // Date string will be formatted by CommonDiscussionContent
+        date: formatTimestampToLocal(now), // Date string will be formatted by CommonDiscussionContent
         timestamp: now,
         liked: false,
         likeCount: 0,

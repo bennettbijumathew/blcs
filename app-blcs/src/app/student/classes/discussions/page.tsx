@@ -7,14 +7,14 @@ import { useSearchParams, useRouter } from 'next/navigation'; // For reading que
 import { EnvelopeIcon, MagnifyingGlassIcon, StarIcon } from '@heroicons/react/24/outline'; // Assuming you use these icons
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid'; // Solid star icon
 
-// IMPORTANT: Adjust this import path if discussions-data.ts is not directly in the parent directory
+// IMPORTANT: Corrected import path to './discussions-data' as it's in the same directory
 import {
   getAllDiscussions,
   DiscussionContent, // Import the DiscussionContent interface
   formatTimestampToLocal, // Import for consistent display of last post time
   countReplies, // Re-added for clarity if needed for initial data generation
   countUnreadReplies // Re-added for clarity if needed for initial data generation
-} from '../discussions-data'; // Path adjusted to go up one level to discussions-data.ts
+} from './discussions-data'; // Path corrected to be relative to the current directory
 
 // Define Discussion interface (keep consistent)
 interface Discussion {

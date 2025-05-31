@@ -1,25 +1,26 @@
 'use client'
 
-import { useState, useEffect, JSX, useCallback } from "react" // Removed `use` as it's not needed here
+import { useState, useEffect, JSX, useCallback, use } from "react"
 import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/react/24/outline"
 import { useRouter } from "next/navigation"
-import RichTextEditor from "../rich-text-editor"
+import RichTextEditor from "../rich-text-editor" // Assuming this path is correct
 
+// IMPORTANT: Only import what's directly used in this file
 import {
   getDiscussionContent,
   Reply,
   countReplies,
   countUnreadReplies,
-  DiscussionContent
-} from "../discussions-data";
+  DiscussionContent // Assuming DiscussionContent is exported from discussions-data.ts
+} from "../discussions-data"; // Corrected path to go up one level and then into discussion-data.ts
 
+// Student info (kept local as it's specific to the current user's replies)
 const student = {
   name: 'Cameron Wolley'
 }
 
 // ===============================================================================
 // Common Discussion Content Component (Wrapper for dynamic content)
-// (This part remains the same, as it's a presentational component)
 // ===============================================================================
 
 interface CommonDiscussionContentProps {
@@ -48,6 +49,7 @@ const CommonDiscussionContent = ({
 
   const [lastPostTime, setLastPostTime] = useState<number>(initialMainPostTimestamp);
 
+  // Helper to mark all replies as read recursively
   const markRepliesAsReadRecursive = useCallback((repliesList?: Reply[]): Reply[] => {
     if (!repliesList) return [];
     return repliesList.map(reply => ({
@@ -57,7 +59,9 @@ const CommonDiscussionContent = ({
     }));
   }, []);
 
+  // Use this state to store the replies, which can be modified
   const [replies, setReplies] = useState<Reply[]>(initialReplies);
+
 
   useEffect(() => {
     let updatedReplies = [...initialReplies];
@@ -131,7 +135,7 @@ const CommonDiscussionContent = ({
   const toggleMainLike = () => {
     setMainLiked(prev => {
       const newLiked = !prev;
-      setMainLikeCount(newLiked ? 1 : (prev ? 0 : 0));
+      setMainLikeCount(newLiked ? 1 : (prev ? 0 : 0)); // Corrected logic: if was liked, now unliked (0), if not liked, now liked (1)
       return newLiked;
     });
   };
@@ -142,6 +146,7 @@ const CommonDiscussionContent = ({
       id: now.toString(),
       author: student.name,
       content,
+      // Using direct date formatting as 'formatTimestampToLocal' was removed from imports
       date: `Posted ${new Date(now).toLocaleDateString()} ${new Date(now).toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit', hour12: false })}`,
       timestamp: now,
       liked: false,
@@ -369,22 +374,34 @@ interface DiscussionParams {
   discussionId: string;
 }
 
-// Corrected type for PageProps in a client component
+// Updated type definition for PageProps to satisfy Next.js's constraint
 interface DiscussionTopicPageProps {
-  params: DiscussionParams; // 'params' will be an object directly
+  params: Promise<DiscussionParams> | DiscussionParams | undefined;
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
   const router = useRouter();
 
-  // Directly destructure discussionId from params, no need for `use` hook or casting
-  const { discussionId } = params;
+  let resolvedDiscussionId: string;
 
-  const discussionContent: DiscussionContent | null = getDiscussionContent(discussionId);
+  // Conditionally use the `use` hook if params is a Promise
+  if (params && typeof (params as Promise<any>).then === 'function') {
+    // If params is a Promise, resolve it using `use`
+    const resolvedParams = use(params as Promise<DiscussionParams>);
+    resolvedDiscussionId = resolvedParams.discussionId;
+  } else if (params) {
+    // If params is a direct object (which is often the case for client components)
+    resolvedDiscussionId = (params as DiscussionParams).discussionId;
+  } else {
+    // Fallback if params is undefined (e.g., during initial render or unexpected state)
+    resolvedDiscussionId = ''; // Or handle this as an error state
+  }
+
+  const discussionContent: DiscussionContent | null = getDiscussionContent(resolvedDiscussionId);
 
   const handleReturnToMainDiscussions = (unreadCount: number, totalCount: number, lastPostTime: number) => {
     const queryParams = new URLSearchParams();
-    queryParams.set('returnedDiscussionId', discussionId);
+    queryParams.set('returnedDiscussionId', resolvedDiscussionId);
     queryParams.set('returnedUnread', unreadCount.toString());
     queryParams.set('returnedTotal', totalCount.toString());
     queryParams.set('returnedLastPost', lastPostTime.toString());
@@ -404,7 +421,7 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
 
   return (
     <CommonDiscussionContent
-      discussionId={discussionId}
+      discussionId={resolvedDiscussionId}
       title={discussionContent.title}
       author={discussionContent.author}
       datePosted={discussionContent.title === "Week 4 Content" ? "Posted 7 April 18:30" : discussionContent.datePosted}

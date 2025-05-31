@@ -1,9 +1,11 @@
-'use client'
+// src/app/student/classes/discussions/[discussionId]/page.tsx
+'use client';
 
-import { useState, useEffect, JSX, useCallback, use } from "react" // 'use' hook imported from React
-import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/react/24/outline"
-import { useRouter } from "next/navigation"
-import RichTextEditor from "../rich-text-editor"
+import { useEffect, useState, useCallback, JSX } from 'react';
+import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/react/24/outline";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import { useParams, useRouter } from 'next/navigation';
+import RichTextEditor from "../rich-text-editor";
 
 // IMPORTANT: Only import what's directly used in this file
 import {
@@ -33,6 +35,9 @@ interface CommonDiscussionContentProps {
   initialReplies: Reply[];
   initialMainPostTimestamp: number;
   onReturnToDiscussions: (unreadCount: number, totalCount: number, lastPostTime: number) => void;
+  onSendReply: (content: string, parentId?: string) => void; // Added for sending replies from children
+  onMarkReplyAsRead: (replyId: string) => void;
+  onMarkReplyAsUnread: (replyId: string) => void;
 }
 
 const CommonDiscussionContent = ({
@@ -44,6 +49,9 @@ const CommonDiscussionContent = ({
   initialReplies,
   initialMainPostTimestamp,
   onReturnToDiscussions,
+  onSendReply,
+  onMarkReplyAsRead,
+  onMarkReplyAsUnread,
 }: CommonDiscussionContentProps): JSX.Element => {
   const [mainLiked, setMainLiked] = useState(false);
   const [mainLikeCount, setMainLikeCount] = useState(0);
@@ -142,48 +150,6 @@ const CommonDiscussionContent = ({
     });
   };
 
-  const handleSendReply = (content: string, parentId?: string) => {
-    const now = Date.now();
-    const newReply: Reply = {
-      id: now.toString(),
-      author: student.name,
-      content,
-      date: formatTimestampToLocal(now), // Using the imported helper function for consistent date formatting
-      timestamp: now,
-      liked: false,
-      likeCount: 0,
-      read: true, // New replies posted by the user are considered read by them
-      parentId,
-    };
-
-    if (parentId) {
-      setReplies(prev => addReplyToParent(prev, parentId, newReply));
-    } else {
-      setReplies(prev => [...prev, newReply]);
-    }
-
-    setReplyingTo(null); // Close reply editor for specific reply
-    setShowMainReplyEditor(false); // Close main reply editor
-  };
-
-  const addReplyToParent = (repliesList: Reply[], parentId: string, newReply: Reply): Reply[] => {
-    return repliesList.map(reply => {
-      if (reply.id === parentId) {
-        const existingReplies = reply.replies || [];
-        return {
-          ...reply,
-          replies: [...existingReplies, newReply],
-        };
-      } else if (reply.replies && reply.replies.length > 0) {
-        return {
-          ...reply,
-          replies: addReplyToParent(reply.replies, parentId, newReply),
-        };
-      }
-      return reply;
-    });
-  };
-
   const toggleLike = (replyId: string) => {
     setReplies(prev => toggleReplyLike(prev, replyId));
   };
@@ -201,25 +167,6 @@ const CommonDiscussionContent = ({
         return {
           ...reply,
           replies: toggleReplyLike(reply.replies, replyId),
-        };
-      }
-      return reply;
-    });
-  };
-
-
-  const markReplyAsRead = (replyId: string) => {
-    setReplies(prev => markReplyInList(prev, replyId));
-  };
-
-  const markReplyInList = (repliesList: Reply[], replyId: string): Reply[] => {
-    return repliesList.map(reply => {
-      if (reply.id === replyId) {
-        return { ...reply, read: true };
-      } else if (reply.replies && reply.replies.length > 0) {
-        return {
-          ...reply,
-          replies: markReplyInList(reply.replies, replyId),
         };
       }
       return reply;
@@ -260,13 +207,20 @@ const CommonDiscussionContent = ({
             </button>
             {!reply.read && (
               <button
-                onClick={() => {
-                  markReplyAsRead(reply.id)
-                }}
+                onClick={() => onMarkReplyAsRead(reply.id)}
                 className="flex items-center space-x-1 text-gray-600 hover:text-blue-600"
               >
                 <EnvelopeIcon className="w-4 h-4" />
                 <span>Mark as Read</span>
+              </button>
+            )}
+            {reply.read && (
+              <button
+                onClick={() => onMarkReplyAsUnread(reply.id)}
+                className="flex items-center space-x-1 text-gray-600 hover:text-blue-600"
+              >
+                <EnvelopeIcon className="w-4 h-4" />
+                <span>Mark as Unread</span>
               </button>
             )}
           </div>
@@ -274,7 +228,7 @@ const CommonDiscussionContent = ({
           {replyingTo === reply.id && (
             <div className="mt-4">
               <RichTextEditor
-                onSend={(content) => handleSendReply(content, reply.id)}
+                onSend={(content) => { onSendReply(content, reply.id); setReplyingTo(null); }}
                 onCancel={() => setReplyingTo(null)}
                 placeholder={`Replying to ${reply.author}...`}
               />
@@ -322,7 +276,7 @@ const CommonDiscussionContent = ({
         <h1 className="text-xl font-bold mb-4">{title}</h1>
         <div className="text-gray-700 mb-4">
           {mainContent.map((paragraph, index) => (
-            <p key={paragraph || index} className={index > 0 ? "mt-2" : ""}> {/* Using paragraph content as key, fallback to index */}
+            <p key={paragraph || index} className={index > 0 ? "mt-2" : ""}>
               {paragraph}
             </p>
           ))}
@@ -331,7 +285,7 @@ const CommonDiscussionContent = ({
         <div className="flex items-center space-x-4 pt-4 border-t">
           <button
             onClick={() => {
-              setReplyingTo(null) // Ensure any nested reply editor is closed
+              setReplyingTo(null)
               setShowMainReplyEditor(!showMainReplyEditor)
             }}
             className="flex items-center space-x-1 text-gray-600 hover:text-blue-600"
@@ -352,7 +306,7 @@ const CommonDiscussionContent = ({
         {showMainReplyEditor && (
           <div className="mb-4">
             <RichTextEditor
-              onSend={(content) => handleSendReply(content, undefined)}
+              onSend={(content) => { onSendReply(content, undefined); setShowMainReplyEditor(false); }}
               onCancel={() => setShowMainReplyEditor(false)}
               placeholder="Enter your reply..."
             />
@@ -372,54 +326,121 @@ const CommonDiscussionContent = ({
 // ===============================================================================
 
 interface DiscussionParams {
-  discussionId: string;
+  discussionsId: string; // Corrected to match folder name
 }
 
-// Updated type definition for PageProps to satisfy Next.js's constraint
-// `params` is typed as Promise<DiscussionParams> | undefined to remove 'any'
 interface DiscussionTopicPageProps {
-  params: Promise<DiscussionParams> | undefined;
+  params: DiscussionParams; // Changed from Promise<DiscussionParams> | undefined to direct object
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
   const router = useRouter();
+  const { discussionsId } = params; // Directly destructure from params
 
-  // Safely unwrap 'params' using the 'use' hook.
-  // If 'params' is undefined (e.g., during initial render), default to an empty object.
-  const resolvedParams: DiscussionParams = (params ? use(params as Promise<DiscussionParams>) : {}) as DiscussionParams;
-  const { discussionId } = resolvedParams; // Directly use discussionId from resolvedParams
+  const [discussionContent, setDiscussionContent] = useState<DiscussionContent | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const discussionContent: DiscussionContent | null = getDiscussionContent(discussionId);
+  // Fetch discussion content on component mount or discussionsId change
+  useEffect(() => {
+    if (discussionsId) {
+      const content = getDiscussionContent(discussionsId);
+      if (content) {
+        setDiscussionContent(content);
+      } else {
+        console.warn(`Discussion with ID "${discussionsId}" not found. Redirecting to discussions list.`);
+        router.replace("/student/classes/discussions");
+      }
+    }
+    setIsLoading(false);
+  }, [discussionsId, router]); // Dependencies for useEffect
 
-  const handleReturnToMainDiscussions = (unreadCount: number, totalCount: number, lastPostTime: number) => {
+  const handleReturnToMainDiscussions = useCallback((unreadCount: number, totalCount: number, lastPostTime: number) => {
     const queryParams = new URLSearchParams();
-    queryParams.set('returnedDiscussionId', discussionId);
+    queryParams.set('returnedDiscussionId', discussionsId);
     queryParams.set('returnedUnread', unreadCount.toString());
     queryParams.set('returnedTotal', totalCount.toString());
     queryParams.set('returnedLastPost', lastPostTime.toString());
 
     router.push(`/student/classes/discussions?${queryParams.toString()}`);
-  };
+  }, [discussionsId, router]);
 
-  useEffect(() => {
-    // Ensure discussionId is available before attempting to fetch
-    if (!discussionId) {
-      console.warn("Discussion ID not available yet. Waiting for params to resolve.");
-      return;
-    }
-    if (!discussionContent) {
-      console.warn(`Discussion with ID "${discussionId}" not found. Redirecting to discussions list.`);
-      router.replace("/student/classes/discussions");
-    }
-  }, [discussionContent, router, discussionId]);
+  const updateReplyInTree = useCallback((replies: Reply[], targetId: string, readStatus: boolean): Reply[] => {
+    return replies.map(reply => {
+      if (reply.id === targetId) {
+        return { ...reply, read: readStatus };
+      }
+      if (reply.replies && reply.replies.length > 0) {
+        return { ...reply, replies: updateReplyInTree(reply.replies, targetId, readStatus) };
+      }
+      return reply;
+    });
+  }, []);
+
+  const handleMarkReplyAsRead = useCallback((replyId: string) => {
+    setDiscussionContent(prev => {
+      if (!prev) return null;
+      const updatedReplies = updateReplyInTree(prev.initialReplies, replyId, true);
+      return { ...prev, initialReplies: updatedReplies };
+    });
+  }, [updateReplyInTree]);
+
+  const handleMarkReplyAsUnread = useCallback((replyId: string) => {
+    setDiscussionContent(prev => {
+      if (!prev) return null;
+      const updatedReplies = updateReplyInTree(prev.initialReplies, replyId, false);
+      return { ...prev, initialReplies: updatedReplies };
+    });
+  }, [updateReplyInTree]);
+
+  const handleSendReply = useCallback((content: string, parentId?: string) => {
+    setDiscussionContent(prev => {
+      if (!prev) return null;
+      const now = Date.now();
+      const newReply: Reply = {
+        id: now.toString(),
+        author: student.name, // Using student.name from outer scope
+        content,
+        date: formatTimestampToLocal(now), // Date string will be formatted by CommonDiscussionContent
+        timestamp: now,
+        liked: false,
+        likeCount: 0,
+        read: true,
+        replies: [],
+        parentId,
+      };
+
+      const addReplyToTree = (repliesList: Reply[], targetParentId?: string): Reply[] => {
+        if (!targetParentId) {
+          return [...repliesList, newReply]; // Add to top level
+        }
+        return repliesList.map(reply => {
+          if (reply.id === targetParentId) {
+            return { ...reply, replies: [...(reply.replies || []), newReply] };
+          }
+          if (reply.replies && reply.replies.length > 0) {
+            return { ...reply, replies: addReplyToTree(reply.replies, targetParentId) };
+          }
+          return reply;
+        });
+      };
+
+      return { ...prev, initialReplies: addReplyToTree(prev.initialReplies, parentId) };
+    });
+  }, []);
+
+
+  if (isLoading) {
+    return <div className="p-6 text-center text-gray-500">Loading discussion...</div>;
+  }
 
   if (!discussionContent) {
-    return <div className="p-6 text-center text-gray-500">Discussion topic not found. Redirecting...</div>;
+    // This case should ideally be handled by router.replace in useEffect
+    return null; // Or a more explicit "not found" message if no redirect happened
   }
 
   return (
     <CommonDiscussionContent
-      discussionId={discussionId}
+      discussionId={discussionsId}
       title={discussionContent.title}
       author={discussionContent.author}
       datePosted={discussionContent.datePosted}
@@ -427,6 +448,9 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
       initialReplies={discussionContent.initialReplies}
       initialMainPostTimestamp={discussionContent.initialMainPostTimestamp}
       onReturnToDiscussions={handleReturnToMainDiscussions}
+      onSendReply={handleSendReply}
+      onMarkReplyAsRead={handleMarkReplyAsRead}
+      onMarkReplyAsUnread={handleMarkReplyAsUnread}
     />
   );
 }

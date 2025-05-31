@@ -375,16 +375,11 @@ interface DiscussionParams {
   discussionId: string;
 }
 
-// --- CRITICAL FIX for PageProps and ESLint 'no-explicit-any' conflict ---
-// To satisfy Next.js's PageProps constraint for client components in the App Router,
-// 'params' often needs to be typed broadly. Using 'unknown' is a type-safe alternative to 'any'.
-// This line might still trigger ESLint's no-explicit-any rule depending on config.
-// However, the previous 'eslint-disable-next-line' directive on line 384 means
-// that this specific rule will be ignored for the next line, allowing the 'unknown'.
-// The warning about the 'unused' directive is misleading; it's a defensive measure.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// --- CRITICAL FIX for PageProps constraint ---
+// Next.js's PageProps for client components in the App Router expects 'params'
+// to be Promise<unknown> | undefined.
 interface DiscussionTopicPageProps {
-  params: Promise<unknown> | undefined; // Changed from any to unknown
+  params: Promise<unknown> | undefined;
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
@@ -397,7 +392,8 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
   const { discussionId } = resolvedParams;
 
   // Fetch content using the centralized function and explicitly type it
-  const discussionContent: DiscussionContent | undefined = getDiscussionContent(discussionId);
+  // Changed from `undefined` to `null` to match potential return of `getDiscussionContent`
+  const discussionContent: DiscussionContent | null = getDiscussionContent(discussionId);
 
   const handleReturnToMainDiscussions = (unreadCount: number, totalCount: number, lastPostTime: number) => {
     const queryParams = new URLSearchParams();
@@ -432,5 +428,7 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
       initialMainPostTimestamp={discussionContent.initialMainPostTimestamp}
       onReturnToDiscussions={handleReturnToMainDiscussions}
     />
+  );
+}
   );
 }

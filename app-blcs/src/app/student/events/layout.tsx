@@ -21,7 +21,6 @@ const mainNavLinks = [
 
 export default function EventsLayout({ children, }: { children: React.ReactNode }) {
 	const [isNavOpen, setIsNavOpen] = useState(false);
-	const [isLeftMenuOpen, setIsLeftMenuOpen] = useState(true);
 
 	const toggleNav = () => {
 		setIsNavOpen(!isNavOpen);

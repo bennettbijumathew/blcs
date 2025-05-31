@@ -1,3 +1,4 @@
+// src/app/student/classes/announcements/[announcementId]/page.tsx
 'use client'
 
 import { useState, useEffect, JSX, use } from "react" // Import 'use' hook
@@ -33,7 +34,7 @@ const dynamicAnnouncementsData: Record<string, DynamicAnnouncementData> = {
   },
 };
 
-// MODIFIED: Define the props for the dynamic page, including 'params'
+// Define the props for the dynamic page, including 'params'
 // The params can be either a direct object OR a Promise,
 // consistent with how Next.js 14/15 handles this for server components,
 // and how you're choosing to handle it with React's `use` in client components.

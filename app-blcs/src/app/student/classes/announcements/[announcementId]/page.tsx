@@ -1,6 +1,6 @@
-'use client'
+'use client' // Keep this at the top
 
-import { useState, useEffect, JSX } from "react"
+import { useState, useEffect, JSX, use } from "react" // Import 'use' hook
 import { ChevronLeftIcon, UserIcon } from "@heroicons/react/24/outline"
 import { useRouter, useSearchParams } from "next/navigation"
 
@@ -33,15 +33,19 @@ const dynamicAnnouncementsData: Record<string, DynamicAnnouncementData> = {
   },
 };
 
-// MODIFIED: Define the props for the dynamic page, including 'params'
+// MODIFIED: Define the props for the dynamic page, including 'params' as a Promise
 interface AnnouncementPageProps {
-  params: { announcementId: string }; 
+  params: Promise<{ announcementId: string }>; // params is now a Promise
 }
 
+// MODIFIED: Make the component an async function
 export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { announcementId } = params; // Get the dynamic ID from the URL
+
+  // Use React's `use` hook to unwrap the promise
+  const unwrappedParams = use(params);
+  const { announcementId } = unwrappedParams; // Get the dynamic ID from the unwrapped params
 
   const [announcement, setAnnouncement] = useState<DynamicAnnouncementData | null>(null);
 

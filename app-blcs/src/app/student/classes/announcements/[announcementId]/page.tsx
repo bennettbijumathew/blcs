@@ -1,4 +1,3 @@
-// student/classes/announcements/page.tsx
 'use client'
 
 import { useState, useEffect, JSX } from "react"

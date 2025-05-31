@@ -25,7 +25,7 @@ export default function EventPage() {
 					Event Description
 				</h1>
 				<p>
-					Get ready to move and groove at our Dance Club, organized by our awesome Dance Club teacher! Whether you've got two left feet or you're born to perform, this is your chance to shine. <br/><br /><br /><br /><br />
+					Get ready to move and groove at our Dance Club, organized by our awesome Dance Club teacher! Whether you&apos;ve got two left feet or you&apos;re born to perform, this is your chance to shine. <br/><br /><br /><br /><br />
 				</p>
 				<h1 className="font-bold"> 
 					Whats Happening:

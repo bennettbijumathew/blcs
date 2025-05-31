@@ -2,7 +2,7 @@
 
 import { useState, useEffect, JSX } from "react"
 import { ChevronLeftIcon, UserIcon } from "@heroicons/react/24/outline"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 
 interface PrayerData {
   id: number

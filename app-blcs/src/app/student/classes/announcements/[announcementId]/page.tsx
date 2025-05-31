@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, JSX, use } from 'react';
+import { useState, useEffect, JSX } from 'react'; // Removed 'use' from import as it's no longer needed for params
 import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -40,34 +40,17 @@ interface AnnouncementParams {
   announcementId: string;
 }
 
-// Custom type guard to check if an object is Promise-like
-// This avoids using `any` directly in the type check logic
-function isPromiseLike<T>(obj: unknown): obj is Promise<T> {
-  return obj !== null && typeof obj === 'object' && typeof (obj as Promise<T>).then === 'function';
-}
-
-// The props for the page component, where 'params' can be a direct object or a Promise
+// The props for the page component will directly receive AnnouncementParams
 interface AnnouncementPageProps {
-  params: AnnouncementParams | Promise<AnnouncementParams>; // Updated to reflect the constraint
+  params: AnnouncementParams;
 }
 
 export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  let announcementId: string;
-
-  // Conditionally unwrap 'params' using the 'use' hook if it's a Promise
-  // Otherwise, use it directly as an object.
-  // In most client components in Next.js App Router, 'params' will be a direct object.
-  // The 'use' hook is typically for unwrapping Promises returned from Server Components or async data.
-  if (isPromiseLike<AnnouncementParams>(params)) {
-    const resolvedParams = use(params); // Use the `use` hook to unwrap the Promise
-    announcementId = resolvedParams.announcementId;
-  } else {
-    // If it's not a Promise, it's the direct AnnouncementParams object
-    announcementId = params.announcementId;
-  }
+  // announcementId is directly available from params
+  const { announcementId } = params;
 
   const [announcement, setAnnouncement] = useState<DynamicAnnouncementData | null>(null);
 
@@ -78,7 +61,7 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
       setAnnouncement(foundAnnouncement);
     } else {
       // Redirect if not found
-      console.error(`Announcement with ID "${announcementId}" not found. Redirecting.`);
+      console.error(`Announcement with ID "${announcementId}" not found. Redirecting to announcements list.`);
       router.push('/student/classes/announcements');
     }
   }, [announcementId, router]); // Depend on announcementId and router

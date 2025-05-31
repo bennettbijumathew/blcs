@@ -374,19 +374,19 @@ interface DiscussionParams {
   discussionId: string;
 }
 
-// --- CRITICAL FIX FOR THE TYPE ERROR and ESLint 'no-explicit-any' ---
-// We declare 'params' using a more specific Promise type to satisfy ESLint,
-// while still being broad enough to satisfy Next.js's internal 'PageProps' constraint.
+// --- CRITICAL FIX: Explicitly type 'params' as Promise<DiscussionParams> ---
+// This satisfies both Next.js's PageProps constraint (it's a Promise)
+// and provides the correct specific type for the unwrapped value.
 interface DiscussionTopicPageProps {
-  params: Promise<Record<string, string | string[]>>; // More specific than 'any', satisfies ESLint
+  params: Promise<DiscussionParams>;
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
   const router = useRouter();
 
   // Use React's `use` hook to unwrap the `params` Promise.
-  // Immediately assert its type to `DiscussionParams` to work with its specific properties.
-  const { discussionId } = use(params) as DiscussionParams;
+  // The type is now correctly inferred as DiscussionParams.
+  const { discussionId } = use(params);
 
   // Fetch content using the centralized function
   const discussionContent = getDiscussionContent(discussionId);

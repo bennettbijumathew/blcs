@@ -59,6 +59,8 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
 
   // Conditionally unwrap 'params' using the 'use' hook if it's a Promise
   // Otherwise, use it directly as an object.
+  // In most client components in Next.js App Router, 'params' will be a direct object.
+  // The 'use' hook is typically for unwrapping Promises returned from Server Components or async data.
   if (isPromiseLike<AnnouncementParams>(params)) {
     const resolvedParams = use(params); // Use the `use` hook to unwrap the Promise
     announcementId = resolvedParams.announcementId;
@@ -76,9 +78,10 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
       setAnnouncement(foundAnnouncement);
     } else {
       // Redirect if not found
+      console.error(`Announcement with ID "${announcementId}" not found. Redirecting.`);
       router.push('/student/classes/announcements');
     }
-  }, [announcementId, router]);
+  }, [announcementId, router]); // Depend on announcementId and router
 
   // Handle back button
   const handleBackToAnnouncements = (): void => {
@@ -134,5 +137,4 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
       </div>
     </div>
   );
-}
 }

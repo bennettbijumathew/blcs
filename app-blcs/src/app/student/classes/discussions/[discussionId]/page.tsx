@@ -374,12 +374,11 @@ interface DiscussionParams {
   discussionId: string;
 }
 
-// --- CRITICAL FIX FOR THE TYPE ERROR (Same as announcements page) ---
-// We must declare 'params' as 'Promise<any>' in the component's props interface
-// to satisfy Next.js's internal 'PageProps' constraint for top-level pages
-// in the App Router, especially when they are client components.
+// --- CRITICAL FIX FOR THE TYPE ERROR and ESLint 'no-explicit-any' ---
+// We declare 'params' using a more specific Promise type to satisfy ESLint,
+// while still being broad enough to satisfy Next.js's internal 'PageProps' constraint.
 interface DiscussionTopicPageProps {
-  params: Promise<any>; // This satisfies Next.js's strict type expectation
+  params: Promise<Record<string, string | string[]>>; // More specific than 'any', satisfies ESLint
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {

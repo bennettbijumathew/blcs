@@ -1,8 +1,8 @@
 // src/app/student/classes/announcements/[announcementId]/page.tsx
 'use client';
 
-import { useState, useEffect, JSX, use } from 'react'; // 'use' hook imported from React
-import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline';
+import { useState, useEffect, JSX, use } from 'react';
+import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline'; // UserIcon is now used
 import { useRouter, useSearchParams } from 'next/navigation';
 
 interface DynamicAnnouncementData {
@@ -42,9 +42,9 @@ interface AnnouncementParams {
 }
 
 // The props for the page component, aligning with Next.js's PageProps constraint
-// `params` is typed as Promise<any> | undefined to satisfy Next.js's internal types.
+// `params` is typed as Promise<AnnouncementParams> | undefined for better specificity than `any`.
 interface AnnouncementPageProps {
-  params: Promise<any> | undefined;
+  params: Promise<AnnouncementParams> | undefined;
 }
 
 export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX.Element {
@@ -54,7 +54,7 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
   // Safely unwrap 'params' using the 'use' hook.
   // If 'params' is undefined (e.g., during initial render), default to an empty object.
   // Then cast to AnnouncementParams for type safety after unwrapping.
-  const resolvedParams: AnnouncementParams = (params ? use(params) : {}) as AnnouncementParams;
+  const resolvedParams: AnnouncementParams = (params ? use(params as Promise<AnnouncementParams>) : {}) as AnnouncementParams;
   const { announcementId } = resolvedParams;
 
   const [announcement, setAnnouncement] = useState<DynamicAnnouncementData | null>(null);
@@ -107,8 +107,8 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
       <div className="space-y-4">
         {/* Post header */}
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mr-2">
-            <span className="text-sm font-medium">{announcement.author.charAt(0)}</span>
+          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
+            <UserIcon className="w-6 h-6 text-gray-600" /> {/* UserIcon is now used here */}
           </div>
           <div>
             <h3 className="text-lg font-semibold text-black">{announcement.author}</h3>

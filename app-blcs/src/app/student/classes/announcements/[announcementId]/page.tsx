@@ -1,329 +1,110 @@
 'use client'
 
 import { useState, useEffect, JSX } from "react"
-import { MagnifyingGlassIcon, ChevronUpIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline"
+import { ChevronLeftIcon, UserIcon } from "@heroicons/react/24/outline"
 import { useRouter, useSearchParams } from "next/navigation"
 
-interface Announcement {
+interface DynamicAnnouncementData {
   id: number
   title: string
-  date: string // Keep original date format for display
+  content: string[]
   author: string
-  type: string
-  priority: "normal" | "important"
-  read: boolean
-  lastReadTimestamp?: number; // Added to track when it was read for URL param
+  date: string
 }
 
-type FilterOption = "All" | "Important" | "Tasks" | "Assignments" | "Notices"
-
-const initialAnnouncements: Announcement[] = [
-  {
+const dynamicAnnouncementsData: Record<string, DynamicAnnouncementData> = {
+  "1": { // Corresponds to Prayer (id: 1)
     id: 1,
     title: "Prayer",
-    date: "Monday, 7 April 2025",
+    content: [
+      "Heavenly Father, we come before You with humble hearts and open minds. Thank You for the gift of this day, for Your endless mercy and unending love. Guide us in our actions, fill us with compassion, and grant us wisdom to walk in Your light. May Your peace reign in our hearts and in the world around us. Strengthen us to serve others with kindness and grace. We trust in Your divine plan and seek Your presence in all that we do. Amen.",
+    ],
     author: "Kevin Knowles",
-    type: "Notices",
-    priority: "normal",
-    read: false,
+    date: "Monday, 7 April 2025",
   },
-  {
+  "2": { // Corresponds to Chess Club Meet! (id: 2)
     id: 2,
     title: "Chess Club Meet!",
-    date: "Monday, 7 April 2025",
+    content: [
+      "Attention all chess enthusiasts! Join us this Wednesday at 5 PM in the main hall for our weekly Chess Club meeting. Whether you're a beginner or a seasoned player, everyone is welcome to participate. Bring your best strategies, and let's enjoy an evening of exciting matches and learning. Don't forget to bring your chess set if you have one! Looking forward to seeing you all there. Check out the tournament brackets and more details on our club page.",
+    ],
     author: "Zach Edey",
-    type: "Notices",
-    priority: "normal",
-    read: false,
+    date: "Monday, 7 April 2025",
   },
-  {
-    id: 3,
-    title: "Canteen Special!",
-    date: "Tuesday, 8 April 2025",
-    author: "Joseph Dane",
-    type: "Notices",
-    priority: "important",
-    read: false,
-  },
-  {
-    id: 4,
-    title: "Dance Practice on Friday",
-    date: "Thursday, 10 April 2025",
-    author: "Lorry Gaine",
-    type: "Tasks",
-    priority: "normal",
-    read: true,
-  },
-  {
-    id: 5,
-    title: "Parent Teacher Conference",
-    date: "Thursday, 10 April 2025",
-    author: "Clark Kent",
-    type: "Important",
-    priority: "important",
-    read: false,
-  },
-  {
-    id: 6,
-    title: "School Holiday Dates",
-    date: "Friday, 11 April 2025",
-    author: "Bruce Wayne",
-    type: "Notices",
-    priority: "important",
-    read: false,
-  },
-  {
-    id: 7,
-    title: "Basketball Team",
-    date: "Saturday, 12 April 2025",
-    author: "Markelle Fultz",
-    type: "Notices",
-    priority: "normal",
-    read: true,
-  },
-  {
-    id: 8,
-    title: "Dance",
-    date: "Sunday, 13 April 2025",
-    author: "Maria Lane",
-    type: "Tasks",
-    priority: "normal",
-    read: false,
-  },
-  {
-    id: 9,
-    title: "Casting for the 'The New Dawn' play",
-    date: "Monday, 14 April 2025",
-    author: "Sandra Mathew",
-    type: "Tasks",
-    priority: "normal",
-    read: false,
-  },
-  {
-    id: 10,
-    title: "Math Assignment Due",
-    date: "Tuesday, 15 April 2025",
-    author: "John Smith",
-    type: "Assignments",
-    priority: "important",
-    read: false,
-  },
-];
+};
 
-const filterOptions: FilterOption[] = ["All", "Important", "Tasks", "Assignments", "Notices"];
+// MODIFIED: Define the props for the dynamic page, including 'params'
+interface AnnouncementPageProps {
+  params: { announcementId: string }; 
+}
 
-export default function Announcements(): JSX.Element {
-  const [searchTerm, setSearchTerm] = useState<string>("");
-  const [activeFilter, setActiveFilter] = useState<FilterOption>("All");
-  const [currentPage, setCurrentPage] = useState<number>(1);
-
-  const [announcements, setAnnouncements] = useState<Announcement[]>(initialAnnouncements);
+export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { announcementId } = params; // Get the dynamic ID from the URL
+
+  const [announcement, setAnnouncement] = useState<DynamicAnnouncementData | null>(null);
 
   useEffect(() => {
-    const readIdParam = searchParams.get("readId");
-    const readTimestampParam = searchParams.get("readTimestamp");
-
-    if (readIdParam && readTimestampParam) {
-      const idToMark = parseInt(readIdParam, 10);
-      const timestamp = parseInt(readTimestampParam, 10);
-
-      setAnnouncements(prev => {
-        return prev.map(ann => {
-          if (ann.id === idToMark && !ann.read) {
-            return { ...ann, read: true, lastReadTimestamp: timestamp };
-          }
-          return ann;
-        });
-      });
+    // MODIFIED: Use announcementId to fetch the data
+    const foundAnnouncement = dynamicAnnouncementsData[announcementId];
+    if (foundAnnouncement) {
+      setAnnouncement(foundAnnouncement);
+    } else {
+      router.push("/student/classes/announcements");
     }
-  }, [searchParams]);
+  }, [announcementId, router]); // Depend on announcementId
 
-  const itemsPerPage = 5;
+  const handleBackToAnnouncements = (): void => {
+    const readTimestamp = searchParams.get("readTimestamp");
 
-  const filteredAnnouncements: Announcement[] = announcements.filter((announcement: Announcement) => {
-    const matchesSearch =
-      announcement.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      announcement.author.toLowerCase().includes(searchTerm.toLowerCase());
-
-    const matchesFilter =
-      activeFilter === "All" ||
-      (activeFilter === "Important" && announcement.priority === "important") ||
-      (activeFilter !== "Important" && announcement.type === activeFilter);
-
-    return matchesSearch && matchesFilter;
-  });
-
-  const totalPages = Math.ceil(filteredAnnouncements.length / itemsPerPage);
-
-  const paginatedAnnouncements = filteredAnnouncements.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
-
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setSearchTerm(e.target.value);
-    setCurrentPage(1);
+    // MODIFIED: Pass announcementId back as readId
+    router.push(`/student/classes/announcements?readId=${announcementId}&readTimestamp=${readTimestamp}`);
   };
 
-  const handleFilterChange = (filter: FilterOption): void => {
-    setActiveFilter(filter);
-    setCurrentPage(1);
-  };
-
-  const handlePageChange = (page: number): void => {
-    if (page < 1 || page > totalPages) return;
-    setCurrentPage(page);
-  };
-
-  const markAllAsRead = (): void => {
-    setAnnouncements(prev => prev.map(ann => ({ ...ann, read: true })));
-  };
-
-  // MODIFIED: Navigate to the new dynamic segment name
-  const handleAnnouncementClick = (announcement: Announcement): void => {
-    router.push(`/student/classes/announcements/${announcement.id}?readTimestamp=${Date.now()}`);
-  };
+  if (!announcement) {
+    return <div className="p-6 text-center text-gray-500">Loading announcement...</div>;
+  }
 
   return (
     <div className="p-6">
-      {/* Header */}
+      {/* Header with title and back button */}
       <div className="h-fit mb-4 pb-2 border-b-2 border-gray-500 flex items-center justify-between">
-        <h1 className="font-bold text-lg">Announcements</h1>
+        <h1 className="font-bold text-lg">{announcement.title}</h1>
         <button
-          onClick={markAllAsRead}
-          className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
-        >
-          Mark all as Read
-        </button>
-      </div>
-
-      {/* Search and Filters */}
-      <div className="flex items-center justify-between mb-6 gap-4">
-        <div className="relative w-96">
-          <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-          <input
-            type="text"
-            placeholder="Search...."
-            value={searchTerm}
-            onChange={handleSearchChange}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
-          />
-        </div>
-
-        {/* Filter Buttons */}
-        <div className="flex gap-2">
-          {filterOptions.map((filter: FilterOption) => (
-            <button
-              key={filter}
-              onClick={() => handleFilterChange(filter)}
-              className={`px-4 py-2 rounded-md transition-colors ${
-                activeFilter === filter
-                  ? "bg-green-600 text-white hover:bg-green-700"
-                  : "text-black border border-gray-300 hover:bg-gray-50"
-              }`}
-            >
-              {filter}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Announcements Table */}
-      <div className="border border-gray-300 rounded-lg overflow-hidden bg-white">
-        <table className="w-full">
-          <thead className="bg-gray-100">
-            <tr>
-              <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                Announcement Title
-              </th>
-              <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                <div className="flex items-center gap-2">
-                  Date
-                  <ChevronUpIcon className="w-4 h-4" />
-                </div>
-              </th>
-              <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                Posted by:
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedAnnouncements.length > 0 ? (
-              paginatedAnnouncements.map((announcement: Announcement) => (
-                <tr
-                  key={announcement.id}
-                  className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
-                  onClick={() => handleAnnouncementClick(announcement)}
-                >
-                  <td className="p-4 text-black font-semibold">
-                    <div className="flex items-center gap-2">
-                      <span
-                        onClick={(e) => e.stopPropagation()}
-                        className={
-                          announcement.read
-                            ? "font-normal"
-                            : "font-semibold"
-                        }
-                      >
-                        {announcement.title}
-                      </span>
-                      {announcement.priority === "important" && (
-                        <div className="content-center w-20 pl-2 pr-2 border border-red-400 rounded-sm bg-red-300">
-                          <p className="text-center text-xs">Important</p>
-                        </div>
-                      )}
-                    </div>
-                  </td>
-                  <td className="p-4 text-black">{announcement.date}</td>
-                  <td className="p-4 text-black">{announcement.author}</td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={3} className="p-4 text-center text-gray-500">
-                  No announcements to display.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Pagination */}
-      <div className="flex items-center justify-center gap-2 mt-6">
-        <button
-          onClick={() => handlePageChange(currentPage - 1)}
-          disabled={currentPage === 1}
-          className="p-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          onClick={handleBackToAnnouncements}
+          className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2"
         >
           <ChevronLeftIcon className="w-4 h-4" />
+          Back to Announcements
         </button>
+      </div>
 
-        {totalPages > 0
-          ? Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
-              <button
-                key={page}
-                onClick={() => handlePageChange(page)}
-                className={`px-3 py-2 rounded-md transition-colors ${
-                  currentPage === page
-                    ? "bg-green-600 text-white hover:bg-green-700"
-                    : "text-black border border-gray-300 hover:bg-gray-50"
-                }`}
-              >
-                {page}
-              </button>
-            ))
-          : null}
+      {/* Announcement Content */}
+      <div className="space-y-4">
+        {/* Post Header */}
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
+            <UserIcon className="w-6 h-6 text-gray-600" />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-black">{announcement.author}</h3>
+            <p className="text-gray-500 text-sm">Posted {announcement.date}</p>
+          </div>
+        </div>
 
-        <button
-          onClick={() => handlePageChange(currentPage + 1)}
-          disabled={currentPage === totalPages || totalPages === 0}
-          className="p-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <ChevronRightIcon className="w-4 h-4" />
-        </button>
+        {/* Text Content */}
+        <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
+          <div className="text-gray-800 leading-relaxed space-y-4">
+            {announcement.content.map((paragraph: string, index: number) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+
+        {/* Action Buttons (if any) */}
+        <div className="flex gap-4 mt-6">
+        </div>
       </div>
     </div>
   );

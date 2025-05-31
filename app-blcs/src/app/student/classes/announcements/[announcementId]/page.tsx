@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, JSX } from "react"
+import { useState, useEffect, JSX, use } from "react" // Import 'use' hook
 import { ChevronLeftIcon, UserIcon } from "@heroicons/react/24/outline"
 import { useRouter, useSearchParams } from "next/navigation"
 
@@ -33,14 +33,25 @@ const dynamicAnnouncementsData: Record<string, DynamicAnnouncementData> = {
   },
 };
 
+// MODIFIED: Define the props for the dynamic page, including 'params'
+// The params can be either a direct object OR a Promise,
+// consistent with how Next.js 14/15 handles this for server components,
+// and how you're choosing to handle it with React's `use` in client components.
 interface AnnouncementPageProps {
-  params: { announcementId: string };
+  params: { announcementId: string } | Promise<{ announcementId: string }>;
 }
 
 export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { announcementId } = params; // Get the dynamic ID from the URL
+
+  // IMPORTANT FIX: Use React's `use` hook to unwrap the params Promise.
+  // This is the correct way to handle params if they are passed as a Promise.
+  const unwrappedParams = typeof (params as Promise<{ announcementId: string }>).then === 'function'
+    ? use(params as Promise<{ announcementId: string }>)
+    : (params as { announcementId: string });
+
+  const { announcementId } = unwrappedParams; // Get the dynamic ID from the unwrapped object
 
   const [announcement, setAnnouncement] = useState<DynamicAnnouncementData | null>(null);
 
@@ -51,7 +62,7 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
     } else {
       router.push("/student/classes/announcements");
     }
-  }, [announcementId, router]);
+  }, [announcementId, router]); // Depend on announcementId and router
 
   const handleBackToAnnouncements = (): void => {
     const readTimestamp = searchParams.get("readTimestamp");
@@ -106,4 +117,5 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
       </div>
     </div>
   );
+}
 }

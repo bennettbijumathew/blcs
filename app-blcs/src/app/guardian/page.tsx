@@ -11,7 +11,7 @@ import { MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
 const navigation = [
   { name: "Home", href: "/" },
   { name: "Financial", href: "/financial" },
-  { name: "Events", href: "/events" },
+  { name: "Events", href: "guardian/events" },
   { name: "Children", href: "/children" },
 ];
 
@@ -19,15 +19,16 @@ const CL = [
   {
     question: "Age-Appropriate Learning Approach",
     answer:
-      "Our curriculum is tailored to different age groups, ensuring children engage with language and cultural concepts appropriate to their development stage. We use interactive methods including songs, stories, and play-based learning for younger students, while older students engage with more structured language instruction and cultural discussions.",
+      "Our curriculum is tailored to different age groups, ensuring children engage with language and cultural concepts appropriate to their development stage.",
   },
   {
     question: "Bengali Language Instruction",
     answer:
-      "Our curriculm is tailored to different age groups, ensuring children engage with ",
+      "Our curriculum is tailored to different age groups, ensuring children engage with ",
   },
-  { question: "Cultural integration",
-    answer: "tkhkehd"
+  {
+    question: "Cultural integration",
+    answer: "tkhkehd",
   },
 ];
 
@@ -37,15 +38,14 @@ const posts = [
     title: "Cultural Events",
     href: "#",
     description:
-      "Help organize and participate in our vibrant cultural celebrations, including Pohela Boishakh, Durga Puja, and more.",
+      "Help organize and participate in our vibrant cultural celebrations...",
     imageUrl: "/PohelaBoishakh.jpg",
   },
   {
     id: 2,
     title: "Class Room Support",
     href: "#",
-    description:
-      "Share your skills by volunteering as a teaching assistant, helping with reading practice, or preparing educational materials.",
+    description: "Share your skills by volunteering as a teaching assistant...",
     imageUrl: "/Classroom.jpg",
   },
   {
@@ -53,7 +53,7 @@ const posts = [
     title: "Community Outreach",
     href: "#",
     description:
-      "Represent our school at multicultural festivals and community events across Melbourne by showcasing the richness of Bengali culture through traditional music, dance, food, clothing, and storytelling, while fostering cross-cultural understanding and pride in our heritage.",
+      "Represent our school at multicultural festivals and community events...",
     imageUrl: "/Dance.jpg",
   },
 ];
@@ -63,35 +63,32 @@ const stayConnecteds = [
     id: 1,
     title: "Parent Portal",
     href: "#",
-    description:
-      "Access your child's progress reports, curriculum materials, and upcoming events through our secure parent portal.",
+    description: "Access your child's progress reports...",
     imageUrl: "/phone.png",
   },
   {
     id: 2,
     title: "Newsletter",
     href: "#",
-    description:
-      "Receive our monthly newsletter featuring student achievements, cultural insights, and important announcements.",
-    imageUrl: "/Classroom.jpg",
+    description: "Receive our monthly newsletter...",
+    imageUrl: "/mail.png",
   },
   {
     id: 3,
     title: "Parent-Teacher Meetings",
     href: "#",
-    description:
-      "Schedule regular check-ins with teachers to discuss your child's language development and cultural learning.",
-    imageUrl: "/Dance.jpg",
+    description: "Schedule regular check-ins with teachers...",
+    imageUrl: "/calender.png",
   },
 ];
 
 export default function Home() {
   return (
-    <div className=" content-end justify-items-center min-h-screen    ">
-      <header className=" w-screen bg-emerald-900">
+    <div className="content-end justify-items-center min-h-screen">
+      <header className="w-screen bg-emerald-900">
         <nav
           aria-label="Global"
-          className=" flex items-center justify-between  lg:px- pt-4"
+          className="flex items-center justify-between  lg:px- pt-4"
         >
           <div className="flex flex-1">
             <a href="#" className="-m-1.5 p-1.5">
@@ -100,42 +97,45 @@ export default function Home() {
                 priority
                 src={BLCSLogo}
                 alt="BLCS logo"
+                width={200}
+                height={40}
                 className="float-left"
               />
             </a>
           </div>
-          <div className="flex gap-x-12">
+          <div className="flex gap-x-6">
             {navigation.map((item) => (
               <a
                 key={item.name}
                 href={item.href}
-                className="text-sm/6 font-semibold text-white"
+                className="text-sm font-semibold text-white"
               >
                 {item.name}
               </a>
             ))}
           </div>
           <div className="flex flex-1 justify-end">
-            <a href="#" className="text-sm/6 font-semibold text-white">
+            <a href="#" className="text-sm font-semibold text-white">
               Log in <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
         </nav>
       </header>
+
       <div className="bg-lime-100 my-12 w-screen">
         <div className="px-6 py-24 sm:px-6 sm:py-12 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-balance text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+            <h2 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
               For Parents & Guardians.
             </h2>
-            <p className="mx-auto mt-6 max-w-xl text-pretty text-lg/8 text-gray-600">
-              Join us in nuturing our children&apos;s connection to Bengali
-              Langauge, culture, and heritage
+            <p className="mx-auto mt-6 max-w-xl text-lg text-gray-600">
+              Join us in nurturing our children&apos;s connection to Bengali
+              Language, culture, and heritage
             </p>
             <div className="mt-10 flex items-center justify-center gap-x-6">
               <a
                 href="#"
-                className="rounded-md bg-green-300 px-3.5 py-2.5 text-sm font-semibold text-black shadow-sm hover:bg-green-200 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="rounded-md bg-green-300 px-3.5 py-2.5 text-sm font-semibold text-black shadow-sm hover:bg-green-200"
               >
                 Get Involved
               </a>
@@ -144,13 +144,14 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Posts Section */}
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-balance text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+          <h2 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
             Parent and Guardian Involvement
           </h2>
         </div>
-        <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-20 lg:mx-0 lg:max-w-none lg:grid-cols-3">
+        <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-12 lg:max-w-none lg:grid-cols-3">
           {posts.map((post) => (
             <article
               key={post.id}
@@ -158,113 +159,78 @@ export default function Home() {
             >
               <div className="relative w-full">
                 <Image
-                  alt=""
+                  alt={post.title}
                   src={post.imageUrl}
-                  width={500}
-                  height={500}
-                  className="aspect-video w-full rounded-2xl bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]"
+                  width={400}
+                  height={300}
+                  loading="lazy"
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="aspect-video w-full rounded-2xl object-cover"
                 />
-                <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-gray-900/10" />
               </div>
-              <div className="max-w-xl">
-                <div className="mt-8 flex items-center gap-x-4 text-xs"></div>
-                <div className="group relative">
-                  <h3 className="mt-3 text-lg/6 font-semibold text-gray-900 group-hover:text-gray-600">
-                    <a href={post.href}>
-                      <span className="absolute inset-0" />
-                      {post.title}
-                    </a>
-                  </h3>
-                  <p className="mt-5 line-clamp-3 text-sm/6 text-gray-600">
-                    {post.description}
-                  </p>
-                </div>
-                <div className="relative mt-8 flex items-center gap-x-4">
-                  <div className="text-sm/6">
-                    <p className="font-semibold text-gray-900"></p>
-                  </div>
-                </div>
+              <div className="max-w-xl mt-6">
+                <h3 className="text-lg font-semibold text-gray-900">
+                  <a href={post.href}>{post.title}</a>
+                </h3>
+                <p className="mt-3 text-sm text-gray-600">{post.description}</p>
               </div>
             </article>
           ))}
         </div>
       </div>
 
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
+      {/* Stay Connected Section */}
+      <main className="flex flex-col gap-8 items-center sm:items-start">
         <div className="bg-lime-100 my-12 w-screen">
-          <h2 className="px-7 text-balance text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+          <h2 className="px-7 text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
             Staying Connected
           </h2>
-          <div className="mx-auto px-6 mt-16 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-20 lg:mx-0 lg:max-w-none lg:grid-cols-3">
-            {stayConnecteds.map((stayConnected) => (
+          <div className="mx-auto px-6 mt-16 grid max-w-2xl grid-cols-1 gap-10 lg:max-w-none lg:grid-cols-3">
+            {stayConnecteds.map((item) => (
               <article
-                key={stayConnected.id}
-                className="flex flex-col items-center justify-center"
+                key={item.id}
+                className="flex flex-col items-center text-center"
               >
-                <div className="relative w-full ">
-                  <Image
-                    alt=""
-                    src={stayConnected.imageUrl}
-                    width={200}
-                    height={200}
-                    className=""
-                  />
-                  <div className="absolute inset-0 rounded-2xl " />
-                </div>
-                <div className="max-w-xl">
-                  <div className="mt-8 flex items-center gap-x-4 text-xs"></div>
-                  <div className="group relative">
-                    <h3 className="mt-3 text-lg/6 font-semibold text-gray-900 group-hover:text-gray-600">
-                      <a href={stayConnected.href}>
-                        <span className="absolute inset-0" />
-                        {stayConnected.title}
-                      </a>
-                    </h3>
-                    <p className="mt-5 line-clamp-3 text-sm/6 text-gray-600">
-                      {stayConnected.description}
-                    </p>
-                  </div>
-                  <div className="relative mt-8 flex items-center gap-x-4">
-                    <div className="text-sm/6">
-                      <p className="font-semibold text-gray-900"></p>
-                    </div>
-                  </div>
-                </div>
+                <Image
+                  alt={item.title}
+                  src={item.imageUrl}
+                  width={150}
+                  height={150}
+                  loading="lazy"
+                  sizes="(max-width: 768px) 100vw, 150px"
+                  className="mb-4 rounded-xl object-cover"
+                />
+                <h3 className="text-lg font-semibold text-gray-900">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm text-gray-600">{item.description}</p>
               </article>
             ))}
           </div>
         </div>
+
+        {/* Curriculum Section */}
         <div className="mx-auto max-w-7xl px-6 py-6 sm:py-32 lg:px-8 lg:py-40">
           <div className="mx-auto max-w-4xl">
             <h2 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
               Curriculum & Learning
             </h2>
-            <dl className="mt-12 divide-y divide-gray-900/10 ">
-              {CL.map((CL) => (
-                <Disclosure
-                  key={CL.question}
-                  as="div"
-                  className="py-6 first:pt-0 last:pb-0 "
-                >
+            <dl className="mt-12 divide-y divide-gray-900/10">
+              {CL.map((item) => (
+                <Disclosure key={item.question} as="div" className="py-6">
                   <dt>
-                    <DisclosureButton className="group flex w-full items-start justify-between text-left text-gray-900">
-                      <span className="text-base/7 font-semibold">
-                        {CL.question}
+                    <DisclosureButton className="group flex w-full justify-between text-left text-gray-900">
+                      <span className="text-base font-semibold">
+                        {item.question}
                       </span>
                       <span className="ml-6 flex h-7 items-center">
-                        <PlusIcon
-                          aria-hidden="true"
-                          className="size-6 group-data-[open]:hidden"
-                        />
-                        <MinusIcon
-                          aria-hidden="true"
-                          className="size-6 group-[&:not([data-open])]:hidden"
-                        />
+                        <PlusIcon className="size-6 group-data-[open]:hidden" />
+                        <MinusIcon className="size-6 hidden group-data-[open]:block" />
                       </span>
                     </DisclosureButton>
                   </dt>
                   <DisclosurePanel as="dd" className="mt-2 pr-12">
-                    <p className="text-base/7 text-gray-600 ">{CL.answer}</p>
+                    <p className="text-base text-gray-600">{item.answer}</p>
                   </DisclosurePanel>
                 </Disclosure>
               ))}
@@ -272,35 +238,32 @@ export default function Home() {
           </div>
         </div>
       </main>
-      <footer className="content-end w-screen row-start-3 flex gap-[24px] flex-wrap items-center justify-center  bg-emerald-900">
-        <a className="block max-w-sm p-6 bg-orange-100 border border-gray-200 rounded-lg shadow-sm ">
-          <h5 className="mb-2 text-2xl font-bold tracking-tight text-gray-900 ">
+
+      {/* Footer */}
+      <footer className="w-screen flex flex-wrap gap-6 justify-center bg-emerald-900 px-6 py-12">
+        <div className="max-w-sm p-6 bg-orange-100 border border-gray-200 rounded-lg shadow-sm">
+          <h5 className="mb-2 text-2xl font-bold text-gray-900">
             Bengali Language & Cultural School
           </h5>
-          <p className="font-normal text-gray-900 ">
+          <p className="text-gray-900">
             Cultivating a vibrant and inclusive space where Bengali language and
             culture thrive in Melbourne.
           </p>
-        </a>
+        </div>
 
-        <a className="block max-w-sm p-6 bg-orange-100 border border-gray-200 rounded-lg shadow-sm ">
-          <h5 className="mb-2 text-2xl font-bold tracking-tight text-gray-900 ">
-            Quick Links
-          </h5>
-          <p className="font-normal text-gray-900 "></p>
-          <Image priority src={Facebook} alt="Follow us on Twitter" />
-        </a>
+        <div className="max-w-sm p-6 bg-orange-100 border border-gray-200 rounded-lg shadow-sm">
+          <h5 className="mb-2 text-2xl font-bold text-gray-900">Quick Links</h5>
+          <Image src={Facebook} alt="Facebook icon" width={30} height={30} />
+        </div>
 
-        <a className="block max-w-sm p-6 bg-orange-100 border border-gray-200 rounded-lg shadow-sm ">
-          <h5 className="mb-2 text-2xl font-bold tracking-tight text-gray-900 ">
-            Contact Us
-          </h5>
-          <p className="font-normal text-gray-900 ">0452 624 045</p>
-          <p className="font-normal text-gray-900 ">
+        <div className="max-w-sm p-6 bg-orange-100 border border-gray-200 rounded-lg shadow-sm">
+          <h5 className="mb-2 text-2xl font-bold text-gray-900">Contact Us</h5>
+          <p className="text-gray-900">0452 624 045</p>
+          <p className="text-gray-900">
             88 Rosebank Ave, Clayton South Vic 3169
           </p>
-          <p className="font-normal text-gray-900 ">blcsmelb@gmail.com</p>
-        </a>
+          <p className="text-gray-900">blcsmelb@gmail.com</p>
+        </div>
       </footer>
     </div>
   );

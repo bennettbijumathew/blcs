@@ -23,6 +23,8 @@ export default function events() {
                 priority
                 src={BLCSLogo}
                 alt="BLCS logo"
+                width={200}
+                height={40}
                 className="float-left"
               />
             </a>

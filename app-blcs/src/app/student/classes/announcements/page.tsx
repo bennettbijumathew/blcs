@@ -4,8 +4,6 @@ import { useState, useEffect, JSX, Suspense } from "react" // Import Suspense
 import { MagnifyingGlassIcon, ChevronUpIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline"
 import { useRouter, useSearchParams } from "next/navigation"
 
-
-
 interface Announcement {
     id: number
     title: string
@@ -345,6 +343,4 @@ export default function AnnouncementsPageWrapper() {
             <AnnouncementsContent />
         </Suspense>
     );
-}
-  );
 }

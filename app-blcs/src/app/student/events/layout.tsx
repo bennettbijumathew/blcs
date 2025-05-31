@@ -1,10 +1,10 @@
 'use client'
 
-import { AcademicCapIcon, InboxIcon, CalendarDaysIcon, MapIcon, Bars3Icon, XMarkIcon, HomeModernIcon } from "@heroicons/react/24/solid"
+import { AcademicCapIcon, CalendarDaysIcon, Bars3Icon, XMarkIcon, HomeModernIcon } from "@heroicons/react/24/solid"
 import Image from "next/image";
 import BLCSLogo from "../../../../public/Logo.svg";
 import { useState } from "react";
-import { ArrowLeftEndOnRectangleIcon, BellAlertIcon, Cog6ToothIcon, HomeIcon, MicrophoneIcon, UserIcon, ChevronLeftIcon, ChevronRightIcon, InformationCircleIcon, SpeakerWaveIcon, CameraIcon, ChatBubbleBottomCenterIcon, ChatBubbleLeftEllipsisIcon, BookOpenIcon, TicketIcon, CalendarIcon, ChatBubbleBottomCenterTextIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftEndOnRectangleIcon, BellAlertIcon, Cog6ToothIcon, HomeIcon, MicrophoneIcon, UserIcon, ChatBubbleLeftEllipsisIcon } from "@heroicons/react/24/outline";
 
 // Separate links for hamburger menu (main navigation)
 const mainNavLinks = [
@@ -123,9 +123,10 @@ export default function EventsLayout({ children, }: { children: React.ReactNode 
 					
 				</div>
 			</nav>
-			<section className="flex-1 border border-gray-400 rounded-lg m-5">
-						{children}
-					</section>
+
+			<section className="h-full flex-1">
+				{children}
+			</section>
 		</div>
 	)
 }

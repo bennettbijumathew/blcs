@@ -1,4 +1,3 @@
-
 import Image from "next/image";
 import BLCSLogo from "../../../../public/Logo.svg";
 

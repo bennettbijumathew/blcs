@@ -7,6 +7,22 @@ jobs:
   package:
     runs-on: ubuntu-latest
     steps:
+    - name: Checkout repository
+      uses: actions/checkout@v2
+
+    - name: Set up Node
+      uses: actions/setup-node@v2
+      with:
+        node-version: '22'
+
+    - name: Install dependencies
+      working-directory: ./app-blcs
+      run: npm install
+      
+    - name: Run build
+      working-directory: ./app-blcs
+      run: npm run build
+
     - name: Install zip
       uses: montudor/action-zip@v1
     - name: Zip output

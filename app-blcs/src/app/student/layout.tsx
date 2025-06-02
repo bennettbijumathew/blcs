@@ -1,3 +1,5 @@
+//top navbar with routes that lead to root. when navigated to /student/classes this file will present nav bar with routes leading to root aka not found
+
 'use client'
 
 import { AcademicCapIcon, CalendarDaysIcon, Bars3Icon, XMarkIcon, HomeModernIcon } from "@heroicons/react/24/solid"
@@ -15,8 +17,8 @@ const mainNavLinks = [
 	{ name: "Events", href: "/", icon: <MicrophoneIcon className="w-5 h-5"/>},
 	{ name: "Messages", href: "/", icon: <ChatBubbleLeftEllipsisIcon className="w-5 h-5"/>},
 	{ name: "My Profile", href: "/", icon: <UserIcon className="w-5 h-5"/>},
-	{ name: "Settings", href: "/", icon: <Cog6ToothIcon className="w-5 h-5"/>},	
-	{ name: "Log Out", href: "/", icon: <ArrowLeftEndOnRectangleIcon className="w-5 h-5"/>},	
+	{ name: "Settings", href: "/", icon: <Cog6ToothIcon className="w-5 h-5"/>},
+	{ name: "Log Out", href: "/", icon: <ArrowLeftEndOnRectangleIcon className="w-5 h-5"/>},
 ]
 
 export default function EventsLayout({ children, }: { children: React.ReactNode }) {
@@ -29,45 +31,45 @@ export default function EventsLayout({ children, }: { children: React.ReactNode 
 	return (
 		<div className="flex flex-col h-screen">
 			{/* Header with Logo and Hamburger Menu */}
-			<header className="w-full flex-1 content-center text-center bg-emerald-800 pt-2 relative flex items-center justify-between"> 
+			<header className="w-full flex-1 content-center text-center bg-emerald-800 pt-2 relative flex items-center justify-between">
 				<Image
 					priority
 					src={BLCSLogo}
 					alt="BLCS logo"
 					className=""
 				/>
-				
+
 				{/* Centered content area */}
 				<div className="flex-1"></div>
-				
+
 				{/* Navbar Icons and Hamburger Menu */}
 				<div className="flex items-center space-x-2 px-4">
 					{/* Home Icon */}
-					<button 
+					<button
 						className="text-white hover:text-emerald-200 transition-colors p-2"
 						aria-label="Home"
 					>
 						<HomeIcon className="h-6 w-6" />
 					</button>
-					
+
 					{/* Message Icon */}
-					<button 
+					<button
 						className="text-white hover:text-emerald-200 transition-colors p-2"
 						aria-label="Messages"
 					>
 						<ChatBubbleLeftEllipsisIcon className="h-6 w-6" />
 					</button>
-					
+
 					{/* Notification Icon */}
-					<button 
+					<button
 						className="text-white hover:text-emerald-200 transition-colors p-2"
 						aria-label="Notifications"
 					>
 						<BellAlertIcon className="h-6 w-6" />
 					</button>
-					
+
 					{/* Hamburger Menu Button - Always present but hidden when menu is open */}
-					<button 
+					<button
 						onClick={toggleNav}
 						className={`text-white hover:text-emerald-200 transition-colors p-2 z-50 ${
 							isNavOpen ? 'invisible' : 'visible'
@@ -86,7 +88,7 @@ export default function EventsLayout({ children, }: { children: React.ReactNode 
 				<div className="flex flex-col h-full">
 					{/* Header with close button */}
 					<div className="flex justify-end p-6 pb-0 flex-shrink-0">
-						<button 
+						<button
 							onClick={toggleNav}
 							className="text-white hover:text-emerald-200 transition-colors p-2"
 							aria-label="Close navigation menu"
@@ -94,7 +96,7 @@ export default function EventsLayout({ children, }: { children: React.ReactNode 
 							<XMarkIcon className="h-8 w-8" />
 						</button>
 					</div>
-					
+
 					{/* Scrollable Navigation Content */}
 					<div className="flex-1 overflow-y-auto px-6 pb-6">
 						<div className="space-y-4 pt-2">
@@ -115,7 +117,7 @@ export default function EventsLayout({ children, }: { children: React.ReactNode 
 							))}
 						</div>
 					</div>
-					
+
 				</div>
 			</nav>
 

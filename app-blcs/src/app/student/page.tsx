@@ -20,7 +20,11 @@ import { useState } from "react";
 
 const mainNavLinks = [
   { name: "Home", href: "/", icon: <HomeIcon className="w-5 h-5" /> },
-  { name: "Classes", href: "/", icon: <AcademicCapIcon className="w-5 h-5" /> },
+  {
+    name: "Classes",
+    href: "/student/classes",
+    icon: <AcademicCapIcon className="w-5 h-5" />,
+  },
   {
     name: "Timetable",
     href: "/student/timetable",

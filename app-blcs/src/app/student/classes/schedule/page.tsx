@@ -1,6 +1,5 @@
 export default function EventsList() {
 	return (
-
         <>
             {/* Welcome Bar */}
 			<section className="flex h-fit sm:h-20 lg:h-24 p-4 border border-gray-400 rounded-lg m-4">
@@ -11,7 +10,7 @@ export default function EventsList() {
 				</div>
 			</section>
 
-            <div className = "flex flex-col lg:flex-row gap-4 m-4">
+            <div className="flex flex-col lg:flex-row gap-4 m-4">
                 <section className="flex flex-1 h-fit sm:h-20 lg:h-225 p-4 border border-gray-400 rounded-lg">
                     <div className="flex-1 text-left">
                         <section className="relative bg-stone-50 py-10 rounded-lg">

@@ -36,15 +36,13 @@ export default function EventsList() {
 	return (
         <>
             {/* Welcome Bar */}
-			<section className="flex h-fit sm:h-20 lg:h-24 p-4 border border-gray-400 rounded-lg m-4">
-				<div className="flex-1 content-center text-left">
-					<h1 className="font-bold"> 
-						Timetable
-					</h1>
-				</div>
+			<section className="flex h-fit sm:h-20 lg:h-24 p-4 border border-gray-400 rounded-lg mb-3 sm:mb-4 lg:mb-5">
+                <h1 className="font-bold content-center"> 
+                    Timetable
+                </h1>
 			</section>
 
-            <div className = "flex flex-col lg:flex-row gap-4 m-4">
+            <div className="flex flex-col lg:flex-row gap-4">
                 <section className="flex flex-1 h-fit sm:h-20 lg:h-225 p-4 border border-gray-400 rounded-lg">
                     <div className="flex-1 text-left">
                         <section className="relative bg-stone-50 py-10 rounded-lg">
@@ -242,7 +240,7 @@ export default function EventsList() {
                 <section className="w-full lg:w-1/3 flex border border-gray-400 rounded-lg">
                     <div className="flex-1 content-center text-left">
                         <div className="max-w-lg mx-auto p-4">
-                            <h2 className="text-2xl font-semibold mb-4">Key Dates</h2>
+                            <h2 className="text-lg font-semibold mb-4">Key Dates</h2>
                         {keyDates.map((item, index) => (
                             <div key={index} className="flex items-start bg-white border border-gray-300 rounded-lg p-4 mb-3 shadow-sm">
 

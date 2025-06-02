@@ -4,9 +4,9 @@ import { BellAlertIcon, HomeIcon, ChatBubbleLeftEllipsisIcon, Bars3Icon } from "
 
 // List of links that are used for this component
 const navLinks = [
-    { name: "Home", href: "/student/homepage/classes", icon: <HomeIcon className="h-6 w-6" />},
-    { name: "Messages", href: "/student/homepage/messages", icon: <ChatBubbleLeftEllipsisIcon className="h-6 w-6" />},
-    { name: "Notifictions", href: "", icon: <BellAlertIcon className="h-6 w-6" />},
+    { name: "Home", href: "/student", icon: <HomeIcon className="h-6 w-6" />},
+    { name: "Messages", href: "/", icon: <ChatBubbleLeftEllipsisIcon className="h-6 w-6" />},
+    { name: "Notifictions", href: "/", icon: <BellAlertIcon className="h-6 w-6" />},
 ]
 
 // Interface for props that are received from the parent component.

@@ -23,9 +23,7 @@ export default function QuickAccessSidebar() {
             `}>
                 {/* Left Sidebar Content */}
                 <div className="p-4">
-                    <div className={`
-                        h-fit mb-4 pb-2 border-b-2 border-gray-500 flex justify-between
-                    `}>
+                    <div className="h-fit mb-4 pb-2 border-b-2 border-gray-400 flex justify-between">
                         <h1 className={`
                             font-bold text-lg truncate
                             ${!isSidebarOpen && "hidden"}    
@@ -57,7 +55,7 @@ export default function QuickAccessSidebar() {
                                 title={!isSidebarOpen ? link.name : ''}
                             >
                                 <div className={`
-                                    flex items-center border border-gray-300 p-3 rounded-md hover:bg-gray-50 transition-colors 
+                                    flex items-center border border-gray-400 p-3 rounded-md hover:bg-gray-50 transition-colors 
                                     ${ !isSidebarOpen ? 'justify-center' : ''}
                                 `}>
                                     <div className={`

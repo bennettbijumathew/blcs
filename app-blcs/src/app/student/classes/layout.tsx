@@ -59,7 +59,7 @@ const quickAccessLinks = [
 
 export default function ClassesLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+   
   const router = useRouter()
 
   // Redirect from /student/classes to /student/classes/about (This will be in effect when Akaash makes it)

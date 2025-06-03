@@ -15,7 +15,7 @@ export default function EventsList() {
 				</div>
 			</section>
 
-            <div className="flex flex-col lg:flex-row gap-x-3 sm:gap-x-4 lg:gap-x-5">
+            <div className="flex flex-col md:flex-row lg:flex-row gap-x-3 sm:gap-x-4 lg:gap-x-5">
                 <QuickAccessSidebar/>
 
                 <section className="flex flex-2 h-fit border border-gray-400 rounded-lg">
@@ -68,7 +68,7 @@ export default function EventsList() {
                                 </div>
 
                                 {/* Date Time Slots */}
-                                <div className="hidden grid-cols-8 sm:grid w-full overflow-x-auto">
+                                <div className="grid-cols-8 sm:grid w-full overflow-x-auto">
                                     <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
                                         <span className="text-xs font-semibold text-gray-500">8 AM - 10 AM</span>
                                     </div>

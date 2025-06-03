@@ -88,7 +88,7 @@ export default function EventsList() {
                                 </div>
 
                                 {/* Date Time Slots */}
-                                <div className="hidden grid-cols-8 sm:grid w-full overflow-x-auto">
+                                <div className="grid-cols-8 sm:grid w-full overflow-x-auto">
                                     <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
                                         <span className="text-xs font-semibold text-gray-500">8 AM - 10 AM</span>
                                     </div>

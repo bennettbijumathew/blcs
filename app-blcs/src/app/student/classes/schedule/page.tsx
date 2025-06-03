@@ -1,3 +1,6 @@
+'use client'
+
+import QuickAccessSidebar from "@/components/student/quick-access/sidebar";
 import { ArrowLeftIcon, ArrowRightIcon, CalendarDaysIcon } from "@heroicons/react/24/outline";
 
 export default function EventsList() {
@@ -13,6 +16,8 @@ export default function EventsList() {
 			</section>
 
             <div className="flex flex-col lg:flex-row gap-x-3 sm:gap-x-4 lg:gap-x-5">
+                <QuickAccessSidebar/>
+
                 <section className="flex flex-2 h-fit border border-gray-400 rounded-lg">
                     <div className="flex-1 text-left">
                         <section className="relative pt-4 md:pt-5 lg:pt-6 pb-4 md:pb-5 lg:pb-6 rounded-lg">

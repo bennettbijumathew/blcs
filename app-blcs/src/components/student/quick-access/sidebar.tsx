@@ -18,7 +18,7 @@ export default function QuickAccessSidebar() {
     return (
         <div className="flex h-auto md:overflow-hidden lg:overflow-hidden relative">
             <div className={`
-                transition-all duration-300 ease-in-out border border-gray-400 rounded-lg relative mr-3 sm:mr-4 lg:mr-5 mb-3 sm:mb-4 lg:mb-5 flex-shrink-0
+                transition-all duration-300 ease-in-out border border-gray-400 rounded-lg relative flex-shrink-0
                 ${isSidebarOpen ? 'w-72' : 'w-16'}
             `}>
                 {/* Left Sidebar Content */}

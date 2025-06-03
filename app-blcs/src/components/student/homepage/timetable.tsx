@@ -100,7 +100,8 @@ export default function TimetableView() {
 				</a>
 			</div>
 
-			<div className="overflow-y-scroll md:overflow-y-scroll lg:overflow-y-scroll border border-gray-400 rounded-md">
+			<div className="overflow-y-scroll flex-1 min-h-[50vh] max-h-[50vh] border border-gray-400 rounded-md">
+			{/* <div className="overflow-y-scroll md:overflow-y-scroll lg:overflow-y-scroll border border-gray-400 rounded-md"> */}
 				{schedule.map((slot) => (
 					<div 
 						key={slot.time}

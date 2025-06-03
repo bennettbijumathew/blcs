@@ -4,6 +4,7 @@ import ClassesView from "@/components/student/homepage/classes"
 import EventsView from "@/components/student/homepage/events"
 import MessagesView from "@/components/student/homepage/messages"
 import ProfileView from "@/components/student/homepage/profile"
+import SchoolView from "@/components/student/homepage/school"
 import TimetableView from "@/components/student/homepage/timetable"
 import { AcademicCapIcon, InboxIcon, UserCircleIcon, CalendarDaysIcon, FilmIcon, MapIcon } from "@heroicons/react/24/solid"
 import { useState } from "react"
@@ -40,6 +41,11 @@ const views = [
 		name: "Events",
 		view: <EventsView/>,
 		icon: <FilmIcon className = "size-8 sm:size-9 lg:size-10"/>
+	},
+	{
+		name: "BLCS Website",
+		view: <SchoolView/>,
+		icon: <MapIcon className = "size-8 sm:size-9 lg:size-10"/>
 	}
 ]
 

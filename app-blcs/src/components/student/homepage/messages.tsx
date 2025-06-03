@@ -37,7 +37,7 @@ export default function MessagesView() {
 				</h1>
 			</div>
 
-			<div className="flex flex-row w-full mb-4 border border-gray-400 rounded-md top-0">
+			<div className="flex flex-row w-full mb-4 border border-gray-400 rounded-md">
 				{messageTypes.map((item) => (
 					// The styling of the button is changed based on the selected message type. 
 					item == selectedType

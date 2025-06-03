@@ -9,11 +9,11 @@ export default function SchoolView() {
 				</h1>
 			</div>
 
-            <div className="h-full text-center justify-items-center content-center ">
-                <h1> You are about to leave the website </h1>
+            <div className="flex-1 min-h-[50vh] max-h-[50vh] text-center justify-items-center content-center ">
+                <h1 className="font-semibold text-xl"> You are about to leave the website </h1>
 
                 <a href="https://blcsmelb.org/">
-                    <div>
+                    <div className="p-2 mt-2 border border-gray-500 rounded-lg hover:bg-gray-100">
                         <p> Leave Website </p>
                     </div>
                 </a>

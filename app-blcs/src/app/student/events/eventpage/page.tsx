@@ -1,24 +1,23 @@
-// File: src/app/student/events/eventpage/page.tsx
-
 import Link from "next/link";
 
-
+// ✅ Correct Server Component – no 'use client'
 export default function EventPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams?: { [key: string]: string | string[] | undefined };
 }) {
   const eventName =
-    typeof searchParams.name === "string"
+    typeof searchParams?.name === "string"
       ? searchParams.name
       : "Untitled Event";
 
   const eventConsent =
-    typeof searchParams.consent === "string" ? searchParams.consent : "Unknown";
+    typeof searchParams?.consent === "string"
+      ? searchParams.consent
+      : "Unknown";
 
   return (
     <>
-      {/* Welcome Bar */}
       <section className="flex h-fit sm:h-20 lg:h-24 mb-0 m-3 sm:mb-0 sm:m-4 lg:mb-0 lg:m-5 p-4 border border-gray-400 rounded-lg bg-green-100">
         <div className="flex-1 content-center text-left">
           <h1 className="font-bold text-3xl">{eventName}</h1>

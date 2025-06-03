@@ -23,7 +23,7 @@ export default function ClassesView() {
 				</h1>
 			</div>
 					
-			<div className="overflow-y-scroll flex-1 max-h-[50vh]">
+			<div className="overflow-y-scroll flex-1 min-h-[50vh] max-h-[50vh]">
 				{classes.map((item) => (
 					<a 
 						key={item.code}

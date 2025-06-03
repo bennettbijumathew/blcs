@@ -24,7 +24,7 @@ export default function EventsView() {
 				</h1>
 			</div>
 
-			<div className="overflow-y-scroll flex-1 max-h-[50vh]">
+			<div className="overflow-y-scroll flex-1 min-h-[50vh] max-h-[50vh]">
 				{/* Event Buttons - For each class, a button is shown on the page. */}
 				{events.map((item) => (
 					<a 

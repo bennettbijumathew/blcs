@@ -170,7 +170,7 @@ export default function EventsList() {
 
                                     <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
                                         <div className="rounded p-1.5 border-l-2 border-purple-600 bg-purple-50">
-                                            <p className="text-xs font-normal text-gray-900 mb-px">Doctor's Appointment for Mother</p>
+                                            <p className="text-xs font-normal text-gray-900 mb-px">Doctor&apos;s Appointment for Mother</p>
                                             <p className="text-xs font-semibold text-purple-600">14:00 - 15:45</p>
                                         </div>
                                     </div>
@@ -193,7 +193,7 @@ export default function EventsList() {
 
                                     <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
                                         <div className="rounded p-1.5 border-l-2 border-yellow-600 bg-yellow-50">
-                                            <p className="text-xs font-normal text-gray-900 mb-px">School Friend's Birthday Party</p>
+                                            <p className="text-xs font-normal text-gray-900 mb-px">School Friend&apos;s Birthday Party</p>
                                             <p className="text-xs font-semibold text-yellow-600">16:00 - 17:45</p>
                                         </div>
                                     </div>

@@ -26,7 +26,7 @@ export default function ProfileView() {
 				</h1>
 			</div>
 
-			<div className="flex flex-col">
+			<div className="overflow-y-scroll flex-1 min-h-[50vh] max-h-[50vh]">
 				{/* Student Information */}
 				<div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md">
 					<div className="content-center">

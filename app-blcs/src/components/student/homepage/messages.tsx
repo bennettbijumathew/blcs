@@ -66,8 +66,8 @@ export default function MessagesView() {
 			</div>
 
 
+			{/* List of Messages - For each message, a preview  is shown on the page. */}
 			<div className="overflow-y-scroll flex-1 min-h-[50vh] max-h-[50vh]">
-				{/* List of Messages - For each message, a preview  is shown on the page. */}
 				{messages.map((item) => (
 					// If the messages belong to the chosen message type, print out the element.
 					item.type == selectedType

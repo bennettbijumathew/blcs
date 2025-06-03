@@ -5,13 +5,6 @@ import { useRouter } from "next/navigation";
 import QuickAccessSidebar from "@/components/student/quick-access/sidebar";
 
 export default function ClassesPage() {
-  const router = useRouter();
-
-  // Redirect to /about
-  useEffect(() => {
-    router.push("/student/classes");
-  }, [router]);
-
   return (
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row min-h-screen">

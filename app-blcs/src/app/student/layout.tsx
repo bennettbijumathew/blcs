@@ -11,12 +11,12 @@ export default function StudentLayout({ children, }: { children: React.ReactNode
 	const [isNavOpen, setIsNavOpen] = useState(false)
 
 	return (
-		<main className="flex flex-col h-auto md:h-screen lg:h-screen">
+		<main className="flex flex-col">
 			<NavHeader isNavOpen={isNavOpen} toggleNav={() => setIsNavOpen(!isNavOpen)}/>
 			<NavSidebar isNavOpen={isNavOpen} toggleNav={() => setIsNavOpen(!isNavOpen)}/>
 
 			{/* The content of the pages is filled in */}
-			<div className="flex-grow m-3 sm:m-4 lg:m-5 ">
+			<div className="h-auto m-3 sm:m-4 lg:m-5 ">
 				{children}
 			</div>
 		</main>

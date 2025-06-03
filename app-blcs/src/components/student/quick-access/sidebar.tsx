@@ -9,7 +9,7 @@ const navLinks = [
 	{ name: "Discussion", href: "/", icon: <ChatBubbleBottomCenterIcon className="w-5 h-5"/>},
 	{ name: "Assignment", href: "/", icon: <BookOpenIcon className="w-5 h-5"/>},
 	{ name: "Results", href: "/", icon: <TicketIcon className="w-5 h-5"/>},
-	{ name: "Schedule", href: "/", icon: <CalendarIcon className="w-5 h-5"/>},
+	{ name: "Schedule", href: "/student/classes/schedule", icon: <CalendarIcon className="w-5 h-5"/>},
 ]
 
 export default function QuickAccessSidebar() {

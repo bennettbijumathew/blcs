@@ -1,3 +1,4 @@
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import React from "react";
 
 // These variables are temporary data structures that are used throughout the website.
@@ -23,10 +24,19 @@ const classes = [
 export default function ClassList() {
   return (
     <div className="flex flex-col flex-1 m-3 sm:m-4 lg:m-5">
-      <section className="flex h-fit sm:h-20 lg:h-24 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg">
+      <section className="flex justify-between h-fit sm:h-20 lg:h-24 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg">
         <h1 className="text-left font-bold content-center"> 
             Class List
         </h1>
+
+        <div className="content-center relative w-80">
+          <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
+          <input
+              type="text"
+              placeholder="Search Classes"
+              className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
+          />
+        </div>
 			</section>
     
       <main className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4 lg:gap-5">

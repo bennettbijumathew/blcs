@@ -1,6 +1,7 @@
-// app/student/events/eventpage/page.tsx
+// File: src/app/student/events/eventpage/page.tsx
 
 import Link from "next/link";
+
 
 export default function EventPage({
   searchParams,

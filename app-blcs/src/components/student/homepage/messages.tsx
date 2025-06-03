@@ -1,3 +1,7 @@
+'use client'
+
+import { useState } from "react";
+
 // These variables are temporary data structures that are used throughout the website.
 const messageTypes = [
 	'Daily', 
@@ -6,8 +10,6 @@ const messageTypes = [
 	'Pinned', 
 	'Future'
 ]
-
-const selectedMessageType = messageTypes[2];
 
 const messages = [
 	{ title: 'Welcome!', message: 'We are excited to have you join us this semester.', type: messageTypes[0]},
@@ -25,6 +27,8 @@ const messages = [
 // This is the messages component for the school homepage.
 // This component will be placed in the homepage layout once the user accesses the page link.
 export default function MessagesView() {
+	const [selectedType, setSelectedType] = useState(messageTypes[0])
+	
 	return (
 		<>
 			<div className="h-fit mb-4 pb-2 border-b-2 border-gray-500">
@@ -36,11 +40,13 @@ export default function MessagesView() {
 			<div className="flex flex-row w-full mb-4 border border-gray-400 rounded-md top-0">
 				{messageTypes.map((item) => (
 					// The styling of the button is changed based on the selected message type. 
-					item == selectedMessageType
+					item == selectedType
 					?
+					// Selecting an message type, changes the message type. 
 					<a 
 						className="flex-1 pt-1 pb-1 first:border-l-0 border-l-1 border-gray-400 bg-emerald-700 text-white"
 						key={item}
+						onClick={() => setSelectedType(item)}
 					>
 						<div className="text-center font-bold">
 							{item}
@@ -50,6 +56,7 @@ export default function MessagesView() {
 					<a 
 						className="flex-1 pt-1 pb-1 first:border-l-0 border-l-1 border-gray-400"
 						key={item}
+						onClick={() => setSelectedType(item)}
 					>
 						<div className="text-center font-bold">
 							{item}
@@ -59,9 +66,12 @@ export default function MessagesView() {
 			</div>
 
 
-			<div className="flex flex-col md:overflow-y-scroll lg:overflow-y-scroll ">
+			<div className="overflow-y-scroll flex-1 min-h-[50vh] max-h-[50vh]">
 				{/* List of Messages - For each message, a preview  is shown on the page. */}
 				{messages.map((item) => (
+					// If the messages belong to the chosen message type, print out the element.
+					item.type == selectedType
+					?
 					<a 
 						key={item.title}
 						href=""
@@ -78,6 +88,8 @@ export default function MessagesView() {
 							</p>
 						</div>
 					</a>
+					:
+					null
 				))}
 			</div>
 		</>

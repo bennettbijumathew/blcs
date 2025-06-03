@@ -23,7 +23,7 @@ export default function ClassesView() {
 				</h1>
 			</div>
 
-			<div className="md:overflow-y-scroll lg:overflow-y-scroll">
+			<div className="flex flex-col md:overflow-y-auto lg:overflow-y-scroll h-screen">
 				{/* Class Buttons - For each class, a button is shown on the page. */}
 				{classes.map((item) => (
 					<a 

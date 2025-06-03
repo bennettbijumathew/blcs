@@ -2,10 +2,10 @@ import { ArrowLeftEndOnRectangleIcon, Cog6ToothIcon, HomeIcon, MicrophoneIcon, U
 
 // List of links that are used for this component
 const navLinks = [
-	{ name: "Home", href: "/", icon: <HomeIcon className="w-5 h-5"/>},
-	{ name: "Classes", href: "/", icon: <AcademicCapIcon className="w-5 h-5"/>},
-	{ name: "Timetable", href: "/", icon: <CalendarDaysIcon className="w-5 h-5"/>},
-	{ name: "School Home Page", href: "/", icon: <HomeModernIcon className="w-5 h-5"/>},
+	{ name: "Home", href: "/student", icon: <HomeIcon className="w-5 h-5"/>},
+	{ name: "Classes", href: "/student/classes", icon: <AcademicCapIcon className="w-5 h-5"/>},
+	{ name: "Timetable", href: "/student/timetable", icon: <CalendarDaysIcon className="w-5 h-5"/>},
+	{ name: "School Home Page", href: "https://blcsmelb.org/", icon: <HomeModernIcon className="w-5 h-5"/>},
 	{ name: "Events", href: "/", icon: <MicrophoneIcon className="w-5 h-5"/>},
 	{ name: "Messages", href: "/", icon: <ChatBubbleLeftEllipsisIcon className="w-5 h-5"/>},
 	{ name: "My Profile", href: "/", icon: <UserIcon className="w-5 h-5"/>},

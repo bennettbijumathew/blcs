@@ -9,24 +9,26 @@ const navLinks = [
 	{ name: "Discussion", href: "/", icon: <ChatBubbleBottomCenterIcon className="w-5 h-5"/>},
 	{ name: "Assignment", href: "/", icon: <BookOpenIcon className="w-5 h-5"/>},
 	{ name: "Results", href: "/", icon: <TicketIcon className="w-5 h-5"/>},
-	{ name: "Schedule", href: "/", icon: <CalendarIcon className="w-5 h-5"/>},
+	{ name: "Schedule", href: "/student/classes/schedule", icon: <CalendarIcon className="w-5 h-5"/>},
 ]
 
 export default function QuickAccessSidebar() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     
     return (
-        <div className="flex h-auto md:overflow-hidden lg:overflow-hidden relative">
+        <div className="flex h-auto mb-4 md:mb-0 lg:mb-0 md:overflow-hidden lg:overflow-hidden relative">
             <div className={`
-                transition-all duration-300 ease-in-out border border-gray-400 rounded-lg relative mr-3 sm:mr-4 lg:mr-5 flex-shrink-0
-                ${isSidebarOpen ? 'w-72' : 'w-16'}
+                transition-all duration-300 ease-in-out border border-gray-400 rounded-lg relative flex-shrink-0
+                ${isSidebarOpen ? 'w-full sm:w-72 lg:w-72' : 'w-full sm:w-16 lg:w-16'}
             `}>
-                {/* Left Sidebar Content */}
                 <div className="p-4">
-                    <div className="h-fit mb-4 pb-2 border-b-2 border-gray-400 flex justify-between">
+                    <div className={`
+                            h-fit md:mb-4 lg:mb-4 md:pb-2 lg:pb-2 md:border-b-2 lg:border-b-2 border-gray-400 flex justify-between
+                            ${isSidebarOpen ? 'mb-4 pb-2 border-b-2' : ''}  
+                        `}>
                         <h1 className={`
                             font-bold text-lg truncate
-                            ${!isSidebarOpen && "hidden"}    
+                            ${!isSidebarOpen && "block md:hidden lg:hidden"}    
                         `}> 
                             Quick Access 
                         </h1>
@@ -45,7 +47,7 @@ export default function QuickAccessSidebar() {
                         </button>
                     </div>
 
-                    <div className="space-y-3">
+                    <div className={`space-y-3 ${isSidebarOpen ? 'lg:block' : 'hidden md:block lg:block'}`}>
                         {/* Quick access items - separate from hamburger menu */}
                         {navLinks.map((link) => (
                             <a

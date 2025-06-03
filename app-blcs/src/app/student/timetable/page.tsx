@@ -27,9 +27,9 @@ const keyDates = [
   }
 ];
 
-export default function EventsList() {
+export default function Timetable() {
 	return (
-        <>
+		<div className="h-auto m-3 sm:m-4 lg:m-5">
             {/* Welcome Bar */}
 			<section className="flex h-fit sm:h-20 lg:h-24 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg">
                 <h1 className="font-bold content-center"> 
@@ -268,6 +268,6 @@ export default function EventsList() {
                     </div>
                 </section>
             </div>
-        </>
+        </div>
     )
 }

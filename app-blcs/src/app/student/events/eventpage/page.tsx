@@ -1,3 +1,5 @@
+// app/student/events/eventpage/page.tsx
+
 import Link from "next/link";
 
 export default function EventPage({
@@ -9,6 +11,7 @@ export default function EventPage({
     typeof searchParams.name === "string"
       ? searchParams.name
       : "Untitled Event";
+
   const eventConsent =
     typeof searchParams.consent === "string" ? searchParams.consent : "Unknown";
 
@@ -29,7 +32,7 @@ export default function EventPage({
             awesome Dance Club teacher! Whether you&apos;ve got two left feet or
             you&apos;re born to perform, this is your chance to shine.
           </p>
-          <h1 className="font-bold pt-4">Whats Happening:</h1>
+          <h1 className="font-bold pt-4">What&apos;s Happening:</h1>
           <p>
             A fun and energetic dance practice session where you can learn new
             moves, improve your skills, and vibe with fellow dancers!
@@ -44,9 +47,11 @@ export default function EventPage({
       </section>
 
       <div>
-        <button className="fixed bottom-3 left-14 bg-white text-black py-2 px-4 rounded-xl border border-gray-400">
-          <Link href="/student/events/eventslist">Return to Event List</Link>
-        </button>
+        <Link href="/student/events/eventslist">
+          <button className="fixed bottom-3 left-14 bg-white text-black py-2 px-4 rounded-xl border border-gray-400">
+            Return to Event List
+          </button>
+        </Link>
         <button
           className={`fixed bottom-3 right-14 text-black py-2 px-4 rounded-xl border border-gray-400 ${
             eventConsent === "Yes"

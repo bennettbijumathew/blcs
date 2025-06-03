@@ -2,19 +2,13 @@ import { notFound } from "next/navigation";
 import BLCSLogo from "../../../../../public/Logo.svg";
 import Image from "next/image";
 
-// Helper function (same as used in list)
-const slugify = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^\w-]+/g, "");
-
 const navigation = [
   { name: "Home", href: "/guardian" },
   { name: "Financial", href: "/financial" },
-  { name: "Events", href: "./events" },
+  { name: "Events", href: "/guardian/events" },
   { name: "Children", href: "/children" },
 ];
+
 const events = [
   {
     name: "Dance Practice",
@@ -33,12 +27,18 @@ const events = [
   },
 ];
 
-export default function EventDetailPage({
+type EventDetailPageProps = {
+  params: Promise<{
+    slug: string;
+  }>;
+};
+
+export default async function EventDetailPage({
   params,
-}: {
-  params: { slug: string };
-}) {
-  const event = events.find((e) => slugify(e.name) === params.slug);
+}: EventDetailPageProps) {
+  const { slug } = await params; // await params here
+
+  const event = events.find((e) => e.slug === slug);
 
   if (!event) return notFound();
 
@@ -80,12 +80,13 @@ export default function EventDetailPage({
           </div>
         </nav>
       </header>
-      <div className="p-8">
+
+      <main className="p-8">
         <h1 className="text-2xl font-bold">{event.name}</h1>
         <p className="mt-2 text-gray-600">Date: {event.date}</p>
         <p className="mt-1 text-gray-600">Consent: {event.consent}</p>
         <p className="mt-4">{event.description}</p>
-      </div>
+      </main>
     </div>
   );
 }

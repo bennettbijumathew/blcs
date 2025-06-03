@@ -19,12 +19,11 @@ export default function ClassesView() {
 		<>
 			<div className="h-fit mb-4 pb-2 border-b-2 border-gray-500">
 				<h1 className="font-bold text-lg"> 
-					Class 
+					Classes 
 				</h1>
 			</div>
-
-			<div className="flex flex-col md:overflow-y-auto lg:overflow-y-scroll h-screen">
-				{/* Class Buttons - For each class, a button is shown on the page. */}
+					
+			<div className="overflow-y-scroll flex-1 max-h-[50vh]">
 				{classes.map((item) => (
 					<a 
 						key={item.code}

@@ -193,7 +193,7 @@ function AnnouncementsContent() {
     };
 
     return (
-        <div className="flex m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+		<div className="flex flex-col sm:flex-row lg:flex-row m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
             <QuickAccessSidebar/>
         
             <div className="flex-1 border border-gray-400 rounded-lg p-6">
@@ -209,8 +209,8 @@ function AnnouncementsContent() {
                 </div>
 
                 {/* Search and Filters */}
-                <div className="flex items-center justify-between mb-6 gap-4">
-                    <div className="relative w-96">
+                <div className="flex flex-col md:flex-row lg:flex-row items-end justify-center sm:justify-between lg:justify-between mb-6 gap-4">
+                    <div className="flex-1 relative justify-end w-full md:m-auto lg:m-auto">
                         <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                         <input
                             type="text"
@@ -222,7 +222,7 @@ function AnnouncementsContent() {
                     </div>
 
                     {/* Filter Buttons */}
-                    <div className="flex gap-2">
+                    <div className="flex flex-1 gap-2 flex-grow flex-wrap justify-center md:justify-end lg:justify-end">
                         {filterOptions.map((filter: FilterOption) => (
                             <button
                                 key={filter}
@@ -269,7 +269,6 @@ function AnnouncementsContent() {
                                         <td className="p-4 text-black font-semibold">
                                             <div className="flex items-center gap-2">
                                                 <span
-                                                    onClick={(e) => e.stopPropagation()}
                                                     className={
                                                         announcement.read
                                                             ? "font-normal"

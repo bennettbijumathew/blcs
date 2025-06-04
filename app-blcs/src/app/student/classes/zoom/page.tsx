@@ -63,7 +63,7 @@ export default function Zoom() {
   const [activeTab, setActiveTab] = useState("sessions");
 
   return (
-    <div className="flex m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+		<div className="flex flex-col sm:flex-row lg:flex-row m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
       <QuickAccessSidebar/>
     
       <div className="flex-1">
@@ -144,7 +144,7 @@ export default function Zoom() {
               <table className="w-full border-collapse">
                 <thead>
                   <tr className="bg-gray-100">
-                    <th className="text-left font-semibold text-black border-b border-r border-gray-300 rounded-tl-lg">
+                    <th className="text-left font-semibold text-black border-b border-gray-300 rounded-tl-lg">
                       <div className="p-4">Recording Name</div>
                     </th>
                     <th className="text-left font-semibold text-black border-b border-gray-300">

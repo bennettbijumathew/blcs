@@ -4,7 +4,7 @@ import { useState } from "react"
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import QuickAccessSidebar from "@/components/student/quick-access/sidebar"
 
-export default function AssignmentsDashboard() {
+export default function AssignmentResults() {
   const [searchTerm, setSearchTerm] = useState("")
   const [viewMode, setViewMode] = useState("date") // "score" or "date"
 
@@ -73,19 +73,19 @@ export default function AssignmentsDashboard() {
   const totalPercentage = completedAssignments.length > 0 ? Math.round(completedAssignments.reduce((sum, a) => sum + a.percentage, 0) / completedAssignments.length) : 0
 
   return (
-    <div className="flex m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+		<div className="flex flex-col sm:flex-row lg:flex-row m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
       <QuickAccessSidebar/>
 
       <div className="flex-1">
         {/* Header */}
         <div className="rounded-lg border border-gray-400 p-6 mb-3 sm:mb-4 lg:mb-5">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-xl font-semibold text-gray-900">Results</h1>
+            <h1 className="flex-1 text-xl font-semibold text-gray-900">Results</h1>
             
-            <div className="flex items-center gap-4">
+            <div className="flex-1 flex-col sm:flex-row lg:flex-row flex content-centerjustify-end gap-4">
               {/* Search */}
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"><MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" /></span>
+              <div>
+               <MagnifyingGlassIcon className="relative left-3 top-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search..."

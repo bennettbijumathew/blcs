@@ -5,7 +5,8 @@ import { ArrowLeftIcon, ArrowRightIcon, CalendarDaysIcon } from "@heroicons/reac
 
 export default function ClassSchedule() {
 	return (
-		<div className="h-auto m-3 sm:m-4 lg:m-5 ">
+		<div className="flex flex-col sm:flex-row lg:flex-row m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+		{/* <div className="h-auto m-3 sm:m-4 lg:m-5 "> */}
 			{/* Welcome Bar */}
 			<section className="flex h-fit sm:h-20 lg:h-24 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg">
 				<div className="flex-1 content-center text-left">

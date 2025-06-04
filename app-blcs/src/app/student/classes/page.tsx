@@ -1,7 +1,7 @@
 'use client'
 import QuickAccessSidebar from "@/components/student/quick-access/sidebar";
 
-export default function LanguageBasics() {
+export default function ClassAbout() {
   return (
     <div className="flex m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
       <QuickAccessSidebar/>

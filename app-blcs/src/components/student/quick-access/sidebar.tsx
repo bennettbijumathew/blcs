@@ -16,19 +16,19 @@ export default function QuickAccessSidebar() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     
     return (
-        <div className="flex flex-1 sm:flex-none lg:flex:none h-auto mb-4 md:mb-0 lg:mb-0 md:overflow-hidden lg:overflow-hidden relative">
+        <div className="flex flex-1 sm:flex-none lg:flex:none h-auto mb-4 sm:mb-0 lg:mb-0 sm:overflow-hidden lg:overflow-hidden relative">
             <div className={`
                 transition-all duration-300 ease-in-out border border-gray-400 rounded-lg relative flex-shrink-0
                 ${isSidebarOpen ? 'w-full sm:w-72 lg:w-72' : 'w-full sm:w-16 lg:w-16'}
             `}>
                 <div className="p-4">
                     <div className={`
-                            h-fit md:mb-4 lg:mb-4 md:pb-2 lg:pb-2 md:border-b-2 lg:border-b-2 border-gray-400 flex justify-between
+                            h-fit sm:mb-4 lg:mb-4 sm:pb-2 lg:pb-2 sm:border-b-2 lg:border-b-2 border-gray-400 flex justify-between
                             ${isSidebarOpen ? 'mb-4 pb-2 border-b-2' : ''}  
                         `}>
                         <h1 className={`
                             font-bold text-lg truncate
-                            ${!isSidebarOpen && "block md:hidden lg:hidden"}    
+                            ${!isSidebarOpen && "block sm:hidden lg:hidden"}    
                         `}> 
                             Quick Access 
                         </h1>
@@ -47,7 +47,7 @@ export default function QuickAccessSidebar() {
                         </button>
                     </div>
 
-                    <div className={`space-y-3 ${isSidebarOpen ? 'lg:block' : 'hidden md:block lg:block'}`}>
+                    <div className={`space-y-3 ${isSidebarOpen ? 'lg:block' : 'hidden sm:block lg:block'}`}>
                         {/* Quick access items - separate from hamburger menu */}
                         {navLinks.map((link) => (
                             <a

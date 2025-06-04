@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import Link from "next/link"
+import QuickAccessSidebar from "@/components/student/quick-access/sidebar"
 
 interface Assignment {
   id: string 
@@ -165,15 +166,15 @@ export default function AssignmentsDashboard() {
               {Object.entries(groupedAssignments).map(([type, typeAssignments]) => (
                 <div key={type} className="border border-gray-300 rounded overflow-hidden">
                   <div className="bg-blue-50 border-b border-gray-300 px-4 py-2">
-                    <h3 className="font-medium text-sm text-gray-800">{type} ({typeAssignments.length})</h3>
+                    <h3 className="font-semibold text-sm text-gray-800 text-center">{type} ({typeAssignments.length})</h3>
                   </div>
                   <table className="w-full">
                     <thead>
                       <tr className="bg-gray-100 border-b border-gray-300">
-                        <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Assignment Title</th>
-                        <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Assignment Due Date</th>
-                        <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Assignment Close Date</th>
-                        <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Mark:</th>
+                        <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Title</th>
+                        <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Due Date</th>
+                        <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Close Date</th>
+                        <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Mark:</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -218,11 +219,11 @@ export default function AssignmentsDashboard() {
             <table className="w-full">
               <thead>
                 <tr className="bg-gray-100 border-b border-gray-300">
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Assignment Title</th>
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Type</th>
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Assignment Due Date</th>
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Assignment Close Date</th>
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Mark:</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Title</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Type</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Due Date</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Close Date</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Mark:</th>
                 </tr>
               </thead>
               <tbody>
@@ -239,7 +240,7 @@ export default function AssignmentsDashboard() {
                     <td className="px-4 py-3 text-sm text-gray-700">{assignment.type}</td>
                     <td className="px-4 py-3 text-sm text-gray-700">{assignment.dueDate}</td>
                     <td className="px-4 py-3 text-sm text-gray-700">{assignment.closeDate}</td>
-                    <td className="px-4 py-3 text-sm text-gray-700 font-medium">{assignment.mark}</td>
+                    <td className="px-4 py-3 text-sm text-gray-700 fonmt-edium">{assignment.mark}</td>
                   </tr>
                 ))}
               </tbody>
@@ -251,72 +252,74 @@ export default function AssignmentsDashboard() {
   }
 
   return (
-    <div className="min-h-screen p-6 ">
-      <div className="w-full">
-        {/* Header */}
-        <div className="border border-gray-300 px-6 py-4 mb-6 rounded bg-white">
-          <div className="flex items-center justify-between">
-            <h1 className="text-lg font-bold text-black">
-              Assignments
-            </h1>
-            
-            <div className="flex items-center gap-4">
-              {/* Search */}
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"><MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" /></span>
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
+    <div className="flex m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+      <QuickAccessSidebar/>
+
+      <div className="flex-1">
+          {/* Header */}
+          <div className="border border-gray-400 px-6 py-4 mb-6 rounded-lg">
+            <div className="flex items-center justify-between">
+              <h1 className="text-lg font-bold text-black">
+                Assignments
+              </h1>
               
-              {/* View Toggle Buttons */}
-              <div className="flex bg-white border border-gray-300 rounded overflow-hidden">
-                <button
-                  onClick={() => setViewMode("type")}
-                  className={`px-4 py-2 text-sm font-medium transition-colors ${
-                    viewMode === "type" 
-                      ? "bg-gray-100 text-gray-900" 
+              <div className="flex items-center gap-4">
+                {/* Search */}
+                <div className="relative">
+                  <span className="absolute left-1 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"><MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" /></span>
+                  <input
+                    type="text"
+                    placeholder="Search..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-transparent"
+                  />
+                </div>
+                
+                {/* View Toggle Buttons */}
+                <div className="flex bg-white border border-gray-300 rounded overflow-hidden">
+                  <button
+                    onClick={() => setViewMode("type")}
+                    className={`px-4 py-2 text-sm font-medium transition-colors ${
+                      viewMode === "type" 
+                      ? "bg-emerald-700 text-white" 
                       : "text-gray-600 hover:bg-gray-50"
-                  }`}
-                >
-                  Show by Type
-                </button>
-                <button
-                  onClick={() => setViewMode("date")}
-                  className={`px-4 py-2 text-sm font-medium border-l border-gray-300 transition-colors ${
-                    viewMode === "date" 
-                      ? "bg-green-600 text-white" 
+                    }`}
+                  >
+                    Show by Type
+                  </button>
+                  <button
+                    onClick={() => setViewMode("date")}
+                    className={`px-4 py-2 text-sm font-medium border-l border-gray-300 transition-colors ${
+                      viewMode === "date" 
+                      ? "bg-emerald-700 text-white" 
                       : "text-gray-600 hover:bg-gray-50"
-                  }`}
-                >
-                  Show by Date
-                </button>
+                    }`}
+                  >
+                    Show by Date
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Assignment Tables */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <AssignmentTable
-            assignments={filteredUpcoming}
-            title="Upcoming Assignments"
-            expanded={upcomingExpanded}
-            setExpanded={setUpcomingExpanded}
-          />
-          
-          <AssignmentTable
-            assignments={filteredPrevious}
-            title="Previous Assignments"
-            expanded={previousExpanded}
-            setExpanded={setPreviousExpanded}
-          />
+          {/* Assignment Tables */}
+          <div className="rounded-lg border border-gray-400 p-6">
+            <AssignmentTable
+              assignments={filteredUpcoming}
+              title="Upcoming Assignments"
+              expanded={upcomingExpanded}
+              setExpanded={setUpcomingExpanded}
+            />
+            
+            <AssignmentTable
+              assignments={filteredPrevious}
+              title="Previous Assignments"
+              expanded={previousExpanded}
+              setExpanded={setPreviousExpanded}
+            />
+          </div>
         </div>
-      </div>
     </div>
   )
 }

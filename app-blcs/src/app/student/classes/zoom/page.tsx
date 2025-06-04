@@ -74,7 +74,7 @@ export default function Zoom() {
             </h1>
           </div>
 
-          <div className="flex flex-1 items-center content-center sm:justify-center md:justify-end lg:justify-end">
+          <div className="flex flex-1 items-center content-center justify-start sm:justify-end lg:justify-end">
             <button
               onClick={() => setActiveTab("sessions")}
               className={`h-10 px-4 py-2 rounded-md font-medium transition-colors ${

@@ -89,12 +89,12 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
   }
 
   return (
-    <div className="flex m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+    <div className="flex flex-col sm:flex-row lg:flex-row m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
       <QuickAccessSidebar/>
         
       <div className="flex-1 border border-gray-400 rounded-lg p-6">
         {/* Header */}
-        <div className="mb-4 pb-2 border-b-2 border-gray-500 flex items-center justify-between">
+        <div className="mb-4 pb-4 border-b-2 border-gray-500 flex items-center justify-between">
           <h1 className="font-bold text-lg">{announcement.title}</h1>
           <button
             onClick={handleBackToAnnouncements}

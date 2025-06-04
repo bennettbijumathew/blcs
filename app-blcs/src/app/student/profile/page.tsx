@@ -62,10 +62,10 @@ const attendances = [
 	{month: "June", rate: 95},
 ]
 
-export default function Timetable() {
+export default function Profile() {
 	return (
 		<div className="h-auto m-3 sm:m-4 lg:m-5">
-            <div className="flex flex-col md:flex-row gap-x-3 sm:gap-x-4 lg:gap-x-5">
+            <div className="flex flex-col sm:flex-col lg:flex-row gap-x-3 sm:gap-x-4 lg:gap-x-5">
                 <div className="flex flex-col flex-1">
                     {/* Information Overview */}
                     <section className="flex flex-1 flex-col border border-gray-400 rounded-lg p-4">
@@ -110,7 +110,7 @@ export default function Timetable() {
                     </section>  
 
                     {/* Emergency Contacts */}
-                    <section className="flex-1 flex-col border border-gray-400 rounded-lg p-4 mt-3 sm:mt-4 lg:mt-5 mb-3 sm:mb-0 lg:mb-0">
+                    <section className="flex-1 flex-col border border-gray-400 rounded-lg p-4 mt-3 sm:mt-4 lg:mt-5 mb-3 sm:mb-4 lg:mb-0">
                         <div className="border-b-2 pb-2 mb-2 border-gray-500 flex-1 w-full">
                             <h2 className="text-lg font-bold"> Emergency Contacts </h2>
                         </div>
@@ -128,7 +128,7 @@ export default function Timetable() {
 
                 <div className="flex flex-col flex-1">
                     {/* Behaviour */}
-                    <section className="h-full flex flex-1 flex-col border border-gray-400 rounded-lg p-4">
+                    <section className="h-full flex flex-1 flex-col border border-gray-400 rounded-lg p-4 mb-3 sm:mb-4 lg:mb-0">
                         <div className="border-b-2 pb-2 mb-2 border-gray-500 w-full">
                             <h2 className="text-lg font-bold"> Behaviour </h2>
                         </div>

@@ -252,18 +252,18 @@ export default function AssignmentsDashboard() {
   }
 
   return (
-    <div className="flex m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+		<div className="flex flex-col sm:flex-row lg:flex-row m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
       <QuickAccessSidebar/>
 
       <div className="flex-1">
           {/* Header */}
           <div className="border border-gray-400 px-6 py-4 mb-6 rounded-lg">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row lg:flex-row items-center justify-between">
               <h1 className="text-lg font-bold text-black">
                 Assignments
               </h1>
               
-              <div className="flex items-center gap-4">
+              <div className="flex flex-col sm:flex-row lg:flex-row items-center gap-4 w-full sm:w-auto lg:w-auto justify-between">
                 {/* Search */}
                 <div className="relative">
                   <span className="absolute left-1 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"><MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" /></span>
@@ -277,7 +277,7 @@ export default function AssignmentsDashboard() {
                 </div>
                 
                 {/* View Toggle Buttons */}
-                <div className="flex bg-white border border-gray-300 rounded overflow-hidden">
+                <div className="flex bg-white border border-gray-300 rounded-md">
                   <button
                     onClick={() => setViewMode("type")}
                     className={`px-4 py-2 text-sm font-medium transition-colors ${

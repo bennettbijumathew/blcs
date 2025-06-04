@@ -198,7 +198,7 @@ function AnnouncementsContent() {
         
             <div className="flex-1 border border-gray-400 rounded-lg p-6">
                 {/* Header */}
-                <div className="h-fit mb-4 pb-2 border-b-2 border-gray-500 flex items-center justify-between">
+                <div className="h-fit mb-4 pb-4 border-b-2 border-gray-500 flex items-center justify-between">
                     <h1 className="font-bold text-lg">Announcements</h1>
                     <button
                         onClick={markAllAsRead}
@@ -209,8 +209,8 @@ function AnnouncementsContent() {
                 </div>
 
                 {/* Search and Filters */}
-                <div className="flex flex-col md:flex-row lg:flex-row items-end justify-center sm:justify-between lg:justify-between mb-6 gap-4">
-                    <div className="flex-1 relative justify-end w-full md:m-auto lg:m-auto">
+                <div className="flex flex-col sm:flex-row lg:flex-row items-end justify-center sm:justify-between lg:justify-between mb-6 gap-4">
+                    <div className="flex-1 relative justify-end w-full sm:m-auto lg:m-auto">
                         <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                         <input
                             type="text"
@@ -222,7 +222,7 @@ function AnnouncementsContent() {
                     </div>
 
                     {/* Filter Buttons */}
-                    <div className="flex flex-1 gap-2 flex-grow flex-wrap justify-center md:justify-end lg:justify-end">
+                    <div className="flex flex-1 gap-2 flex-grow flex-wrap justify-center sm:justify-end lg:justify-end">
                         {filterOptions.map((filter: FilterOption) => (
                             <button
                                 key={filter}

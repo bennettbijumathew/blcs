@@ -24,12 +24,12 @@ const classes = [
 export default function ClassList() {
   return (
     <div className="flex flex-col flex-1 m-3 sm:m-4 lg:m-5">
-      <section className="flex justify-between h-fit sm:h-20 lg:h-24 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg">
-        <h1 className="text-left font-bold content-center"> 
+      <section className="flex flex-col sm:flex-row lg:flex-row justify-between h-fit sm:h-20 lg:h-24 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg">
+        <h1 className="text-left font-bold content-center pb-2 sm:pb-0 lg:pb-0"> 
             Class List
         </h1>
 
-        <div className="content-center relative w-80">
+        <div className="content-center relative w-full sm:w-80 lg:w-80">
           <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
           <input
               type="text"
@@ -39,7 +39,7 @@ export default function ClassList() {
         </div>
 			</section>
     
-      <main className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4 lg:gap-5">
+      <main className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
         {classes.map((item) => (
             <a
               key={item.code}

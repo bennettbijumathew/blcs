@@ -179,7 +179,7 @@ export default function AssignmentDetail() {
   }
 
   return (
-    <div className="flex m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+		<div className="flex flex-col sm:flex-row lg:flex-row m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
       <QuickAccessSidebar/>
     
       <div className="flex-1 border border-gray-400 rounded-lg p-6">
@@ -210,7 +210,7 @@ export default function AssignmentDetail() {
             </div>
 
             {/* Assignment Details */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-4 border-t border-gray-200">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4 border-t border-gray-200">
               <div className="flex items-center gap-2">
                 <CalendarIcon className="w-5 h-5 text-gray-400" />
                 <div>

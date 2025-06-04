@@ -79,24 +79,24 @@ export default function AssignmentResults() {
       <div className="flex-1">
         {/* Header */}
         <div className="rounded-lg border border-gray-400 p-6 mb-3 sm:mb-4 lg:mb-5">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row lg:flex-row items-center justify-between mb-4">
             <h1 className="flex-1 text-xl font-semibold text-gray-900">Results</h1>
             
-            <div className="flex-1 flex-col sm:flex-row lg:flex-row flex content-centerjustify-end gap-4">
+            <div className="flex-1 flex-col sm:flex-row lg:flex-row flex flex-wrap content-center justify-end gap-4">
               {/* Search */}
-              <div>
-               <MagnifyingGlassIcon className="relative left-3 top-1/2 text-gray-400 w-4 h-4" />
+              <div className="relative">
+                <span className="absolute left-1 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"><MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" /></span>
                 <input
                   type="text"
                   placeholder="Search..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 hover:bg-gray-50 focus:ring-emerald-700 focus:border-transparent"
+                  className="pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-transparent"
                 />
               </div>
               
               {/* View Toggle Buttons */}
-              <div className="flex bg-white border border-gray-300 rounded overflow-hidden">
+              <div className="flex bg-white border border-gray-300 rounded-md">
                 <button
                   onClick={() => setViewMode("score")}
                   className={`px-4 py-2 text-sm font-medium transition-colors ${

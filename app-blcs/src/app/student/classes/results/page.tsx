@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
+import QuickAccessSidebar from "@/components/student/quick-access/sidebar"
 
 export default function AssignmentsDashboard() {
   const [searchTerm, setSearchTerm] = useState("")
@@ -72,23 +73,25 @@ export default function AssignmentsDashboard() {
   const totalPercentage = completedAssignments.length > 0 ? Math.round(completedAssignments.reduce((sum, a) => sum + a.percentage, 0) / completedAssignments.length) : 0
 
   return (
-    <div className="min-h-screen p-8">
-      <div className="w-full">
+    <div className="flex m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+      <QuickAccessSidebar/>
+
+      <div className="flex-1">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <div className="rounded-lg border border-gray-400 p-6 mb-3 sm:mb-4 lg:mb-5">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-xl font-semibold text-gray-900">Results</h1>
             
             <div className="flex items-center gap-4">
               {/* Search */}
               <div className="relative">
-                 <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"><MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" /></span>
+                <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"><MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" /></span>
                 <input
                   type="text"
                   placeholder="Search..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 hover:bg-gray-50 focus:ring-emerald-700 focus:border-transparent"
                 />
               </div>
               
@@ -98,7 +101,7 @@ export default function AssignmentsDashboard() {
                   onClick={() => setViewMode("score")}
                   className={`px-4 py-2 text-sm font-medium transition-colors ${
                     viewMode === "score" 
-                      ? "bg-gray-100 text-gray-900" 
+                      ? "bg-emerald-700 text-white" 
                       : "text-gray-600 hover:bg-gray-50"
                   }`}
                 >
@@ -108,7 +111,7 @@ export default function AssignmentsDashboard() {
                   onClick={() => setViewMode("date")}
                   className={`px-4 py-2 text-sm font-medium border-l border-gray-300 transition-colors ${
                     viewMode === "date" 
-                      ? "bg-green-600 text-white" 
+                      ? "bg-emerald-700 text-white" 
                       : "text-gray-600 hover:bg-gray-50"
                   }`}
                 >
@@ -122,12 +125,12 @@ export default function AssignmentsDashboard() {
           <div className="border border-gray-300 rounded overflow-hidden">
             <table className="w-full">
               <thead>
-                <tr className="bg-gray-50 border-b border-gray-300">
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Assignment Title</th>
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Assignment Due Date</th>
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Assignment Submission</th>
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Mark</th>
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-700">Percentage</th>
+                <tr className="bg-stone-100 border-b border-gray-300">
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Title</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Due Date</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Submission</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Mark</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Percentage</th>
                 </tr>
               </thead>
               <tbody>
@@ -150,7 +153,7 @@ export default function AssignmentsDashboard() {
         </div>
 
         {/* Summary Statistics */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div className="rounded-lg border border-gray-400 p-4">
           <div className="space-y-4">
             <div className="flex justify-between items-center py-2 border-b border-gray-200">
               <span className="text-sm text-gray-700">Discussions</span>

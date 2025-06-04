@@ -2,7 +2,6 @@
 
 import { useState, Suspense } from "react"
 import { MagnifyingGlassIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
 
 interface MessageData {
@@ -81,7 +80,6 @@ function MessagesContent() {
 	const [currentPage, setCurrentPage] = useState<number>(1);
 
 	const [messages] = useState<MessageData[]>(initialMessages);
-	const router = useRouter();
 
 	const itemsPerPage = 5;
 

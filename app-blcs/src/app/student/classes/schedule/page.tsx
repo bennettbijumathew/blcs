@@ -36,19 +36,13 @@ export default function ClassSchedule() {
 														<div className="flex items-center gap-px rounded-lg p-1">
 																<button type="button" className="bg-green-800 text-white rounded-l-md border-r border-gray-400 py-2 hover:bg-green-900 hover:text-white px-3">
 																		<div className="flex flex-row items-center">
-																				<ArrowLeftIcon className="size-5 mr-2"/>
-																				<span>
-																						Prev
-																				</span>
+																				<ArrowLeftIcon className="size-5"/>
 																		</div>
 																</button>
 
 																<button type="button" className="bg-green-800 text-white rounded-r-md py-2 border-l border-gray-300 hover:bg-green-900 hover:text-white px-3">
 																		<div className="flex flex-row items-center">
-																				<span>
-																						Next
-																				</span>
-																				<ArrowRightIcon className="size-5 ml-2"/>
+																				<ArrowRightIcon className="size-5"/>
 																		</div>
 																</button>
 														</div>

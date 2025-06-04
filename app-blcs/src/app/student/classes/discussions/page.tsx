@@ -6,11 +6,14 @@ import {
   StarIcon,
   MagnifyingGlassIcon,
   EnvelopeIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
 } from "@heroicons/react/24/outline"
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid"
 
 // IMPORTANT: Import from the discussion-data.ts utility file, NOT from "./[discussionId]/page"
 import { getDiscussionContent, countReplies, countUnreadReplies, formatTimestampToLocal } from "./discussions-data";
+import QuickAccessSidebar from "@/components/student/quick-access/sidebar"
 
 
 // Define Discussion interface (keep consistent)
@@ -195,177 +198,169 @@ function DiscussionsContent() {
   }
 
   return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="border-b-2 border-gray-500 pb-2 mb-4 flex items-center justify-between">
-        <h1 className="text-xl font-bold">Discussions</h1>
-        {/* Mark all as Read */}
-        <button
-          onClick={markAllAsRead}
-          className="flex items-center space-x-2 bg-gray-100 px-4 py-2 rounded-md hover:bg-gray-200"
-        >
-          <span>Mark all as Read</span>
-          <EnvelopeIcon className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* Search & Filters */}
-      <div className="flex items-center justify-between mb-6 gap-4">
-        {/* Search */}
-        <div className="relative w-96">
-          <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-          <input
-            type="text"
-            placeholder="Search..."
-            value={searchTerm}
-            onChange={handleSearchChange}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+		<div className="flex flex-col sm:flex-row lg:flex-row m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+      <QuickAccessSidebar/>
+    
+      <div className="flex-1 border border-gray-400 rounded-lg p-6">
+        {/* Header */}
+        <div className="border-b-2 border-gray-500 pb-2 mb-4 flex items-center justify-between">
+          <h1 className="text-xl font-bold">Discussions</h1>
+          {/* Mark all as Read */}
+          <button
+            onClick={markAllAsRead}
+            className="flex items-center space-x-2 bg-gray-100 px-4 py-2 rounded-md hover:bg-gray-200"
+          >
+            <span>Mark all as Read</span>
+            <EnvelopeIcon className="w-4 h-4" />
+          </button>
         </div>
-        {/* Filters */}
-        <div className="flex gap-2">
-          {["All", "Read", "Unread", "Starred"].map((filter) => (
-            <button
-              key={filter}
-              onClick={() => setActiveFilter(filter)}
-              className={`px-4 py-2 rounded-md transition-colors ${
-                activeFilter === filter
-                  ? "bg-green-600 text-white hover:bg-green-700"
-                  : "text-black border border-gray-300 hover:bg-gray-50"
-              }`}
-            >
-              {filter}
-            </button>
-          ))}
-        </div>
-      </div>
 
-      {/* Discussions Table */}
-      <div className="border border-gray-300 rounded-lg overflow-hidden bg-white">
-        <table className="w-full">
-          <thead className="bg-gray-100">
-            <tr>
-              <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                Discussion Name
-              </th>
-              <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                Starred
-              </th>
-              <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                Interactions
-              </th>
-              <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                Date Opened
-              </th>
-              <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                Last Post
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedDiscussions.length > 0 ? (
-              paginatedDiscussions.map((discussion) => (
-                <tr
-                  key={discussion.id}
-                  className="border-b border-gray-200 hover:bg-gray-50 cursor-pointer transition-colors"
-                >
-                  <td className="p-4">
-                    <button
-                      onClick={() => handleDiscussionClick(discussion)}
-                      className="text-black font-medium"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={
-                            discussion.unreadCount > 0
-                              ? "font-semibold"
-                              : "font-normal"
-                          }
-                        >
-                          {discussion.name}
+        {/* Search & Filters */}
+        <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
+          {/* Search */}
+          <div className="relative w-96">
+            <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <input
+              type="text"
+              placeholder="Search..."
+              value={searchTerm}
+              onChange={handleSearchChange}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-700"
+            />
+          </div>
+          {/* Filters */}
+          <div className="flex gap-2">
+            {["All", "Read", "Unread", "Starred"].map((filter) => (
+              <button
+                key={filter}
+                onClick={() => setActiveFilter(filter)}
+                className={`px-4 py-2 rounded-md transition-colors ${
+                  activeFilter === filter
+                    ? "bg-emerald-700 text-white hover:bg-green-700"
+                    : "text-black border border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Discussions Table */}
+        <div className="border border-gray-300 rounded-lg overflow-hidden bg-white">
+          <table className="w-full">
+            <thead className="bg-gray-100">
+              <tr>
+                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
+                  Discussion Name
+                </th>
+                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
+                  Starred
+                </th>
+                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
+                  Interactions
+                </th>
+                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
+                  Date Opened
+                </th>
+                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
+                  Last Post
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {paginatedDiscussions.length > 0 ? (
+                paginatedDiscussions.map((discussion) => (
+                  <tr
+                    key={discussion.id}
+                    className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
+                  >
+                    <td className="p-4">
+                      <button
+                        onClick={() => handleDiscussionClick(discussion)}
+                        className="text-black font-medium cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={
+                              discussion.unreadCount > 0
+                                ? "font-semibold"
+                                : "font-normal"
+                            }
+                          >
+                            {discussion.name}
+                          </span>
+                        </div>
+                      </button>
+                    </td>
+                    <td className="p-4">
+                      <button onClick={() => toggleStar(discussion.id)}>
+                        {discussion.starred ? (
+                          <StarIconSolid className="w-5 h-5 text-yellow-400" />
+                        ) : (
+                          <StarIcon className="w-5 h-5 text-gray-300 hover:text-yellow-400" />
+                        )}
+                      </button>
+                    </td>
+                    <td className="p-4">
+                      <div className="flex items-center space-x-2">
+                        <span className="min-w-8 text-center bg-red-500 text-white px-2 py-1 rounded text-sm font-medium">
+                          {discussion.unreadCount}
+                        </span>
+                        <span className="min-w-8 text-center bg-green-600 text-white px-2 py-1 rounded text-sm font-medium">
+                          {discussion.totalCount}
                         </span>
                       </div>
-                    </button>
+                    </td>
+                    <td className="p-4">{discussion.dateOpened}</td>
+                    <td className="p-4">{discussion.lastPost}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={5} className="p-4 text-center text-gray-500">
+                    No discussions to display.
                   </td>
-                  <td className="p-4">
-                    <button onClick={() => toggleStar(discussion.id)}>
-                      {discussion.starred ? (
-                        <StarIconSolid className="w-5 h-5 text-yellow-400" />
-                      ) : (
-                        <StarIcon className="w-5 h-5 text-gray-300 hover:text-yellow-400" />
-                      )}
-                    </button>
-                  </td>
-                  <td className="p-4">
-                    <div className="flex items-center space-x-2">
-                      <span className="bg-red-500 text-white px-2 py-1 rounded text-sm font-medium">
-                        {discussion.unreadCount}
-                      </span>
-                      <span className="bg-green-600 text-white px-2 py-1 rounded text-sm font-medium">
-                        {discussion.totalCount}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="p-4">{discussion.dateOpened}</td>
-                  <td className="p-4">{discussion.lastPost}</td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={5} className="p-4 text-center text-gray-500">
-                  No discussions to display.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+              )}
+            </tbody>
+          </table>
+        </div>
 
-      {/* Pagination */}
-      <div className="flex justify-center items-center gap-2 mt-6">
-        <button
-          onClick={() => handlePageChange(currentPage - 1)}
-          disabled={currentPage === 1}
-          className="p-2 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-        {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((page) => (
+        {/* Pagination */}
+        <div className="flex justify-center items-center gap-2 mt-6">
           <button
-            key={page}
-            onClick={() => handlePageChange(page)}
-            className={`px-3 py-2 rounded-md transition-colors ${
-              currentPage === page
-                ? "bg-green-600 text-white hover:bg-green-700"
-                : "text-black border border-gray-300 hover:bg-gray-50"
-            }`}
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage === 1}
+            className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {page}
+            <ChevronLeftIcon className="w-4 h-4" />
           </button>
-        ))}
-        <button
-          onClick={() => handlePageChange(currentPage + 1)}
-          disabled={currentPage === totalPages || totalPages === 0}
-          className="p-2 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            viewBox="0 0 24 24"
+
+          {totalPages > 0
+            ? Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+              <button
+                key={page}
+                onClick={() => handlePageChange(page)}
+                className={`px-4 py-2 rounded-md transition-colors ${
+                  currentPage === page
+                  ? "bg-emerald-700 text-white hover:bg-green-700"
+                  : "text-black border border-gray-300 hover:bg-gray-50"
+                }`
+              }>
+                {page}
+              </button>
+            ))
+          : null}
+
+          <button
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage === totalPages || totalPages === 0}
+            className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
+            <ChevronRightIcon className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   );

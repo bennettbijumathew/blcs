@@ -101,18 +101,6 @@ const ChildrenPage: NextPage = () => {
     },
   ]);
 
-  // Prepare attendance chart data
-  const attendanceChartData = {
-    labels: attendance.monthly.labels,
-    datasets: [
-      {
-        label: "Days Present",
-        data: attendance.monthly.data,
-        backgroundColor: "#3b82f6", // Tailwind blue-500
-      },
-    ],
-  };
-
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
       {/* 1. Shared Header */}
@@ -228,7 +216,7 @@ const ChildrenPage: NextPage = () => {
               </div>
 
               {/* Summary Cards Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 gap-6 mb-6">
                 {/* Academic Progress */}
                 <div className="bg-white p-6 rounded-lg shadow">
                   <h2 className="text-lg font-semibold mb-4">Academic Progress</h2>
@@ -303,8 +291,8 @@ const ChildrenPage: NextPage = () => {
                   </ul>
                 </div>
 
-                {/* Recent Learning (spans 2 columns on xl) */}
-                <div className="bg-white p-6 rounded-lg shadow xl:col-span-2">
+                {/* Recent Learning */}
+                <div className="bg-white p-6 rounded-lg shadow">
                   <h2 className="text-lg font-semibold mb-4">Recent Learning</h2>
                   {recentLearning.map((item) => (
                     <div key={item.topic} className="mb-4">

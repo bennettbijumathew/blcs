@@ -53,7 +53,7 @@ export default function StudentHomePage() {
 	const [selectedView, setSelectedView] = useState(views[0])
 
   	return (
-    	<div className="flex flex-col flex-1 m-3 sm:m-4 lg:m-5 basis-auto">
+    	<div className="flex flex-col flex-1 m-3 sm:m-4 lg:m-5">
 			{/* Welcome Bar */}
 			<section className="flex items-center min-h-fit sm:min-h-20 lg:min-h-22 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg">
 				<h1 className="flex-1 text-left font-bold">

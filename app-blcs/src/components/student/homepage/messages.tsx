@@ -31,13 +31,13 @@ export default function MessagesView() {
 	
 	return (
 		<>
-			<div className="h-fit mb-4 pb-2 border-b-2 border-gray-500">
+			<div className="h-fit mb-5 pb-2 border-b-2 border-gray-500">
 				<h1 className="font-bold text-lg"> 
 					Messages
 				</h1>
 			</div>
 
-			<div className="flex flex-row w-full mb-4 border border-gray-400 rounded-md">
+			<div className="flex flex-row w-full mb-5 border border-gray-400 rounded-md">
 				{messageTypes.map((item) => (
 					// The styling of the button is changed based on the selected message type. 
 					item == selectedType
@@ -67,7 +67,7 @@ export default function MessagesView() {
 
 
 			{/* List of Messages - For each message, a preview  is shown on the page. */}
-			<div className="overflow-y-scroll flex-1 min-h-[50vh] max-h-[50vh]">
+			<div className="overflow-y-scroll flex-1 min-h-[42dvh] max-h-[42dvh]">
 				{messages.map((item) => (
 					// If the messages belong to the chosen message type, print out the element.
 					item.type == selectedType

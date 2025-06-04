@@ -76,7 +76,7 @@ const schedule = [
 export default function TimetableView() {
 	return (
 		<>
-			<div className="h-fit mb-4 pb-2 border-b-2 border-gray-500">
+			<div className="h-fit mb-5 pb-2 border-b-2 border-gray-500">
 				<h1 className="font-bold text-lg"> 
 					Timetable
 				</h1>
@@ -100,8 +100,7 @@ export default function TimetableView() {
 				</a>
 			</div>
 
-			<div className="overflow-y-scroll flex-1 min-h-[50vh] max-h-[50vh] border border-gray-400 rounded-md">
-			{/* <div className="overflow-y-scroll md:overflow-y-scroll lg:overflow-y-scroll border border-gray-400 rounded-md"> */}
+			<div className="overflow-y-scroll flex-1 min-h-[42dvh] max-h-[42dvh] border border-gray-400 rounded-md">
 				{schedule.map((slot) => (
 					<div 
 						key={slot.time}

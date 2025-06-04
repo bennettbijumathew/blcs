@@ -33,7 +33,7 @@ export default function ClassesView() {
 				{classes.map((item) => (
 					<a 
 						key={item.code}
-						href=""
+						href="student/classes"
 					>
 						<div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100">
 							<div className="content-center">

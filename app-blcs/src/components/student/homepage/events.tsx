@@ -35,7 +35,7 @@ export default function EventsView() {
 				{events.map((item) => (
 					<a 
 						key={item.name}
-						href=""
+						href="student/events/1"
 					>
 						<div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100">
 							<div className="content-center">

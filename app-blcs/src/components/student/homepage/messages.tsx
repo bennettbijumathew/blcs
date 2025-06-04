@@ -80,7 +80,7 @@ export default function MessagesView() {
 					?
 					<a 
 						key={item.title}
-						href=""
+						href="student/messages/1"
 					>
 						<div 
 							className="flex flex-col max-h-30 mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100"

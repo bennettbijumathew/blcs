@@ -10,7 +10,7 @@ export default function EventPage() {
   const eventConsent = searchParams.get("consent") || "Unknown";
 
   return (
-    <Suspense fallback={<div> <p> Loading Event... </p></div>}>
+    <Suspense fallback={<div> Loading Event... </div>}>
       <section className="flex h-fit sm:h-20 lg:h-24 mb-0 sm:mb-0 lg:mb-0 m-3 sm:m-4 lg:m-5 p-4 border border-gray-400 rounded-lg bg-green-100">
         <div className="flex-1 content-center text-left">
           <h1 className="font-bold text-3xl">{eventName}</h1>

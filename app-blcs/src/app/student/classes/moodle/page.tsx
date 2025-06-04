@@ -8,7 +8,7 @@ export default function Moodle() {
       <QuickAccessSidebar/>
 
       {/* Main Content Container */}
-      <div className="flex-1 bg-white border border-gray-400 rounded-lg p-6">
+      <div className="flex-1 border border-gray-400 rounded-lg p-6">
         <div className="h-fit mb-4 pb-2">
           <h1 className="font-bold text-lg">Moodle</h1>
         </div>

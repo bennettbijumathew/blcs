@@ -14,6 +14,7 @@ import {
   DiscussionContent,
   formatTimestampToLocal // Re-imported for consistent date formatting
 } from "../discussions-data";
+import QuickAccessSidebar from "@/components/student/quick-access/sidebar"
 
 // Student info (kept local as it's specific to the current user's replies)
 const student = {
@@ -287,81 +288,86 @@ const CommonDiscussionContent = ({
   };
 
   return (
-    <div className="px-6 py-6 max-w-6xl mx-auto">
-      {/* Header with reply counts */}
-      <div className="flex items-center justify-between mb-6">
-        <button onClick={handleBackToDiscussions} className="text-blue-600 hover:text-blue-800 font-medium">
-          ← Back to Discussions
-        </button>
-        <div className="flex items-center space-x-2">
-          <button
-            onClick={markAllRepliesAsRead}
-            className="bg-gray-100 px-3 py-1 rounded text-sm flex items-center space-x-1 hover:bg-gray-200"
-          >
-            <EnvelopeIcon className="w-4 h-4" />
-            <span>
-              {unreadCount} Unread, {totalCount} Replies
-            </span>
+    <div className="flex m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+      <QuickAccessSidebar/>
+    
+      <div className="flex-1 border border-gray-400 rounded-lg p-6">
+    
+        {/* Header with reply counts */}
+        <div className="flex items-center justify-between mb-6">
+          <button onClick={handleBackToDiscussions} className="text-blue-600 hover:text-blue-800 font-medium">
+            ← Back to Discussions
           </button>
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={markAllRepliesAsRead}
+              className="bg-gray-100 px-3 py-1 rounded text-sm flex items-center space-x-1 hover:bg-gray-200"
+            >
+              <EnvelopeIcon className="w-4 h-4" />
+              <span>
+                {unreadCount} Unread, {totalCount} Replies
+              </span>
+            </button>
+          </div>
         </div>
-      </div>
 
-      {/* Main Post */}
-      <div className="bg-white border rounded-lg p-6 mb-6">
-        {/* author and date */}
-        <div className="flex items-center mb-4">
-          <div className="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center mr-3">
-            <span className="text-sm font-medium">{author.charAt(0)}</span>
+        {/* Main Post */}
+        <div className="bg-white border rounded-lg p-6 mb-6">
+          {/* author and date */}
+          <div className="flex items-center mb-4">
+            <div className="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center mr-3">
+              <span className="text-sm font-medium">{author.charAt(0)}</span>
+            </div>
+            <div>
+              <h3 className="font-semibold">{author}</h3>
+              <p className="text-sm text-gray-600">{datePosted}</p>
+            </div>
           </div>
-          <div>
-            <h3 className="font-semibold">{author}</h3>
-            <p className="text-sm text-gray-600">{datePosted}</p>
+          {/* content */}
+          <h1 className="text-xl font-bold mb-4">{title}</h1>
+          <div className="text-gray-700 mb-4">
+            {mainContent.map((paragraph, index) => (
+              <p key={paragraph || index} className={index > 0 ? "mt-2" : ""}> {/* Using paragraph content as key, fallback to index */}
+                {paragraph}
+              </p>
+            ))}
           </div>
-        </div>
-        {/* content */}
-        <h1 className="text-xl font-bold mb-4">{title}</h1>
-        <div className="text-gray-700 mb-4">
-          {mainContent.map((paragraph, index) => (
-            <p key={paragraph || index} className={index > 0 ? "mt-2" : ""}> {/* Using paragraph content as key, fallback to index */}
-              {paragraph}
-            </p>
-          ))}
-        </div>
-        {/* Action buttons */}
-        <div className="flex items-center space-x-4 pt-4 border-t">
-          <button
-            onClick={() => {
-              setReplyingTo(null) // Ensure any nested reply editor is closed
-              setShowMainReplyEditor(!showMainReplyEditor)
-            }}
-            className="flex items-center space-x-1 text-gray-600 hover:text-blue-600"
-          >
-            <ChatBubbleLeftIcon className="w-4 h-4" />
-            <span>Reply</span>
-          </button>
-          {/* Like Button */}
-          <button
-            onClick={toggleMainLike}
-            className={`flex items-center space-x-1 ${mainLiked ? "text-blue-600" : "text-gray-600 hover:text-blue-600"}`}
-          >
-            <HandThumbUpIcon className="w-4 h-4" />
-            <span>Like {mainLikeCount > 0 && `(${mainLikeCount})`}</span>
-          </button>
-        </div>
-        {/* reply editor */}
-        {showMainReplyEditor && (
-          <div className="mb-4">
-            <RichTextEditor
-              onSend={(content) => handleSendReply(content, undefined)}
-              onCancel={() => setShowMainReplyEditor(false)}
-              placeholder="Enter your reply..."
-            />
+          {/* Action buttons */}
+          <div className="flex items-center space-x-4 pt-4 border-t">
+            <button
+              onClick={() => {
+                setReplyingTo(null) // Ensure any nested reply editor is closed
+                setShowMainReplyEditor(!showMainReplyEditor)
+              }}
+              className="flex items-center space-x-1 text-gray-600 hover:text-blue-600"
+            >
+              <ChatBubbleLeftIcon className="w-4 h-4" />
+              <span>Reply</span>
+            </button>
+            {/* Like Button */}
+            <button
+              onClick={toggleMainLike}
+              className={`flex items-center space-x-1 ${mainLiked ? "text-blue-600" : "text-gray-600 hover:text-blue-600"}`}
+            >
+              <HandThumbUpIcon className="w-4 h-4" />
+              <span>Like {mainLikeCount > 0 && `(${mainLikeCount})`}</span>
+            </button>
           </div>
-        )}
-      </div>
+          {/* reply editor */}
+          {showMainReplyEditor && (
+            <div className="mb-4">
+              <RichTextEditor
+                onSend={(content) => handleSendReply(content, undefined)}
+                onCancel={() => setShowMainReplyEditor(false)}
+                placeholder="Enter your reply..."
+              />
+            </div>
+          )}
+        </div>
 
-      {/* Render nested replies */}
-      {renderReplies(replies)}
+        {/* Render nested replies */}
+        {renderReplies(replies)}
+      </div>
     </div>
   );
 };

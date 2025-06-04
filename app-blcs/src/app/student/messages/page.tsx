@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect, JSX, Suspense } from "react"
-import { MagnifyingGlassIcon, ChevronUpIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useState, Suspense } from "react"
+import { MagnifyingGlassIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline"
+import { useRouter } from "next/navigation"
 
 interface MessageData {
 	id: number
@@ -79,7 +79,7 @@ function MessagesContent() {
 	const [searchTerm, setSearchTerm] = useState<string>("");
 	const [currentPage, setCurrentPage] = useState<number>(1);
 
-	const [messages, setMessages] = useState<MessageData[]>(initialMessages);
+	const [messages] = useState<MessageData[]>(initialMessages);
 	const router = useRouter();
 
 	const itemsPerPage = 5;

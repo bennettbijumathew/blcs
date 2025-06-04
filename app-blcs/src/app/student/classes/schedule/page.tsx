@@ -20,9 +20,9 @@ export default function ClassSchedule() {
 
 				<section className="flex flex-2 h-fit border border-gray-400 rounded-lg">
 						<div className="flex-1 text-left">
-								<section className="relative pt-4 md:pt-5 lg:pt-6 pb-4 md:pb-5 lg:pb-6 rounded-lg">
+								<section className="relative pt-4 sm:pt-5 lg:pt-6 pb-4 sm:pb-5 lg:pb-6 rounded-lg">
 										<div className="w-full max-w-9x1 mx-auto px-6 lg:px-8 overflow-x-auto">
-												<div className="flex flex-col md:flex-row items-center justify-between mb-5">
+												<div className="flex flex-col sm:flex-row items-center justify-between mb-5">
 														{/* Timetable Header */}
 														<div className="flex items-center gap-4">
 																<CalendarDaysIcon className="size-6"/>
@@ -63,11 +63,11 @@ export default function ClassSchedule() {
 
 												{/* Date Time Slots */}
 												<div className="grid-cols-8 sm:grid w-full overflow-x-auto">
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
 																<span className="text-xs font-semibold text-gray-500">8 AM - 10 AM</span>
 														</div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
 																<div className="rounded p-1.5 border-l-2 border-purple-600 bg-purple-50">
 																		<p className="text-xs font-normal text-gray-900 mb-px">COS30004</p>
 																		<p className="text-xs font-semibold text-purple-600">08:00 - 09:30</p>
@@ -75,7 +75,7 @@ export default function ClassSchedule() {
 																</div>
 														</div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
 																<div className="rounded p-1.5 border-l-2 border-green-600 bg-green-50">
 																		<p className="text-xs font-normal text-gray-900 mb-px">TNE80006</p>
 																		<p className="text-xs font-semibold text-green-600">08:00 - 08:55</p>
@@ -83,22 +83,22 @@ export default function ClassSchedule() {
 																</div>
 														</div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 												
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
 																<span className="text-xs font-semibold text-gray-500">10 AM - 12 PM</span>
 														</div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
 																<div className="rounded p-1.5 border-l-2 border-blue-600 bg-blue-50">
 																		<p className="text-xs font-normal text-gray-900 mb-px">COS10005</p>
 																		<p className="text-xs font-semibold text-blue-600">10:00 - 11:25</p>
@@ -106,16 +106,16 @@ export default function ClassSchedule() {
 																</div>
 														</div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 										
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
 																<span className="text-xs font-semibold text-gray-500">12 PM - 2 PM</span>
 														</div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
 																<div className="rounded p-1.5 border-l-2 border-yellow-600 bg-yellow-50">
 																		<p className="text-xs font-normal text-gray-900 mb-px">COS20030</p>
 																		<p className="text-xs font-semibold text-yellow-600">12:00 - 13:00</p>
@@ -123,19 +123,19 @@ export default function ClassSchedule() {
 																</div>
 														</div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 										
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
 																<span className="text-xs font-semibold text-gray-500">2 PM - 4 PM</span>
 														</div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
 																<div className="rounded p-1.5 border-l-2 border-green-600 bg-green-50">
 																		<p className="text-xs font-normal text-gray-900 mb-px">ICT20013</p>
 																		<p className="text-xs font-semibold text-green-600">14:30 - 15:00</p>
@@ -143,11 +143,11 @@ export default function ClassSchedule() {
 																</div>
 														</div>
 														
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
 																<div className="rounded p-1.5 border-l-2 border-purple-600 bg-purple-50">
 																		<p className="text-xs font-normal text-gray-900 mb-px">WEI20002</p>
 																		<p className="text-xs font-semibold text-purple-600">14:00 - 15:45</p>
@@ -155,36 +155,36 @@ export default function ClassSchedule() {
 																</div>
 														</div>
 														
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
 																<span className="text-xs font-semibold text-gray-500">4 PM - 6 PM</span>
 														</div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 										
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
 																<span className="text-xs font-semibold text-gray-500">6 PM - 8 PM</span>
 														</div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-														<div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+														<div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 												</div>
 												</div>
 										</div>

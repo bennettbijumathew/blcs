@@ -31,10 +31,16 @@ export default function MessagesView() {
 	
 	return (
 		<>
-			<div className="h-fit mb-5 pb-2 border-b-2 border-gray-500">
+			<div className="flex justify-between h-fit mb-5 pb-2 border-b-2 border-gray-500">
 				<h1 className="font-bold text-lg"> 
 					Messages
 				</h1>
+
+				<a href="/student/messages">
+					<div className="border border-gray-400 pl-2 pr-2 rounded-sm hover:bg-gray-100">
+						<p> View More </p>
+					</div>
+				</a>
 			</div>
 
 			<div className="flex flex-row w-full mb-5 border border-gray-400 rounded-md">

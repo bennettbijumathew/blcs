@@ -76,10 +76,16 @@ const schedule = [
 export default function TimetableView() {
 	return (
 		<>
-			<div className="h-fit mb-5 pb-2 border-b-2 border-gray-500">
+			<div className="flex justify-between h-fit mb-5 pb-2 border-b-2 border-gray-500">
 				<h1 className="font-bold text-lg"> 
 					Timetable
 				</h1>
+
+				<a href="/student/timetable">
+					<div className="border border-gray-400 pl-2 pr-2 rounded-sm hover:bg-gray-100">
+						<p> View More </p>
+					</div>
+				</a>
 			</div>
 
 			<div className="flex flex-row w-full mb-4">

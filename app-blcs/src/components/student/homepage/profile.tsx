@@ -20,10 +20,16 @@ const academicProgress = [
 export default function ProfileView() {
 	return (
 		<>
-			<div className="h-fit mb-4 pb-2 border-b-2 border-gray-500">
+			<div className="flex justify-between h-fit mb-4 pb-2 border-b-2 border-gray-500">
 				<h1 className="font-bold text-lg"> 
 					Profile
 				</h1>
+
+				<a href="/student/profile">
+					<div className="border border-gray-400 pl-2 pr-2 rounded-sm hover:bg-gray-100">
+						<p> View More </p>
+					</div>
+				</a>
 			</div>
 
 			<div className="overflow-y-scroll flex-1 min-h-[50vh] max-h-[50vh]">

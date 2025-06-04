@@ -42,7 +42,7 @@ export default function Timetable() {
                     <div className="flex-1 text-left">
                         <section className="relative p-4 rounded-lg">
                             <div className="w-full max-w-9x1 mx-auto overflow-x-auto">
-                                <div className="flex flex-col md:flex-row items-center justify-between mb-5">
+                                <div className="flex flex-col sm:flex-row items-center justify-between mb-5">
                                     {/* Timetable Header */}
                                     <div className="flex items-center gap-4">
                                         <CalendarDaysIcon className="size-6"/>
@@ -83,137 +83,137 @@ export default function Timetable() {
 
                                 {/* Date Time Slots */}
                                 <div className="grid-cols-8 sm:grid w-full overflow-x-auto">
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
                                         <span className="text-xs font-semibold text-gray-500">8 AM - 10 AM</span>
                                     </div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
                                         <div className="rounded p-1.5 border-l-2 border-purple-600 bg-purple-50">
                                             <p className="text-xs font-normal text-gray-900 mb-px">Pickup the grandmother</p>
                                             <p className="text-xs font-semibold text-purple-600">08:00 - 09:30</p>
                                         </div>
                                     </div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
                                         <div className="rounded p-1.5 border-l-2 border-green-600 bg-green-50">
                                             <p className="text-xs font-normal text-gray-900 mb-px">Workout and Yoga Session</p>
                                             <p className="text-xs font-semibold text-green-600">08:00 - 08:55</p>
                                         </div>
                                     </div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
                                 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
                                         <span className="text-xs font-semibold text-gray-500">10 AM - 12 PM</span>
                                     </div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
                                         <div className="rounded p-1.5 border-l-2 border-blue-600 bg-blue-50">
                                             <p className="text-xs font-normal text-gray-900 mb-px">Project Task Review</p>
                                             <p className="text-xs font-semibold text-blue-600">10:00 - 11:25</p>
                                         </div>
                                     </div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
                             
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
                                         <span className="text-xs font-semibold text-gray-500">12 PM - 2 PM</span>
                                     </div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
                                         <div className="rounded p-1.5 border-l-2 border-yellow-600 bg-yellow-50">
                                             <p className="text-xs font-normal text-gray-900 mb-px">Breakfast with Dhruv Patel</p>
                                             <p className="text-xs font-semibold text-yellow-600">12:00 - 13:00</p>
                                         </div>
                                     </div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
                             
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
                                         <span className="text-xs font-semibold text-gray-500">2 PM - 4 PM</span>
                                     </div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
                                         <div className="rounded p-1.5 border-l-2 border-green-600 bg-green-50">
                                             <p className="text-xs font-normal text-gray-900 mb-px">Dancing Zumba class</p>
                                             <p className="text-xs font-semibold text-green-600">14:30 - 15:00</p>
                                         </div>
                                     </div>
                                     
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
                                         <div className="rounded p-1.5 border-l-2 border-purple-600 bg-purple-50">
                                             <p className="text-xs font-normal text-gray-900 mb-px">Doctor&apos;s Appointment for Mother</p>
                                             <p className="text-xs font-semibold text-purple-600">14:00 - 15:45</p>
                                         </div>
                                     </div>
                                     
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
                                         <span className="text-xs font-semibold text-gray-500">4 PM - 6 PM</span>
                                     </div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
                                         <div className="rounded p-1.5 border-l-2 border-blue-600 bg-blue-50">
                                             <p className="text-xs font-normal text-gray-900 mb-px">Daily Standup Meeting</p>
                                             <p className="text-xs font-semibold text-blue-600">16:00 - 17:00</p>
                                         </div>
                                     </div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
                                         <div className="rounded p-1.5 border-l-2 border-yellow-600 bg-yellow-50">
                                             <p className="text-xs font-normal text-gray-900 mb-px">School Friend&apos;s Birthday Party</p>
                                             <p className="text-xs font-semibold text-yellow-600">16:00 - 17:45</p>
                                         </div>
                                     </div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
                             
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 flex items-end transition-all hover:bg-stone-100">
                                         <span className="text-xs font-semibold text-gray-500">6 PM - 8 PM</span>
                                     </div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100">
                                         <div className="rounded p-1.5 border-l-2 border-blue-600 bg-blue-50">
                                             <p className="text-xs font-normal text-gray-900 mb-px">Meeting with Project Manager </p>
                                             <p className="text-xs font-semibold text-blue-600">18:00 - 19:30</p>
                                         </div>
                                     </div>
 
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
-                                    <div className="h-32 lg:h-28 p-0.5 md:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
+                                    <div className="h-32 lg:h-28 p-0.5 sm:p-3.5 border-t border-r border-gray-300 transition-all hover:bg-stone-100"></div>
                                 </div>
                                 </div>
                             </div>

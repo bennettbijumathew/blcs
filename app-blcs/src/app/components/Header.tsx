@@ -11,7 +11,7 @@ const navigation = [
   { name: "Home", href: "/guardian" },
   { name: "Financial", href: "/financial" },
   { name: "Events", href: "/guardian/events" },
-  { name: "Children", href: "/children" },
+  { name: "Children", href: "./childrens" },
 ];
 
 export const Header: FC = () => {
@@ -62,10 +62,10 @@ export const Header: FC = () => {
               </Disclosure.Button>
             </div>
 
-            {/* Log in Link */}
+            {/* Log out Link */}
             <div className="flex flex-1 justify-end lg:pr-10">
               <a href="#" className="text-sm font-semibold text-white">
-                Log in <span aria-hidden="true">&rarr;</span>
+                Log Out <span aria-hidden="true">&rarr;</span>
               </a>
             </div>
           </nav>
@@ -88,7 +88,7 @@ export const Header: FC = () => {
                 href="#"
                 className="block border-l-4 border-transparent pl-3 pr-4 py-2 text-base font-medium text-white hover:bg-emerald-800 hover:border-emerald-700"
               >
-                Log in <span aria-hidden="true">&rarr;</span>
+                Log Out <span aria-hidden="true">&rarr;</span>
               </Disclosure.Button>
             </div>
           </Disclosure.Panel>

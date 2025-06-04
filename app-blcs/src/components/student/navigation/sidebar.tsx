@@ -1,16 +1,16 @@
-import { ArrowLeftEndOnRectangleIcon, Cog6ToothIcon, HomeIcon, MicrophoneIcon, UserIcon, ChatBubbleLeftEllipsisIcon, AcademicCapIcon, CalendarDaysIcon, HomeModernIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { HomeIcon, MicrophoneIcon, UserIcon, ChatBubbleLeftEllipsisIcon, AcademicCapIcon, CalendarDaysIcon, HomeModernIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
 // List of links that are used for this component
 const navLinks = [
 	{ name: "Home", href: "/student", icon: <HomeIcon className="w-5 h-5"/>},
-	{ name: "Classes", href: "/student/classes", icon: <AcademicCapIcon className="w-5 h-5"/>},
+	{ name: "Classes", href: "/student/class-list", icon: <AcademicCapIcon className="w-5 h-5"/>},
 	{ name: "Timetable", href: "/student/timetable", icon: <CalendarDaysIcon className="w-5 h-5"/>},
 	{ name: "School Home Page", href: "https://blcsmelb.org/", icon: <HomeModernIcon className="w-5 h-5"/>},
-	{ name: "Events", href: "/", icon: <MicrophoneIcon className="w-5 h-5"/>},
-	{ name: "Messages", href: "/", icon: <ChatBubbleLeftEllipsisIcon className="w-5 h-5"/>},
-	{ name: "My Profile", href: "/", icon: <UserIcon className="w-5 h-5"/>},
-	{ name: "Settings", href: "/", icon: <Cog6ToothIcon className="w-5 h-5"/>},	
-	{ name: "Log Out", href: "/", icon: <ArrowLeftEndOnRectangleIcon className="w-5 h-5"/>},	
+	{ name: "Events", href: "/student/events", icon: <MicrophoneIcon className="w-5 h-5"/>},
+	{ name: "Messages", href: "/student/messages", icon: <ChatBubbleLeftEllipsisIcon className="w-5 h-5"/>},
+	{ name: "My Profile", href: "/student/profile", icon: <UserIcon className="w-5 h-5"/>},
+	// { name: "Settings", href: "/", icon: <Cog6ToothIcon className="w-5 h-5"/>},	
+	// { name: "Log Out", href: "/", icon: <ArrowLeftEndOnRectangleIcon className="w-5 h-5"/>},	
 ]
 
 // Interface for props that are received from the parent component.

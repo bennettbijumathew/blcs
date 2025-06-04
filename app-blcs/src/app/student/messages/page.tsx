@@ -114,7 +114,7 @@ function MessagesContent() {
 			<section className="flex flex-col sm:flex-row lg:flex-row space-between h-fit sm:h-20 lg:h-24 p-4 border border-gray-400 rounded-lg mb-3 sm:mb-4 lg:mb-5">
 				<div className="flex-1 content-center text-left">
 					<h1 className="text-lg font-bold pb-2 sm:pb-0 lg:pb-0"> 
-						Events
+						Messages
 					</h1>
 				</div>
 

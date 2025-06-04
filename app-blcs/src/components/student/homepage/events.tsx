@@ -23,7 +23,7 @@ export default function EventsView() {
 					Events 
 				</h1>
 
-				<a href="/student/events">
+				<a href="student/events">
 					<div className="border border-gray-400 pl-2 pr-2 rounded-sm hover:bg-gray-100">
 						<p> View More </p>
 					</div>

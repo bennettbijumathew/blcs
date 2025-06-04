@@ -32,16 +32,16 @@ export default function Timetable() {
 		<div className="h-auto m-3 sm:m-4 lg:m-5">
             {/* Welcome Bar */}
 			<section className="flex h-fit sm:h-20 lg:h-24 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg">
-                <h1 className="font-bold content-center"> 
+                <h1 className="text-lg font-bold content-center"> 
                     Timetable
                 </h1>
 			</section>
 
             <div className="flex flex-col lg:flex-row gap-x-3 sm:gap-x-4 lg:gap-x-5">
-                <section className="flex flex-2 h-fit border border-gray-400 rounded-lg">
+                <section className="flex flex-2 border border-gray-400 rounded-lg mb-4 sm:mb-4 lg:mb-0">
                     <div className="flex-1 text-left">
-                        <section className="relative pt-4 md:pt-5 lg:pt-6 pb-4 md:pb-5 lg:pb-6 rounded-lg">
-                            <div className="w-full max-w-9x1 mx-auto px-6 lg:px-8 overflow-x-auto">
+                        <section className="relative p-4 rounded-lg">
+                            <div className="w-full max-w-9x1 mx-auto overflow-x-auto">
                                 <div className="flex flex-col md:flex-row items-center justify-between mb-5">
                                     {/* Timetable Header */}
                                     <div className="flex items-center gap-4">
@@ -54,21 +54,15 @@ export default function Timetable() {
 
                                     {/* Timetable - Date Changer */}
                                     <div className="flex items-center gap-px rounded-lg p-1">
-                                        <button type="button" className="bg-green-800 text-white rounded-l-md border-r border-gray-400 py-2 hover:bg-green-900 hover:text-white px-3">
+                                        <button type="button" className="bg-emerald-700 text-white rounded-l-md border-r border-gray-400 py-2 hover:bg-green-900 hover:text-white px-3">
                                             <div className="flex flex-row items-center">
-                                                <ArrowLeftIcon className="size-5 mr-2"/>
-                                                <span>
-                                                    Prev
-                                                </span>
+                                                <ArrowLeftIcon className="size-5"/>
                                             </div>
                                         </button>
 
-                                        <button type="button" className="bg-green-800 text-white rounded-r-md py-2 border-l border-gray-300 hover:bg-green-900 hover:text-white px-3">
+                                        <button type="button" className="bg-emerald-700 text-white rounded-r-md py-2 border-l border-gray-300 hover:bg-green-900 hover:text-white px-3">
                                             <div className="flex flex-row items-center">
-                                                <span>
-                                                    Next
-                                                </span>
-                                                <ArrowRightIcon className="size-5 ml-2"/>
+                                                <ArrowRightIcon className="size-5"/>
                                             </div>
                                         </button>
                                     </div>
@@ -229,7 +223,7 @@ export default function Timetable() {
 
                 <section className="max-h-full flex-1 flex border border-gray-400 rounded-lg">
                     <div className="p-4">
-                        <h2 className="text-lg font-semibold mb-4">
+                        <h2 className="text-lg font-semibold mb-4 pt-2 pb-2">
                             Key Dates
                         </h2>
 

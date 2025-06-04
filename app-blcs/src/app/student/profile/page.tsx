@@ -129,7 +129,7 @@ export default function Timetable() {
                 <div className="flex flex-col flex-1">
                     {/* Behaviour */}
                     <section className="h-full flex flex-1 flex-col border border-gray-400 rounded-lg p-4">
-                        <div className="h-fit border-b-2 pb-2 mb-2 border-gray-500 flex-1 w-full">
+                        <div className="border-b-2 pb-2 mb-2 border-gray-500 w-full">
                             <h2 className="text-lg font-bold"> Behaviour </h2>
                         </div>
 
@@ -142,7 +142,7 @@ export default function Timetable() {
                             ))}
                         </div>
                             
-                        <div className="h-full flex justify-center">
+                        <div className="h-95 flex justify-center">
                             <Pie data={{
                                 labels: behaviour.map((item) => item.type),
                                 datasets: [{

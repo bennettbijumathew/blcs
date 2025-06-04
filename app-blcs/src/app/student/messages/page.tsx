@@ -3,6 +3,7 @@
 import { useState, Suspense } from "react"
 import { MagnifyingGlassIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 
 interface MessageData {
 	id: number
@@ -109,42 +110,43 @@ function MessagesContent() {
 		setCurrentPage(page);
 	};
 
-	const handleMessageClick = (message: MessageData): void => {
-		router.push(`/student/messages/${message.id}`);
-	};
-
 	return (
 		<div className="h-auto m-3 sm:m-4 lg:m-5">
 			{/* Header */}
-			<section className="flex justify-between h-fit sm:h-20 lg:h-24 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg">
-				<h1 className="font-bold content-center"> 
-					Messages
-				</h1>
+			
+			<section className="flex flex-col sm:flex-row lg:flex-row space-between h-fit sm:h-20 lg:h-24 p-4 border border-gray-400 rounded-lg mb-3 sm:mb-4 lg:mb-5">
+				<div className="flex-1 content-center text-left">
+					<h1 className="text-lg font-bold"> 
+						Events
+					</h1>
+				</div>
 
-				<div className="relative w-96 content-center">
-					<MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-					<input
-						type="text"
-						placeholder="Search...."
-						value={searchTerm}
-						onChange={handleSearchChange}
-						className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
-					/>
+				<div className="flex flex-1 content-center sm:justify-center md:justify-end lg:justify-end">
+                    <div className="relative content-center w-90">
+                        <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
+                        <input
+							type="text"
+							placeholder="Search Messages"
+							value={searchTerm}
+							onChange={handleSearchChange}
+							className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-md focus:outline-none focus:ring-2 hover:bg-gray-50 focus:ring-emerald-700 focus:border-transparent"
+                        />
+                    </div>
 				</div>
 			</section>
 
 			{/* Messages Table */}
 			<div className="border border-gray-400 rounded-lg overflow-hidden">
 				<table className="w-full">
-					<thead className="bg-gray-200">
+					<thead className="bg-stone-100">
 						<tr>
-							<th className="text-left p-4 font-semibold text-black border-b border-gray-400">
+							<th className="text-left p-4 font-semibold text-black border-b border-r border-gray-400">
 								Message Title
 							</th>
 
-							<th className="text-left p-4 font-semibold text-black border-b border-gray-400">
+							<th className="text-left p-4 font-semibold text-black border-b border-r border-gray-400">
 								<div className="flex items-center gap-2">
-									Date
+									Date	
 								</div>
 							</th>
 							
@@ -159,15 +161,14 @@ function MessagesContent() {
 							paginatedMessages.map((currentMessage: MessageData) => (
 								<tr
 									key={currentMessage.id}
-									className="border-b border-gray-400 last:border-b-0 hover:bg-gray-50 transition-colors cursor-pointer"
-									onClick={() => handleMessageClick(currentMessage)}
+									className="border-b border-gray-400 last:border-b-0 transition-colors"
 								>
-									<td className="p-4 text-black font-normal">
-										<div className="flex items-center gap-2">
+									<td className="p-4 text-black font-normal last:border-r-0 border-r border-gray-400">
+										<Link href={`/student/messages/${currentMessage.id}`} className="hover:underline cursor-pointer font-normal">
 											{currentMessage.title}
-										</div>
+										</Link>
 									</td>
-									<td className="p-4 text-black">{currentMessage.date}</td>
+									<td className="p-4 text-black last:border-r-0 border-r border-gray-400">{currentMessage.date}</td>
 									<td className="p-4 text-black">{currentMessage.author}</td>
 								</tr>
 							))
@@ -187,7 +188,7 @@ function MessagesContent() {
 				<button
 					onClick={() => handlePageChange(currentPage - 1)}
 					disabled={currentPage === 1}
-					className="p-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+					className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
 				>
 					<ChevronLeftIcon className="w-4 h-4" />
 				</button>
@@ -197,9 +198,9 @@ function MessagesContent() {
 						<button
 							key={page}
 							onClick={() => handlePageChange(page)}
-							className={`px-3 py-2 rounded-md transition-colors ${
+							className={`px-4 py-2 rounded-md transition-colors ${
 								currentPage === page
-								? "bg-green-600 text-white hover:bg-green-700"
+								? "bg-emerald-700 text-white hover:bg-green-700"
 								: "text-black border border-gray-300 hover:bg-gray-50"
 							}`
 						}>
@@ -211,7 +212,7 @@ function MessagesContent() {
 				<button
 					onClick={() => handlePageChange(currentPage + 1)}
 					disabled={currentPage === totalPages || totalPages === 0}
-					className="p-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+					className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
 				>
 					<ChevronRightIcon className="w-4 h-4" />
 				</button>

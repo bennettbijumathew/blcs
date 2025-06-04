@@ -96,7 +96,7 @@ export default async function MessagePage({params,}: { params: Promise<{ message
 		<div className="h-auto m-3 sm:m-4 lg:m-5">
 			{/* Message Title */}
 			<section className="flex justify-between h-fit sm:h-20 lg:h-24 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg content-center">
-				<h1 className="font-bold content-center"> 
+				<h1 className="text-lg font-bold content-center"> 
 					{message.title}
 				</h1>
 

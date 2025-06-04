@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
+import { MagnifyingGlassIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline"
 
 // These variables are temporary data structures that are used throughout the website.
 
@@ -13,66 +13,60 @@ const events = [
 	{ name: 'Guest Lecture', date: 'Monday, 22 May 2025', consent: "Yes" },
 	{ name: 'Tech Expo', date: 'Friday, 22 August 2025', consent: "Yes" },
 	{ name: 'Exam Prep Seminar', date: 'Wednesday, 10 September 2025', consent: "No" },
-	{ name: 'Open Day', date: 'Sunday, 5 October 2025', consent: "Yes" },
-	{ name: 'Seminar', date: 'Wednesday, 10 October 2025', consent: "No" },
-	{ name: 'End of Year Party', date: 'Sunday, 30 November 2025', consent: "Yes" }
 ];  
 
 export default function EventsList() {
 	return (
-        <>
-            {/* Welcome Bar */}
-			<section className="flex h-fit sm:h-20 lg:h-24 mb-0 m-3 sm:mb-0 sm:m-4 lg:mb-0 lg:m-5 p-4 border border-gray-400 rounded-lg">
+        <div className="flex flex-col flex-1 m-3 sm:m-4 lg:m-5">
+            {/* Header */}
+			<section className="flex flex-col sm:flex-row lg:flex-row space-between h-fit sm:h-20 lg:h-24 p-4 border border-gray-400 rounded-lg mb-3 sm:mb-4 lg:mb-5">
 				<div className="flex-1 content-center text-left">
-					<h1 className="font-bold"> 
+					<h1 className="text-lg font-bold"> 
 						Events
 					</h1>
 				</div>
-				<div className="flex-1 content-center text-right">
-                    <div className="relative w-full max-w-xs ml-auto">
-                        {/* Joshua */}
-                        <div className="relative w-80">
-                            <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
-                            <input
-                                type="text"
-                                placeholder="Search Events"
-                                className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
-                            />
-                        </div>
+
+				<div className="flex flex-1 content-center sm:justify-center md:justify-end lg:justify-end">
+                    <div className="relative content-center w-90">
+                        <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
+                        <input
+                            type="text"
+                            placeholder="Search Events"
+                            className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
+                        />
                     </div>
 				</div>
 			</section>
 
-            <div className="border-1 border-gray-400 rounded-lg relative overflow-x-auto mb-0 m-3 sm:mb-0 sm:m-4 lg:mb-0 lg:m-5">
-                <table className="w-full text-sm text-left rtl:text-right text-gray-500 rounded-lg">
-                    <thead className="text-xs text-black uppercase bg-gray-90">
+            <div className="border border-gray-400 rounded-lg relative overflow-x-auto">
+                <table className="w-full text-left text-gray-500 rounded-lg">
+                    <thead className="text-black bg-stone-100">
                         <tr>
-                            <th scope="col" className="px-6 py-3 border-r border-gray-300">
+                            <th scope="col" className="p-4 border-r border-b border-gray-400">
                                 Event Name
                             </th>
-                            <th scope="col" className="px-6 py-3 border-r border-gray-300">
+                            <th scope="col" className="p-4 border-r border-b border-gray-400">
                                 Date
                             </th>
-                            <th scope="col" className="px-6 py-3 border-r border-gray-300">
+                            <th scope="col" className="p-4 border-b border-gray-400">
                                 Consent
                             </th>
                         </tr>
                     </thead>
                     <tbody>
                         {events.map((row, index) => (
-                            <tr key={index} className="border-b border-gray-300 hover:bg-gray-50 text-black">
-                                <th scope="row" className="px-6 py-4 font-medium text-black whitespace-nowrap border-r border-gray-300">
-                                    {/* TODO: Need to add responsive events */}
-                                    <Link href={`/student/events/1`} className="hover:underline cursor-pointer">
+                            <tr key={index} className="border-b last:border-b-0 border-gray-400 text-black">
+                                <th scope="row" className="p-4 whitespace-nowrap border-r h-full border-gray-400">
+                                    <Link href={`/student/events/1`} className="hover:underline cursor-pointer font-normal">
                                         {row.name}
                                     </Link>
                                 </th>
                                 
-                                <td className="px-6 py-4 border-r border-gray-300">
+                                <td className="p-4 border-r border-gray-400">
                                     {row.date}
                                 </td>
 
-                                <td className={`px-6 py-4 border-r border-gray-300 ${row.consent === "Yes" ? "bg-green-200" : row.consent === "No" ? "bg-red-200" : ""}`}>
+                                <td className={`p-4 border-gray-400 ${row.consent === "Yes" ? "bg-green-200" : row.consent === "No" ? "bg-red-200" : ""}`}>
                                     {row.consent}
                                 </td>
                             </tr>
@@ -81,11 +75,26 @@ export default function EventsList() {
                 </table>
             </div>
 
-            <div>
-                <button className="fixed bottom-7 left-1/2 transform -translate-x-1/2 bg-green-700 hover:bg-green-800 text-white font-bold py-2 px-4 rounded-xl">
+            <div className="flex items-center justify-center gap-2 mt-6">
+				<button 
+                    disabled
+                    className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+					<ChevronLeftIcon className="w-4 h-4" />
+				</button>
+
+                <button className="px-4 py-2 rounded-md transition-colors bg-emerald-700 text-white hover:bg-green-700">
                     1
                 </button>
-            </div>
-        </>
+
+				<button 
+                    disabled    
+                    className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+					<ChevronRightIcon className="w-4 h-4" />
+				</button>
+			</div>
+
+        </div>
     )
 }

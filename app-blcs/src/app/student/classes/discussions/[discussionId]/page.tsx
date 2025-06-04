@@ -15,7 +15,6 @@ import {
   formatTimestampToLocal // Re-imported for consistent date formatting
 } from "../discussions-data";
 import QuickAccessSidebar from "@/components/student/quick-access/sidebar"
-import Link from "next/link"
 
 // Student info (kept local as it's specific to the current user's replies)
 const student = {
@@ -295,14 +294,11 @@ const CommonDiscussionContent = ({
       <div className="flex-1 border border-gray-400 rounded-lg p-6">
         {/* Header with reply counts */}
         <div className="flex items-center justify-between mb-6">
-          <Link 
-            href="/student/classes/discussions"
-            className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 transition-colors"
-          >
+          <button onClick={handleBackToDiscussions} className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium">
             <ChevronLeftIcon className="w-5 h-5" />
-            Back to Discussion
-          </Link>
-  
+            Back to Discussions
+          </button>
+
           <div className="flex items-center space-x-2">
             <button
               onClick={markAllRepliesAsRead}

@@ -3,6 +3,7 @@
 import { useState, useEffect, JSX, use } from 'react'; // 'use' hook imported from React
 import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline'; // UserIcon is used
 import { useRouter, useSearchParams } from 'next/navigation';
+import QuickAccessSidebar from '@/components/student/quick-access/sidebar';
 
 interface DynamicAnnouncementData {
   id: number;
@@ -88,44 +89,48 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
   }
 
   return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="mb-4 pb-2 border-b-2 border-gray-500 flex items-center justify-between">
-        <h1 className="font-bold text-lg">{announcement.title}</h1>
-        <button
-          onClick={handleBackToAnnouncements}
-          className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2"
-        >
-          <ChevronLeftIcon className="w-4 h-4" />
-          Back to Announcements
-        </button>
-      </div>
-
-      {/* Content */}
-      <div className="space-y-4">
-        {/* Post header */}
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
-            <UserIcon className="w-6 h-6 text-gray-600" /> {/* UserIcon is now correctly used here */}
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold text-black">{announcement.author}</h3>
-            <p className="text-gray-500 text-sm">Posted {announcement.date}</p>
-          </div>
+    <div className="flex m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+      <QuickAccessSidebar/>
+        
+      <div className="flex-1 border border-gray-400 rounded-lg p-6">
+        {/* Header */}
+        <div className="mb-4 pb-2 border-b-2 border-gray-500 flex items-center justify-between">
+          <h1 className="font-bold text-lg">{announcement.title}</h1>
+          <button
+            onClick={handleBackToAnnouncements}
+            className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2"
+          >
+            <ChevronLeftIcon className="w-4 h-4" />
+            Back to Announcements
+          </button>
         </div>
 
-        {/* Announcement content */}
-        <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
-          <div className="text-gray-800 leading-relaxed space-y-4">
-            {announcement.content.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
+        {/* Content */}
+        <div className="space-y-4">
+          {/* Post header */}
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
+              <UserIcon className="w-6 h-6 text-gray-600" /> {/* UserIcon is now correctly used here */}
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold text-black">{announcement.author}</h3>
+              <p className="text-gray-500 text-sm">Posted {announcement.date}</p>
+            </div>
           </div>
-        </div>
 
-        {/* Optional buttons */}
-        <div className="flex gap-4 mt-6">
-          {/* Add share, comment, print buttons if needed */}
+          {/* Announcement content */}
+          <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
+            <div className="text-gray-800 leading-relaxed space-y-4">
+              {announcement.content.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+
+          {/* Optional buttons */}
+          <div className="flex gap-4 mt-6">
+            {/* Add share, comment, print buttons if needed */}
+          </div>
         </div>
       </div>
     </div>

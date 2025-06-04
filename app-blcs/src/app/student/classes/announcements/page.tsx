@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useEffect, JSX, Suspense } from "react"
+import { useState, useEffect, Suspense } from "react"
 import { MagnifyingGlassIcon, ChevronUpIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline"
 import { useRouter, useSearchParams } from "next/navigation"
+import QuickAccessSidebar from "@/components/student/quick-access/sidebar"
 
 interface Announcement {
     id: number
@@ -113,7 +114,7 @@ const initialAnnouncements: Announcement[] = [
 const filterOptions: FilterOption[] = ["All", "Important", "Tasks", "Assignments", "Notices"];
 
 // Define a separate component that uses useSearchParams
-function AnnouncementsContent(): JSX.Element {
+function AnnouncementsContent() {
     const [searchTerm, setSearchTerm] = useState<string>("");
     const [activeFilter, setActiveFilter] = useState<FilterOption>("All");
     const [currentPage, setCurrentPage] = useState<number>(1);
@@ -192,143 +193,147 @@ function AnnouncementsContent(): JSX.Element {
     };
 
     return (
-        <div className="p-6">
-            {/* Header */}
-            <div className="h-fit mb-4 pb-2 border-b-2 border-gray-500 flex items-center justify-between">
-                <h1 className="font-bold text-lg">Announcements</h1>
-                <button
-                    onClick={markAllAsRead}
-                    className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
-                >
-                    Mark all as Read
-                </button>
-            </div>
-
-            {/* Search and Filters */}
-            <div className="flex items-center justify-between mb-6 gap-4">
-                <div className="relative w-96">
-                    <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <input
-                        type="text"
-                        placeholder="Search...."
-                        value={searchTerm}
-                        onChange={handleSearchChange}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
-                    />
+        <div className="flex m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+            <QuickAccessSidebar/>
+        
+            <div className="flex-1 border border-gray-400 rounded-lg p-6">
+                {/* Header */}
+                <div className="h-fit mb-4 pb-2 border-b-2 border-gray-500 flex items-center justify-between">
+                    <h1 className="font-bold text-lg">Announcements</h1>
+                    <button
+                        onClick={markAllAsRead}
+                        className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                    >
+                        Mark all as Read
+                    </button>
                 </div>
 
-                {/* Filter Buttons */}
-                <div className="flex gap-2">
-                    {filterOptions.map((filter: FilterOption) => (
-                        <button
-                            key={filter}
-                            onClick={() => handleFilterChange(filter)}
-                            className={`px-4 py-2 rounded-md transition-colors ${
-                                activeFilter === filter
-                                    ? "bg-green-600 text-white hover:bg-green-700"
-                                    : "text-black border border-gray-300 hover:bg-gray-50"
-                            }`}
-                        >
-                            {filter}
-                        </button>
-                    ))}
-                </div>
-            </div>
+                {/* Search and Filters */}
+                <div className="flex items-center justify-between mb-6 gap-4">
+                    <div className="relative w-96">
+                        <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                        <input
+                            type="text"
+                            placeholder="Search...."
+                            value={searchTerm}
+                            onChange={handleSearchChange}
+                            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-transparent"
+                        />
+                    </div>
 
-            {/* Announcements Table */}
-            <div className="border border-gray-300 rounded-lg overflow-hidden bg-white">
-                <table className="w-full">
-                    <thead className="bg-gray-100">
-                        <tr>
-                            <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                                Announcement Title
-                            </th>
-                            <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                                <div className="flex items-center gap-2">
-                                    Date
-                                    <ChevronUpIcon className="w-4 h-4" />
-                                </div>
-                            </th>
-                            <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                                Posted by:
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {paginatedAnnouncements.length > 0 ? (
-                            paginatedAnnouncements.map((announcement: Announcement) => (
-                                <tr
-                                    key={announcement.id}
-                                    className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
-                                    onClick={() => handleAnnouncementClick(announcement)}
-                                >
-                                    <td className="p-4 text-black font-semibold">
-                                        <div className="flex items-center gap-2">
-                                            <span
-                                                onClick={(e) => e.stopPropagation()}
-                                                className={
-                                                    announcement.read
-                                                        ? "font-normal"
-                                                        : "font-semibold"
-                                                }
-                                            >
-                                                {announcement.title}
-                                            </span>
-                                            {announcement.priority === "important" && (
-                                                <div className="content-center w-20 pl-2 pr-2 border border-red-400 rounded-sm bg-red-300">
-                                                    <p className="text-center text-xs">Important</p>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </td>
-                                    <td className="p-4 text-black">{announcement.date}</td>
-                                    <td className="p-4 text-black">{announcement.author}</td>
-                                </tr>
-                            ))
-                        ) : (
+                    {/* Filter Buttons */}
+                    <div className="flex gap-2">
+                        {filterOptions.map((filter: FilterOption) => (
+                            <button
+                                key={filter}
+                                onClick={() => handleFilterChange(filter)}
+                                className={`px-4 py-2 rounded-md transition-colors ${
+                                    activeFilter === filter
+                                        ? "bg-emerald-700 text-white hover:bg-green-700"
+                                        : "text-black border border-gray-300 hover:bg-gray-50"
+                                }`}
+                            >
+                                {filter}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Announcements Table */}
+                <div className="border border-gray-300 rounded-lg overflow-hidden bg-white">
+                    <table className="w-full">
+                        <thead className="bg-gray-100">
                             <tr>
-                                <td colSpan={3} className="p-4 text-center text-gray-500">
-                                    No announcements to display.
-                                </td>
+                                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
+                                    Announcement Title
+                                </th>
+                                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
+                                    <div className="flex items-center gap-2">
+                                        Date
+                                        <ChevronUpIcon className="w-4 h-4" />
+                                    </div>
+                                </th>
+                                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
+                                    Posted by:
+                                </th>
                             </tr>
-                        )}
-                    </tbody>
-                </table>
-            </div>
+                        </thead>
+                        <tbody>
+                            {paginatedAnnouncements.length > 0 ? (
+                                paginatedAnnouncements.map((announcement: Announcement) => (
+                                    <tr
+                                        key={announcement.id}
+                                        className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
+                                        onClick={() => handleAnnouncementClick(announcement)}
+                                    >
+                                        <td className="p-4 text-black font-semibold">
+                                            <div className="flex items-center gap-2">
+                                                <span
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    className={
+                                                        announcement.read
+                                                            ? "font-normal"
+                                                            : "font-semibold"
+                                                    }
+                                                >
+                                                    {announcement.title}
+                                                </span>
+                                                {announcement.priority === "important" && (
+                                                    <div className="content-center w-20 pl-2 pr-2 border border-red-400 rounded-sm bg-red-300">
+                                                        <p className="text-center text-xs">Important</p>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </td>
+                                        <td className="p-4 text-black">{announcement.date}</td>
+                                        <td className="p-4 text-black">{announcement.author}</td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan={3} className="p-4 text-center text-gray-500">
+                                        No announcements to display.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
 
-            {/* Pagination */}
-            <div className="flex items-center justify-center gap-2 mt-6">
-                <button
-                    onClick={() => handlePageChange(currentPage - 1)}
-                    disabled={currentPage === 1}
-                    className="p-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                    <ChevronLeftIcon className="w-4 h-4" />
-                </button>
+                {/* Pagination */}
+                <div className="flex items-center justify-center gap-2 mt-6">
+                    <button
+                        onClick={() => handlePageChange(currentPage - 1)}
+                        disabled={currentPage === 1}
+                        className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <ChevronLeftIcon className="w-4 h-4" />
+                    </button>
 
-                {totalPages > 0
-                    ? Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
-                        <button
-                            key={page}
-                            onClick={() => handlePageChange(page)}
-                            className={`px-3 py-2 rounded-md transition-colors ${
-                                currentPage === page
-                                    ? "bg-green-600 text-white hover:bg-green-700"
+                    {totalPages > 0
+                        ? Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+                            <button
+                                key={page}
+                                onClick={() => handlePageChange(page)}
+                                className={`px-4 py-2 rounded-md transition-colors ${
+                                    currentPage === page
+                                    ? "bg-emerald-700 text-white hover:bg-green-700"
                                     : "text-black border border-gray-300 hover:bg-gray-50"
-                            }`}
-                        >
-                            {page}
-                        </button>
-                    ))
+                                }`
+                            }>
+                                {page}
+                            </button>
+                        ))
                     : null}
 
-                <button
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    disabled={currentPage === totalPages || totalPages === 0}
-                    className="p-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                    <ChevronRightIcon className="w-4 h-4" />
-                </button>
+                    <button
+                        onClick={() => handlePageChange(currentPage + 1)}
+                        disabled={currentPage === totalPages || totalPages === 0}
+                        className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <ChevronRightIcon className="w-4 h-4" />
+                    </button>
+                </div>
             </div>
         </div>
     );

@@ -13,7 +13,6 @@ export default function ClassesPage() {
 
             <p>Redirecting to the About page...</p>
         </main>
-      {/* </div> */}
     </div>
   );
 }

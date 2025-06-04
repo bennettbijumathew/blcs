@@ -113,7 +113,6 @@ function MessagesContent() {
 	return (
 		<div className="h-auto m-3 sm:m-4 lg:m-5">
 			{/* Header */}
-			
 			<section className="flex flex-col sm:flex-row lg:flex-row space-between h-fit sm:h-20 lg:h-24 p-4 border border-gray-400 rounded-lg mb-3 sm:mb-4 lg:mb-5">
 				<div className="flex-1 content-center text-left">
 					<h1 className="text-lg font-bold"> 

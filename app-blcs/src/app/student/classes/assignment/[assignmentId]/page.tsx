@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
 import { ChevronLeftIcon, CalendarIcon, ClockIcon, DocumentTextIcon } from "@heroicons/react/24/outline"
 import Link from "next/link"
+import QuickAccessSidebar from "@/components/student/quick-access/sidebar"
 
 interface Assignment {
   id: string
@@ -178,108 +179,112 @@ export default function AssignmentDetail() {
   }
 
   return (
-    <div className="min-h-screen p-6 ">
-      <div className="max-w-4xl mx-auto">
-        {/* Back Navigation */}
-        <Link 
-          href="/student/classes/assignment"
-          className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 mb-6 transition-colors"
-        >
-          <ChevronLeftIcon className="w-5 h-5" />
-          Back to Assignments
-        </Link>
+    <div className="flex m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+      <QuickAccessSidebar/>
+    
+      <div className="flex-1 border border-gray-400 rounded-lg p-6">
+        <div>
+          {/* Back Navigation */}
+          <Link 
+            href="/student/classes/assignment"
+            className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 mb-6 transition-colors"
+          >
+            <ChevronLeftIcon className="w-5 h-5" />
+            Back to Assignments
+          </Link>
 
-        {/* If you find this section ugly, or wanna change something, feel free to do so. */}
-        {/* Assignment Header */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-          <div className="flex items-start justify-between mb-4">
-            <div className="flex items-center gap-3">
-              {getTypeIcon(assignment.type)}
-              <div>
-                <h1 className="text-2xl font-bold text-gray-800">{assignment.title}</h1>
-                <p className="text-gray-600">{assignment.type}</p>
+          {/* If you find this section ugly, or wanna change something, feel free to do so. */}
+          {/* Assignment Header */}
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-3">
+                {getTypeIcon(assignment.type)}
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-800">{assignment.title}</h1>
+                  <p className="text-gray-600">{assignment.type}</p>
+                </div>
               </div>
-            </div>
-            <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(assignment.status)}`}>
-              {assignment.status.charAt(0).toUpperCase() + assignment.status.slice(1)}
-            </span>
-          </div>
-
-          {/* Assignment Details */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-4 border-t border-gray-200">
-            <div className="flex items-center gap-2">
-              <CalendarIcon className="w-5 h-5 text-gray-400" />
-              <div>
-                <p className="text-sm font-medium text-gray-700">Due Date</p>
-                <p className="text-sm text-gray-600">{assignment.dueDate}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <ClockIcon className="w-5 h-5 text-gray-400" />
-              <div>
-                <p className="text-sm font-medium text-gray-700">Close Date</p>
-                <p className="text-sm text-gray-600">{assignment.closeDate}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <DocumentTextIcon className="w-5 h-5 text-gray-400" />
-              <div>
-                <p className="text-sm font-medium text-gray-700">Grade</p>
-                <p className="text-sm text-gray-600 font-medium">{assignment.mark}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Assignment Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Description */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">Description</h2>
-              <p className="text-gray-700 leading-relaxed">
-                {assignment.description || "No description available for this assignment."}
-              </p>
+              <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(assignment.status)}`}>
+                {assignment.status.charAt(0).toUpperCase() + assignment.status.slice(1)}
+              </span>
             </div>
 
-            {/* Instructions */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">Instructions</h2>
-              <p className="text-gray-700 leading-relaxed">
-                {assignment.instructions || "No specific instructions provided."}
-              </p>
+            {/* Assignment Details */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-4 border-t border-gray-200">
+              <div className="flex items-center gap-2">
+                <CalendarIcon className="w-5 h-5 text-gray-400" />
+                <div>
+                  <p className="text-sm font-medium text-gray-700">Due Date</p>
+                  <p className="text-sm text-gray-600">{assignment.dueDate}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <ClockIcon className="w-5 h-5 text-gray-400" />
+                <div>
+                  <p className="text-sm font-medium text-gray-700">Close Date</p>
+                  <p className="text-sm text-gray-600">{assignment.closeDate}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <DocumentTextIcon className="w-5 h-5 text-gray-400" />
+                <div>
+                  <p className="text-sm font-medium text-gray-700">Grade</p>
+                  <p className="text-sm text-gray-600 font-medium">{assignment.mark}</p>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Sidebar */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h3>
-              <div className="space-y-3">
-                {assignment.status === 'upcoming' && (
-                  <>
-                    <button className="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
-                      Start Assignment
-                    </button>
-                    <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors">
-                      Download Resources
-                    </button>
-                  </>
-                )}
-                {assignment.status === 'completed' && (
-                  <>
-                    <button className="w-full px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors">
-                      View Submission
-                    </button>
-                    <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors">
-                      View Feedback
-                    </button>
-                  </>
-                )}
-                <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors">
-                  Contact Instructor
-                </button>
+          {/* Assignment Content */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Main Content */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Description */}
+              <div className="bg-white rounded-lg border border-gray-300 p-6">
+                <h2 className="text-lg font-semibold text-gray-800 mb-4">Description</h2>
+                <p className="text-gray-700 leading-relaxed">
+                  {assignment.description || "No description available for this assignment."}
+                </p>
+              </div>
+
+              {/* Instructions */}
+              <div className="bg-white rounded-lg border border-gray-300 p-6">
+                <h2 className="text-lg font-semibold text-gray-800 mb-4">Instructions</h2>
+                <p className="text-gray-700 leading-relaxed">
+                  {assignment.instructions || "No specific instructions provided."}
+                </p>
+              </div>
+            </div>
+
+            {/* Sidebar */}
+            <div className="lg:col-span-1">
+              <div className="bg-white rounded-lg border border-gray-300 p-6">
+                <h3 className="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h3>
+                <div className="space-y-3">
+                  {assignment.status === 'upcoming' && (
+                    <>
+                      <button className="w-full px-4 py-2 bg-emerald-700 text-white rounded-md hover:bg-green-700 transition-colors">
+                        Start Assignment
+                      </button>
+                      <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors">
+                        Download Resources
+                      </button>
+                    </>
+                  )}
+                  {assignment.status === 'completed' && (
+                    <>
+                      <button className="w-full px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors">
+                        View Submission
+                      </button>
+                      <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors">
+                        View Feedback
+                      </button>
+                    </>
+                  )}
+                  <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors">
+                    Contact Instructor
+                  </button>
+                </div>
               </div>
             </div>
           </div>

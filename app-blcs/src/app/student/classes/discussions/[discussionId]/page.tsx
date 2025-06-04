@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, JSX, useCallback, use } from "react" // 'use' hook imported from React
-import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon } from "@heroicons/react/24/outline"
+import { HandThumbUpIcon, ChatBubbleLeftIcon, EnvelopeIcon, ChevronLeftIcon } from "@heroicons/react/24/outline"
 import { useRouter } from "next/navigation"
 import RichTextEditor from "../rich-text-editor"
 
@@ -15,6 +15,7 @@ import {
   formatTimestampToLocal // Re-imported for consistent date formatting
 } from "../discussions-data";
 import QuickAccessSidebar from "@/components/student/quick-access/sidebar"
+import Link from "next/link"
 
 // Student info (kept local as it's specific to the current user's replies)
 const student = {
@@ -230,7 +231,7 @@ const CommonDiscussionContent = ({
   const renderReplies = (repliesList: Reply[], level: number = 0) => {
     return repliesList.map(reply => {
       return (
-        <div key={reply.id} className="bg-white border rounded-lg p-4 mb-3" style={{ marginLeft: level * 20 }}>
+        <div key={reply.id} className="bg-white border border-gray-300 rounded-lg p-4 mb-3" style={{ marginLeft: level * 20 }}>
           {/* Reply Header */}
           <div className="flex items-center mb-2">
             <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center mr-2">
@@ -292,12 +293,16 @@ const CommonDiscussionContent = ({
       <QuickAccessSidebar/>
     
       <div className="flex-1 border border-gray-400 rounded-lg p-6">
-    
         {/* Header with reply counts */}
         <div className="flex items-center justify-between mb-6">
-          <button onClick={handleBackToDiscussions} className="text-blue-600 hover:text-blue-800 font-medium">
-            ← Back to Discussions
-          </button>
+          <Link 
+            href="/student/classes/discussions"
+            className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 transition-colors"
+          >
+            <ChevronLeftIcon className="w-5 h-5" />
+            Back to Discussion
+          </Link>
+  
           <div className="flex items-center space-x-2">
             <button
               onClick={markAllRepliesAsRead}
@@ -312,7 +317,7 @@ const CommonDiscussionContent = ({
         </div>
 
         {/* Main Post */}
-        <div className="bg-white border rounded-lg p-6 mb-6">
+        <div className="border border-gray-300 rounded-lg p-6 mb-6">
           {/* author and date */}
           <div className="flex items-center mb-4">
             <div className="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center mr-3">
@@ -333,7 +338,7 @@ const CommonDiscussionContent = ({
             ))}
           </div>
           {/* Action buttons */}
-          <div className="flex items-center space-x-4 pt-4 border-t">
+          <div className="flex items-center space-x-4">
             <button
               onClick={() => {
                 setReplyingTo(null) // Ensure any nested reply editor is closed

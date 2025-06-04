@@ -215,7 +215,7 @@ const ChildrenPage: NextPage = () => {
               {/* Title + Buttons */}
               <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
                 <h1 className="text-2xl font-bold text-gray-800 mb-4 md:mb-0">
-                  Cameron's Dashboard
+                  Cameron&apos;s Dashboard
                 </h1>
                 <div className="flex space-x-3">
                   <button className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">

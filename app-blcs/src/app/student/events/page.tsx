@@ -62,7 +62,8 @@ export default function EventsList() {
                         {events.map((row, index) => (
                             <tr key={index} className="border-b border-gray-300 hover:bg-gray-50 text-black">
                                 <th scope="row" className="px-6 py-4 font-medium text-black whitespace-nowrap border-r border-gray-300">
-                                    <Link href={`/student/events/eventpage?name=${encodeURIComponent(row.name)}&consent=${encodeURIComponent(row.consent)}`} className="hover:underline cursor-pointer">
+                                    {/* TODO: Need to add responsive events */}
+                                    <Link href={`/student/events/1`} className="hover:underline cursor-pointer">
                                         {row.name}
                                     </Link>
                                 </th>

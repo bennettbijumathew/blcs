@@ -106,7 +106,7 @@ export default async function MessagePage({params,}: { params: Promise<{ message
 				>
 					<div className="h-10 px-2 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center content-center">
 						<ChevronLeftIcon className="w-4 h-4" />
-						Back to Announcements
+						Back to Messages
 					</div>
 				</a>
 			</section>

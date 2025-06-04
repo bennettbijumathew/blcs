@@ -133,7 +133,7 @@ function MessagesContent() {
 				</div>
 			</section>
 
-			{/* Announcements Table */}
+			{/* Messages Table */}
 			<div className="border border-gray-400 rounded-lg overflow-hidden">
 				<table className="w-full">
 					<thead className="bg-gray-200">
@@ -223,7 +223,7 @@ function MessagesContent() {
 // Wrap the client component in a Suspense boundary
 export default function MessagesPageWrapper() {
 	return (
-		<Suspense fallback={<div>Loading announcements...</div>}>
+		<Suspense fallback={<div>Loading messages...</div>}>
 			<MessagesContent />
 		</Suspense>
 	);

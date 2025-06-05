@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Facebook from "../../../public/icons8-facebook-30.svg";
 import {
   Disclosure,
   DisclosureButton,

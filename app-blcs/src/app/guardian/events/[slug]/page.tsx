@@ -1,15 +1,5 @@
 import { notFound } from "next/navigation";
-import BLCSLogo from "../../../../../public/Logo.svg";
-import Image from "next/image";
 import NavHeader from "@/components/guardian/common/header";
-import Footer from "@/components/guardian/common/footer";
-
-const navigation = [
-  { name: "Home", href: "/guardian" },
-  { name: "Financial", href: "/financial" },
-  { name: "Events", href: "/guardian/events" },
-  { name: "Children", href: "/children" },
-];
 
 const events = [
   {

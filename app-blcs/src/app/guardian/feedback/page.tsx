@@ -4,7 +4,6 @@ import NavHeader from "@/components/guardian/common/header";
 import Footer from "@/components/guardian/common/footer";
 import { useState, useRef } from "react";
 import Link from "next/link";
-import Header from "@/components/guardian/common/header";
 
 const FeedbackPage = () => {
   const [rating, setRating] = useState<number>(0);
@@ -67,7 +66,7 @@ const FeedbackPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header />
+      <NavHeader />
 
       <div className="flex-1 px-4 lg:px-20 py-6">
         <div className="mb-6 pb-4 border-b border-emerald-200">

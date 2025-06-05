@@ -1,7 +1,5 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
-import BLCSLogo from "../../../../public/Logo.svg";
 import { useState } from "react";
 import NavHeader from "@/components/guardian/common/header";
 import Footer from "@/components/guardian/common/footer";
@@ -12,13 +10,6 @@ const slugify = (text: string) =>
     .toLowerCase()
     .replace(/\s+/g, "-")
     .replace(/[^\w-]+/g, "");
-
-const navigation = [
-  { name: "Home", href: "/guardian" },
-  { name: "Financial", href: "/financial" },
-  { name: "Events", href: "./events" },
-  { name: "Children", href: "/children" },
-];
 
 const events = [
   {

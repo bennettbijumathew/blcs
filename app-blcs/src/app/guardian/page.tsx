@@ -237,6 +237,20 @@ export default function Home() {
             </dl>
           </div>
         </div>
+        <a
+          href="https://maps.app.goo.gl/Sy3ReGKLGh4V499o9"
+          className="-m-1.5 p-1.5"
+        >
+          <Image
+            alt={"Map"}
+            src={"/map.png"}
+            width={550}
+            height={450}
+            loading="lazy"
+            sizes="(max-width: 768px) 100vw, 150px"
+            className="mb-4 rounded-xl object-cover"
+          />
+        </a>
       </main>
 
       {/* Footer */}
@@ -262,6 +276,7 @@ export default function Home() {
           <p className="text-gray-900">
             88 Rosebank Ave, Clayton South Vic 3169
           </p>
+
           <p className="text-gray-900">blcsmelb@gmail.com</p>
         </div>
       </footer>

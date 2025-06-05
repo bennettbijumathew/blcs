@@ -7,6 +7,7 @@ import {
 } from "@headlessui/react";
 import { MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
 import NavHeader from "@/components/guardian/common/header";
+import Footer from "@/components/guardian/common/footer";
 
 const CL = [
   {
@@ -77,7 +78,7 @@ const stayConnecteds = [
 
 export default function Home() {
   return (
-    <div className="content-end justify-items-center min-h-screen">
+    <div className="flex flex-col content-end justify-items-center min-h-screen">
       <NavHeader/>
 
       <div className="bg-lime-100 my-12 w-screen">
@@ -212,32 +213,7 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="w-screen flex flex-wrap gap-6 justify-center bg-emerald-900 px-6 py-12">
-        <div className="max-w-sm p-6 bg-orange-100 border border-gray-200 rounded-lg shadow-sm">
-          <h5 className="mb-2 text-2xl font-bold text-gray-900">
-            Bengali Language & Cultural School
-          </h5>
-          <p className="text-gray-900">
-            Cultivating a vibrant and inclusive space where Bengali language and
-            culture thrive in Melbourne.
-          </p>
-        </div>
-
-        <div className="max-w-sm p-6 bg-orange-100 border border-gray-200 rounded-lg shadow-sm">
-          <h5 className="mb-2 text-2xl font-bold text-gray-900">Quick Links</h5>
-          <Image src={Facebook} alt="Facebook icon" width={30} height={30} />
-        </div>
-
-        <div className="max-w-sm p-6 bg-orange-100 border border-gray-200 rounded-lg shadow-sm">
-          <h5 className="mb-2 text-2xl font-bold text-gray-900">Contact Us</h5>
-          <p className="text-gray-900">0452 624 045</p>
-          <p className="text-gray-900">
-            88 Rosebank Ave, Clayton South Vic 3169
-          </p>
-
-          <p className="text-gray-900">blcsmelb@gmail.com</p>
-        </div>
-      </footer>
+      <Footer/>
     </div>
   );
 }

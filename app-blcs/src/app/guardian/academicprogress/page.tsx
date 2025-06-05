@@ -14,8 +14,8 @@ import {
     TooltipItem,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
-import { Header } from "../../../components/guardian/common/Header";
-import { Footer } from "../../components/Footer";
+import NavHeader from "@/components/guardian/common/header";
+import Footer from "@/components/guardian/common/footer";
 import file from "../../../../public/file.svg";
 import ChartDataLabels, { Context } from "chartjs-plugin-datalabels";
 ChartJS.register(ChartDataLabels);
@@ -186,7 +186,7 @@ const chartOptions: ChartOptions<'line'> = {
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-50">
-            <Header />
+            <NavHeader/>
             <div className="flex flex-1 overflow-hidden lg:pl-4 pt-4">
                 {/* Sidebar */}
                 <aside className="hidden lg:flex lg:flex-col lg:self-start bg-white w-64 rounded-lg shadow border-r border-gray-200 lg:pt-5">
@@ -204,17 +204,17 @@ const chartOptions: ChartOptions<'line'> = {
                     </div>
                     <nav className="mt-6">
                         <a href="/guardian/childrens" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900">Dashboard</a>
-                        <a href="#" className="block px-4 py-2 bg-emerald-100 text-emerald-900">Academic Progress</a>
-                        <a href="/children#assignments" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900">Assignments</a>
-                        <a href="/children#attendance" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900">Attendance</a>
-                        <a href="/children#behavior" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900">Behaviour</a>
-                        <a href="/children#communication" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900">Teacher Communication</a>
-                        <a href="/children#resources" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900">Learning Resources</a>
-                        <a href="/children#cultural" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900">Cultural Activities</a>
-                        <a href="/financial" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900">Financial</a>
-                        <a href="/children#settings" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900">Settings</a>
-                        <a href="/children#change-child" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900">Change Child View</a>
+                        <a href="/guardian/academicprogress" className="block px-4 py-2 bg-emerald-100 text-emerald-900">Academic Progress</a>
                         <a href="/guardian/feedback" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Feedback</a>
+                        <a href="/" className="block px-4 py-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900">Assignments</a>
+                        <a href="/" className="block px-4 py-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900">Attendance</a>
+                        <a href="/" className="block px-4 py-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900">Behaviour</a>
+                        <a href="/" className="block px-4 py-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900">Teacher Communication</a>
+                        <a href="/" className="block px-4 py-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900">Learning Resources</a>
+                        <a href="/" className="block px-4 py-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900">Cultural Activities</a>
+                        <a href="/" className="block px-4 py-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900">Financial</a>
+                        <a href="/" className="block px-4 py-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900">Settings</a>
+                        <a href="/" className="block px-4 py-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900">Change Child View</a>
 
                     </nav>
                 </aside>

@@ -157,7 +157,7 @@ const ChildrenPage: NextPage = () => {
             <div className="w-full lg:max-w-7xl lg:mx-auto">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
                 <h1 className="text-2xl font-bold text-gray-800 mb-4 md:mb-0">
-                  Cameron's Dashboard
+                  Cameron&apos;s Dashboard
                 </h1>
                 <div className="flex space-x-3">
                   <button

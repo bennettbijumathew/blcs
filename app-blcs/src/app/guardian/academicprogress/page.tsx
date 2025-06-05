@@ -15,8 +15,15 @@ import { Line } from "react-chartjs-2";
 import { Header } from "../../components/Header";
 import { Footer } from "../../components/Footer";
 import file from "../../../../public/file.svg";
-import ChartDataLabels from "chartjs-plugin-datalabels";
+import ChartDataLabels, { Context } from "chartjs-plugin-datalabels";
 ChartJS.register(ChartDataLabels);
+
+interface LabelContext extends Context {
+    parsed: {
+        x: number, 
+        y: number
+    }
+}
 
 // Define header color constant at the top level
 const HEADER_COLOR = "#065f46"; // emerald-900 to match header
@@ -134,10 +141,11 @@ const chartOptions = {
             borderWidth: 1,
             padding: 12,
             callbacks: {
-                title: function (context: any) {
+                title: function (context: Context[]) {
                     return `${selectedSubject?.name} — Term ${context[0].dataIndex + 1}`;
                 },
-                label: function (context: any) {
+                label: function (context: LabelContext) {
+                    console.log(context)
                     return `Grade: ${context.parsed.y}%`;
                 },
             },

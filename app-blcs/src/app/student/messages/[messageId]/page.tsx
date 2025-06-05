@@ -1,4 +1,5 @@
 import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline';
+import Link from 'next/link';
 
 interface MessageData {
   id: number;
@@ -100,7 +101,7 @@ export default async function MessagePage({params,}: { params: Promise<{ message
 					{message.title}
 				</h1>
 
-				<a
+				<Link
 					href="/student/messages"
 					className="content-center"
 				>
@@ -108,7 +109,7 @@ export default async function MessagePage({params,}: { params: Promise<{ message
 						<ChevronLeftIcon className="w-4 h-4" />
 						Back to Messages
 					</div>
-				</a>
+				</Link>
 			</section>
 
 

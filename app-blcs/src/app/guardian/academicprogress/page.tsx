@@ -14,7 +14,7 @@ import {
     TooltipItem,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
-import { Header } from "../../components/Header";
+import { Header } from "../../../components/guardian/common/Header";
 import { Footer } from "../../components/Footer";
 import file from "../../../../public/file.svg";
 import ChartDataLabels, { Context } from "chartjs-plugin-datalabels";

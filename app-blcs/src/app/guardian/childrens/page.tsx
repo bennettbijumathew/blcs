@@ -17,8 +17,8 @@ import { Bar } from "react-chartjs-2";
 import { Calendar, momentLocalizer } from "react-big-calendar";
 import moment from "moment";
 import file from "../../../../public/file.svg";
-import { Header } from "../../components/Header";
-import { Footer } from "../../components/Footer";
+import NavHeader from "@/components/guardian/common/header";
+import Footer from "@/components/guardian/common/footer";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
@@ -126,7 +126,7 @@ const ChildrenPage: NextPage = () => {
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
-      <Header />
+      <NavHeader/>
 
       <div className="flex flex-1 overflow-hidden lg:pl-4 pt-4">
         <aside className="hidden lg:flex lg:flex-col lg:self-start bg-white w-64 rounded-lg shadow border-r border-gray-200 lg:pt-5">

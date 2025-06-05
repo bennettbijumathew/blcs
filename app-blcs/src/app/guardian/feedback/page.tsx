@@ -1,6 +1,6 @@
 "use client";
 
-import { Header } from "../../components/Header";
+import { Header } from "../../../components/guardian/common/Header";
 import { Footer } from "../../components/Footer";
 import { useState, useRef } from "react";
 import Link from "next/link";

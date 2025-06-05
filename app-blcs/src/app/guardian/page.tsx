@@ -1,19 +1,12 @@
 import Image from "next/image";
 import Facebook from "../../../public/icons8-facebook-30.svg";
-import BLCSLogo from "../../../public/Logo.svg";
 import {
   Disclosure,
   DisclosureButton,
   DisclosurePanel,
 } from "@headlessui/react";
 import { MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
-
-const navigation = [
-  { name: "Home", href: "/" },
-  { name: "Financial", href: "/financial" },
-  { name: "Events", href: "guardian/events" },
-  { name: "Children", href: "/children" },
-];
+import NavHeader from "@/components/guardian/common/header";
 
 const CL = [
   {
@@ -85,42 +78,7 @@ const stayConnecteds = [
 export default function Home() {
   return (
     <div className="content-end justify-items-center min-h-screen">
-      <header className="w-screen bg-emerald-900">
-        <nav
-          aria-label="Global"
-          className="flex items-center justify-between  lg:px- pt-4"
-        >
-          <div className="flex flex-1">
-            <a href="#" className="-m-1.5 p-1.5">
-              <span className="sr-only">Your Company</span>
-              <Image
-                priority
-                src={BLCSLogo}
-                alt="BLCS logo"
-                width={200}
-                height={40}
-                className="float-left"
-              />
-            </a>
-          </div>
-          <div className="flex gap-x-6">
-            {navigation.map((item) => (
-              <a
-                key={item.name}
-                href={item.href}
-                className="text-sm font-semibold text-white"
-              >
-                {item.name}
-              </a>
-            ))}
-          </div>
-          <div className="flex flex-1 justify-end">
-            <a href="#" className="text-sm font-semibold text-white">
-              Log in <span aria-hidden="true">&rarr;</span>
-            </a>
-          </div>
-        </nav>
-      </header>
+      <NavHeader/>
 
       <div className="bg-lime-100 my-12 w-screen">
         <div className="px-6 py-24 sm:px-6 sm:py-12 lg:px-8">

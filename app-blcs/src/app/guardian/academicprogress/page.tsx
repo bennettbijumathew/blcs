@@ -10,6 +10,8 @@ import {
     Title,
     Tooltip,
     Legend,
+    ChartOptions,
+    TooltipItem,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
 import { Header } from "../../components/Header";
@@ -17,13 +19,6 @@ import { Footer } from "../../components/Footer";
 import file from "../../../../public/file.svg";
 import ChartDataLabels, { Context } from "chartjs-plugin-datalabels";
 ChartJS.register(ChartDataLabels);
-
-interface LabelContext extends Context {
-    parsed: {
-        x: number, 
-        y: number
-    }
-}
 
 // Define header color constant at the top level
 const HEADER_COLOR = "#065f46"; // emerald-900 to match header
@@ -102,7 +97,7 @@ const chartData = {
             label: `${selectedSubject?.name} - Average Grade`,
             data: selectedSubject?.grades.map((g) => g.grade) || [],
             fill: true,
-            backgroundColor: (ctx: any) => {
+            backgroundColor: (ctx: Context) => {
                 const gradient = ctx.chart.ctx.createLinearGradient(0, 0, 0, 250);
                 gradient.addColorStop(0, "rgba(5, 150, 105, 0.3)"); // emerald-600
                 gradient.addColorStop(1, "rgba(5, 150, 105, 0.05)");
@@ -121,7 +116,7 @@ const chartData = {
 };
 
 // --- chartOptions ---
-const chartOptions = {
+const chartOptions: ChartOptions<'line'> = {
     responsive: true,
     maintainAspectRatio: false,
     animation: {
@@ -141,12 +136,12 @@ const chartOptions = {
             borderWidth: 1,
             padding: 12,
             callbacks: {
-                title: function (context: Context[]) {
-                    return `${selectedSubject?.name} — Term ${context[0].dataIndex + 1}`;
+                title: function (tooltipItems: TooltipItem<"line">[]) {
+                    return `${selectedSubject?.name} — Term ${tooltipItems[0].dataIndex + 1}`;
                 },
-                label: function (context: LabelContext) {
-                    console.log(context)
-                    return `Grade: ${context.parsed.y}%`;
+
+                label: function (tooltipItem: TooltipItem<"line">) {
+                    return `Grade: ${tooltipItem.parsed.y}%`;
                 },
             },
         },
@@ -175,7 +170,6 @@ const chartOptions = {
             },
             grid: {
                 color: "rgba(16,185,129,0.1)", // subtle grid lines
-                drawBorder: false,
             },
         },
         x: {

@@ -12,18 +12,20 @@ const CL = [
   {
     question: "Age-Appropriate Learning Approach",
     answer:
-      "Our curriculum is tailored to different age groups, ensuring children engage with language and cultural concepts appropriate to their development stage.",
+      "Our curriculum is tailored to different age groups, ensuring children engage with language and cultural concepts appropriate to their developmental stage, fostering confidence and enthusiasm in learning.",
   },
   {
     question: "Bengali Language Instruction",
     answer:
-      "Our curriculum is tailored to different age groups, ensuring children engage with ",
+      "Children are guided through structured Bengali language lessons that match their cognitive level, helping them build foundational speaking, reading, and writing skills in a supportive, engaging environment.",
   },
   {
-    question: "Cultural integration",
-    answer: "tkhkehd",
+    question: "Cultural Integration",
+    answer:
+      "We incorporate Bengali traditions, music, festivals, and values into lessons to give children a meaningful connection to their heritage, building cultural pride alongside language fluency.",
   },
 ];
+
 
 const posts = [
   {
@@ -168,14 +170,14 @@ export default function Home() {
         </div>
 
         {/* Curriculum Section */}
-        <div className="mx-auto max-w-7xl px-6 py-6 sm:py-32 lg:px-8 lg:py-40">
-          <div className="mx-auto max-w-4xl">
-            <h2 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+        <div className="mx-auto max-w-7xl px-6 py-6 sm:py-32 lg:px-8 lg:py-40 w-full">
+          <div className="mx-auto max-w-5xl">
+            <h2 className="text-5xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
               Curriculum & Learning
             </h2>
             <dl className="mt-12 divide-y divide-gray-900/10">
               {CL.map((item) => (
-                <Disclosure key={item.question} as="div" className="py-6">
+                <Disclosure key={item.question} as="div" className="py-6  w-full">
                   <dt>
                     <DisclosureButton className="group flex w-full justify-between text-left text-gray-900">
                       <span className="text-base font-semibold">
@@ -187,7 +189,7 @@ export default function Home() {
                       </span>
                     </DisclosureButton>
                   </dt>
-                  <DisclosurePanel as="dd" className="mt-2 pr-12">
+                  <DisclosurePanel as="dd" className="mt-2 ">
                     <p className="text-base text-gray-600">{item.answer}</p>
                   </DisclosurePanel>
                 </Disclosure>

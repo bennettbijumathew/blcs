@@ -11,18 +11,44 @@ const slugify = (text: string) =>
     .replace(/\s+/g, "-")
     .replace(/[^\w-]+/g, "");
 
-const events = [
-  {
-    name: "Dance Practice",
-    date: "Wednesday, 9 April 2025",
-    consent: "Yes",
-  },
-  {
-    name: "Chess club",
-    date: "Wednesday, 9 April 2025",
-    consent: "No",
-  },
-];
+    const events = [
+      {
+        name: "Dance Practice",
+        date: "Wednesday, 9 April 2025",
+        consent: "Yes",
+      },
+      {
+        name: "Chess Club",
+        date: "Wednesday, 9 April 2025",
+        consent: "No",
+      },
+      {
+        name: "Cultural Dress Day",
+        date: "Friday, 18 April 2025",
+        consent: "Yes",
+      },
+      {
+        name: "Parent-Teacher Meeting",
+        date: "Saturday, 19 April 2025",
+        consent: "No",
+      },
+      {
+        name: "Art Workshop",
+        date: "Monday, 21 April 2025",
+        consent: "Yes",
+      },
+      {
+        name: "Language Recital",
+        date: "Thursday, 24 April 2025",
+        consent: "Yes",
+      },
+      {
+        name: "Excursion to Cultural Centre",
+        date: "Tuesday, 29 April 2025",
+        consent: "Yes",
+      },
+    ];
+    
 
 export default function EventList() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -33,7 +59,7 @@ export default function EventList() {
 
   return (
     <div className="content-end justify-items-center min-h-screen">
-      <NavHeader/>
+      <NavHeader />
 
       <div className="w-max min-h-screen">
         <div className="sm:flex sm:items-center">
@@ -61,9 +87,9 @@ export default function EventList() {
         </div>
         <div className="mt-8 flow-root">
           <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-            <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+            <div className="inline-block min-w-screen py-2 align-middle sm:px-6 lg:px-8">
               <div className="overflow-hidden shadow-sm ring-1 ring-black/5 sm:rounded-lg">
-                <table className="w-100 divide-y divide-gray-300">
+                <table className="min-w-full divide-y divide-gray-300">
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="py-3.5 pr-3 pl-4 text-left text-sm font-semibold text-gray-900 sm:pl-6">
@@ -75,7 +101,7 @@ export default function EventList() {
                       <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         Consent Given
                       </th>
-                      <th className="py-3.5 pr-4 pl-3 sm:pr-6 text-right text-sm font-semibold text-gray-900">
+                      <th className="py-3.5 pr-4 pl-3 text-right text-sm font-semibold text-gray-900 sm:pr-6">
                         Action
                       </th>
                     </tr>
@@ -83,14 +109,14 @@ export default function EventList() {
                   <tbody className="divide-y divide-gray-200 bg-white">
                     {filteredEvents.map((event) => (
                       <tr key={event.name}>
-                        <td className="py-4 pr-3 pl-4 text-sm font-medium whitespace-nowrap text-gray-900 sm:pl-6">
+                        <td className="whitespace-nowrap py-4 pr-3 pl-4 text-sm font-medium text-gray-900 sm:pl-6">
                           {event.name}
                         </td>
-                        <td className="px-3 py-4 text-sm whitespace-nowrap text-gray-500">
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                           {event.date}
                         </td>
                         <td
-                          className={`px-3 py-4 text-sm whitespace-nowrap text-white rounded ${
+                          className={`whitespace-nowrap px-3 py-4 text-sm text-white rounded ${
                             event.consent.toLowerCase() === "yes"
                               ? "bg-green-500"
                               : "bg-red-500"
@@ -98,7 +124,7 @@ export default function EventList() {
                         >
                           {event.consent}
                         </td>
-                        <td className="py-4 pr-4 pl-3 text-right text-sm whitespace-nowrap sm:pr-6">
+                        <td className="whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm sm:pr-6">
                           <Link
                             href={`/guardian/events/${slugify(event.name)}`}
                             className="text-indigo-600 hover:text-indigo-900"
@@ -116,7 +142,7 @@ export default function EventList() {
         </div>
       </div>
 
-      <Footer/>
+      <Footer />
     </div>
   );
 }

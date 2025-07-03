@@ -11,13 +11,54 @@ const events = [
       "Weekly dance practice for the senior students at the main hall.",
   },
   {
-    name: "Chess club",
+    name: "Chess Club",
     date: "Wednesday, 9 April 2025",
     consent: "No",
     slug: "chess-club",
     description: "Students participate in the inter-school chess tournament.",
   },
+  {
+    name: "Cultural Dress Day",
+    date: "Friday, 18 April 2025",
+    consent: "Yes",
+    slug: "cultural-dress-day",
+    description:
+      "Students are invited to wear traditional attire to celebrate Bengali New Year.",
+  },
+  {
+    name: "Parent-Teacher Meeting",
+    date: "Saturday, 19 April 2025",
+    consent: "No",
+    slug: "parent-teacher-meeting",
+    description:
+      "An opportunity for parents to meet teachers and discuss student progress.",
+  },
+  {
+    name: "Art Workshop",
+    date: "Monday, 21 April 2025",
+    consent: "Yes",
+    slug: "art-workshop",
+    description:
+      "A creative workshop focused on traditional Bengali folk art and crafts.",
+  },
+  {
+    name: "Language Recital",
+    date: "Thursday, 24 April 2025",
+    consent: "Yes",
+    slug: "language-recital",
+    description:
+      "Students will perform short poems and dialogues in Bengali to build confidence.",
+  },
+  {
+    name: "Excursion to Cultural Centre",
+    date: "Tuesday, 29 April 2025",
+    consent: "Yes",
+    slug: "excursion-cultural-centre",
+    description:
+      "A supervised visit to the Bengali Cultural Centre to explore language, history, and artefacts.",
+  },
 ];
+
 
 type EventDetailPageProps = {
   params: Promise<{

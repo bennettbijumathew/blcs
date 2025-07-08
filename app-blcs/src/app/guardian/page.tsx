@@ -80,7 +80,7 @@ const stayConnecteds = [
 export default function Home() {
   return (
     <div className="flex flex-col content-end justify-items-center min-h-screen">
-      <NavHeader/>
+      <NavHeader />
 
       <div className="bg-lime-100 my-12 w-screen">
         <div className="px-6 py-24 sm:px-6 sm:py-12 lg:px-8">
@@ -177,7 +177,11 @@ export default function Home() {
             </h2>
             <dl className="mt-12 divide-y divide-gray-900/10">
               {CL.map((item) => (
-                <Disclosure key={item.question} as="div" className="py-6  w-full">
+                <Disclosure
+                  key={item.question}
+                  as="div"
+                  className="py-6  w-full"
+                >
                   <dt>
                     <DisclosureButton className="group flex w-full justify-between text-left text-gray-900">
                       <span className="text-base font-semibold">
@@ -197,24 +201,30 @@ export default function Home() {
             </dl>
           </div>
         </div>
-        <a
-          href="https://maps.app.goo.gl/Sy3ReGKLGh4V499o9"
-          className="-m-1.5 p-1.5"
-        >
-          <Image
-            alt={"Map"}
-            src={"/map.png"}
-            width={550}
-            height={450}
-            loading="lazy"
-            sizes="(max-width: 768px) 100vw, 150px"
-            className="mb-4 rounded-xl object-cover"
-          />
-        </a>
+        <div className="mx-auto">
+          <h2 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl text-center">
+            Where are we located?
+          </h2>
+          <p className="mt-5 text-center"> located at 88 Rosebank Ave, Clayton South VIC 3169</p>
+          <a
+            href="https://maps.app.goo.gl/Sy3ReGKLGh4V499o9"
+            className="-m-1.5 p-1.5 "
+          >
+            <Image
+              alt={"Map"}
+              src={"/map.png"}
+              width={550}
+              height={450}
+              loading="lazy"
+              sizes="(max-width: 768px) 100vw, 150px"
+              className="mb-4 rounded-xl object-cover "
+            />
+          </a>
+        </div>
       </main>
 
       {/* Footer */}
-      <Footer/>
+      <Footer />
     </div>
   );
 }

@@ -4,9 +4,8 @@ import { HomeIcon, ChatBubbleLeftEllipsisIcon, Bars3Icon } from "@heroicons/reac
 
 // List of links that are used for this component
 const navLinks = [
-    { name: "Home", href: "/student", icon: <HomeIcon className="h-6 w-6" />},
+    { name: "Home", href: "/student/home/messages", icon: <HomeIcon className="h-6 w-6" />},
     { name: "Messages", href: "/student/messages", icon: <ChatBubbleLeftEllipsisIcon className="h-6 w-6" />},
-    // { name: "Notifictions", href: "/", icon: <BellAlertIcon className="h-6 w-6" />},
 ]
 
 // Interface for props that are received from the parent component.
@@ -21,7 +20,7 @@ export default function NavHeader({isNavOpen, toggleNav}: NavHeaderProps) {
         <header className="h-fit w-full content-center text-center bg-emerald-800 pt-2 flex items-center justify-between"> 
             {/* BLCS Icon */}
             <Image
-                priority
+                priority={true}
                 src={BLCSLogo}
                 alt="BLCS logo"
             />

@@ -37,7 +37,7 @@ const views: HomeView[] = [
 		icon: <CalendarDaysIcon className = "size-8 sm:size-9 lg:size-10"/>
 	},
 	{
-		name: "My Profile",
+		name: "Profile",
 		link: "/student/home/profile", 
 		icon: <UserCircleIcon className = "size-8 sm:size-9 lg:size-10"/>
 	},

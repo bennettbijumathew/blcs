@@ -1,15 +1,7 @@
 'use client' 
 
-import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
-import { Pie } from 'react-chartjs-2';
-
-import {
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-} from 'chart.js';
-import { Bar } from 'react-chartjs-2';
+import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, Title } from 'chart.js';
+import { Bar, Pie } from 'react-chartjs-2';
 
 // This is used to register the things needed to run the charts.
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -144,7 +136,7 @@ export default function Profile() {
                             
                         <div className="h-95 flex justify-center">
                             <Pie data={{
-                                labels: behaviour.map((item) => item.type),
+                                // labels: behaviour.map((item) => item.type),
                                 datasets: [{
                                     data: behaviour.map((item) => item.amount),
                                     backgroundColor: behaviour.map((item) => item.color),

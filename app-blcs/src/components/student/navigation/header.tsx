@@ -18,7 +18,7 @@ interface NavHeaderProps {
 
 export default function NavHeader({isNavOpen, toggleNav}: NavHeaderProps) {
     return (
-        <header className="h-full w-full content-center text-center bg-emerald-800 pt-2 flex items-center justify-between"> 
+        <header className="h-fit w-full content-center text-center bg-emerald-800 pt-2 flex items-center justify-between"> 
             {/* BLCS Icon */}
             <Image
                 priority

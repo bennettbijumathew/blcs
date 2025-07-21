@@ -43,7 +43,7 @@ export default function HomeEventsView() {
 			<div className="overflow-y-scroll h-100 md:h-40 lg:h-40 flex-grow">
 				{/* Event Buttons - For each class, a button is shown on the page. */}
 				{events.map((item) => (
-					<a 
+					<Link
 						key={item.name}
 						href="/student/events/1"
 					>
@@ -80,7 +80,7 @@ export default function HomeEventsView() {
 								</div>						
 							}
 						</div>
-					</a>
+					</Link>
 				))}
 			</div>
 		</>

@@ -54,29 +54,29 @@ export default function HomeMessagesView() {
 			</div>
 
 			<div className="flex flex-row w-full mb-5 divide-x-1 divide-gray-400">
-				{messageTypes.map((item) => (
+				{messageTypes.map((type) => (
 					// The styling of the button is changed based on the selected message type. 
-					item == selectedType
+					type == selectedType
 					?
 					// Styling for the selected button
 					<a
-						key={item}
-						onClick={() => setSelectedType(item)}
+						key={type}
+						onClick={() => setSelectedType(type)}
 						className="flex-1 py-1 bg-emerald-700 border-1 border-gray-400 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors"
 					>
 						<p className="text-center font-semibold text-white">
-							{item}
+							{type}
 						</p>
 					</a>
 					:
 					// Styling for the normal button
 					<a
-						key={item}
-						onClick={() => setSelectedType(item)}
+						key={type}
+						onClick={() => setSelectedType(type)}
 						className="flex-1 py-1 border-1 hover:bg-gray-100 border-gray-400 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors"
 					>
 						<p className="text-center font-semibold">
-							{item}
+							{type}
 						</p>
 					</a>
 				))}
@@ -84,24 +84,24 @@ export default function HomeMessagesView() {
 
 
 			{/* List of Messages - For each message, a preview  is shown on the page. */}
-            <div className="overflow-y-scroll h-100 flex-grow">
-                {messages.map((item) => (
+            <div className="overflow-y-scroll h-100 md:h-40 lg:h-40 flex-grow">
+                {messages.map((message) => (
 					// If the messages belong to the chosen message type, print out the element.
-					item.type == selectedType
+					message.type == selectedType
 					?
 					<Link 
-						key={item.id}
-                        href={`/student/messages/${item.id}`}
+						key={message.id}
+                        href={`/student/messages/${message.id}`}
 					>
 						<div 
 							className="flex flex-col max-h-30 mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100 transition-colors"
 						>
 							<h2 className="text-md font-bold"> 
-								{item.title} 
+								{message.title} 
 							</h2>
 
 							<p className="text-sm overflow-hidden text-ellipsis"> 
-								{item.content} 
+								{message.content} 
 							</p>
 						</div>
 					</Link>

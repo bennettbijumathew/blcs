@@ -24,10 +24,10 @@ const classes: Class[] = [
   
 // This is the class component for the school homepage.
 // This component will be placed in the homepage layout once the user accesses the page link.
-export default function ClassesView() {
+export default function HomeClassesView() {
 	return (
 		<>
-            <div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
+			<div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
 				<h1 className="font-bold text-lg"> 
 					Classes
 				</h1>
@@ -36,7 +36,7 @@ export default function ClassesView() {
 					href="/student/class-list" 
 					className="flex border border-gray-300 pl-2 pr-2 rounded-sm hover:bg-gray-100 transition-colors"
 				>
-                    <p className="text-sm self-center"> View More </p>
+					<p className="text-sm self-center"> View More </p>
 				</Link>
 			</div>
 					

@@ -89,9 +89,7 @@ const paginatedResources = (array: Resource[], itemsPerPage: number, currentPage
         return array
     }
 
-    let totalPages = getPageAmount(array.length, itemsPerPage); 
-
-    if (currentPage > totalPages || currentPage < 0) {
+    if (currentPage > getPageAmount(array.length, itemsPerPage) || currentPage < 0) {
         return []
     }  
 

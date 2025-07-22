@@ -9,7 +9,6 @@ interface Resource {
     downloadLink: string
     lastAdded: Dayjs 
     uploaded: string
-    starred: boolean
 }
 
 type SortMode = 'Recent' | 'Oldest'
@@ -20,63 +19,54 @@ const resources: Resource[] = [
         downloadLink: "/resources/maths-algebra.pdf",
         lastAdded: dayjs().subtract(1, 'day'),
         uploaded: "Mr. Thompson",
-        starred: true,
     },
     {
         name: "English Essay Guide",
         downloadLink: "/resources/english-essay-guide.pdf",
         lastAdded: dayjs().subtract(3, 'days'),
         uploaded: "Ms. Wright",
-        starred: false,
     },
     {
         name: "Chemistry Lab Report Template",
         downloadLink: "/resources/chemistry-lab-template.docx",
         lastAdded: dayjs().subtract(7, 'days'),
         uploaded: "Dr. Patel",
-        starred: true,
     },
     {
         name: "History Timeline - WW2",
         downloadLink: "/resources/history-ww2-timeline.png",
         lastAdded: dayjs().subtract(2, 'days'),
         uploaded: "Mr. Nelson",
-        starred: false,
     },
     {
         name: "Physics Formulas Sheet",
         downloadLink: "/resources/physics-formulas.pdf",
         lastAdded: dayjs().subtract(10, 'days'),
         uploaded: "Ms. Lin",
-        starred: false,
     },
     {
         name: "Biology Classification Chart",
         downloadLink: "/resources/biology-classification.jpg",
         lastAdded: dayjs().subtract(4, 'days'),
         uploaded: "Dr. Gomez",
-        starred: true,
     },
     {
         name: "Geography Field Trip Notes",
         downloadLink: "/resources/geography-trip-notes.pdf",
         lastAdded: dayjs().subtract(5, 'days'),
         uploaded: "Mr. Hussein",
-        starred: false,
     },
     {
         name: "Drama Performance Rubric",
         downloadLink: "/resources/drama-rubric.pdf",
         lastAdded: dayjs().subtract(6, 'hours'),
         uploaded: "Ms. Jordan",
-        starred: true,
     },
     {
         name: "ICT Coding Project Template",
         downloadLink: "/resources/ict-project-template.zip",
         lastAdded: dayjs().subtract(1, 'hour'),
         uploaded: "Ms. Blake",
-        starred: true,
     }
 ];
 
@@ -84,7 +74,17 @@ const getPageAmount = (itemAmount: number, itemsPerPage: number) => {
     return Math.ceil(itemAmount / itemsPerPage); 
 }
 
-const paginatedResources = (array: Resource[], itemsPerPage: number, currentPage: number) => {
+const paginatedResources = (array: Resource[], itemsPerPage: number, currentPage: number, sortMode: SortMode) => {
+    array = array.sort((a: Resource, b: Resource) => {
+        if (sortMode == 'Recent') {
+            return a.lastAdded.diff(b.lastAdded);
+        }
+
+        else {
+            return b.lastAdded.diff(a.lastAdded); 
+        }
+    })
+
     if (array.length <= itemsPerPage) {
         return array
     }
@@ -100,7 +100,6 @@ const paginatedResources = (array: Resource[], itemsPerPage: number, currentPage
 
 export default function TeacherResourcesPage() {
 	const [sortMode, setSortMode] = useState<SortMode>('Recent');
-    const [starredMode, setStarredMode] = useState<boolean>(false);
 
     const [currentPage, setCurrentPage] = useState<number>(0);
     const itemsInTable: number = 8;
@@ -122,9 +121,9 @@ export default function TeacherResourcesPage() {
                 </div>
 			</section>
 
-			<main className="flex flex-col flex-grow justify-between border border-gray-400 rounded-lg">
-                <table className="flex-1 m-4">
-                    <thead className="bg-gray-100">
+			<main className="flex flex-col flex-grow justify-between border border-gray-400 rounded-lg ">
+                <table className="m-4">
+                    <thead className="bg-gray-100 border border-gray-400 rounded-tr-md">
                         <tr className="">
                             <th className="text-left p-4">Resource Name</th>
 
@@ -145,9 +144,9 @@ export default function TeacherResourcesPage() {
                     
                     <tbody className="border border-gray-400 rounded-lg">  
                         {
-                            paginatedResources(resources, itemsInTable, currentPage).length > 0
+                            paginatedResources(resources, itemsInTable, currentPage, sortMode).length > 0
                             ?
-                            paginatedResources(resources, itemsInTable, currentPage).map((resource: Resource) => (
+                            paginatedResources(resources, itemsInTable, currentPage, sortMode).map((resource: Resource) => (
                                 <tr
                                     key={resource.name}
                                     className="w-20 border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
@@ -159,8 +158,10 @@ export default function TeacherResourcesPage() {
                                             </span>
                                         </div>
                                     </td>
+
                                     <td className="p-4">{resource.uploaded}</td>
-                                    <td className="p-4">{resource.starred}</td>
+
+                                    <td className="p-4">{resource.lastAdded.format('dddd, MMMM D, YYYY')}</td>
                                 </tr>
                             ))
                             :

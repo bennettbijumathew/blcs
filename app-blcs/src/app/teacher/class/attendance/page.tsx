@@ -89,23 +89,23 @@ const lessons: Lesson[] = [
 
 // This function is used to get the page amount for the pagination table. 
 const getPageAmount = (itemAmount: number, itemsPerPage: number) => {
-    return Math.ceil(itemAmount / itemsPerPage); 
+	return Math.ceil(itemAmount / itemsPerPage); 
 }
 
 // This function is used to get pagniated verison of the lessons array.
 const getPaginatedLessons = (array: Lesson[], itemsPerPage: number, currentPage: number) => {
-    // Returns the array in its current form if there are more item slots than items of lessons.
-    if (itemsPerPage >= array.length) {
-        return array
-    }
+	// Returns the array in its current form if there are more item slots than items of lessons.
+	if (itemsPerPage >= array.length) {
+			return array
+	}
 
-    // Returns an empty array, if the currentPage is outside the range of the page amount.
-    if (currentPage > getPageAmount(array.length, itemsPerPage) || currentPage < 0) {
-        return []
-    }  
-    
-    // Returns a slice of array, that holds the items in the current page 
-    return array.slice(currentPage * itemsPerPage, (currentPage * itemsPerPage) + itemsPerPage)
+	// Returns an empty array, if the currentPage is outside the range of the page amount.
+	if (currentPage > getPageAmount(array.length, itemsPerPage) || currentPage < 0) {
+			return []
+	}  
+	
+	// Returns a slice of array, that holds the items in the current page 
+	return array.slice(currentPage * itemsPerPage, (currentPage * itemsPerPage) + itemsPerPage)
 }
 
 export default function TeacherClassAttendancePage() {
@@ -115,8 +115,8 @@ export default function TeacherClassAttendancePage() {
 	const [searchInput, setSearchInput] = useState<string>('')
 	
 	// Variables for the pagination of the lessons table.
-    const [currentPage, setCurrentPage] = useState<number>(0);
-    const itemsInTable: number = 5;
+	const [currentPage, setCurrentPage] = useState<number>(0);
+	const itemsInTable: number = 5;
 	
 	return (
 		<div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">
@@ -138,8 +138,10 @@ export default function TeacherClassAttendancePage() {
 								className="w-full mt-2 sm:mt-0 pl-10 pr-4 py-2 hover:bg-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent"
 								value={searchInput}
 								onChange={(e) => {
-									// Sets the search input and changes the resources array to find similar items to the search input. 
+									// Sets the search input. 
 									setSearchInput(e.target.value)
+
+									// Sets the array to items that have words that match items in the lessons array. 
 									setLessonsArray(lessons.filter((lessons) => (
 										lessons.date.format('dddd MMMM D YYYY h:mmA').toLowerCase().includes(e.target.value.toLowerCase()) == true 
 										||
@@ -200,26 +202,25 @@ export default function TeacherClassAttendancePage() {
 				</main>
 
 				<div className="flex gap-x-3 sm:gap-x-4 lg:gap-x-5 justify-center">
-                    {
-                        // Gets the page amount, and turns it into an array (ie. 4 -> [0, 1, 2, 3, 4])
-                        [...Array(getPageAmount(lessonsArray.length, itemsInTable)).keys()].map((page) => (
-                            <button
-                                key={page}
-                                onClick={() => setCurrentPage(page)}
-                                className={`px-4 py-2 rounded-md transition-colors cursor-pointer ${
-                                    currentPage === page
-                                    ? 
-                                    "bg-emerald-700 text-white hover:bg-green-800"
-                                    : 
-                                    "text-black border border-gray-300 hover:bg-gray-50"
-                                }`
-                            }>
-                                {page + 1}
-                            </button>
-                        ))
-                    }
-                </div>
-
+					{
+						// Gets the page amount, and turns it into an array (ie. 4 -> [0, 1, 2, 3, 4])
+						[...Array(getPageAmount(lessonsArray.length, itemsInTable)).keys()].map((page) => (
+							<button
+								key={page}
+								onClick={() => setCurrentPage(page)}
+								className={`px-4 py-2 rounded-md transition-colors cursor-pointer ${
+									currentPage === page
+									? 
+									"bg-emerald-700 text-white hover:bg-green-800"
+									: 
+									"text-black border border-gray-300 hover:bg-gray-50"
+								}`
+							}>
+								{page + 1}
+							</button>
+						))
+					}
+				</div>
 			</section>
 		</div>
 	)

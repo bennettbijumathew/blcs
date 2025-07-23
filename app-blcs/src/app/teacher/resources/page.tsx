@@ -143,7 +143,7 @@ export default function TeacherResourcesPage() {
                         onChange={(e) => {
                             // Sets the search input and changes the resources array to find similar items to the search input. 
                             setSearchInput(e.target.value)
-                            setResourcesArray(resources.filter((resource) => resource.name.includes(e.target.value) == true))
+                            setResourcesArray(resources.filter((resource) => resource.name.toLowerCase().includes(e.target.value.toLowerCase()) == true))
                         }}
                     />
                 </div>

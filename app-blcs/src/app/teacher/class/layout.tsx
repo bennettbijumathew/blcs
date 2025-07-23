@@ -7,7 +7,7 @@ export default function TeacherClassLayout({children,}: { children: React.ReactN
       <QuickAccessSidebar/>
 
       {/* Main Content Container */}
-      <div className="flex-1 bg-white border border-gray-400 rounded-lg p-6">
+      <div className="flex-1">
         {children}
       </div>
     </div>

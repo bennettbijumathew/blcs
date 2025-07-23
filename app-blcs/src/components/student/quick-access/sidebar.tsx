@@ -16,7 +16,7 @@ export default function QuickAccessSidebar() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     
     return (
-        <div className="flex flex-1 sm:flex-none lg:flex:none h-auto mb-4 sm:mb-0 lg:mb-0 sm:overflow-hidden lg:overflow-hidden relative">
+        <div className="flex flex-1 sm:flex-none lg:flex-none h-auto mb-4 sm:mb-0 lg:mb-0 sm:overflow-hidden lg:overflow-hidden relative">
             <div className={`
                 transition-all duration-300 ease-in-out border border-gray-400 rounded-lg relative flex-shrink-0
                 ${isSidebarOpen ? 'w-full sm:w-72 lg:w-72' : 'w-full sm:w-16 lg:w-16'}

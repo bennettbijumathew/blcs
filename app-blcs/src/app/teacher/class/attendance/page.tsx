@@ -1,6 +1,6 @@
 'use client'
 
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
+import { MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/24/outline"
 import { redirect, RedirectType } from 'next/navigation'
 import dayjs, { Dayjs } from "dayjs"
 import { useState } from "react"
@@ -109,12 +109,14 @@ const getPaginatedLessons = (array: Lesson[], itemsPerPage: number, currentPage:
 }
 
 export default function TeacherClassAttendancePage() {
+	const [lessonsArray, setLessonsArray] = useState<Lesson[]>(lessons)
+
 	// Variables for the search input. 
 	const [searchInput, setSearchInput] = useState<string>('')
 	
 	// Variables for the pagination of the lessons table.
     const [currentPage, setCurrentPage] = useState<number>(0);
-    const itemsInTable: number = 7;
+    const itemsInTable: number = 5;
 	
 	return (
 		<div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">
@@ -124,38 +126,54 @@ export default function TeacherClassAttendancePage() {
 			</section>
     
 			<section className="flex flex-col justify-between flex-1 border border-gray-400 rounded-lg p-4">
-                <main className="">
-					<div className="content-center relative w-full sm:w-80 mb-3 sm:mb-4 lg:mb-5">
-						<MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
+                <main className="mb-3 sm:mb-4 lg:mb-5">
 
-						<input
-							type="text"
-							placeholder="Search for Lessons..."
-							className="w-full mt-2 sm:mt-0 pl-10 pr-4 py-2 hover:bg-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent"
-							value={searchInput}
-							onChange={(e) => {
-								// Sets the search input and changes the resources array to find similar items to the search input. 
-								setSearchInput(e.target.value)
-							}}
-						/>
+					<div className="flex flex-row justify-between mb-3 sm:mb-4 lg:mb-5">
+						<div className="content-center relative w-full sm:w-80">
+							<MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
+		
+							<input
+								type="text"
+								placeholder="Search for Lessons..."
+								className="w-full mt-2 sm:mt-0 pl-10 pr-4 py-2 hover:bg-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent"
+								value={searchInput}
+								onChange={(e) => {
+									// Sets the search input and changes the resources array to find similar items to the search input. 
+									setSearchInput(e.target.value)
+									setLessonsArray(lessons.filter((lessons) => (
+										lessons.date.format('dddd MMMM D YYYY h:mmA').toLowerCase().includes(e.target.value.toLowerCase()) == true 
+										||
+										lessons.location.toLowerCase().includes(e.target.value.toLowerCase()) == true
+										||
+										lessons.type.toLowerCase().includes(e.target.value.toLowerCase()) == true
+									)))
+								}}
+							/>
+						</div>
+
+						<a className="flex justify-between rounded-md items-center w-40 p-2 border border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer">
+							<PlusIcon className="size-5"/>
+
+							<p> Add Lesson </p>
+						</a>
 					</div>
 
-					<div className="border border-gray-300 rounded-md overflow-x-scroll sm:overflow-auto mb-3 sm:mb-4 lg:mb-5">
+					<div className="border border-gray-300 rounded-md overflow-x-scroll sm:overflow-auto">
 						<table className="w-full">
 							<thead className="bg-gray-100 border-b border-gray-300">
 								<tr>
 									<th className="text-left p-2 px-4">Lesson Date</th>
-									<th className="text-left p-2 px-4">Lesson Timing</th>
-									<th className="text-left p-2 px-4">Lesson Type</th>
-									<th className="text-left p-2 px-4">Location</th>
+									<th className="text-left p-2 px-4 w-80">Lesson Timing</th>
+									<th className="text-left p-2 px-4 w-80">Lesson Type</th>
+									<th className="text-left p-2 px-4 w-80">Location</th>
 								</tr>
 							</thead>
 								
 							<tbody>  
-								{getPaginatedLessons(lessons, itemsInTable, currentPage).length > 0
+								{getPaginatedLessons(lessonsArray, itemsInTable, currentPage).length > 0
 								?
 								// If the items in the pagniated lessons are greater than 0, show the full table 	
-								getPaginatedLessons(lessons, itemsInTable, currentPage).map((lesson) => (
+								getPaginatedLessons(lessonsArray, itemsInTable, currentPage).map((lesson) => (
 									<tr
 										key={lesson.id}
 										className="w-20 border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
@@ -181,17 +199,17 @@ export default function TeacherClassAttendancePage() {
 					</div>
 				</main>
 
-				<div className="flex gap-4 justify-center pb-4">
+				<div className="flex gap-x-3 sm:gap-x-4 lg:gap-x-5 justify-center">
                     {
                         // Gets the page amount, and turns it into an array (ie. 4 -> [0, 1, 2, 3, 4])
-                        [...Array(getPageAmount(lessons.length, itemsInTable)).keys()].map((page) => (
+                        [...Array(getPageAmount(lessonsArray.length, itemsInTable)).keys()].map((page) => (
                             <button
                                 key={page}
                                 onClick={() => setCurrentPage(page)}
-                                className={`px-4 py-2 rounded-md transition-colors ${
+                                className={`px-4 py-2 rounded-md transition-colors cursor-pointer ${
                                     currentPage === page
                                     ? 
-                                    "bg-emerald-700 text-white hover:bg-green-700"
+                                    "bg-emerald-700 text-white hover:bg-green-800"
                                     : 
                                     "text-black border border-gray-300 hover:bg-gray-50"
                                 }`

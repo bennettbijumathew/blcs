@@ -150,9 +150,9 @@ export default function TeacherResourcesPage() {
 			</section>
 
 			<main className="flex flex-col flex-grow justify-between border border-gray-400 rounded-lg p-4">
-                <div className="border border-gray-400 rounded-md overflow-x-scroll sm:overflow-auto">
+                <div className="border border-gray-300 rounded-md overflow-x-scroll sm:overflow-auto">
                     <table className="w-full">
-                        <thead className="bg-gray-100 border-b border-gray-400">
+                        <thead className="bg-gray-100 border-b border-gray-300">
                             <tr>
                                 <th className="text-left p-4">Resource Name</th>
                                 <th className="text-left p-4 w-60">Posted by:</th>

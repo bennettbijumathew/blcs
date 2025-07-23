@@ -49,11 +49,11 @@ export default function HomeMessagesView() {
 					href="/student/messages" 
 					className="flex border border-gray-300 pl-2 pr-2 rounded-sm hover:bg-gray-100 transition-colors"
 				>
-                    <p className="text-sm self-center"> View More </p>
+                    <p className="text-sm self-center select-none"> View More </p>
 				</Link>
 			</div>
 
-			<div className="flex flex-row w-full mb-5 divide-x-1 divide-gray-400">
+			<div className="flex flex-row w-full mb-5 divide-x-1 divide-gray-400 cursor-pointer select-none">
 				{messageTypes.map((type) => (
 					// The styling of the button is changed based on the selected message type. 
 					type == selectedType

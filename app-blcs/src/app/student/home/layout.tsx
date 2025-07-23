@@ -88,7 +88,7 @@ export default function StudentHomeLayout({ children, }: { children: React.React
 								<div className="flex items-center justify-between h-full border border-gray-400 p-4 rounded-md hover:bg-gray-100 transition-colors">
 									{item.icon}
 
-									<p className="text-right">{item.name}</p>
+									<p className="text-right select-none">{item.name}</p>
 								</div>
 							</Link>
 						))}

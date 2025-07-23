@@ -36,7 +36,7 @@ export default function HomeEventsView() {
 					href="/student/events" 
 					className="flex border border-gray-300 pl-2 pr-2 rounded-sm hover:bg-gray-100 transition-colors"
 				>
-					<p className="text-sm self-center"> View More </p>
+					<p className="text-sm self-center select-none"> View More </p>
 				</Link>
 			</div>
 

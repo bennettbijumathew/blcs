@@ -2,6 +2,7 @@
 
 import { ArrowLeftIcon, ArrowRightIcon } from "@heroicons/react/24/solid"
 import dayjs, { Dayjs } from "dayjs";
+import Link from "next/link";
 import { useState } from "react";
 
 // Interfaces that are used throughout the code.
@@ -32,22 +33,23 @@ export default function TimetableView() {
 
 	return (
 		<>
-			<div className="flex justify-between h-fit mb-5 pb-2 border-b-2 border-gray-500">
+			<div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
 				<h1 className="font-bold text-lg"> 
 					Timetable
 				</h1>
 
-				<a href="/student/timetable">
-					<div className="border border-gray-400 pl-2 pr-2 rounded-sm hover:bg-gray-100">
-						<p> View More </p>
-					</div>
-				</a>
+				<Link 
+					href="/student/timetable" 
+					className="flex border border-gray-300 pl-2 pr-2 rounded-sm hover:bg-gray-100 transition-colors"
+				>
+                    <p className="text-sm self-center select-none"> View More </p>
+				</Link>
 			</div>
 
 			<div className="flex flex-row w-full mb-4">
 				{/* This button pushes the view date of timetable back a day. */}
 				<a onClick={() => (setViewDate(viewDate.subtract(1, 'day')))}>
-					<div className="h-full p-2 text-center border border-gray-400 rounded-l-md hover:bg-gray-100">
+					<div className="h-full p-2 text-center border border-gray-400 rounded-l-md hover:bg-gray-100 transition-colors cursor-pointer">
 						<ArrowLeftIcon className="size-6"/>
 					</div>
 				</a>
@@ -58,7 +60,7 @@ export default function TimetableView() {
 
 				{/* This button pushes the view date of the timetable a day ahead. */}
 				<a onClick={() => (setViewDate(viewDate.add(1, 'day')))}>
-					<div className="h-full p-2 border border-gray-400 rounded-r-md hover:bg-gray-100">
+					<div className="h-full p-2 border border-gray-400 rounded-r-md hover:bg-gray-100 transition-colors cursor-pointer">
 						<ArrowRightIcon className="size-6"/>
 					</div>
 				</a>
@@ -70,7 +72,7 @@ export default function TimetableView() {
 							key={viewDate.hour(time).format('hA')}
 							className="flex h-28 border-b last:border-b-0 border-gray-400"
 						>
-							<div className="w-30 p-2 border-r border-gray-400 bg-gray-100"> 
+							<div className="w-30 p-2 border-r border-gray-400 bg-gray-50"> 
 								<p className="text-right font-bold"> {viewDate.hour(time).format('hA')} </p>
 							</div>
 

@@ -24,7 +24,7 @@ export default function HomeSchoolView() {
 
                 <p> You are about to leave the website </p>
                 <a href="https://blcsmelb.org/">
-                    <div className="p-1 px-2 mt-2 border border-gray-500 rounded-lg hover:bg-gray-100">
+                    <div className="p-1 px-2 mt-2 border border-gray-500 rounded-lg hover:bg-gray-100 select-none">
                         <p> Go to BLCS Website </p>
                     </div>
                 </a>

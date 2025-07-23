@@ -23,6 +23,7 @@ export default function NavHeader({isNavOpen, toggleNav}: NavHeaderProps) {
                 priority={true}
                 src={BLCSLogo}
                 alt="BLCS logo"
+                className="select-none"
             />
             
             {/* Navbar Icons and Hamburger Menu */}

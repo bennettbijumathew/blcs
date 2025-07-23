@@ -154,10 +154,10 @@ export default function TeacherResourcesPage() {
                     <table className="w-full">
                         <thead className="bg-gray-100 border-b border-gray-300">
                             <tr>
-                                <th className="text-left p-4">Resource Name</th>
-                                <th className="text-left p-4 w-60">Posted by:</th>
+                                <th className="text-left p-2 px-4">Resource Name</th>
+                                <th className="text-left p-2 px-4 w-60">Posted by:</th>
                                 
-                                <th className="text-left p-4 w-80 hover:bg-gray-200">
+                                <th className="text-left p-2 px-4 w-80 hover:bg-gray-200">
                                     <a 
                                         className="flex justify-between items-center gap-2 cursor-pointer"
                                         onClick={() => setSortMode(sortMode == 'Recent' ? 'Oldest' : 'Recent')}
@@ -168,7 +168,7 @@ export default function TeacherResourcesPage() {
                                     </a>
                                 </th>
 
-                                <th className="text-left p-4 w-60">Download</th>
+                                <th className="text-left p-2 px-4 w-60">Download</th>
                             </tr>
                         </thead>
                         

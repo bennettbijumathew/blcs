@@ -1,7 +1,8 @@
 'use client'
 
 import AttendanceStudentTile from "@/components/teacher/attendance/attendance-tile"
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
+import { ChevronLeftIcon, MagnifyingGlassIcon, PaperAirplaneIcon } from "@heroicons/react/24/outline"
+import { redirect, RedirectType } from "next/navigation"
 import { useState } from "react"
 
 type attendanceStatus = 'Present' | 'Not Present' | 'Late'
@@ -14,15 +15,17 @@ interface Student {
 	notes: string
 };
 
-interface Class {
-    id: string
+interface Lesson {
+    classId: string
+	lessonId: string
     shortname: string
     name: string 
 	students: Student[]
 };
 
-const currentClass: Class = {
-	id: 'c1',
+const currentLesson: Lesson = {
+    classId: 'c1',
+	lessonId: 'l2',
 	shortname: 'COS30017',
 	name: 'Language Basics',
 	students: [
@@ -65,16 +68,23 @@ const currentClass: Class = {
 };
 
 export default function TeacherClassAttendanceLessonPage() {
-	const [studentsArray, setStudentsArray] = useState<Student[]>(currentClass.students);
+	const [studentsArray, setStudentsArray] = useState<Student[]>(currentLesson.students);
 	
 	// Variables for the search input. 
 	const [searchInput, setSearchInput] = useState<string>('');
 	
 	return (
 		<div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">
-			<section className="flex flex-col h-fit sm:h-20 lg:h-24 p-4 justify-center border border-gray-400 rounded-lg">
+			<section className="flex flex-row h-fit sm:h-20 lg:h-24 p-4 justify-between items-center border border-gray-400 rounded-lg">
 				<h1 className="text-lg font-bold">Attendance</h1>
-				<p className="text-sm">{currentClass.shortname} - {currentClass.name} </p>
+
+				<a 
+					className="flex justify-between rounded-md items-center min-w-50 sm:min-w-40 lg:min-w-40 p-2 pr-2.5 border border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer"
+					onClick={() => 	redirect('/teacher/class/attendance', RedirectType.push)}
+				>
+					<ChevronLeftIcon className="size-4"/>
+					<p className="text-sm sm:text-base"> Go to Lessons </p>
+				</a>
 			</section>
     
 			<section className="flex-1 border border-gray-400 rounded-lg p-4">
@@ -92,7 +102,7 @@ export default function TeacherClassAttendanceLessonPage() {
 								setSearchInput(e.target.value)
 
 								// Sets the array to items that have words that match items in the students array. 
-								setStudentsArray(currentClass.students.filter((student) => (
+								setStudentsArray(currentLesson.students.filter((student) => (
 									student.firstName.toLowerCase().includes(e.target.value.toLowerCase()) == true 
 									||
 									student.lastName.toLowerCase().includes(e.target.value.toLowerCase()) == true 
@@ -100,6 +110,12 @@ export default function TeacherClassAttendanceLessonPage() {
 							}}
 						/>
 					</div>
+
+					{/* TODO: Implement a way to submit the attendance sheet to the admin. */}
+					<a className="flex justify-between rounded-md items-center min-w-50 sm:min-w-40 lg:min-w-40 p-2 pr-2.5 border border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer">
+						<PaperAirplaneIcon className="size-4"/>
+						<p className="text-sm sm:text-base"> Submit </p>
+					</a>
 				</div>
 
 
@@ -107,7 +123,7 @@ export default function TeacherClassAttendanceLessonPage() {
 					<table className="w-full">
 						<thead className="bg-gray-100 border-b border-gray-300">
 							<tr>
-								<th className="text-left p-2 px-4 w-30">Student ID</th>
+								<th className="text-left p-2 px-4 w-20">ID</th>
 								<th className="text-left p-2 px-4">First Name</th>
 								<th className="text-left p-2 px-4">Last Name</th>
 								<th className="text-left p-2 px-4 min-w-80 sm:min-w-60">Attendance</th>

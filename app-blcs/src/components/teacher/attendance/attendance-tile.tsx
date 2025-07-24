@@ -58,7 +58,7 @@ export default function AttendanceStudentTile(student: Student) {
 
 
 			<td className="p-4">
-				<div className="h-9 flex flex-row divide-x-1 divide-gray-400 cursor-pointer select-none">
+				<div className="h-9 flex flex-row cursor-pointer select-none">
 					{statuses.map((status) => (
 						status.type == selectedStatus
 						?
@@ -67,7 +67,7 @@ export default function AttendanceStudentTile(student: Student) {
 							key={status.type}
 							onClick={() => setSelectedStatus(status.type)}
 							className={`
-								flex justify-center items-center text-center flex-1 border-1 border-gray-400 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors text-sm
+								flex justify-center items-center text-center flex-1 border-1 border-r-0 last:border-r-1 border-gray-400 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors text-sm
 								${status.bgColor}
 								`}
 						>
@@ -78,7 +78,7 @@ export default function AttendanceStudentTile(student: Student) {
 						<a
 							key={status.type}
 							onClick={() => setSelectedStatus(status.type)}
-							className="flex justify-center items-center text-center flex-1 border-1 hover:bg-gray-100 border-gray-400 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors bg-white text-sm"
+							className="flex justify-center items-center text-center flex-1 border-1 border-r-0 last:border-r-1 hover:bg-gray-100 border-gray-400 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors bg-white text-sm"
 						>
 							{status.type}
 						</a>

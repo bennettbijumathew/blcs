@@ -170,7 +170,7 @@ function AddLessonDialog({isDialogOpen, toggleDialog}: LessonDialogProps) {
 					</a>
 				</div>
 
-				<div className="">
+				<div>
 					<p> Set a time for the lesson </p>
 
 					<input 
@@ -259,7 +259,6 @@ export default function TeacherClassAttendancePage() {
 
 				<section className="flex flex-col h-fit sm:h-20 lg:h-24 p-4 justify-center border border-gray-400 rounded-lg">
 					<h1 className="text-lg font-bold">Lesson Attendances</h1>
-					<p className="text-sm">{currentClass.shortname} - {currentClass.name} </p>
 				</section>
 			
 				<section className="flex flex-col justify-between flex-1 border border-gray-400 rounded-lg p-4">
@@ -290,7 +289,7 @@ export default function TeacherClassAttendancePage() {
 							</div>
 
 							<a 
-								className="flex justify-between rounded-md items-center w-50 sm:w-40 lg:w-40 p-2 border border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer"
+								className="flex justify-between rounded-md items-center w-50 sm:w-40 lg:w-40 p-2 pr-2.5 border border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer"
 								onClick={() => setIsAddLessonOpen(true)}
 							>
 								<PlusIcon className="size-4"/>

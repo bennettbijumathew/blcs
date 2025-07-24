@@ -110,8 +110,8 @@ export default function TeacherClassAttendanceLessonPage() {
 								<th className="text-left p-2 px-4 w-30">Student ID</th>
 								<th className="text-left p-2 px-4">First Name</th>
 								<th className="text-left p-2 px-4">Last Name</th>
-								<th className="text-left p-2 px-4 w-90">Notes</th>
-								<th className="text-left p-2 px-4 w-120">Attendance</th>
+								<th className="text-left p-2 px-4 min-w-80 sm:min-w-60">Attendance</th>
+								<th className="text-left p-2 px-4 min-w-60">Notes</th>
 							</tr>
 						</thead>
 							

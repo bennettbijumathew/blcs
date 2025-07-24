@@ -33,9 +33,6 @@ const classes: Class[] = [
 export default function TeacherClasses() {
   const [classesArray, setClassesArray] = useState<Class[]>(classes)
 
-  // Variables for the search input. 
-  const [searchInput, setSearchInput] = useState<string>('')
-
   return (
     <div className="flex flex-col flex-1 m-3 sm:m-4 lg:m-5">
       <section className="flex flex-col sm:flex-row lg:flex-row justify-between h-fit sm:h-20 lg:h-24 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg">
@@ -48,10 +45,8 @@ export default function TeacherClasses() {
           <input
             type="text"
             placeholder="Search Classes"
-            className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent"
             onChange={(e) => {
-              // Sets the search input and changes the classes array to find similar classes to the search input. 
-              setSearchInput(e.target.value)
               setClassesArray(classes.filter((course) => course.title.toLowerCase().includes(e.target.value.toLowerCase()) == true))
             }}
           />
@@ -62,7 +57,9 @@ export default function TeacherClasses() {
         {classesArray.map((item) => (
             <a
               key={item.code}
-              href="/student/classes"
+
+              // TODO: Add a proper link to this button.
+              href="/teacher/class"
             >
               <div className="border border-gray-400 rounded-lg">
                 <div className={`

@@ -1,114 +1,130 @@
-import { ArrowLeftIcon, ArrowRightIcon } from "@heroicons/react/24/outline"
+'use client'
+
+import AttendanceStudentTile from "@/components/teacher/attendance/attendance-tile"
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
+import { useState } from "react"
+
+type attendanceStatus = 'Present' | 'Not Present' | 'Late'
 
 interface Student {
 	id: string
 	firstName: string
 	lastName: string
-}
+	attended: attendanceStatus
+	notes: string
+};
 
 interface Class {
     id: string
     shortname: string
     name: string 
-}
+	students: Student[]
+};
 
 const currentClass: Class = {
 	id: 'c1',
 	shortname: 'COS30017',
-	name: 'Language Basics'
-}
+	name: 'Language Basics',
+	students: [
+		{
+			id: '1', 
+			firstName: 'Kevin', 
+			lastName: 'Knowles',
+			attended: 'Present',
+			notes: ''
+		},
+		{
+			id: '2', 
+			firstName: 'Cameron', 
+			lastName: 'Wolley',
+			attended: 'Late',
+			notes: ''
+		},
+		{
+			id: '3', 
+			firstName: 'Mary', 
+			lastName: 'Ann Jones',
+			attended: 'Not Present',
+			notes: ''
+		},
+		{
+			id: '4', 
+			firstName: 'Jones', 
+			lastName: 'Christie',
+			attended: 'Late',
+			notes: ''
+		},
+		{
+			id: '5', 
+			firstName: 'Bennett', 
+			lastName: 'Biju Mathew',
+			attended: 'Late',
+			notes: ''
+		}
+	]
+};
 
-const students: Student[] = [
-	{
-		id: '1', 
-		firstName: 'Bennett', 
-		lastName: 'Biju Mathew'
-	},
-	{
-		id: '2', 
-		firstName: 'Bennett', 
-		lastName: 'Biju Mathew'
-	},
-	{
-		id: '3', 
-		firstName: 'Bennett', 
-		lastName: 'Biju Mathew'
-	},
-	{
-		id: '4', 
-		firstName: 'Bennett', 
-		lastName: 'Biju Mathew'
-	},
-	{
-		id: '5', 
-		firstName: 'Bennett', 
-		lastName: 'Biju Mathew'
-	},
-] 
-
-export default function test() {
+export default function TeacherClassAttendanceLessonPage() {
+	const [studentsArray, setStudentsArray] = useState<Student[]>(currentClass.students);
+	
+	// Variables for the search input. 
+	const [searchInput, setSearchInput] = useState<string>('');
+	
 	return (
 		<div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">
 			<section className="flex flex-col h-fit sm:h-20 lg:h-24 p-4 justify-center border border-gray-400 rounded-lg">
-				<h1 className="text-lg font-bold">Class Attendance</h1>
+				<h1 className="text-lg font-bold">Attendance</h1>
 				<p className="text-sm">{currentClass.shortname} - {currentClass.name} </p>
 			</section>
     
 			<section className="flex-1 border border-gray-400 rounded-lg p-4">
-				<div className="flex w-80 mb-4">
-					<a>
-						<div className="h-full p-2 text-center border border-gray-400 rounded-l-md hover:bg-gray-100 transition-colors cursor-pointer">
-							<ArrowLeftIcon className="size-6"/>
-						</div>
-					</a>
+				<div className="flex flex-row justify-between mb-3 sm:mb-4 lg:mb-5">
+					<div className="content-center relative w-full">
+						<MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 size-4" />
+	
+						<input
+							type="text"
+							placeholder="Search for Students..."
+							className="pl-10 pr-2 py-2 hover:bg-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent"
+							value={searchInput}
+							onChange={(e) => {
+								// Sets the search input. 
+								setSearchInput(e.target.value)
 
-					<div className="w-full p-2 border-t border-b border-gray-400"> 
-						<p className="font-bold text-center"> Date </p>
+								// Sets the array to items that have words that match items in the students array. 
+								setStudentsArray(currentClass.students.filter((student) => (
+									student.firstName.toLowerCase().includes(e.target.value.toLowerCase()) == true 
+									||
+									student.lastName.toLowerCase().includes(e.target.value.toLowerCase()) == true 
+								)))
+							}}
+						/>
 					</div>
-
-					<a>
-						<div className="h-full p-2 border border-gray-400 rounded-r-md hover:bg-gray-100 transition-colors cursor-pointer">
-							<ArrowRightIcon className="size-6"/>
-						</div>
-					</a>
 				</div>
+
 
 				<div className="border border-gray-300 rounded-md overflow-x-scroll sm:overflow-auto">
 					<table className="w-full">
 						<thead className="bg-gray-100 border-b border-gray-300">
 							<tr>
-								<th className="text-left p-2 px-4">Student</th>
-								<th className="text-left p-2 px-4">Attendance</th>
-								<th className="text-left p-2 px-4">Student</th>
+								<th className="text-left p-2 px-4 w-30">Student ID</th>
+								<th className="text-left p-2 px-4">First Name</th>
+								<th className="text-left p-2 px-4">Last Name</th>
+								<th className="text-left p-2 px-4 w-90">Notes</th>
+								<th className="text-left p-2 px-4 w-120">Attendance</th>
 							</tr>
 						</thead>
 							
 						<tbody>  
-							{students.map((student) => (
-								<tr
+							{studentsArray.map((student) => (
+								<AttendanceStudentTile 
 									key={student.id}
-									className="w-20 border-gray-100 hover:bg-gray-50 transition-colors"
-								>
-									<td className="p-4">
-										<h2 className="font-medium">{student.firstName} {student.lastName}</h2>
-									</td>
-
-									<td className="p-4">
-										<select>
-											<option> Present </option>
-											<option> Not Present </option>
-											<option> Late </option>
-										</select>
-									</td>
-
-									<td className="p-4">
-										<select>
-											<option> Present </option>
-											<option> Not Present </option>
-											<option> Late </option>
-										</select>
-									</td>
-								</tr>
+									id={student.id} 
+									firstName={student.firstName} 
+									lastName={student.lastName} 
+									attended={student.attended} 
+									notes={student.notes}
+								/>
 							))
 							}
 						</tbody>

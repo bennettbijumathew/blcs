@@ -2,7 +2,6 @@
 
 import { addLessons } from "@/app/teacher/class/attendance/page";
 import { XMarkIcon } from "@heroicons/react/24/outline";
-import dayjs from "dayjs";
 import { useState } from "react";
 
 // Interface for props that are received from the parent component.
@@ -21,26 +20,27 @@ export default function AddLessonDialog({isDialogOpen, toggleDialog}: LessonDial
 	const [roomInput, setRoomInput] = useState<string>('');
 
 	const handleSubmit = (e: React.FormEvent) => {
-			// Prevent default form submission
+			// Prevent default form submission.
 			e.preventDefault(); 
 			
-			// Adds the lesson into the lessons list
-			addLessons(timeInput, dateInput, typeInput, roomInput)
-			toggleDialog()
+			// Adds the lesson into the lessons list.
+			addLessons(timeInput, dateInput, typeInput, roomInput);
+
+			// Hides the dialog from the screen.
+			toggleDialog();
 	}
 
 	return (
 		<div 
-			className={`${isDialogOpen == true ? 'flex' : 'hidden'} flex-col justify-center items-center fixed inset-0 bg-gray-900/5 z-50`}
+			// Hides the dialog from the screen, when user presses outside the dialog.
 			onClick={toggleDialog}
+			className={`${isDialogOpen == true ? 'flex' : 'hidden'} flex-col justify-center items-center fixed inset-0 bg-gray-900/5 z-50`}			
 		>
 			<form 
-				className="flex flex-col w-80 bg-white border border-gray-400 rounded-lg p-4 gap-3 sm:gap-4 lg:gap-5"
-				onClick={(e) => {
-					// Prevents the user from leaving the dialog. 
-					e.stopPropagation()
-				}}
+				// Prevents the user from leaving the dialog. 
+				onClick={(e) => e.stopPropagation()}
 				onSubmit={handleSubmit}
+				className="flex flex-col w-80 bg-white border border-gray-400 rounded-lg p-4 gap-3 sm:gap-4 lg:gap-5"
 			>	
 				<div className="flex justify-between items-center h-fit border-b-2 pb-3 border-gray-500">
 					<h1 className="font-bold text-lg"> 

@@ -1,6 +1,6 @@
 'use client'
 
-import { MagnifyingGlassIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline"
+import { MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/24/outline"
 import { redirect, RedirectType } from 'next/navigation'
 import dayjs, { Dayjs } from "dayjs"
 import { useState } from "react"
@@ -97,41 +97,42 @@ const getPageAmount = (itemAmount: number, itemsPerPage: number) => {
 const getPaginatedLessons = (array: Lesson[], itemsPerPage: number, currentPage: number) => {
 	// Returns the array in its current form if there are more item slots than items of lessons.
 	if (itemsPerPage >= array.length) {
-		return array
+		return array;
 	}
 
 	// Returns an empty array, if the currentPage is outside the range of the page amount.
 	if (currentPage > getPageAmount(array.length, itemsPerPage) || currentPage < 0) {
-		return []
+		return [];
 	}  
 	
 	// Returns a slice of array, that holds the items in the current page 
-	return array.slice(currentPage * itemsPerPage, (currentPage * itemsPerPage) + itemsPerPage)
+	return array.slice(currentPage * itemsPerPage, (currentPage * itemsPerPage) + itemsPerPage);
 }
 
 export const addLessons = (timeInput: string, dateInput: string, typeInput: string, room: string) => {
+	let lessonID = `LSN${lessons.length + 1}`;
 	let lessonDate = dayjs(dateInput + timeInput).isValid() == true ? dayjs(dateInput + timeInput) : dayjs();
 
 	lessons.push({
-		id: `LSN${lessons.length + 1}`,
+		id: lessonID,
 		date: lessonDate,
 		type: typeInput,
 		location: room
-	})
+	});
 }
 
 export default function TeacherClassAttendancePage() {
-	const [lessonsArray, setLessonsArray] = useState<Lesson[]>(lessons)
+	const [lessonsArray, setLessonsArray] = useState<Lesson[]>(lessons);
 
 	// Variables for the search input. 
-	const [searchInput, setSearchInput] = useState<string>('')
+	const [searchInput, setSearchInput] = useState<string>('');
 	
 	// Variables for the pagination of the lessons table.
 	const [currentPage, setCurrentPage] = useState<number>(0);
 	const itemsInTable: number = 4;
 	
 	// Variables that handle the add lesson dialog
-	const [isAddLessonOpen, setIsAddLessonOpen] = useState<boolean>(false) 
+	const [isAddLessonOpen, setIsAddLessonOpen] = useState<boolean>(false);
 	
 	return (
 		<>

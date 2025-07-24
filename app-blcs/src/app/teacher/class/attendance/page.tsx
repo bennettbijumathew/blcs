@@ -5,12 +5,6 @@ import { redirect, RedirectType } from 'next/navigation'
 import dayjs, { Dayjs } from "dayjs"
 import { useState } from "react";
 
-interface Class {
-    id: string
-    shortname: string
-    name: string 
-}
-
 interface Lesson {
 	id: string
 	date: Dayjs
@@ -24,12 +18,6 @@ interface LessonDialogProps {
 }
 
 const roomTypes = ['Workshop', 'Lesson'];
-
-const currentClass: Class = {
-	id: 'c1',
-	shortname: 'COS30017',
-	name: 'Language Basics'
-}
 
 const lessons: Lesson[] = [
 	{

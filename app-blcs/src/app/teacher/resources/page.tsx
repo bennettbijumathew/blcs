@@ -5,6 +5,8 @@ import dayjs, { Dayjs } from "dayjs";
 import { useState } from "react";
 
 // Interfaces used throughout the code.
+type SortMode = 'Recent' | 'Oldest'
+
 interface Resource {
     id: string
     name: string
@@ -13,7 +15,6 @@ interface Resource {
     uploader: string
 }
 
-type SortMode = 'Recent' | 'Oldest'
 
 // Temporary variables that are used through out the code.
 const resources: Resource[] = [

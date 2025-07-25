@@ -1,6 +1,6 @@
 'use client'
 
-import { MagnifyingGlassIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline"
+import { ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline"
 import { redirect, RedirectType } from 'next/navigation'
 import dayjs, { Dayjs } from "dayjs"
 import { useState } from "react";
@@ -327,7 +327,15 @@ export default function TeacherClassAttendancePage() {
 						</div>
 					</main>
 
-					<div className="flex gap-x-3 sm:gap-x-4 lg:gap-x-5 justify-center">
+					<div className="flex gap-4 justify-center pb-4 mt-3 sm:mt-4 lg:mt-5">
+						<button
+							onClick={() => setCurrentPage(currentPage - 1)}
+							disabled={currentPage === 0}
+							className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+						>
+							<ChevronLeftIcon className="w-4 h-4" />
+						</button>
+						
 						{
 							// Gets the page amount, and turns it into an array (ie. 4 -> [0, 1, 2, 3, 4])
 							[...Array(getPageAmount(lessonsArray.length, itemsInTable)).keys()].map((page) => (
@@ -346,6 +354,14 @@ export default function TeacherClassAttendancePage() {
 								</button>
 							))
 						}
+
+						<button
+							onClick={() => setCurrentPage(currentPage + 1)}
+							disabled={currentPage + 1 === getPageAmount(lessonsArray.length, itemsInTable) || getPageAmount(lessonsArray.length, itemsInTable) === 0}
+							className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+						>
+							<ChevronRightIcon className="w-4 h-4" />
+						</button>
 					</div>
 				</section>
 			</div>

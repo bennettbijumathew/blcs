@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BlCS - Dashboard",
-  description: "BlCS - Dashboard",
+  title: "BLCS - Dashboard",
+  description: "BLCS - Dashboard",
 };
 
 export default function RootLayout({

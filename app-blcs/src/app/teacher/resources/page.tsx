@@ -154,10 +154,10 @@ export default function TeacherResourcesPage() {
                     <table className="w-full">
                         <thead className="bg-gray-100 border-b border-gray-300">
                             <tr>
-                                <th className="text-left p-4">Resource Name</th>
-                                <th className="text-left p-4 w-60">Posted by:</th>
+                                <th className="text-left p-2 px-4">Resource Name</th>
+                                <th className="text-left p-2 px-4 w-60">Posted by:</th>
                                 
-                                <th className="text-left p-4 w-80 hover:bg-gray-200">
+                                <th className="text-left p-2 px-4 w-80 hover:bg-gray-200">
                                     <a 
                                         className="flex justify-between items-center gap-2 cursor-pointer"
                                         onClick={() => setSortMode(sortMode == 'Recent' ? 'Oldest' : 'Recent')}
@@ -168,7 +168,7 @@ export default function TeacherResourcesPage() {
                                     </a>
                                 </th>
 
-                                <th className="text-left p-4 w-60">Download</th>
+                                <th className="text-left p-2 px-4 w-60">Download</th>
                             </tr>
                         </thead>
                         
@@ -217,10 +217,10 @@ export default function TeacherResourcesPage() {
                             <button
                                 key={page}
                                 onClick={() => setCurrentPage(page)}
-                                className={`px-4 py-2 rounded-md transition-colors ${
+                                className={`px-4 py-2 rounded-md transition-colors cursor-pointer ${
                                     currentPage === page
                                     ? 
-                                    "bg-emerald-700 text-white hover:bg-green-700"
+                                    "bg-emerald-700 text-white hover:bg-green-800"
                                     : 
                                     "text-black border border-gray-300 hover:bg-gray-50"
                                 }`

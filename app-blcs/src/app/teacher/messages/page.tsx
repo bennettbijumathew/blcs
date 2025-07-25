@@ -83,8 +83,8 @@ const getPageAmount = (itemAmount: number, itemsPerPage: number) => {
     return Math.ceil(itemAmount / itemsPerPage); 
 }
 
-const getSortedMessages = (array: Message[], sortMode: SortMode) => {
-    array = array.sort((a: Message, b: Message) => {
+const getSortedMessages = (intialArray: Message[], sortMode: SortMode) => {
+    const array = intialArray.sort((a: Message, b: Message) => {
         // Sorts the array into items that have the most recent date at the top. 
         if (sortMode == 'Recent') {
             return a.date.diff(b.date);
@@ -136,15 +136,17 @@ export default function TeacherResourcesPage() {
 
                     <input
                         type="text"
-                        placeholder="Search for Resources..."
+                        placeholder="Search for Messages..."
                         className="w-full mt-2 sm:mt-0 pl-10 pr-4 py-2 hover:bg-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent"
                         onChange={(e) => {
-                            setMessagesArray(messagesArray.filter((message) => {
+                            setCurrentPage(0);
+
+                            setMessagesArray(messages.filter((message) => 
                                 // Sets array to items that are similar in author name or message title
                                 message.title.toLowerCase().includes(e.target.value.toLowerCase()) == true
                                 ||
                                 message.author.toLowerCase().includes(e.target.value.toLowerCase()) == true
-                            }))
+                            ));
                         }}
                     />
                 </div>

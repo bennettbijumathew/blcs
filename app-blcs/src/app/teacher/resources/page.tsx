@@ -1,10 +1,12 @@
 'use client'
 
-import { ArrowDownIcon, ArrowUpIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import { ArrowDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import dayjs, { Dayjs } from "dayjs";
 import { useState } from "react";
 
 // Interfaces used throughout the code.
+type SortMode = 'Recent' | 'Oldest'
+
 interface Resource {
     id: string
     name: string
@@ -13,7 +15,6 @@ interface Resource {
     uploader: string
 }
 
-type SortMode = 'Recent' | 'Oldest'
 
 // Temporary variables that are used through out the code.
 const resources: Resource[] = [
@@ -124,7 +125,7 @@ export default function TeacherResourcesPage() {
 
     // Variables for the pagination of the resource table.
     const [currentPage, setCurrentPage] = useState<number>(0);
-    const itemsInTable: number = 7;
+    const itemsInTable: number = 5;
 
     return (
 		<div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
@@ -210,7 +211,15 @@ export default function TeacherResourcesPage() {
                     </table>
                 </div>
 
-                <div className="flex gap-4 justify-center pb-4">
+                <div className="flex gap-4 justify-center pb-4 mt-3 sm:mt-4 lg:mt-5">
+                    <button
+                        onClick={() => setCurrentPage(currentPage - 1)}
+                        disabled={currentPage === 0}
+                        className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <ChevronLeftIcon className="w-4 h-4" />
+                    </button>
+
                     {
                         // Gets the page amount, and turns it into an array (ie. 4 -> [0, 1, 2, 3, 4])
                         [...Array(getPageAmount(resourcesArray.length, itemsInTable)).keys()].map((page) => (
@@ -229,6 +238,14 @@ export default function TeacherResourcesPage() {
                             </button>
                         ))
                     }
+
+                    <button
+                        onClick={() => setCurrentPage(currentPage + 1)}
+                        disabled={currentPage + 1 === getPageAmount(resourcesArray.length, itemsInTable) || getPageAmount(resourcesArray.length, itemsInTable) === 0}
+                        className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <ChevronRightIcon className="w-4 h-4" />
+                    </button>
                 </div>
 			</main>
 		</div>

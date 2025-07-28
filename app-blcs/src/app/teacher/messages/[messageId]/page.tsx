@@ -1,3 +1,4 @@
+import PageHeader from '@/components/teacher/page/page-header';
 import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 
@@ -96,9 +97,7 @@ export default async function MessagePage({params,}: { params: Promise<{ message
 	return (
 		<div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
 			{/* Message Title */}
-			<section className="flex flex-row min-h-fit sm:min-h-20 lg:min-h-22 p-4 justify-between items-center border border-gray-400 rounded-lg">
-				<h1 className="text-lg font-bold">{message.title}</h1>
-
+			<PageHeader title={message.title}>
 				<Link
 					href="/teacher/messages"
 					className="flex justify-between rounded-md items-center min-w-50 sm:min-w-40 lg:min-w-40 p-2 pr-2.5 border border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer"
@@ -106,7 +105,7 @@ export default async function MessagePage({params,}: { params: Promise<{ message
 					<ChevronLeftIcon className="size-4"/>
 					<p className="text-sm sm:text-base"> Go to Messages </p>
 				</Link>
-			</section>
+			</PageHeader>
 			
 			{/* Content */}
 			<div className="flex-1 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg">

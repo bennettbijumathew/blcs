@@ -1,5 +1,6 @@
 'use client'
 
+import PageHeader from "@/components/teacher/page/page-header";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import React, { useState } from "react";
 
@@ -34,12 +35,8 @@ export default function TeacherClasses() {
   const [classesArray, setClassesArray] = useState<Class[]>(classes)
 
   return (
-    <div className="flex flex-col flex-1 m-3 sm:m-4 lg:m-5">
-      <section className="flex flex-col sm:flex-row lg:flex-row justify-between h-fit sm:h-20 lg:h-24 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg">
-        <h1 className="text-lg font-bold content-center pb-2 sm:pb-0 lg:pb-0"> 
-            Class List
-        </h1>
-
+    <div className="flex flex-col flex-1 m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
+      <PageHeader title="Class List">
         <div className="content-center relative w-full sm:w-80 lg:w-80">
           <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
           <input
@@ -51,7 +48,7 @@ export default function TeacherClasses() {
             }}
           />
         </div>
-			</section>
+      </PageHeader>
     
       <main className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
         {classesArray.map((item) => (

@@ -1,6 +1,7 @@
 'use client'
 
 import AttendanceStudentTile from "@/components/teacher/attendance/attendance-tile"
+import PageHeader from "@/components/teacher/page/page-header"
 import { ChevronLeftIcon, MagnifyingGlassIcon, PaperAirplaneIcon } from "@heroicons/react/24/outline"
 import { redirect, RedirectType } from "next/navigation"
 import { useState } from "react"
@@ -75,9 +76,7 @@ export default function TeacherClassAttendanceLessonPage() {
 	
 	return (
 		<div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">
-			<section className="flex flex-row h-fit sm:h-20 lg:h-24 p-4 justify-between items-center border border-gray-400 rounded-lg">
-				<h1 className="text-lg font-bold">Attendance</h1>
-
+			<PageHeader title="Student Attendances">
 				<a 
 					className="flex justify-between rounded-md items-center min-w-50 sm:min-w-40 lg:min-w-40 p-2 pr-2.5 border border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer"
 					onClick={() => 	redirect('/teacher/class/attendance', RedirectType.push)}
@@ -85,8 +84,8 @@ export default function TeacherClassAttendanceLessonPage() {
 					<ChevronLeftIcon className="size-4"/>
 					<p className="text-sm sm:text-base"> Go to Lessons </p>
 				</a>
-			</section>
-    
+			</PageHeader>
+			    
 			<section className="flex-1 border border-gray-400 rounded-lg p-4">
 				<div className="flex flex-row justify-between mb-3 sm:mb-4 lg:mb-5">
 					<div className="content-center relative w-full">

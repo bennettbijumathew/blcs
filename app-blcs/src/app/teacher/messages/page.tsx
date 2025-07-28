@@ -1,5 +1,6 @@
 'use client'
 
+import PageHeader from "@/components/teacher/page/page-header";
 import { ArrowDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import dayjs, { Dayjs } from "dayjs";
 import { redirect, RedirectType } from "next/navigation";
@@ -127,10 +128,7 @@ export default function TeacherResourcesPage() {
 
     return (
 		<div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
-			{/* This section is the welcome header */}
-			<section className="flex flex-col sm:flex-row items-center justify-between min-h-fit sm:min-h-20 lg:min-h-22 p-4 border border-gray-400 rounded-lg">
-				<h1 className="text-lg text-left font-bold">Messages</h1>
-                
+            <PageHeader title="Messages">
                 <div className="content-center relative w-full sm:w-80">
                     <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
 
@@ -150,7 +148,7 @@ export default function TeacherResourcesPage() {
                         }}
                     />
                 </div>
-			</section>
+            </PageHeader>
 
 			<main className="flex flex-col flex-grow justify-between border border-gray-400 rounded-lg p-4">
                 <div className="border border-gray-300 rounded-md overflow-x-scroll sm:overflow-auto">

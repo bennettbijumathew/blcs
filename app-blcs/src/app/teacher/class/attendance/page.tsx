@@ -4,6 +4,7 @@ import { ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon, PlusIcon, XMark
 import { redirect, RedirectType } from 'next/navigation'
 import dayjs, { Dayjs } from "dayjs"
 import { useState } from "react";
+import PageHeader from "@/components/teacher/page/page-header";
 
 interface Lesson {
 	id: string
@@ -245,9 +246,7 @@ export default function TeacherClassAttendancePage() {
 			<div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">				
 				<AddLessonDialog isDialogOpen={isAddLessonOpen} toggleDialog={() => setIsAddLessonOpen(!isAddLessonOpen)}/>
 
-				<section className="flex flex-col h-fit sm:h-20 lg:h-24 p-4 justify-center border border-gray-400 rounded-lg">
-					<h1 className="text-lg font-bold">Lesson Attendances</h1>
-				</section>
+				<PageHeader title="Lesson Attendances"/>
 			
 				<section className="flex flex-col justify-between flex-1 border border-gray-400 rounded-lg p-4">
 					<main className="mb-3 sm:mb-4 lg:mb-5">

@@ -2,7 +2,6 @@
 
 import dayjs, { Dayjs } from "dayjs";
 import Link from "next/link";
-import { useState } from "react";
 
 // Interfaces used throughout the code.
 interface Resource {

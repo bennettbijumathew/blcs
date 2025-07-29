@@ -1,15 +1,22 @@
 import Image from "next/image";
 import BLCSLogo from "../../../../public/Logo.svg";
-import { HomeIcon } from "@heroicons/react/24/outline";
+import { Bars3Icon, ChatBubbleLeftEllipsisIcon, HomeIcon } from "@heroicons/react/24/outline";
+
+// Interface for props that are received from the parent component.
+// The props take the navigation's open state and the function to toggle the navigation's open state.
+interface NavHeaderProps {
+    toggleNav: () => void;
+}
 
 // List of links that are used for this component
 const navLinks = [
     { name: "Home", href: "/teacher/home", icon: <HomeIcon className="size-6"/>},
+    { name: "Messages", href: "/teacher/messages", icon: <ChatBubbleLeftEllipsisIcon className="size-6"/>},
 ]
 
-export default function NavHeader() {
+export default function NavHeader(props: NavHeaderProps) {
     return (
-        <header className="h-fit w-full content-center text-center bg-emerald-800 pt-2 flex items-center justify-between"> 
+        <header className="h-fit w-full content-center text-center bg-emerald-800 pt-1.5 flex items-center justify-between"> 
             {/* BLCS Icon */}
             <Image
                 priority
@@ -30,6 +37,15 @@ export default function NavHeader() {
                         {item.icon}
                     </a>
                 ))}
+
+                {/* Shows the menu button, when user click it, the sidebar will pop out */}
+                <a 
+                    onClick={props.toggleNav}
+                    aria-label="Toggle navigation menu"
+                    className="text-white hover:text-emerald-200 transition-colors p-2"
+                >
+                    <Bars3Icon className="h-6 w-6" />
+                </a>
             </div>
         </header>
     )

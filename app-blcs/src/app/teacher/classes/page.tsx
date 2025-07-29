@@ -1,6 +1,6 @@
 'use client'
 
-import PageHeader from "@/components/teacher/page/page-header";
+import PageHeader from "@/components/teacher/page/header";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import React, { useState } from "react";
 

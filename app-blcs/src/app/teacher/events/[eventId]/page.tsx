@@ -21,7 +21,7 @@ interface Event {
 	particpants: Participant[]
 };
 
-const currentEvent = {
+const currentEvent: Event = {
 	id: "LSN5",
 	date: dayjs().subtract(6, 'days').hour(11).minute(45),
 	name: 'Team Building Workshop',
@@ -98,7 +98,10 @@ export default function EventPage() {
 						
 						<div className="overflow-y-scroll h-100 md:h-40 lg:h-40 flex-grow">
 							{currentEvent.particpants.map((person) => (
-								<div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100 transition-colors">
+								<div 
+									className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100 transition-colors"
+									key={person.name}
+								>
 									<div className="content-center">
 										<h2 className="text-sm font-bold">{person.name}</h2>
 										<p className={`text-sm ${person.consentGiven ? 'text-green-900' : 'text-red-800'}`}>

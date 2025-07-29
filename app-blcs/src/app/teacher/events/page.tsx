@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/24/outline"
+import { ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import { redirect, RedirectType } from 'next/navigation'
 import dayjs, { Dayjs } from "dayjs"
 import { useState } from "react";
@@ -120,14 +120,6 @@ export default function TeacherClassEventsPage() {
                                     }}
                                 />
                             </div>
-
-                            <a 
-                                className="flex justify-between rounded-md items-center w-50 sm:w-40 lg:w-40 p-2 pr-2.5 border border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer"
-                            >
-                                <PlusIcon className="size-4"/>
-
-                                <p className="text-sm sm:text-base"> Add Event </p>
-                            </a>
                         </div>
 
                         <div className="border border-gray-300 rounded-md overflow-x-scroll sm:overflow-auto">

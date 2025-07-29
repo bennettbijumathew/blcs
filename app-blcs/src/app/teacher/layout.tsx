@@ -10,11 +10,8 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
 	const [isNavOpen, setIsNavOpen] = useState(false)
 
 	return (
-		<main className={`
-			flex flex-col min-h-screen
-		`}>
-		{/* <main className="flex flex-col min-h-screen"> */}
-			<NavHeader isNavOpen={isNavOpen} toggleNav={() => setIsNavOpen(!isNavOpen)}/>
+		<main className="flex flex-col min-h-screen">
+			<NavHeader toggleNav={() => setIsNavOpen(!isNavOpen)}/>
 			<NavSidebar isNavOpen={isNavOpen} toggleNav={() => setIsNavOpen(!isNavOpen)}/>
 
 			{/* The content of the pages is filled in */}

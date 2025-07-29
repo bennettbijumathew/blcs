@@ -1,4 +1,4 @@
-import PageHeader from "@/components/teacher/page/page-header";
+import PageHeader from "@/components/teacher/page/header";
 
 const pageLink = "https://blcsmelb.org/"
 

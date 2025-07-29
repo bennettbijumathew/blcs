@@ -17,7 +17,7 @@ interface NavHeaderProps {
 
 export default function NavHeader({isNavOpen, toggleNav}: NavHeaderProps) {
     return (
-        <header className="h-fit w-full content-center text-center bg-emerald-800 pt-2 flex items-center justify-between"> 
+        <header className="h-fit w-full content-center text-center bg-emerald-800 pt-1.5 flex items-center justify-between"> 
             {/* BLCS Icon */}
             <Image
                 priority={true}
@@ -44,7 +44,7 @@ export default function NavHeader({isNavOpen, toggleNav}: NavHeaderProps) {
                 <button 
                     onClick={toggleNav}
                     aria-label="Toggle navigation menu"
-                    className={`text-white hover:text-emerald-200 transition-colors p-2 
+                    className={`text-white hover:text-emerald-200 transition-colors p-2 cursor-pointer
                         ${ isNavOpen ? 'invisible' : 'visible'}` 
                     }
                 >

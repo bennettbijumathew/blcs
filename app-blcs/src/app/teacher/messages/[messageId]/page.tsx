@@ -1,4 +1,4 @@
-import PageHeader from '@/components/teacher/page/page-header';
+import PageHeader from '@/components/teacher/page/header';
 import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 

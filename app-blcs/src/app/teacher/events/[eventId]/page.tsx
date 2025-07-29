@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
-import PageHeader from "@/components/teacher/page/page-header";
+import PageHeader from "@/components/teacher/page/header";
 import { ChevronLeftIcon } from "@heroicons/react/24/outline";
 import dayjs, { Dayjs } from "dayjs";
 

@@ -4,7 +4,7 @@ import { ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon } from "@heroico
 import { redirect, RedirectType } from 'next/navigation'
 import dayjs, { Dayjs } from "dayjs"
 import { useState } from "react";
-import PageHeader from "@/components/teacher/page/page-header";
+import PageHeader from "@/components/teacher/page/header";
 
 interface Event {
     id: string

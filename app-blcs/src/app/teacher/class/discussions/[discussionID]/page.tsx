@@ -481,16 +481,35 @@ interface DiscussionParams {
 }
 
 interface DiscussionTopicPageProps {
-  params: DiscussionParams
+  params: Promise<DiscussionParams>
 }
 
 export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
   const router = useRouter()
-  const { discussionId } = params
+  const [discussionId, setDiscussionId] = useState<string | null>(null)
+  const [discussionContent, setDiscussionContent] = useState<DiscussionContent | null>(null)
 
-  const discussionContent: DiscussionContent | null = getDiscussionContent(discussionId)
+  useEffect(() => {
+    const loadParams = async () => {
+      const resolvedParams = await params
+      const { discussionId: id } = resolvedParams
+      setDiscussionId(id)
+
+      const content = getDiscussionContent(id)
+      setDiscussionContent(content)
+
+      if (!content) {
+        console.warn(`Discussion with ID "${id}" not found. Redirecting to discussions list.`)
+        router.replace("/teacher/class/discussions")
+      }
+    }
+
+    loadParams()
+  }, [params, router])
 
   const handleReturnToMainDiscussions = (unreadCount: number, totalCount: number, lastPostTime: number) => {
+    if (!discussionId) return
+
     const queryParams = new URLSearchParams()
     queryParams.set("returnedDiscussionId", discussionId)
     queryParams.set("returnedUnread", unreadCount.toString())
@@ -500,15 +519,8 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
     router.push(`/teacher/class/discussions?${queryParams.toString()}`)
   }
 
-  useEffect(() => {
-    if (!discussionContent) {
-      console.warn(`Discussion with ID "${discussionId}" not found. Redirecting to discussions list.`)
-      router.replace("/teacher/class/discussions")
-    }
-  }, [discussionContent, router, discussionId])
-
-  if (!discussionContent) {
-    return <div className="p-6 text-center text-gray-500">Discussion topic not found. Redirecting...</div>
+  if (!discussionId || !discussionContent) {
+    return <div className="p-6 text-center text-gray-500">Loading discussion...</div>
   }
 
   return (
@@ -524,3 +536,4 @@ export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps
     />
   )
 }
+

@@ -26,6 +26,7 @@ import {
 } from "./discussions-data"
 import PageHeader from "@/components/teacher/page/header"
 
+
 // Define Discussion interface (keep consistent)
 interface Discussion {
   id: string
@@ -176,10 +177,10 @@ function DiscussionsContent() {
     }
 
     if (typeof window !== "undefined") {
-      const globalMarkAllAsReadFlag = localStorage.getItem("globalMarkAllDiscussionsAsRead")
+      const globalMarkAllAsReadFlag = window.localStorage.getItem("globalMarkAllDiscussionsAsRead")
       if (globalMarkAllAsReadFlag === "true") {
         setDiscussions((prev) => prev.map((d) => ({ ...d, unreadCount: 0 })))
-        localStorage.removeItem("globalMarkAllDiscussionsAsRead")
+        window.localStorage.removeItem("globalMarkAllDiscussionsAsRead")
       }
     }
   }, [searchParams, router])
@@ -223,7 +224,7 @@ function DiscussionsContent() {
     setDiscussions((prev) => prev.map((d) => ({ ...d, unreadCount: 0 })))
 
     if (typeof window !== "undefined") {
-      localStorage.setItem("globalMarkAllDiscussionsAsRead", "true")
+      window.localStorage.setItem("globalMarkAllDiscussionsAsRead", "true")
     }
   }
 
@@ -233,6 +234,14 @@ function DiscussionsContent() {
 
     // Navigate to the new discussion
     router.push(`/teacher/class/discussions/${newDiscussionId}`)
+  }
+
+  // Reset function for development/testing (commented out for production)
+  const handleResetDiscussions = () => {
+    if (confirm("Are you sure you want to reset all discussions to default? This will delete all custom discussions.")) {
+      resetDiscussionsToDefault()
+      loadDiscussions()
+    }
   }
 
   const filteredDiscussions = allFilteredTopics.filter((d) => {
@@ -265,16 +274,16 @@ function DiscussionsContent() {
             <EnvelopeIcon className="w-4 h-4" />
           </button>
           {/* Uncomment this button when you need to reset discussions to default
-          <button
-            onClick={() => {
-              resetDiscussionsToDefault()
-              window.location.reload()
-            }}
-            className="border border-red-300 text-red-600 hover:bg-red-50 bg-transparent px-4 py-2 rounded-md transition-colors"
-          >
-            Reset
-          </button>
-          */}
+    <button
+      onClick={() => {
+        resetDiscussionsToDefault()
+        window.location.reload()
+      }}
+      className="border border-red-300 text-red-600 hover:bg-red-50 bg-transparent px-4 py-2 rounded-md transition-colors"
+    >
+      Reset
+    </button> */}
+   
         </div>
       </PageHeader>
 
@@ -315,6 +324,7 @@ function DiscussionsContent() {
               <PlusIcon className="w-4 h-4" />
               Add
             </button>
+            {/* Development Reset Button - Uncomment for testing */}
           </div>
         </div>
 
@@ -338,7 +348,9 @@ function DiscussionsContent() {
                     <td className="p-4">
                       <button
                         onClick={() => handleDiscussionClick(discussion)}
-                        className="text-gray-800 font-medium hover:text-emerald-600 text-left"
+                        className={`hover:text-emerald-600 text-left ${
+                          discussion.unreadCount > 0 ? "text-gray-800 font-bold" : "text-gray-800 font-medium"
+                        }`}
                       >
                         {discussion.name}
                       </button>
@@ -447,3 +459,4 @@ export default function DiscussionsPageWrapper() {
     </Suspense>
   )
 }
+

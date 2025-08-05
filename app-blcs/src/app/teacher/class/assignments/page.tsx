@@ -16,11 +16,12 @@ interface Assignment {
 
 type ViewMode = "type" | "date"
 
-export default function AssignmentsDashboard() {
+export default function TeacherClassAssignments() {
 	const [upcomingExpanded, setUpcomingExpanded] = useState<boolean>(true)
 	const [previousExpanded, setPreviousExpanded] = useState<boolean>(true)
 	const [searchTerm, setSearchTerm] = useState<string>("")
 	const [viewMode, setViewMode] = useState<ViewMode>("date")
+	const pageLink = '/teacher/class/assignments/'
 
 	const upcomingAssignments: Assignment[] = [
 		{
@@ -187,10 +188,10 @@ export default function AssignmentsDashboard() {
 												<tr key={assignment.id} className={`border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition-colors`}>
 													<td className="px-4 py-3 text-sm">
 														<Link 
-														href={`/student/classes/assignment/${assignment.id}`}
-														className="text-blue-600 hover:underline cursor-pointer"
+															href={`${pageLink}${assignment.id}`}
+															className="text-blue-600 hover:underline cursor-pointer"
 														>
-														{assignment.title}
+															{assignment.title}
 														</Link>
 													</td>
 													<td className="px-4 py-3 text-sm text-gray-700">{assignment.dueDate}</td>
@@ -237,7 +238,7 @@ export default function AssignmentsDashboard() {
 									<tr key={assignment.id} className={`border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition-colors`}>
 										<td className="px-4 py-3 text-sm">
 											<Link 
-												href={`/student/classes/assignment/${assignment.id}`}
+												href={`${pageLink}${assignment.id}`}
 												className="text-blue-600 hover:underline cursor-pointer"
 											>
 												{assignment.title}
@@ -259,60 +260,55 @@ export default function AssignmentsDashboard() {
 
     return (
         <div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">
-            <PageHeader title="Assignments"/>
+            <PageHeader title="Assignments">
+				{/* TODO: Add a modal for new lesson */}
+				<a 
+					className="flex justify-between rounded-md items-center w-50 sm:w-40 lg:w-40 p-2 pr-2.5 border border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer"
+				>
+					<PlusIcon className="size-4"/>
+
+					<p className="text-sm sm:text-base"> Add Assignment </p>
+				</a>
+			</PageHeader>
             
             <div className="border border-gray-400 p-4 rounded-lg">
-                {/* Inputs */}
-                <div className="">
-                    <div className="flex flex-col sm:flex-col lg:flex-row items-center gap-4 w-full sm:w-auto lg:w-auto justify-between mb-3 sm:mb-4 lg:mb-5">
-                        <div className="flex flex-col sm:flex-row lg:flex-row gap-3 sm:gap-4 lg:gap-5">
-                            {/* Search Inputs */}
-                            <div className="content-center relative">
-                                <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 size-4" />
-            
-                                <input
-                                    type="text"
-                                    placeholder="Search for Assignments..."
-                                    className="w-80 pl-10 pr-2 py-2 hover:bg-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                />
-                            </div>
+				<div className="flex flex-col sm:flex-col lg:flex-row gap-4 w-full sm:w-auto lg:w-auto justify-between mb-3 sm:mb-4 lg:mb-5">
+					{/* Search Inputs */}
+					<div className="content-center relative">
+						<MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 size-4" />
+
+						<input
+							type="text"
+							placeholder="Search for Assignments..."
+							className="w-80 pl-10 pr-2 py-2 hover:bg-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent"
+							value={searchTerm}
+							onChange={(e) => setSearchTerm(e.target.value)}
+						/>
+					</div>
                             
-                            {/* View Toggle Buttons */}
-                            <div className="flex flex-row w-80 items-center cursor-pointer select-none">
-                                <a
-                                    onClick={() => setViewMode("type")}
-                                    className={`
-                                        h-full flex items-center justify-center flex-1 py-1 border-1 border-r-0 last:border-r-1 border-gray-300 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors
-                                        ${viewMode === "type" ? 'bg-emerald-700 text-white' : 'hover:bg-gray-100 text-black'}
-                                    `}
-                                >
-                                    Show by Type
-                                </a>
+					{/* View Toggle Buttons */}
+					<div className="flex flex-row cursor-pointer select-none w-70">
+						<a
+							onClick={() => setViewMode("type")}
+							className={`
+								h-full flex items-center justify-center flex-1 py-1 border-1 border-r-0 last:border-r-1 border-gray-300 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors
+								${viewMode === "type" ? 'bg-emerald-700 text-white' : 'hover:bg-gray-100 text-black'}
+							`}
+						>
+							Show by Type
+						</a>
 
-                                <a
-                                    onClick={() => setViewMode("date")}
-                                    className={`
-                                        h-full flex items-center justify-center flex-1 py-1 border-1 border-r-0 last:border-r-1 border-gray-300 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors
-                                        ${viewMode === "date" ? 'bg-emerald-700 text-white' : 'hover:bg-gray-100 text-black'}
-                                    `}
-                                >
-                                    Show by Date
-                                </a>
-                            </div>
-                        </div>
-
-                        {/* TODO: Add a modal for new lesson */}
-                        <a 
-                            className="flex justify-between rounded-md items-center w-50 sm:w-40 lg:w-40 p-2 pr-2.5 border border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer"
-                        >
-                            <PlusIcon className="size-4"/>
-
-                            <p className="text-sm sm:text-base"> Add Assignment </p>
-                        </a>
-                    </div>
-                </div>
+						<a
+							onClick={() => setViewMode("date")}
+							className={`
+								h-full flex items-center justify-center flex-1 py-1 border-1 border-r-0 last:border-r-1 border-gray-300 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors
+								${viewMode === "date" ? 'bg-emerald-700 text-white' : 'hover:bg-gray-100 text-black'}
+							`}
+						>
+							Show by Date
+						</a>
+					</div>
+				</div>
 
                 {/* Assignment Tables */}
                 <AssignmentTable

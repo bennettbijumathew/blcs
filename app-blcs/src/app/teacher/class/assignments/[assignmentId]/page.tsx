@@ -145,8 +145,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ assig
       </PageHeader>
       <div>
         {/* Assignment Header */}
-        <div className="bg-white rounded-lg border border-gray-400 p-6 mb-6">
-          <div className="flex items-start justify-between mb-4">
+        <div className="bg-white rounded-lg border border-gray-400 p-4 mb-6">
+          <div className="flex items-start justify-between mb-2">
             <div className="flex items-center gap-3">
               {getTypeIcon(assignment.type)}
               <div>
@@ -159,7 +159,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ assig
           </div>
 
           {/* Assignment Details */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-gray-200">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-gray-200">
             <div className="flex items-center gap-2">
               <CalendarIcon className="w-5 h-5 text-gray-400" />
               <div>
@@ -212,26 +212,28 @@ export default async function BlogPostPage({ params }: { params: Promise<{ assig
               <div className="space-y-3">
                 {assignment.status === 'upcoming' && (
                   <>
-                    <button className="w-full px-4 py-2 bg-emerald-700 text-white rounded-md hover:bg-green-700 transition-colors">
-                      Start Assignment
+                    <button className="w-full px-4 py-2 bg-emerald-700 text-white rounded-md hover:bg-green-800 transition-colors cursor-pointer">
+                      Release Assignment
                     </button>
-                    <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors">
+                    <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors cursor-pointer">
                       Download Resources
                     </button>
                   </>
                 )}
                 {assignment.status === 'completed' && (
                   <>
-                    <button className="w-full px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors">
+                    <button className="w-full px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors cursor-pointer">
                       View Submission
                     </button>
-                    <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors">
+                    <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors cursor-pointer">
                       View Feedback
                     </button>
                   </>
                 )}
-                <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors">
-                  Contact Instructor
+
+                {/* TODO: Need to add an edit assignment modal */}
+                <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors cursor-pointer">
+                  Edit Assignment
                 </button>
               </div>
             </div>

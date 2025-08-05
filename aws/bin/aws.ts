@@ -1,9 +1,36 @@
 #!/usr/bin/env node
 import * as cdk from 'aws-cdk-lib';
-import { AwsStack } from '../lib/aws-stack';
+import { BlcsAppStack } from '../lib/blcs-app-stack';
+import { DatabaseStack } from '../lib/dynamo-db-stack';
 
 const app = new cdk.App();
-new AwsStack(app, 'blcs-stack', {
+const stackId = process.env.STACK_ID;
+const environment = process.env.ENVIRONMENT;
+
+const validEnvionment = ["dev", "tst", "prd"].includes(environment as string);
+if (stackId === undefined) {
+  throw new Error("STACK_ID environment variable is not set");
+};
+
+if (environment === undefined) {
+  throw new Error("ENVIRONMENT environment variable is not set");
+} else if (!validEnvionment) {
+    throw new Error("ENVIRONMENT must be one of 'dev', 'tst', or 'prd");
+}
+
+new BlcsAppStack(app, `${environment}-${stackId}-blcs-app`, {
+  stackName: `${environment}-${stackId}-blcs-app`,
+  env: {
+    account: process.env.CDK_DEFAULT_ACCOUNT,
+    region: process.env.CDK_DEFAULT_REGION,
+  },
+  tags: {
+    Owner: "Bryan",
+    Project: "blcs",
+    Environment: "dev",
+  },
+  description: "blcs db stack",
+
   /* If you don't specify 'env', this stack will be environment-agnostic.
    * Account/Region-dependent features and context lookups will not work,
    * but a single synthesized template can be deployed anywhere. */
@@ -17,4 +44,19 @@ new AwsStack(app, 'blcs-stack', {
   // env: { account: '123456789012', region: 'us-east-1' },
 
   /* For more information, see https://docs.aws.amazon.com/cdk/latest/guide/environments.html */
+});
+
+new DatabaseStack(app, `${environment}-${stackId}-blcs-db`, {
+  stackId,
+  stackName: `${environment}-${stackId}-blcs-db`,
+  env: {
+    account: process.env.CDK_DEFAULT_ACCOUNT,
+    region: process.env.CDK_DEFAULT_REGION,
+  },
+  tags: {
+    Owner: "Bryan",
+    Project: "blcs",
+    Environment: "dev",
+  },
+  description: "blcs db stack",
 });

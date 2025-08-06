@@ -37,7 +37,7 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts"
-import PageHeader from "@/components/teacher/page/header"
+import PageHeader from "@/components/teacher/page/page-header"
 
 interface StudentPageParams {
   studentId: string

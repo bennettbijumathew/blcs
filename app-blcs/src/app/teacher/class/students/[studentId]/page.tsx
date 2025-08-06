@@ -326,7 +326,7 @@ export default function StudentDetailPage({ params }: StudentPageProps) {
 
   return (
     <div className="flex flex-1 flex-col gap-3 sm:gap-4 lg:gap-5">
-      <PageHeader title={`${student.name} - Student Profile`}>
+      <PageHeader title={`${student.name} - Profile`}>
         <div className="flex gap-2">
           <button
             onClick={handleBackToStudents}
@@ -415,8 +415,8 @@ export default function StudentDetailPage({ params }: StudentPageProps) {
                             student.attendance >= 95
                               ? "text-green-600"
                               : student.attendance >= 90
-                                ? "text-yellow-600"
-                                : "text-red-600"
+                              ? "text-yellow-600"
+                              : "text-red-600"
                           }`}
                         >
                           {student.attendance}%
@@ -626,10 +626,6 @@ export default function StudentDetailPage({ params }: StudentPageProps) {
                           return ""
                         }}
                       />
-                      <Tooltip
-                        labelFormatter={(label) => `Incident ${label}`}
-                        formatter={(value: any, name: any, props: any) => [props.payload.type, "Type"]}
-                      />
                       <Line type="monotone" dataKey="value" stroke="#ef4444" strokeWidth={2} />
                     </LineChart>
                   </ResponsiveContainer>
@@ -654,8 +650,8 @@ export default function StudentDetailPage({ params }: StudentPageProps) {
                             incident.type === "Suspension"
                               ? "bg-red-600"
                               : incident.type === "Incident"
-                                ? "bg-red-400"
-                                : "bg-orange-400"
+                              ? "bg-red-400"
+                              : "bg-orange-400"
                           }`}
                         />
                         <div className="flex-1">

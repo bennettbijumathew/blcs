@@ -23,7 +23,7 @@ import {
   resetAnnouncementsToDefault,
   type AnnouncementContent,
 } from "./announcements-data"
-import PageHeader from "@/components/teacher/page/header"
+import PageHeader from "@/components/teacher/page/page-header"
 
 // Update the Announcement interface
 interface Announcement {

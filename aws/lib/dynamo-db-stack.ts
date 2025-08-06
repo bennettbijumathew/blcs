@@ -19,12 +19,26 @@ export class DatabaseStack extends cdk.Stack {
       tableName: `${props.stackId}-Users`,
     });
 
+    usersTable.addGlobalSecondaryIndex({
+      indexName: "RoleIndex",
+      partitionKey: { name: "role", type: dynamodb.AttributeType.STRING },
+      projectionType: dynamodb.ProjectionType.ALL,
+    });
+
     // Classes table
     const classesTable = new dynamodb.Table(this, "ClassesTable", {
       partitionKey: { name: "classId", type: dynamodb.AttributeType.STRING },
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
       removalPolicy: cdk.RemovalPolicy.DESTROY,
       tableName: `${props.stackId}-Classes`,
+    });
+
+    // Classes table
+    const eventsTable = new dynamodb.Table(this, "EventsTable", {
+      partitionKey: { name: "eventId", type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      tableName: `${props.stackId}-Events`,
     });
 
     // Output table names (optional)
@@ -34,6 +48,10 @@ export class DatabaseStack extends cdk.Stack {
 
     new cdk.CfnOutput(this, "ClassesTableName", {
       value: classesTable.tableName,
+    });
+
+    new cdk.CfnOutput(this, "EventsTableName", {
+      value: eventsTable.tableName,
     });
   }
 }

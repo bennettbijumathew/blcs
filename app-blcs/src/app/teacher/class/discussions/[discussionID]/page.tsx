@@ -1,539 +1,493 @@
 "use client"
 
+import type React from "react"
 import { useState, useEffect, type JSX, useCallback } from "react"
 import {
-  HandThumbUpIcon,
-  EnvelopeIcon,
-  ChevronLeftIcon,
-  PencilIcon,
-  TrashIcon,
-  XMarkIcon,
+ HandThumbUpIcon,
+ ChevronLeftIcon,
+ PencilIcon,
+ TrashIcon,
+ XMarkIcon,
+ UserIcon,
 } from "@heroicons/react/24/outline"
-import { useRouter } from "next/navigation"
+import { HandThumbUpIcon as HandThumbUpIconSolid } from "@heroicons/react/24/solid"
+import { useRouter, useParams } from "next/navigation"
 import RichTextEditor from "../rich-text-editor"
+import PageHeader from "@/components/teacher/page/header"
 
 import {
-  getDiscussionContent,
-  deleteDiscussion,
-  updateDiscussion,
-  type Reply,
-  countReplies,
-  countUnreadReplies,
-  type DiscussionContent,
-  formatTimestampToLocal,
+ getDiscussionContent,
+ deleteDiscussion,
+ updateDiscussion,
+ addReplyToDiscussion,
+ updateReplyLikeStatus,
+ markReplyAsRead as markReplyAsReadInLib,
+ deleteReplyFromDiscussion,
+ type Reply,
+ countReplies,
+ countUnreadReplies,
+ type DiscussionContent,
+ formatTimestampToLocal,
 } from "../discussions-data"
-import PageHeader from "@/components/teacher/page/header"
 
 // Teacher info
 const teacher = {
-  name: "Kevin Knowles",
+ name: "Kevin Knowles",
 }
 
-interface CommonDiscussionContentProps {
-  discussionId: string
-  title: string
-  author: string
-  datePosted: string
-  mainContent: string[]
-  initialReplies: Reply[]
-  initialMainPostTimestamp: number
-  onReturnToDiscussions: (unreadCount: number, totalCount: number, lastPostTime: number) => void
+// --- Reply Component (Combined and Enhanced) ---
+interface ReplyProps {
+ reply: Reply
+ onLike: (replyId: string) => void
+ onMarkAsRead: (replyId: string) => void
+ onDelete: (replyId: string) => void
+ onStartReply: (replyId: string) => void
+ isReplying: boolean
+ onSendReply: (content: string, parentId: string) => void
+ onCancelReply: () => void
+ depth?: number
 }
 
-const CommonDiscussionContent = ({
-  discussionId,
-  title,
-  author,
-  datePosted,
-  mainContent,
-  initialReplies,
-  initialMainPostTimestamp,
-  onReturnToDiscussions,
-}: CommonDiscussionContentProps): JSX.Element => {
-  const router = useRouter()
-  const [mainLiked, setMainLiked] = useState(false)
-  const [mainLikeCount, setMainLikeCount] = useState(0)
-  const [lastPostTime, setLastPostTime] = useState<number>(initialMainPostTimestamp)
-  const [isEditing, setIsEditing] = useState(false)
-  const [editTitle, setEditTitle] = useState(title)
-  const [editContent, setEditContent] = useState(mainContent.join("\n\n"))
+function ReplyComponent({
+ reply,
+ onLike,
+ onMarkAsRead,
+ onDelete,
+ onStartReply,
+ isReplying,
+ onSendReply,
+ onCancelReply,
+ depth = 0,
+}: ReplyProps): JSX.Element {
+ const marginLeft = depth * 40
 
-  // Helper to mark all replies as read recursively
-  const markRepliesAsReadRecursive = useCallback((repliesList?: Reply[]): Reply[] => {
-    if (!repliesList) return []
-    return repliesList.map((reply) => ({
-      ...reply,
-      read: true,
-      replies: markRepliesAsReadRecursive(reply.replies),
-    }))
-  }, [])
-
-  const [replies, setReplies] = useState<Reply[]>(initialReplies)
-
-  useEffect(() => {
-    let updatedReplies = [...initialReplies]
-
-    if (typeof window !== "undefined") {
-      const globalMarkAllAsReadFlag = localStorage.getItem("globalMarkAllDiscussionsAsRead")
-      if (globalMarkAllAsReadFlag === "true") {
-        updatedReplies = markRepliesAsReadRecursive(initialReplies)
-      }
-    }
-
-    setReplies(updatedReplies)
-    setMainLiked(false)
-    setMainLikeCount(0)
-    setLastPostTime(initialMainPostTimestamp)
-    setReplyingTo(null)
-    setShowMainReplyEditor(false)
-    setIsEditing(false)
-    setEditTitle(title)
-    setEditContent(mainContent.join("\n\n"))
-  }, [initialReplies, discussionId, initialMainPostTimestamp, markRepliesAsReadRecursive, title, mainContent])
-
-  const [replyingTo, setReplyingTo] = useState<string | null>(null)
-  const [showMainReplyEditor, setShowMainReplyEditor] = useState(false)
-  const [unreadCount, setUnreadCount] = useState(0)
-  const [totalCount, setTotalCount] = useState(0)
-
-  const calculateCounts = useCallback(() => {
-    const total = countReplies(replies)
-    const unread = countUnreadReplies(replies)
-    setTotalCount(total)
-    setUnreadCount(unread)
-
-    let currentLatestTimestamp = initialMainPostTimestamp
-    const findLatestReplyTimestamp = (replyList: Reply[]) => {
-      replyList.forEach((reply) => {
-        if (reply.timestamp > currentLatestTimestamp) {
-          currentLatestTimestamp = reply.timestamp
-        }
-        if (reply.replies && reply.replies.length > 0) {
-          findLatestReplyTimestamp(reply.replies)
-        }
-      })
-    }
-    findLatestReplyTimestamp(replies)
-    setLastPostTime(currentLatestTimestamp)
-  }, [replies, initialMainPostTimestamp])
-
-  useEffect(() => {
-    calculateCounts()
-  }, [calculateCounts])
-
-  const markAllRepliesAsRead = useCallback(() => {
-    setReplies((prev) => markRepliesAsReadRecursive(prev))
-  }, [markRepliesAsReadRecursive])
-
-  const handleBackToDiscussions = () => {
-    onReturnToDiscussions(unreadCount, totalCount, lastPostTime)
-  }
-
-  const toggleMainLike = () => {
-    setMainLiked((prev) => {
-      const newLiked = !prev
-      setMainLikeCount(newLiked ? 1 : 0)
-      return newLiked
-    })
-  }
-
-  const handleEditSave = () => {
-    const success = updateDiscussion(discussionId, editTitle, editContent)
-    if (success) {
-      setIsEditing(false)
-      // Force a page refresh to show updated content
-      window.location.reload()
-    }
-  }
-
-  const handleEditCancel = () => {
-    setEditTitle(title)
-    setEditContent(mainContent.join("\n\n"))
-    setIsEditing(false)
-  }
-
-  const handleDeletePost = () => {
-    if (confirm("Are you sure you want to delete this discussion? This action cannot be undone.")) {
-      const success = deleteDiscussion(discussionId)
-      if (success) {
-        // Navigate back to discussions list
-        router.push("/teacher/class/discussions")
-      }
-    }
-  }
-
-  const handleSendReply = (content: string, parentId?: string) => {
-    const now = Date.now()
-    const newReply: Reply = {
-      id: now.toString(),
-      author: teacher.name,
-      content,
-      date: formatTimestampToLocal(now),
-      timestamp: now,
-      liked: false,
-      likeCount: 0,
-      read: true,
-      parentId,
-    }
-
-    if (parentId) {
-      setReplies((prev) => addReplyToParent(prev, parentId, newReply))
-    } else {
-      setReplies((prev) => [...prev, newReply])
-    }
-
-    setReplyingTo(null)
-    setShowMainReplyEditor(false)
-  }
-
-  const addReplyToParent = (repliesList: Reply[], parentId: string, newReply: Reply): Reply[] => {
-    return repliesList.map((reply) => {
-      if (reply.id === parentId) {
-        const existingReplies = reply.replies || []
-        return {
-          ...reply,
-          replies: [...existingReplies, newReply],
-        }
-      } else if (reply.replies && reply.replies.length > 0) {
-        return {
-          ...reply,
-          replies: addReplyToParent(reply.replies, parentId, newReply),
-        }
-      }
-      return reply
-    })
-  }
-
-  const toggleLike = (replyId: string) => {
-    setReplies((prev) => toggleReplyLike(prev, replyId))
-  }
-
-  const toggleReplyLike = (repliesList: Reply[], replyId: string): Reply[] => {
-    return repliesList.map((reply) => {
-      if (reply.id === replyId) {
-        const newLiked = !reply.liked
-        return {
-          ...reply,
-          liked: newLiked,
-          likeCount: reply.likeCount + (newLiked ? 1 : -1),
-        }
-      } else if (reply.replies && reply.replies.length > 0) {
-        return {
-          ...reply,
-          replies: toggleReplyLike(reply.replies, replyId),
-        }
-      }
-      return reply
-    })
-  }
-
-  const markReplyAsRead = (replyId: string) => {
-    setReplies((prev) => markReplyInList(prev, replyId))
-  }
-
-  const markReplyInList = (repliesList: Reply[], replyId: string): Reply[] => {
-    return repliesList.map((reply) => {
-      if (reply.id === replyId) {
-        return { ...reply, read: true }
-      } else if (reply.replies && reply.replies.length > 0) {
-        return {
-          ...reply,
-          replies: markReplyInList(reply.replies, replyId),
-        }
-      }
-      return reply
-    })
-  }
-
-  const deleteReply = (replyId: string) => {
-    if (confirm("Are you sure you want to delete this reply?")) {
-      setReplies((prev) => removeReplyFromList(prev, replyId))
-    }
-  }
-
-  const removeReplyFromList = (repliesList: Reply[], replyId: string): Reply[] => {
-    return repliesList.filter((reply) => {
-      if (reply.id === replyId) {
-        return false
-      }
-      if (reply.replies && reply.replies.length > 0) {
-        reply.replies = removeReplyFromList(reply.replies, replyId)
-      }
-      return true
-    })
-  }
-
-  const renderReplies = (repliesList: Reply[], level = 0) => {
-    return repliesList.map((reply) => {
-      return (
-        <div
-          key={reply.id}
-          className="bg-white border border-gray-200 rounded-lg p-4 mb-4"
-          style={{ marginLeft: level * 20 }}
-        >
-          {/* Reply Header */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center">
-              <div className="w-8 h-8 mr-3 bg-gray-200 rounded-full flex items-center justify-center text-gray-600 text-sm font-semibold">
-                {reply.author.charAt(0)}
-              </div>
-              <div>
-                <h4 className="font-semibold text-sm text-gray-800">{reply.author}</h4>
-                <p className="text-xs text-gray-500">{reply.date}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="text-yellow-500 text-sm">★</span>
-              <span className="text-sm text-gray-600">
-                {reply.likeCount > 0 ? `${reply.likeCount} Unread, ${reply.likeCount} Replies` : "3 Unread, 3 Replies"}
-              </span>
-              <button
-                onClick={() => markAllRepliesAsRead()}
-                className="text-gray-500 hover:text-gray-700 ml-2 p-1 rounded transition-colors"
-              >
-                <EnvelopeIcon className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* Content */}
-          <p className={`mb-3 text-gray-700 ${reply.read ? "font-normal" : "font-semibold"}`}>{reply.content}</p>
-
-          {/* Action Buttons */}
-          <div className="flex items-center gap-4 text-sm">
-            <button
-              onClick={() => setReplyingTo(reply.id)}
-              className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 px-3 py-1 rounded transition-colors"
-            >
-              Reply
-            </button>
-            <button
-              onClick={() => toggleLike(reply.id)}
-              className={`px-3 py-1 rounded transition-colors flex items-center gap-1 ${reply.liked ? "text-blue-600 hover:text-blue-700" : "text-gray-600 hover:text-blue-600"}`}
-            >
-              <HandThumbUpIcon className="w-4 h-4" />
-              Like
-            </button>
-            {!reply.read && (
-              <button
-                onClick={() => markReplyAsRead(reply.id)}
-                className="text-gray-600 hover:text-gray-700 px-3 py-1 rounded transition-colors flex items-center gap-1"
-              >
-                <EnvelopeIcon className="w-4 h-4" />
-                Mark as Read
-              </button>
-            )}
-            <button
-              onClick={() => deleteReply(reply.id)}
-              className="text-red-600 hover:text-red-700 hover:bg-red-50 px-3 py-1 rounded transition-colors flex items-center gap-1"
-            >
-              <XMarkIcon className="w-4 h-4" />
-              Delete Reply
-            </button>
-          </div>
-
-          {/* Reply Editor */}
-          {replyingTo === reply.id && (
-            <div className="mt-4">
-              <RichTextEditor
-                onSend={(content) => handleSendReply(content, reply.id)}
-                onCancel={() => setReplyingTo(null)}
-                placeholder={`Replying to ${reply.author}...`}
-              />
-            </div>
-          )}
-
-          {/* Nested replies */}
-          {reply.replies && reply.replies.length > 0 && renderReplies(reply.replies, level + 1)}
-        </div>
-      )
-    })
-  }
-
-  return (
-    <div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">
-      <PageHeader title={isEditing ? "Edit Discussion" : title}>
-        <button
-          onClick={handleBackToDiscussions}
-          className="flex items-center gap-2 border border-gray-300 text-gray-700 hover:bg-gray-50 bg-transparent px-4 py-2 rounded-md transition-colors"
-        >
-          <ChevronLeftIcon className="w-4 h-4" />
-          Back to Discussions
-        </button>
-      </PageHeader>
-
-      <div className="flex-1 border border-gray-400 rounded-lg p-6 bg-white">
-        {/* Header with reply counts */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-2">
-            <span className="text-yellow-500">★</span>
-            <span className="text-sm text-gray-600">
-              {unreadCount} Unread, {totalCount} Replies
-            </span>
-          </div>
-          <button
-            onClick={markAllRepliesAsRead}
-            className="flex items-center gap-2 border border-gray-300 text-gray-700 hover:bg-gray-50 bg-transparent px-4 py-2 rounded-md transition-colors"
-          >
-            <span>Mark all as Read</span>
-            <EnvelopeIcon className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Main Post */}
-        <div className="border border-gray-200 rounded-lg p-6 mb-6 bg-gray-50">
-          {/* Author and date */}
-          <div className="flex items-center mb-4">
-            <div className="w-10 h-10 mr-3 bg-gray-300 rounded-full flex items-center justify-center text-gray-700 font-semibold">
-              {author.charAt(0)}
-            </div>
-            <div>
-              <h3 className="font-semibold text-gray-800">{author}</h3>
-              <p className="text-sm text-gray-500">{datePosted}</p>
-            </div>
-          </div>
-
-          {/* Content */}
-          {isEditing ? (
-            <div className="space-y-4">
-              <textarea
-                value={editContent}
-                onChange={(e) => setEditContent(e.target.value)}
-                className="w-full h-32 p-3 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-emerald-600"
-              />
-              <div className="flex gap-2">
-                <button
-                  onClick={handleEditSave}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-md transition-colors"
-                >
-                  Save Changes
-                </button>
-                <button
-                  onClick={handleEditCancel}
-                  className="border border-gray-300 text-gray-700 bg-transparent px-4 py-2 rounded-md hover:bg-gray-50 transition-colors"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="text-gray-700 mb-4 leading-relaxed">
-                {mainContent.map((paragraph, index) => (
-                  <p key={paragraph || index} className={index > 0 ? "mt-3" : ""}>
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </>
-          )}
-
-          {/* Action buttons */}
-          {!isEditing && (
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => {
-                  setReplyingTo(null)
-                  setShowMainReplyEditor(!showMainReplyEditor)
-                }}
-                className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 px-3 py-1 rounded transition-colors"
-              >
-                Reply
-              </button>
-              <button
-                onClick={() => setIsEditing(true)}
-                className="text-orange-600 hover:text-orange-700 hover:bg-orange-50 px-3 py-1 rounded transition-colors flex items-center gap-1"
-              >
-                <PencilIcon className="w-4 h-4" />
-                Edit
-              </button>
-              <button
-                onClick={handleDeletePost}
-                className="text-red-600 hover:text-red-700 hover:bg-red-50 px-3 py-1 rounded transition-colors flex items-center gap-1"
-              >
-                <TrashIcon className="w-4 h-4" />
-                Delete
-              </button>
-            </div>
-          )}
-
-          {/* Reply editor */}
-          {showMainReplyEditor && !isEditing && (
-            <div className="mt-4">
-              <RichTextEditor
-                onSend={(content) => handleSendReply(content, undefined)}
-                onCancel={() => setShowMainReplyEditor(false)}
-                placeholder="Enter your reply..."
-              />
-            </div>
-          )}
-        </div>
-
-        {/* Render nested replies */}
-        {renderReplies(replies)}
-      </div>
+ return (
+  <div
+   className={`bg-gray-50 rounded-lg p-4 mb-4 border-l-2 border-gray-200`}
+   style={{ marginLeft: `${marginLeft}px` }}
+  >
+   <div className="flex justify-between items-start mb-2">
+    <div className="flex items-center gap-2">
+     <span className={`font-medium ${!reply.read ? "font-bold" : "font-normal"}`}>{reply.author}</span>
     </div>
-  )
+    <span className="text-sm text-gray-500">{reply.date}</span>
+   </div>
+
+   <p className={`text-gray-700 mb-3 ${!reply.read ? "font-bold" : "font-normal"}`}>{reply.content}</p>
+
+   <div className="flex items-center gap-4 text-sm">
+    <button
+     onClick={() => onLike(reply.id)}
+     className={`flex items-center gap-1 px-3 py-1 rounded-md transition-colors ${
+      reply.liked
+       ? "bg-blue-100 text-blue-600 hover:bg-blue-200"
+       : "text-gray-600 hover:bg-gray-100"
+     }`}
+    >
+     {reply.liked ? (
+      <HandThumbUpIconSolid className="w-4 h-4" />
+     ) : (
+      <HandThumbUpIcon className="w-4 h-4" />
+     )}
+     <span>Like</span>
+     {reply.likeCount > 0 && <span>({reply.likeCount})</span>}
+    </button>
+    <button
+     onClick={() => onStartReply(reply.id)}
+     className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 px-3 py-1 rounded transition-colors"
+    >
+     Reply
+    </button>
+    {!reply.read && (
+     <button
+      onClick={() => onMarkAsRead(reply.id)}
+      className="text-gray-600 hover:text-gray-700 px-3 py-1 rounded transition-colors"
+     >
+      Mark as Read
+     </button>
+    )}
+    <button
+     onClick={() => onDelete(reply.id)}
+     className="text-red-600 hover:text-red-700 hover:bg-red-50 px-3 py-1 rounded transition-colors"
+    >
+     <XMarkIcon className="w-4 h-4 inline" /> Delete
+    </button>
+   </div>
+
+   {isReplying && (
+    <div className="mt-4">
+     <RichTextEditor
+      onSend={(content) => onSendReply(content, reply.id)}
+      onCancel={onCancelReply}
+      placeholder={`Replying to ${reply.author}...`}
+     />
+    </div>
+   )}
+
+   {reply.replies && reply.replies.length > 0 && (
+    <div className="mt-4">
+     {reply.replies.map((nestedReply) => (
+      <ReplyComponent
+       key={nestedReply.id}
+       reply={nestedReply}
+       onLike={onLike}
+       onMarkAsRead={onMarkAsRead}
+       onDelete={onDelete}
+       onStartReply={onStartReply}
+       isReplying={isReplying && nestedReply.id === reply.id}
+       onSendReply={onSendReply}
+       onCancelReply={onCancelReply}
+       depth={depth + 1}
+      />
+     ))}
+    </div>
+   )}
+  </div>
+ )
 }
 
-interface DiscussionParams {
-  discussionId: string
-}
+// --- Main Discussion Page Component ---
+export default function DiscussionTopicPage(): JSX.Element {
+ const router = useRouter()
+ const params = useParams()
+ const discussionId = params.discussionId as string
+ const [discussionContent, setDiscussionContent] = useState<DiscussionContent | null>(null)
+ const [mainLiked, setMainLiked] = useState(false)
+ const [mainLikeCount, setMainLikeCount] = useState(0)
+ const [lastPostTime, setLastPostTime] = useState<number | null>(null)
+ const [isEditing, setIsEditing] = useState(false)
+ const [editTitle, setEditTitle] = useState("")
+ const [editContent, setEditContent] = useState("")
+ const [replies, setReplies] = useState<Reply[]>([])
+ const [replyingTo, setReplyingTo] = useState<string | null>(null)
+ const [unreadCount, setUnreadCount] = useState(0)
+ const [totalCount, setTotalCount] = useState(0)
 
-interface DiscussionTopicPageProps {
-  params: Promise<DiscussionParams>
-}
+ // Function to refresh discussion content from the data layer
+ const refreshDiscussionContent = useCallback(() => {
+  const content = getDiscussionContent(discussionId)
+  if (!content) {
+   console.warn(`Discussion with ID "${discussionId}" not found. Redirecting...`)
+   router.replace("/teacher/class/discussions")
+   return null
+  }
+  return content
+ }, [discussionId, router])
 
-export default function DiscussionTopicPage({ params }: DiscussionTopicPageProps): JSX.Element {
-  const router = useRouter()
-  const [discussionId, setDiscussionId] = useState<string | null>(null)
-  const [discussionContent, setDiscussionContent] = useState<DiscussionContent | null>(null)
+ // --- Data Loading and State Initialization ---
+ useEffect(() => {
+  const content = refreshDiscussionContent()
+  if (content) {
+   setDiscussionContent(content)
+   setEditTitle(content.title)
+   setEditContent(content.mainContent.join("\n\n"))
+   setMainLikeCount(content.initialMainPostLikeCount ?? 0)
+   setReplies(content.initialReplies || [])
 
-  useEffect(() => {
-    const loadParams = async () => {
-      const resolvedParams = await params
-      const { discussionId: id } = resolvedParams
-      setDiscussionId(id)
+   let currentLatestTimestamp = content.initialMainPostTimestamp
+   const findLatestReplyTimestamp = (replyList: Reply[] = []) => {
+    replyList.forEach((reply) => {
+     if (reply.timestamp > currentLatestTimestamp) {
+      currentLatestTimestamp = reply.timestamp
+     }
+     if (reply.replies && reply.replies.length > 0) {
+      findLatestReplyTimestamp(reply.replies)
+     }
+    })
+   }
+   findLatestReplyTimestamp(content.initialReplies || [])
+   setLastPostTime(currentLatestTimestamp)
+  }
+ }, [discussionId, refreshDiscussionContent])
 
-      const content = getDiscussionContent(id)
-      setDiscussionContent(content)
+ // Recalculate counts whenever replies change
+ useEffect(() => {
+  if (discussionContent) {
+   setTotalCount(countReplies(replies))
+   setUnreadCount(countUnreadReplies(replies))
+  }
+ }, [replies, discussionContent])
 
-      if (!content) {
-        console.warn(`Discussion with ID "${id}" not found. Redirecting to discussions list.`)
-        router.replace("/teacher/class/discussions")
-      }
+ // --- Action Handlers (Consolidated) ---
+ const handleBackToDiscussions = useCallback(() => {
+  if (!discussionId || lastPostTime === null) return
+  const queryParams = new URLSearchParams({
+   returnedDiscussionId: discussionId,
+   returnedUnread: unreadCount.toString(),
+   returnedTotal: totalCount.toString(),
+   returnedLastPost: lastPostTime.toString(),
+  })
+  router.push(`/teacher/class/discussions?${queryParams.toString()}`)
+ }, [discussionId, lastPostTime, unreadCount, totalCount, router])
+
+ const toggleMainLike = useCallback(() => {
+  setMainLiked((prev) => !prev)
+  setMainLikeCount((prev) => (mainLiked ? prev - 1 : prev + 1))
+ }, [mainLiked])
+
+ const handleEditSave = useCallback(() => {
+  if (!discussionId) return
+  const success = updateDiscussion(discussionId, editTitle, editContent)
+  if (success) {
+   setIsEditing(false)
+   const updatedContent = refreshDiscussionContent()
+   if (updatedContent) setDiscussionContent(updatedContent)
+  }
+ }, [discussionId, editTitle, editContent, refreshDiscussionContent])
+
+ const handleEditCancel = useCallback(() => {
+  if (discussionContent) {
+   setEditTitle(discussionContent.title)
+   setEditContent(discussionContent.mainContent.join("\n\n"))
+  }
+  setIsEditing(false)
+ }, [discussionContent])
+
+ const handleDeletePost = useCallback(() => {
+  if (!discussionId) return
+  if (confirm("Are you sure you want to delete this discussion?")) {
+   const success = deleteDiscussion(discussionId)
+   if (success) router.push("/teacher/class/discussions")
+  }
+ }, [discussionId, router])
+
+ const handleSendReply = useCallback((content: string, parentId?: string) => {
+  const now = Date.now()
+  const newReply: Reply = {
+   id: `reply-${now}`,
+   author: teacher.name,
+   content,
+   date: formatTimestampToLocal(now),
+   timestamp: now,
+   liked: false,
+   likeCount: 0,
+   read: true,
+   parentId,
+  }
+
+  const success = addReplyToDiscussion(discussionId, newReply, parentId);
+  if (success) {
+   const updatedContent = refreshDiscussionContent();
+   if (updatedContent) {
+    setDiscussionContent(updatedContent);
+    setReplies(updatedContent.initialReplies || []);
+   }
+  }
+  setReplyingTo(null)
+ }, [discussionId, refreshDiscussionContent])
+
+ const toggleLike = useCallback((replyId: string) => {
+  const replyToUpdate = replies.find(r => r.id === replyId) || replies.flatMap(r => r.replies || []).find(r => r.id === replyId);
+  if (replyToUpdate) {
+   const success = updateReplyLikeStatus(discussionId, replyId, !replyToUpdate.liked);
+   if (success) {
+    const updatedContent = refreshDiscussionContent();
+    if (updatedContent) {
+     setDiscussionContent(updatedContent);
+     setReplies(updatedContent.initialReplies || []);
     }
-
-    loadParams()
-  }, [params, router])
-
-  const handleReturnToMainDiscussions = (unreadCount: number, totalCount: number, lastPostTime: number) => {
-    if (!discussionId) return
-
-    const queryParams = new URLSearchParams()
-    queryParams.set("returnedDiscussionId", discussionId)
-    queryParams.set("returnedUnread", unreadCount.toString())
-    queryParams.set("returnedTotal", totalCount.toString())
-    queryParams.set("returnedLastPost", lastPostTime.toString())
-
-    router.push(`/teacher/class/discussions?${queryParams.toString()}`)
+   }
   }
+ }, [discussionId, replies, refreshDiscussionContent])
 
-  if (!discussionId || !discussionContent) {
-    return <div className="p-6 text-center text-gray-500">Loading discussion...</div>
+ const markReplyAsRead = useCallback((replyId: string) => {
+  const success = markReplyAsReadInLib(discussionId, replyId);
+  if (success) {
+   const updatedContent = refreshDiscussionContent();
+   if (updatedContent) {
+    setDiscussionContent(updatedContent);
+    setReplies(updatedContent.initialReplies || []);
+   }
   }
+ }, [discussionId, refreshDiscussionContent])
 
-  return (
-    <CommonDiscussionContent
-      discussionId={discussionId}
-      title={discussionContent.title}
-      author={discussionContent.author}
-      datePosted={discussionContent.datePosted}
-      mainContent={discussionContent.mainContent}
-      initialReplies={discussionContent.initialReplies}
-      initialMainPostTimestamp={discussionContent.initialMainPostTimestamp}
-      onReturnToDiscussions={handleReturnToMainDiscussions}
-    />
-  )
+ const deleteReply = useCallback((replyId: string) => {
+  if (confirm("Are you sure you want to delete this reply?")) {
+   const success = deleteReplyFromDiscussion(discussionId, replyId);
+   if (success) {
+    const updatedContent = refreshDiscussionContent();
+    if (updatedContent) {
+     setDiscussionContent(updatedContent);
+     setReplies(updatedContent.initialReplies || []);
+    }
+   }
+  }
+ }, [discussionId, refreshDiscussionContent])
+
+ // Render replies recursively
+ const renderReplies = useCallback((repliesList: Reply[], level = 0) => {
+  return repliesList.map((reply) => (
+   <ReplyComponent
+    key={reply.id}
+    reply={reply}
+    onLike={toggleLike}
+    onMarkAsRead={markReplyAsRead}
+    onDelete={deleteReply}
+    onStartReply={setReplyingTo}
+    isReplying={replyingTo === reply.id}
+    onSendReply={handleSendReply}
+    onCancelReply={() => setReplyingTo(null)}
+    depth={level}
+   />
+  ))
+ }, [toggleLike, markReplyAsRead, deleteReply, setReplyingTo, replyingTo, handleSendReply])
+
+ if (!discussionContent) {
+  return <div className="p-6 text-center text-gray-500">Loading discussion...</div>
+ }
+
+ return (
+  <div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">
+   <PageHeader title={isEditing ? "Edit Discussion" : discussionContent.title}>
+    <button
+     onClick={handleBackToDiscussions}
+     className="flex items-center gap-2 border border-gray-300 text-gray-700 hover:bg-gray-50 bg-transparent px-4 py-2 rounded-md transition-colors"
+    >
+     <ChevronLeftIcon className="w-4 h-4" />
+     Back to Discussions
+    </button>
+   </PageHeader>
+
+   <div className="flex-1 border border-gray-400 rounded-lg p-6 bg-white">
+    {/* Discussion Stats */}
+    <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+     <div className="flex items-center gap-4 text-sm text-gray-600">
+      <span className="flex items-center gap-2">
+       <span className="bg-red-500 text-white px-2 py-1 rounded text-xs font-medium">
+        {unreadCount}
+       </span>
+       Unread
+      </span>
+      <span className="flex items-center gap-2">
+       <span className="bg-emerald-600 text-white px-2 py-1 rounded text-xs font-medium">
+        {totalCount}
+       </span>
+       Replies
+      </span>
+     </div>
+    </div>
+
+    {/* Main Discussion Content */}
+    <div className="mb-8">
+     {isEditing ? (
+      <div className="space-y-4">
+       <input
+        type="text"
+        value={editTitle}
+        onChange={(e) => setEditTitle(e.target.value)}
+        className="w-full text-2xl font-bold border-0 border-b-2 border-gray-200 rounded-none px-0 focus:border-emerald-600 focus:outline-none"
+        placeholder="Discussion title..."
+       />
+       <textarea
+        value={editContent}
+        onChange={(e) => setEditContent(e.target.value)}
+        className="w-full h-64 p-4 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent"
+        placeholder="Discussion content..."
+       />
+       <div className="flex gap-2">
+        <button
+         onClick={handleEditSave}
+         className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-md transition-colors"
+        >
+         Save Changes
+        </button>
+        <button
+         onClick={handleEditCancel}
+         className="border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-md transition-colors"
+        >
+         Cancel
+        </button>
+       </div>
+      </div>
+     ) : (
+      <div>
+       <div className="flex items-center gap-3 mb-6">
+        <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
+         <UserIcon className="w-6 h-6 text-gray-600" />
+        </div>
+        <div>
+         <h3 className="text-lg font-semibold text-black">{discussionContent.author}</h3>
+         <p className="text-gray-500 text-sm">{discussionContent.datePosted}</p>
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+         <button
+          onClick={() => setIsEditing(true)}
+          className="text-orange-600 hover:text-orange-700 hover:bg-orange-50 px-3 py-1 rounded transition-colors flex items-center gap-1"
+         >
+          <PencilIcon className="w-4 h-4" />
+          Edit
+         </button>
+         <button
+          onClick={handleDeletePost}
+          className="text-red-600 hover:text-red-700 hover:bg-red-50 px-3 py-1 rounded transition-colors flex items-center gap-1"
+         >
+          <TrashIcon className="w-4 h-4" />
+          Delete
+         </button>
+        </div>
+       </div>
+
+       <div className="bg-gray-50 p-6 rounded-lg border border-gray-200 mb-6">
+        <div className="text-gray-800 leading-relaxed space-y-4">
+         {discussionContent.mainContent.map((paragraph, index) => (
+          <p key={index}>{paragraph}</p>
+         ))}
+        </div>
+       </div>
+
+       <div className="flex items-center gap-4 mb-8">
+        <button
+         onClick={toggleMainLike}
+         className={`flex items-center gap-1 px-3 py-1 rounded-md transition-colors ${
+          mainLiked
+           ? "bg-blue-100 text-blue-600 hover:bg-blue-200"
+           : "text-gray-600 hover:bg-gray-100"
+         }`}
+        >
+         {mainLiked ? (
+          <HandThumbUpIconSolid className="w-4 h-4" />
+         ) : (
+          <HandThumbUpIcon className="w-4 h-4" />
+         )}
+         <span>Like</span>
+         {mainLikeCount > 0 && <span>({mainLikeCount})</span>}
+        </button>
+       </div>
+      </div>
+     )}
+    </div>
+
+    {/* Replies Section */}
+    <div className="border-t border-gray-200 pt-6">
+     <div className="flex justify-between items-center mb-6">
+      <h2 className="text-xl font-semibold">Replies</h2>
+      <button
+       onClick={() => setReplyingTo(replyingTo ? null : "main")}
+       className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-md transition-colors"
+      >
+       {replyingTo === "main" ? "Cancel Reply" : "Add Reply"}
+      </button>
+     </div>
+     {replyingTo === "main" && (
+      <div className="mb-6">
+       <RichTextEditor
+        onSend={(content) => handleSendReply(content)}
+        onCancel={() => setReplyingTo(null)}
+        placeholder="Write your reply here..."
+       />
+      </div>
+     )}
+     {replies.length > 0 ? (
+      <div className="space-y-4">
+       {renderReplies(replies)}
+      </div>
+     ) : (
+      <p className="text-gray-500 text-center py-8">No replies yet. Be the first to reply!</p>
+     )}
+    </div>
+   </div>
+  </div>
+ )
 }
+
 

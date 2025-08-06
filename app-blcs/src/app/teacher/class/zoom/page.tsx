@@ -621,7 +621,7 @@ export default function TeacherZoomPage() {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="text-left p-4 font-medium text-gray-700">Session Name</th>
-                  <th className="text-left p-4 font-medium text-gray-700">Date & Time</th>
+                  <th className="text-left p-4 font-medium text-gray-700">Date &amp; Time</th>
                   <th className="text-left p-4 font-medium text-gray-700">Recurring</th>
                   <th className="text-left p-4 font-medium text-gray-700">Link</th>
                   <th className="text-left p-4 font-medium text-gray-700">Actions</th>
@@ -687,7 +687,7 @@ export default function TeacherZoomPage() {
                 ) : (
                   <tr>
                     <td colSpan={5} className="p-8 text-center text-gray-500">
-                      No sessions scheduled. Click "Add Session" to create your first meeting.
+                      No sessions scheduled. Click &quot;Add Session&quot; to create your first meeting.
                     </td>
                   </tr>
                 )}
@@ -751,7 +751,7 @@ export default function TeacherZoomPage() {
                 ) : (
                   <tr>
                     <td colSpan={5} className="p-8 text-center text-gray-500">
-                      No recordings available. Click "Add Recording" to upload your first recording.
+                      No recordings available. Click &quot;Add Recording&quot; to upload your first recording.
                     </td>
                   </tr>
                 )}

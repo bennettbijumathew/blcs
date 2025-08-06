@@ -11,7 +11,7 @@ import {
   markAnnouncementAsRead,
   type AnnouncementContent,
 } from "../announcements-data"
-import PageHeader from "@/components/teacher/page/page-header"
+import PageHeader from "@/components/teacher/page/header"
 
 interface AnnouncementParams {
   announcementId: string

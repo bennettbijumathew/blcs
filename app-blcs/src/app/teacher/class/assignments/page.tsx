@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/24/outline"
 import Link from "next/link"
-import PageHeader from "@/components/teacher/page/page-header"
+import PageHeader from "@/components/teacher/page/header"
 
 interface Assignment {
 	id: string 

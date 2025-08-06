@@ -13,7 +13,7 @@ import {
 import { HandThumbUpIcon as HandThumbUpIconSolid } from "@heroicons/react/24/solid"
 import { useRouter, useParams } from "next/navigation"
 import RichTextEditor from "../rich-text-editor"
-import PageHeader from "@/components/teacher/page/page-header"
+import PageHeader from "@/components/teacher/page/header"
 
 import {
  getDiscussionContent,

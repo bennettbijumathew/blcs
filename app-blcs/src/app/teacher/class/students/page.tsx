@@ -454,7 +454,7 @@ export default function StudentsPage() {
             <ChartPieIcon className="w-4 h-4 inline mr-2" />
             Dashboard
           </button>
-          {/* <button
+          <button
             onClick={() => {
               if (confirm("Are you sure you want to reset all student data to default? This will delete all custom incidents and restore original data.")) {
                 resetStudentDataToDefault()
@@ -464,7 +464,7 @@ export default function StudentsPage() {
             className="border border-red-300 text-red-600 hover:bg-red-50 bg-transparent px-4 py-2 rounded-md transition-colors"
           >
             Reset Data
-          </button> */}
+          </button>
         </div>
       </PageHeader>
 
@@ -597,4 +597,5 @@ export default function StudentsPage() {
     </div>
   )
 }
+
 

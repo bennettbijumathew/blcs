@@ -9,8 +9,6 @@ const navLinks = [
 	{ name: "Events", href: "/student/events", icon: <MicrophoneIcon className="w-5 h-5"/>},
 	{ name: "Messages", href: "/student/messages", icon: <ChatBubbleLeftEllipsisIcon className="w-5 h-5"/>},
 	{ name: "My Profile", href: "/student/profile", icon: <UserIcon className="w-5 h-5"/>},
-	// { name: "Settings", href: "/", icon: <Cog6ToothIcon className="w-5 h-5"/>},	
-	// { name: "Log Out", href: "/", icon: <ArrowLeftEndOnRectangleIcon className="w-5 h-5"/>},	
 ]
 
 // Interface for props that are received from the parent component.

@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useRef } from "react"
-import PageHeader from "@/components/teacher/page/page-header"
+import PageHeader from "@/components/teacher/page/header"
 import { PencilIcon, TrashIcon, CheckIcon, XMarkIcon, ArrowUpTrayIcon, PhotoIcon } from "@heroicons/react/24/outline"
 import Image from "next/image"
 

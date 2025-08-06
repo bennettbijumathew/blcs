@@ -1,6 +1,6 @@
 'use client'
 
-import PageHeader from "@/components/teacher/page/page-header";
+import PageHeader from "@/components/teacher/page/header";
 import { ArrowDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import dayjs, { Dayjs } from "dayjs";
 import { useState } from "react";

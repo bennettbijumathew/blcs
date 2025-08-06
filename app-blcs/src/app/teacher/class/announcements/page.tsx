@@ -1,10 +1,9 @@
-// Uncomment some code for the reset button (Only for demonstration purpose only)
 "use client"
 
 import type React from "react"
 
 import { useState, useEffect, Suspense } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter} from "next/navigation"
 import {
   MagnifyingGlassIcon,
   ChevronLeftIcon,
@@ -12,7 +11,7 @@ import {
   XMarkIcon,
   PlusIcon,
   ExclamationTriangleIcon,
-  EnvelopeIcon, // Add this import
+  EnvelopeIcon,
 } from "@heroicons/react/24/outline"
 
 import {
@@ -33,7 +32,7 @@ interface Announcement {
   author: string
   type: "Important" | "Tasks" | "Assignments" | "Notices"
   priority: "normal" | "important"
-  read: boolean // Add read status
+  read: boolean
 }
 
 type FilterOption = "All" | "Important" | "Tasks" | "Assignments" | "Notices"
@@ -157,7 +156,7 @@ const convertToAnnouncement = (content: AnnouncementContent): Announcement => {
     author: content.author,
     type: content.type,
     priority: content.priority,
-    read: content.read, // Add this
+    read: content.read,
   }
 }
 
@@ -166,7 +165,6 @@ const filterOptions: FilterOption[] = ["All", "Important", "Tasks", "Assignments
 // Create a separate component that uses useSearchParams
 function AnnouncementsContent() {
   const router = useRouter()
-  const searchParams = useSearchParams()
   const [searchTerm, setSearchTerm] = useState("")
   const [activeFilter, setActiveFilter] = useState<FilterOption>("All")
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
@@ -202,7 +200,7 @@ function AnnouncementsContent() {
     if (confirm("Are you sure you want to delete this announcement?")) {
       const success = deleteAnnouncement(announcementId)
       if (success) {
-        loadAnnouncements() // Reload the announcements list
+        loadAnnouncements()
       }
     }
   }
@@ -214,23 +212,14 @@ function AnnouncementsContent() {
     priority: "normal" | "important",
   ) => {
     const newAnnouncementId = createAnnouncement(title, content, type, priority)
-    loadAnnouncements() // Reload announcements to include the new one
-
-    // Navigate to the new announcement
+    loadAnnouncements()
     router.push(`/teacher/class/announcements/${newAnnouncementId}`)
   }
 
-  // Reset function for development/testing (commented out for production)
-  const handleResetAnnouncements = () => {
-    if (confirm("Are you sure you want to reset all announcements to default? This will delete all custom announcements.")) {
-      resetAnnouncementsToDefault()
-      loadAnnouncements()
-    }
-  }
 
   const handleMarkAllAsRead = () => {
     markAllAnnouncementsAsRead()
-    loadAnnouncements() // Reload to reflect changes
+    loadAnnouncements()
   }
 
   const filteredAnnouncements = announcements.filter((announcement) => {
@@ -269,7 +258,8 @@ function AnnouncementsContent() {
             <span>Mark all as Read</span>
             <EnvelopeIcon className="w-4 h-4" />
           </button>
-          {/* Uncomment this button when you need to reset announcements to default
+          {/* Uncomment this button when you need to reset announcements to default */}
+          {/* 
           <button
             onClick={() => {
               resetAnnouncementsToDefault()
@@ -278,7 +268,8 @@ function AnnouncementsContent() {
             className="border border-red-300 text-red-600 hover:bg-red-50 bg-transparent px-4 py-2 rounded-md transition-colors"
           >
             Reset
-          </button> */}
+          </button>
+          */}
         </div>
       </PageHeader>
 
@@ -444,4 +435,5 @@ export default function AnnouncementsPageWrapper() {
     </Suspense>
   )
 }
+
 

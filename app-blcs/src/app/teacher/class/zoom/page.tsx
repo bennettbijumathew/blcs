@@ -10,7 +10,7 @@ import {
   CalendarIcon,
   VideoCameraIcon,
 } from "@heroicons/react/24/outline"
-import PageHeader from "@/components/teacher/page/header"
+import PageHeader from "@/components/teacher/page/page-header"
 
 interface ZoomSession {
   id: string

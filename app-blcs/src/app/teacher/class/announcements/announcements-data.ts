@@ -75,7 +75,7 @@ const initializeDefaultAnnouncements = () => {
         type: "Notices",
         priority: "normal",
         timestamp: new Date("2025-04-07T09:00:00").getTime(),
-        read: false, // Add this
+        read: false, 
       },
       "2": {
         id: "2",
@@ -89,7 +89,7 @@ const initializeDefaultAnnouncements = () => {
         type: "Notices",
         priority: "normal",
         timestamp: new Date("2025-04-07T10:00:00").getTime(),
-        read: false, // Add this
+        read: false, 
       },
       "3": {
         id: "3",
@@ -104,7 +104,7 @@ const initializeDefaultAnnouncements = () => {
         type: "Important",
         priority: "important",
         timestamp: new Date("2025-04-10T08:00:00").getTime(),
-        read: false, // Add this
+        read: false, 
       },
       "4": {
         id: "4",
@@ -119,7 +119,7 @@ const initializeDefaultAnnouncements = () => {
         type: "Assignments",
         priority: "important",
         timestamp: new Date("2025-04-15T09:00:00").getTime(),
-        read: false, // Add this
+        read: false,
       },
     }
 
@@ -246,3 +246,5 @@ export const resetAnnouncementsToDefault = (): void => {
     initializeDefaultAnnouncements()
   }
 }
+
+

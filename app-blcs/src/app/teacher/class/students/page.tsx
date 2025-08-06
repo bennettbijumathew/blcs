@@ -38,7 +38,7 @@ import {
   Tooltip,
   Legend,
 } from "recharts"
-import PageHeader from "@/components/teacher/page/header"
+import PageHeader from "@/components/teacher/page/page-header"
 
 // Components
 function StudentProfile({ student, onClose }: { student: Student; onClose: () => void }) {

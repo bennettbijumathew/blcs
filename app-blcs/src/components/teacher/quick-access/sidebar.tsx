@@ -25,7 +25,7 @@ const navLinks = [
   { name: "Grading", href: "/teacher/class/results", icon: <PencilSquareIcon className="w-5 h-5"/>},
   { name: "Schedule", href: "/teacher/class/schedule", icon: <CalendarIcon className="w-5 h-5"/>},
   { name: "Attendance", href: "/teacher/class/attendance", icon: <UserGroupIcon className="w-5 h-5"/>},
-  { name: "Students", href: "/teacher/class/students", icon: <UsersIcon className="w-5 h-5"/>},
+  { name: "Students", href: "/teacher/class/students", icon: <UsersIcon className="w-5 h-5"/>}
 ]
 
 export default function QuickAccessSidebar() {
@@ -80,7 +80,7 @@ export default function QuickAccessSidebar() {
                                         flex-shrink-0
                                         ${isSidebarOpen ? 'mr-3' : ''} 
                                     `}> 
-                                        {link.icon}		
+                                        {link.icon}    
                                     </div>
 
                                     {isSidebarOpen && (
@@ -97,7 +97,5 @@ export default function QuickAccessSidebar() {
                 </div>
             </div>
         </div>
-    )
-}
     )
 }

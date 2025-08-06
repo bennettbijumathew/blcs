@@ -76,7 +76,7 @@ export default function TeacherHomeLayout({children}: {children: React.ReactNode
 						</h1>
 					</div>
 
-					<div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-2 grid-rows-1 sm:grid-rows-3 lg:grid-rows-3 h-full gap-4 pb-3">
+					<div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-2 grid-rows-1 sm:grid-rows-3 lg:grid-rows-3 h-full gap-4 pb-4">
 						{/* View Buttons - A new view is shown on the layout when the button is pressed */}
 						{views.map((item) => (
 							<Link

@@ -53,32 +53,21 @@ export default function HomeMessagesView() {
 				</Link>
 			</div>
 
-			<div className="flex flex-row w-full mb-5  cursor-pointer select-none">
+			<div className="flex flex-row w-full mb-5 cursor-pointer select-none">
 				{messageTypes.map((type) => (
-					// The styling of the button is changed based on the selected message type. 
-					type == selectedType
-					?
-					// Styling for the selected button
 					<a
 						key={type}
 						onClick={() => setSelectedType(type)}
-						className="flex-1 py-1 bg-emerald-700 border-1 border-r-0 last:border-r-1 border-gray-400 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors"
+						className={`
+							flex-1 py-1 border-1 border-r-0 last:border-r-1 border-gray-400 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors
+							${type === selectedType ? 'bg-emerald-700 text-white' : 'hover:bg-gray-100 text-black'}
+						`}
 					>
-						<p className="text-center font-semibold text-white">
+						<p className="text-center">
 							{type}
 						</p>
 					</a>
-					:
-					// Styling for the normal button
-					<a
-						key={type}
-						onClick={() => setSelectedType(type)}
-						className="flex-1 py-1 hover:bg-gray-100 border-1 border-r-0 last:border-r-1 border-gray-400 first:rounded-l-md last:rounded-r-md transition-colors"
-					>
-						<p className="text-center font-semibold">
-							{type}
-						</p>
-					</a>
+
 				))}
 			</div>
 

@@ -1,17 +1,31 @@
 import { useState } from "react";
-import { MicrophoneIcon, ChevronLeftIcon, ChevronRightIcon, InformationCircleIcon, SpeakerWaveIcon, CameraIcon, ChatBubbleBottomCenterIcon, BookOpenIcon, TicketIcon, CalendarIcon, UserGroupIcon } from "@heroicons/react/24/outline";
+import { 
+  MicrophoneIcon, 
+  ChevronLeftIcon, 
+  ChevronRightIcon, 
+  InformationCircleIcon, 
+  SpeakerWaveIcon, 
+  CameraIcon, 
+  ChatBubbleBottomCenterIcon, 
+  BookOpenIcon, 
+  CalendarIcon, 
+  UserGroupIcon,
+  UsersIcon,
+  PencilSquareIcon
+} from "@heroicons/react/24/outline";
 
-// TODO: Change the links to complete ones
+
 const navLinks = [
-	{ name: "About", href: "/teacher/class", icon: <InformationCircleIcon className="w-5 h-5"/>},
-	{ name: "Announcements", href: "/teacher/class/announcements", icon: <SpeakerWaveIcon className="w-5 h-5"/>},
-	{ name: "Zoom", href: "/teacher/class/zoom", icon: <CameraIcon className="w-5 h-5"/>},
-	{ name: "Moodle", href: "/teacher/class/moodle", icon: <MicrophoneIcon className="w-5 h-5"/>},
-	{ name: "Discussion", href: "/teacher/class/discussions", icon: <ChatBubbleBottomCenterIcon className="w-5 h-5"/>},
-	{ name: "Assignment", href: "/teacher/class/assignment", icon: <BookOpenIcon className="w-5 h-5"/>},
-	{ name: "Results", href: "/teacher/class/results", icon: <TicketIcon className="w-5 h-5"/>},
-	{ name: "Schedule", href: "/teacher/class/schedule", icon: <CalendarIcon className="w-5 h-5"/>},
-	{ name: "Attendance", href: "/teacher/class/attendance", icon: <UserGroupIcon className="w-5 h-5"/>},
+  { name: "About", href: "/teacher/class", icon: <InformationCircleIcon className="w-5 h-5"/>},
+  { name: "Announcements", href: "/teacher/class/announcements", icon: <SpeakerWaveIcon className="w-5 h-5"/>},
+  { name: "Zoom", href: "/teacher/class/zoom", icon: <CameraIcon className="w-5 h-5"/>},
+  { name: "Moodle", href: "/teacher/class/moodle", icon: <MicrophoneIcon className="w-5 h-5"/>},
+  { name: "Discussion", href: "/teacher/class/discussions", icon: <ChatBubbleBottomCenterIcon className="w-5 h-5"/>},
+  { name: "Assignment", href: "/teacher/class/assignment", icon: <BookOpenIcon className="w-5 h-5"/>},
+  { name: "Grading", href: "/teacher/class/results", icon: <PencilSquareIcon className="w-5 h-5"/>},
+  { name: "Schedule", href: "/teacher/class/schedule", icon: <CalendarIcon className="w-5 h-5"/>},
+  { name: "Attendance", href: "/teacher/class/attendance", icon: <UserGroupIcon className="w-5 h-5"/>},
+  { name: "Students", href: "/teacher/class/students", icon: <UsersIcon className="w-5 h-5"/>}
 ]
 
 export default function QuickAccessSidebar() {
@@ -66,7 +80,7 @@ export default function QuickAccessSidebar() {
                                         flex-shrink-0
                                         ${isSidebarOpen ? 'mr-3' : ''} 
                                     `}> 
-                                        {link.icon}		
+                                        {link.icon}    
                                     </div>
 
                                     {isSidebarOpen && (

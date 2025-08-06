@@ -3,8 +3,8 @@ export interface Reply {
   id: string
   author: string
   content: string
-  date: string // Keep for display
-  timestamp: number // For sorting/comparison
+  date: string 
+  timestamp: number 
   liked: boolean
   likeCount: number
   read: boolean
@@ -13,14 +13,14 @@ export interface Reply {
 }
 
 export interface DiscussionContent {
-  id: string // Added ID to DiscussionContent
+  id: string 
   title: string
   author: string
   datePosted: string
   mainContent: string[]
   initialReplies: Reply[]
   initialMainPostTimestamp: number
-  // Optional properties for pre-calculated summary data, used by the list page
+  initialMainPostLikeCount: number
   unreadCount?: number
   totalReplies?: number
   lastPostTimestamp?: number
@@ -30,8 +30,6 @@ export interface DiscussionContent {
 export const formatTimestampToLocal = (timestamp: number): string => {
   try {
     const date = new Date(timestamp)
-    // Use 'en-AU' locale for consistent Australian date/time formatting.
-    // This will format as DD/MM/YY HH:MM (24-hour)
     return date.toLocaleString("en-AU", {
       day: "2-digit",
       month: "2-digit",
@@ -125,7 +123,7 @@ const initializeDefaultDiscussions = () => {
             timestamp: new Date("2025-04-07T23:08:00").getTime(),
             liked: false,
             likeCount: 0,
-            read: false,
+            read: false, 
           },
           {
             id: "2",
@@ -135,7 +133,7 @@ const initializeDefaultDiscussions = () => {
             timestamp: new Date("2025-04-09T10:23:00").getTime(),
             liked: false,
             likeCount: 0,
-            read: false,
+            read: false, 
           },
           {
             id: "3",
@@ -145,10 +143,11 @@ const initializeDefaultDiscussions = () => {
             timestamp: new Date("2025-04-11T09:23:00").getTime(),
             liked: false,
             likeCount: 0,
-            read: false,
+            read: false, 
           },
         ],
         initialMainPostTimestamp: new Date("2025-04-07T18:30:00").getTime(),
+        initialMainPostLikeCount: 0,
       },
       assignment1: {
         id: "assignment1",
@@ -162,6 +161,7 @@ const initializeDefaultDiscussions = () => {
         ],
         initialReplies: [],
         initialMainPostTimestamp: new Date("2025-04-07T13:00:00").getTime(),
+        initialMainPostLikeCount: 0,
       },
       week5: {
         id: "week5",
@@ -195,6 +195,7 @@ const initializeDefaultDiscussions = () => {
           },
         ],
         initialMainPostTimestamp: new Date("2025-04-14T09:00:00").getTime(),
+        initialMainPostLikeCount: 0,
       },
       "parent-teacher": {
         id: "parent-teacher",
@@ -208,6 +209,7 @@ const initializeDefaultDiscussions = () => {
         ],
         initialReplies: [],
         initialMainPostTimestamp: new Date("2025-04-07T08:00:00").getTime(),
+        initialMainPostLikeCount: 0,
       },
       holiday: {
         id: "holiday",
@@ -221,6 +223,7 @@ const initializeDefaultDiscussions = () => {
         ],
         initialReplies: [],
         initialMainPostTimestamp: new Date("2025-04-07T09:00:00").getTime(),
+        initialMainPostLikeCount: 0,
       },
       "assignment2-team": {
         id: "assignment2-team",
@@ -234,6 +237,7 @@ const initializeDefaultDiscussions = () => {
         ],
         initialReplies: [],
         initialMainPostTimestamp: new Date("2025-04-07T11:00:00").getTime(),
+        initialMainPostLikeCount: 0,
       },
       "assignment2-discussion": {
         id: "assignment2-discussion",
@@ -247,6 +251,7 @@ const initializeDefaultDiscussions = () => {
         ],
         initialReplies: [],
         initialMainPostTimestamp: new Date("2025-04-07T13:00:00").getTime(),
+        initialMainPostLikeCount: 0,
       },
     }
 
@@ -255,10 +260,11 @@ const initializeDefaultDiscussions = () => {
   }
 }
 
+// Call initialization once when the module loads
+initializeDefaultDiscussions()
+
 // --- CRUD Operations ---
 export const createDiscussion = (title: string, content: string, author = "Kevin Knowles"): string => {
-  initializeDefaultDiscussions()
-
   const id = `discussion-${Date.now()}`
   const now = Date.now()
 
@@ -270,6 +276,7 @@ export const createDiscussion = (title: string, content: string, author = "Kevin
     mainContent: content.split("\n\n").filter((p) => p.trim()),
     initialReplies: [],
     initialMainPostTimestamp: now,
+    initialMainPostLikeCount: 0,
   }
 
   dynamicDiscussions[id] = newDiscussion
@@ -278,8 +285,6 @@ export const createDiscussion = (title: string, content: string, author = "Kevin
 }
 
 export const deleteDiscussion = (discussionId: string): boolean => {
-  initializeDefaultDiscussions()
-
   if (dynamicDiscussions[discussionId]) {
     delete dynamicDiscussions[discussionId]
     saveDiscussionsToStorage()
@@ -289,8 +294,6 @@ export const deleteDiscussion = (discussionId: string): boolean => {
 }
 
 export const updateDiscussion = (discussionId: string, title: string, content: string): boolean => {
-  initializeDefaultDiscussions()
-
   if (dynamicDiscussions[discussionId]) {
     dynamicDiscussions[discussionId].title = title
     dynamicDiscussions[discussionId].mainContent = content.split("\n\n").filter((p) => p.trim())
@@ -301,20 +304,16 @@ export const updateDiscussion = (discussionId: string, title: string, content: s
 }
 
 export const getAllDiscussionIds = (): string[] => {
-  initializeDefaultDiscussions()
   return Object.keys(dynamicDiscussions)
 }
 
 // --- Centralized Discussion Data Function ---
 export function getDiscussionContent(discussionId: string): DiscussionContent | null {
-  initializeDefaultDiscussions()
   return dynamicDiscussions[discussionId] || null
 }
 
 // --- Function to get all discussions for the list page ---
 export function getAllDiscussions(): DiscussionContent[] {
-  initializeDefaultDiscussions()
-
   const allDiscussions: DiscussionContent[] = []
 
   // Get all discussions from our dynamic storage
@@ -347,6 +346,112 @@ export function getAllDiscussions(): DiscussionContent[] {
   return allDiscussions.sort((a, b) => b.initialMainPostTimestamp - a.initialMainPostTimestamp)
 }
 
+
+// Helper to recursively update replies
+const updateRepliesRecursive = (repliesList: Reply[], updateFn: (reply: Reply) => Reply): Reply[] => {
+  return repliesList.map((reply) => {
+    const updatedReply = updateFn(reply);
+    if (updatedReply.replies && updatedReply.replies.length > 0) {
+      updatedReply.replies = updateRepliesRecursive(updatedReply.replies, updateFn);
+    }
+    return updatedReply;
+  });
+};
+
+export const addReplyToDiscussion = (discussionId: string, newReply: Reply, parentId?: string): boolean => {
+  const discussion = dynamicDiscussions[discussionId];
+  if (!discussion) return false;
+
+  if (parentId) {
+    // Find and add to nested reply
+    const addNestedReply = (repliesList: Reply[]): Reply[] => {
+      return repliesList.map(reply => {
+        if (reply.id === parentId) {
+          return {
+            ...reply,
+            replies: [...(reply.replies || []), newReply],
+          };
+        }
+        if (reply.replies && reply.replies.length > 0) {
+          return { ...reply, replies: addNestedReply(reply.replies) };
+        }
+        return reply;
+      });
+    };
+    discussion.initialReplies = addNestedReply(discussion.initialReplies);
+  } else {
+    // Add to top-level replies
+    discussion.initialReplies.push(newReply);
+  }
+  saveDiscussionsToStorage();
+  return true;
+};
+
+export const updateReplyLikeStatus = (discussionId: string, replyId: string, liked: boolean): boolean => {
+  const discussion = dynamicDiscussions[discussionId];
+  if (!discussion) return false;
+
+  const updateLike = (reply: Reply): Reply => {
+    if (reply.id === replyId) {
+      return {
+        ...reply,
+        liked: liked,
+        likeCount: Math.max(0, reply.likeCount + (liked ? 1 : -1)),
+      };
+    }
+    return reply;
+  };
+
+  discussion.initialReplies = updateRepliesRecursive(discussion.initialReplies, updateLike);
+  saveDiscussionsToStorage();
+  return true;
+};
+
+export const markReplyAsRead = (discussionId: string, replyId: string): boolean => {
+  const discussion = dynamicDiscussions[discussionId];
+  if (!discussion) return false;
+
+  const markRead = (reply: Reply): Reply => {
+    if (reply.id === replyId) {
+      return { ...reply, read: true };
+    }
+    return reply;
+  };
+
+  discussion.initialReplies = updateRepliesRecursive(discussion.initialReplies, markRead);
+  saveDiscussionsToStorage();
+  return true;
+};
+
+export const markAllRepliesAsReadInDiscussion = (discussionId: string): boolean => {
+  const discussion = dynamicDiscussions[discussionId];
+  if (!discussion) return false;
+
+  const markAllRead = (reply: Reply): Reply => ({ ...reply, read: true });
+  discussion.initialReplies = updateRepliesRecursive(discussion.initialReplies, markAllRead);
+  saveDiscussionsToStorage();
+  return true;
+};
+
+export const deleteReplyFromDiscussion = (discussionId: string, replyId: string): boolean => {
+  const discussion = dynamicDiscussions[discussionId];
+  if (!discussion) return false;
+
+  const filterRepliesRecursive = (repliesList: Reply[]): Reply[] => {
+    return repliesList.filter(reply => {
+      if (reply.id === replyId) return false; // Remove this reply
+      if (reply.replies && reply.replies.length > 0) {
+        reply.replies = filterRepliesRecursive(reply.replies);
+      }
+      return true;
+    });
+  };
+
+  discussion.initialReplies = filterRepliesRecursive(discussion.initialReplies);
+  saveDiscussionsToStorage();
+  return true;
+};
+
 // --- Reset function for development/testing ---
 export const resetDiscussionsToDefault = (): void => {
   if (typeof window !== "undefined") {
@@ -354,6 +459,6 @@ export const resetDiscussionsToDefault = (): void => {
     localStorage.removeItem("discussionsInitialized")
     hasBeenInitialized = false
     dynamicDiscussions = {}
-    initializeDefaultDiscussions()
+    initializeDefaultDiscussions() // Re-initialize after reset
   }
 }

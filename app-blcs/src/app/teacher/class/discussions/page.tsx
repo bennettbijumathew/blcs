@@ -25,7 +25,7 @@ import {
   markAllRepliesAsReadInDiscussion, 
   type DiscussionContent,
 } from "./discussions-data"
-import PageHeader from "@/components/teacher/page/header"
+import PageHeader from "@/components/teacher/page/page-header"
 
 // Define Discussion interface (keep consistent)
 interface Discussion {

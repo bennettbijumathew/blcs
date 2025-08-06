@@ -1,4 +1,3 @@
-// Uncomment Reset button for demo use only
 "use client"
 
 import type React from "react"
@@ -260,7 +259,7 @@ function AnnouncementsContent() {
             <EnvelopeIcon className="w-4 h-4" />
           </button>
           {/* Uncomment this button when you need to reset announcements to default */}
-          {/* 
+          
           <button
             onClick={() => {
               resetAnnouncementsToDefault()
@@ -270,7 +269,7 @@ function AnnouncementsContent() {
           >
             Reset
           </button>
-          */}
+         
         </div>
       </PageHeader>
 

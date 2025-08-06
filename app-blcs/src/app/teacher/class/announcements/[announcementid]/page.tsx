@@ -230,3 +230,6 @@ export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX
     </div>
   )
 }
+
+  )
+}

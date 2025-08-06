@@ -3,7 +3,7 @@
 
 import type React from "react"
 
-import { useState, useEffect, Suspense } from "react"
+import { useState, useEffect, Suspense, useCallback } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
   StarIcon,
@@ -22,10 +22,10 @@ import {
   deleteDiscussion,
   formatTimestampToLocal,
   resetDiscussionsToDefault,
+  markAllRepliesAsReadInDiscussion, 
   type DiscussionContent,
 } from "./discussions-data"
 import PageHeader from "@/components/teacher/page/header"
-
 
 // Define Discussion interface (keep consistent)
 interface Discussion {
@@ -70,7 +70,7 @@ function CreateDiscussionModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-2xl mx-4">
+      <div className="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
         <div className="mb-6">
           <input
             type="text"
@@ -132,20 +132,34 @@ function DiscussionsContent() {
   const [discussions, setDiscussions] = useState<Discussion[]>([])
   const [currentPage, setCurrentPage] = useState(1)
   const [showCreateModal, setShowCreateModal] = useState(false)
-  const [starredDiscussions, setStarredDiscussions] = useState<Set<string>>(new Set(["assignment1"]))
+  const [starredDiscussions, setStarredDiscussions] = useState<Set<string>>(() => {
+    // Initialize from localStorage if available
+    if (typeof window !== 'undefined') {
+      const storedStarred = localStorage.getItem('starredDiscussions');
+      return storedStarred ? new Set(JSON.parse(storedStarred)) : new Set(["assignment1"]);
+    }
+    return new Set(["assignment1"]);
+  });
+
+  // Persist starred discussions to localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('starredDiscussions', JSON.stringify(Array.from(starredDiscussions)));
+    }
+  }, [starredDiscussions]);
 
   // Load discussions from data
-  const loadDiscussions = () => {
+  const loadDiscussions = useCallback(() => {
     const allDiscussions = getAllDiscussions()
     const discussionList = allDiscussions.map((content) =>
       convertToDiscussion(content, starredDiscussions.has(content.id)),
     )
     setDiscussions(discussionList)
-  }
+  }, [starredDiscussions]); // Dependency on starredDiscussions
 
   useEffect(() => {
     loadDiscussions()
-  }, [starredDiscussions])
+  }, [loadDiscussions]) 
 
   useEffect(() => {
     const returnedDiscussionId = searchParams.get("returnedDiscussionId")
@@ -176,13 +190,6 @@ function DiscussionsContent() {
       router.replace(newUrl.pathname + newUrl.search)
     }
 
-    if (typeof window !== "undefined") {
-      const globalMarkAllAsReadFlag = window.localStorage.getItem("globalMarkAllDiscussionsAsRead")
-      if (globalMarkAllAsReadFlag === "true") {
-        setDiscussions((prev) => prev.map((d) => ({ ...d, unreadCount: 0 })))
-        window.localStorage.removeItem("globalMarkAllDiscussionsAsRead")
-      }
-    }
   }, [searchParams, router])
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
@@ -221,11 +228,11 @@ function DiscussionsContent() {
   }
 
   const markAllAsRead = (): void => {
-    setDiscussions((prev) => prev.map((d) => ({ ...d, unreadCount: 0 })))
-
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem("globalMarkAllDiscussionsAsRead", "true")
-    }
+    // Iterate through all discussions and mark their replies as read in the data layer
+    discussions.forEach(discussion => {
+      markAllRepliesAsReadInDiscussion(discussion.id);
+    });
+    loadDiscussions(); // Reload to reflect changes from the data layer
   }
 
   const handleCreateDiscussion = (title: string, content: string) => {
@@ -236,7 +243,7 @@ function DiscussionsContent() {
     router.push(`/teacher/class/discussions/${newDiscussionId}`)
   }
 
-  // Reset function for development/testing (commented out for production)
+  // Reset function for development/testing
   const handleResetDiscussions = () => {
     if (confirm("Are you sure you want to reset all discussions to default? This will delete all custom discussions.")) {
       resetDiscussionsToDefault()
@@ -273,17 +280,12 @@ function DiscussionsContent() {
             <span>Mark all as Read</span>
             <EnvelopeIcon className="w-4 h-4" />
           </button>
-          {/* Uncomment this button when you need to reset discussions to default
-    <button
-      onClick={() => {
-        resetDiscussionsToDefault()
-        window.location.reload()
-      }}
-      className="border border-red-300 text-red-600 hover:bg-red-50 bg-transparent px-4 py-2 rounded-md transition-colors"
-    >
-      Reset
-    </button> */}
-   
+          {/* <button
+            onClick={handleResetDiscussions}
+            className="border border-red-300 text-red-600 hover:bg-red-50 bg-transparent px-4 py-2 rounded-md transition-colors"
+          >
+            Reset
+          </button> */}
         </div>
       </PageHeader>
 
@@ -324,7 +326,6 @@ function DiscussionsContent() {
               <PlusIcon className="w-4 h-4" />
               Add
             </button>
-            {/* Development Reset Button - Uncomment for testing */}
           </div>
         </div>
 

@@ -18,7 +18,7 @@ interface Assignment {
   status: 'upcoming' | 'completed' | 'overdue'
 }
 
-const pageLink = '/teacher/class/assignments/'
+const pageLink = '/teacher/class/'
 
 // Mock data for demoing 
 const allAssignments: Assignment[] = [
@@ -122,7 +122,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ assig
 
         <Link
           className="flex w-50 justify-between rounded-md items-center p-2 pr-2.5 border border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer"
-          href={pageLink}				
+          href={`${pageLink}/assignments`}				
         >
           <ChevronLeftIcon className="size-4"/>
           <p className="text-sm sm:text-base">Back to Assignments</p>
@@ -136,7 +136,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ assig
       <PageHeader title={assignment.title}>
         <Link
 					className="flex justify-between rounded-md items-center min-w-60 sm:min-w-50 lg:min-w-50 p-2 pr-2.5 border border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer"
-					href={pageLink}				
+          href={`${pageLink}/assignments`}				
 				>
 					<ChevronLeftIcon className="size-4"/>
 					<p className="text-sm sm:text-base">Back to Assignments</p>

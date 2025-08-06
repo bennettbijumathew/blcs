@@ -1,4 +1,3 @@
-//Before use note that there will be a section you need to uncomment to get all data back fully reseted (For demonstration purposes only)
 "use client"
 
 import type React from "react"
@@ -280,12 +279,12 @@ function DiscussionsContent() {
             <span>Mark all as Read</span>
             <EnvelopeIcon className="w-4 h-4" />
           </button>
-          {/* <button
+          <button
             onClick={handleResetDiscussions}
             className="border border-red-300 text-red-600 hover:bg-red-50 bg-transparent px-4 py-2 rounded-md transition-colors"
           >
             Reset
-          </button> */}
+          </button>
         </div>
       </PageHeader>
 
@@ -460,4 +459,5 @@ export default function DiscussionsPageWrapper() {
     </Suspense>
   )
 }
+
 

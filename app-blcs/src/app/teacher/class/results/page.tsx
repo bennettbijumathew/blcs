@@ -53,7 +53,7 @@ async function getStudents(query: string) {
     return filteredArray;
 };
 
-export default async function Page(props: ResultsProps) {
+export default async function TeacherClassResultsPage(props: ResultsProps) {
     const query = (await props.searchParams).query;
     
     // Ensures that a query is passed through so that the array can be filtered. 

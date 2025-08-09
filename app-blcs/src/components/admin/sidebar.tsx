@@ -6,7 +6,6 @@ import {
   HomeIcon,
   BookOpenIcon,
   CalendarDaysIcon,
-  BanknotesIcon,
   UsersIcon,
   UserGroupIcon,
   ShieldCheckIcon,

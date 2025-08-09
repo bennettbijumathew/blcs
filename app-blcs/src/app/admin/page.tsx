@@ -7,7 +7,6 @@ import {
   UsersIcon,
   BookOpenIcon,
   EnvelopeIcon,
-  BanknotesIcon,
   DocumentTextIcon,
   ArchiveBoxIcon,
   CalendarDaysIcon

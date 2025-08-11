@@ -14,12 +14,11 @@ export default function ViewToggle(props: ViewToggleProps) {
     const searchParams = useSearchParams();
     const pathName = usePathname();
     const { push } = useRouter();
+    const params = new URLSearchParams(searchParams);
     
     // This function handles the view functionality. 
     // This is achieved by setting a search parameter to the specific view mode. 
     const handleViewChange = ((view: ViewMode) => {
-        const params = new URLSearchParams(searchParams);
-
         if (view == "date") {
             params.set("view", "date");
         }

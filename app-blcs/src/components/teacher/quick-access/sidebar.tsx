@@ -8,7 +8,7 @@ const navLinks = [
 	{ name: "Zoom", href: "/teacher/class/zoom", icon: <CameraIcon className="w-5 h-5"/>},
 	{ name: "Moodle", href: "/teacher/class/moodle", icon: <MicrophoneIcon className="w-5 h-5"/>},
 	{ name: "Discussion", href: "/teacher/class/discussions", icon: <ChatBubbleBottomCenterIcon className="w-5 h-5"/>},
-	{ name: "Assignment", href: "/teacher/class/assignments", icon: <BookOpenIcon className="w-5 h-5"/>},
+	{ name: "Assignment", href: "/teacher/class/assignments?view=date", icon: <BookOpenIcon className="w-5 h-5"/>},
 	{ name: "Results", href: "/teacher/class/results", icon: <TicketIcon className="w-5 h-5"/>},
 	{ name: "Schedule", href: "/teacher/class/schedule", icon: <CalendarIcon className="w-5 h-5"/>},
 	{ name: "Attendance", href: "/teacher/class/attendance", icon: <UserGroupIcon className="w-5 h-5"/>},

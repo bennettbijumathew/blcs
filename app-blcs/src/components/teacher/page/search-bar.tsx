@@ -4,8 +4,10 @@ import { MagnifyingGlassIcon } from "@heroicons/react/24/solid";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
 
+// Interfaces that is used to add a placeholder and custom styling to the search bar
 interface SearchBarProps {
     placeholder: string
+    customStyle?: string
 };
 
 export default function SearchBar(props: SearchBarProps) {
@@ -33,7 +35,7 @@ export default function SearchBar(props: SearchBarProps) {
     }, 300);   
 
     return (
-        <div className="content-center relative w-full mb-3 sm:mb-4 lg:mb-5">
+        <div className={`content-center relative w-full ${props.customStyle}`}>
             <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 size-4" />
 
             <input

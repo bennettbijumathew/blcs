@@ -65,7 +65,7 @@ export default async function TeacherClassResultsPage(props: ResultsProps) {
                 <PageHeader title="Results"/>
             
                 <section className="flex-1 border border-gray-400 rounded-lg p-4">
-                    <SearchBar placeholder="Search for Students..."/>
+                    <SearchBar placeholder="Search for Students..." customStyle="mb-3 sm:mb-4 lg:mb-5"/>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4 lg:gap-5 h-fit">
                         {students.map((student, key) => (

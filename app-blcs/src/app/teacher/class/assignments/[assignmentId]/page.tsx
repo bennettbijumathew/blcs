@@ -1,7 +1,3 @@
-// 'use client'
-
-// import { useState, useEffect } from "react"
-// import { useParams } from "next/navigation"
 import { ChevronLeftIcon, CalendarIcon, ClockIcon, DocumentTextIcon } from "@heroicons/react/24/outline"
 import Link from "next/link"
 import PageHeader from "@/components/teacher/page/page-header"

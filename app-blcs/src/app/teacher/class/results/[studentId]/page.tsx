@@ -1,9 +1,14 @@
+import SearchBar from "@/components/teacher/page/search-bar"
+import AssignmentTable from "@/components/teacher/results/results-table"
+import ViewToggle from "@/components/teacher/results/view-toggle"
 import { ChevronLeftIcon } from "@heroicons/react/24/solid"
+import dayjs from "dayjs"
 import Link from "next/link"
 
 // Interfaces that are used throughout the code.
 interface StudentResultsProps {
     params: Promise<{ studentId: string }>
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
 interface Student {
@@ -14,59 +19,209 @@ interface Student {
     progress: number
 };
 
+// interface Assignment {
+// 	id: string 
+// 	title: string
+// 	type: string
+// 	dueDate: string
+// 	closeDate: string
+// 	mark: string
+// }
+
+type ViewMode = "type" | "date"
+
+
+// Sample data
+// const upcomingAssignments: Assignment[] = [
+// 	{
+// 		id: "origins-of-language-1",
+// 		title: "Origins of Language",
+// 		type: "Discussion",
+// 		submitDate: "Monday, 7 April 2025",
+// 		dueDate: "Monday, 7 April 2025",
+// 		closeDate: "Monday, 14 April 2025",
+// 		mark: "-/2"
+// 	},
+// 	{
+// 		id: "language-quiz-1",
+// 		title: "Language Quiz",
+// 		type: "Quiz",
+// 		dueDate: "Monday, 7 April 2025",
+// 		closeDate: "Monday, 14 April 2025",
+// 		mark: "-/2"
+// 	},
+// 	{
+// 		id: "effects-of-history-1",
+// 		title: "Effects of History",
+// 		type: "Assignment",
+// 		dueDate: "Tuesday, 8 April 2025",
+// 		closeDate: "Tuesday, 15 April 2025",
+// 		mark: "-/34"
+// 	},
+// 	{
+// 		id: "history-quiz-1",
+// 		title: "History Quiz",
+// 		type: "Quiz",
+// 		dueDate: "Thursday, 10 April 2025",
+// 		closeDate: "Thursday, 17 April 2025",
+// 		mark: "-/2"
+// 	},
+// 	{
+// 		id: "effects-of-history-resit-1",
+// 		title: "Effects of History - Resit",
+// 		type: "Assignment",
+// 		dueDate: "Thursday, 10 April 2025",
+// 		closeDate: "Thursday, 17 April 2025",
+// 		mark: "-/40"
+// 	}
+// ]
+
+// const previousAssignments: Assignment[] = [
+// 	{
+// 		id: "guide-to-prayer-1",
+// 		title: "Guide to Prayer",
+// 		type: "Discussion",
+// 		dueDate: "Monday, 7 April 2025",
+// 		closeDate: "Monday, 14 April 2025",
+// 		mark: "2/2"
+// 	},
+// 	{
+// 		id: "language-quiz-2",
+// 		title: "Language Quiz",
+// 		type: "Quiz",
+// 		dueDate: "Monday, 7 April 2025",
+// 		closeDate: "Monday, 14 April 2025",
+// 		mark: "1/2"
+// 	},
+// 	{
+// 		id: "20th-century-history-1",
+// 		title: "20th Century History",
+// 		type: "Assignment",
+// 		dueDate: "Tuesday, 8 April 2025",
+// 		closeDate: "Tuesday, 15 April 2025",
+// 		mark: "27/34"
+// 	},
+// 	{
+// 		id: "event-analysis-1",
+// 		title: "Event Analysis",
+// 		type: "Assignment",
+// 		dueDate: "Thursday, 10 April 2025",
+// 		closeDate: "Thursday, 17 April 2025",
+// 		mark: "-/2"
+// 	},
+// 	{
+// 		id: "brief-history-1",
+// 		title: "Brief History",
+// 		type: "Quiz",
+// 		dueDate: "Thursday, 10 April 2025",
+// 		closeDate: "Thursday, 17 April 2025",
+// 		mark: "-/40"
+// 	}
+// ]
+
 interface Assignment {
 	id: string 
 	title: string
 	type: string
-	dueDate: string
-	closeDate: string
-	mark: string
+	submitDate: number | null
+	dueDate: number
+	closeDate: number
+	mark: string | null
 }
 
-const upcomingAssignments: Assignment[] = [
-	{
-		id: "origins-of-language-1",
-		title: "Origins of Language",
-		type: "Discussion",
-		dueDate: "Monday, 7 April 2025",
-		closeDate: "Monday, 14 April 2025",
-		mark: "-/2"
-	},
-	{
-		id: "language-quiz-1",
-		title: "Language Quiz",
-		type: "Quiz",
-		dueDate: "Monday, 7 April 2025",
-		closeDate: "Monday, 14 April 2025",
-		mark: "-/2"
-	},
-	{
-		id: "effects-of-history-1",
-		title: "Effects of History",
-		type: "Assignment",
-		dueDate: "Tuesday, 8 April 2025",
-		closeDate: "Tuesday, 15 April 2025",
-		mark: "-/34"
-	},
-	{
-		id: "history-quiz-1",
-		title: "History Quiz",
-		type: "Quiz",
-		dueDate: "Thursday, 10 April 2025",
-		closeDate: "Thursday, 17 April 2025",
-		mark: "-/2"
-	},
-	{
-		id: "effects-of-history-resit-1",
-		title: "Effects of History - Resit",
-		type: "Assignment",
-		dueDate: "Thursday, 10 April 2025",
-		closeDate: "Thursday, 17 April 2025",
-		mark: "-/40"
-	}
+const assignments: Assignment[] = [
+  {
+        id: "origins-of-language-1",
+        title: "Origins of Language",
+        type: "Discussion",
+        submitDate: dayjs("Monday, 7 April 2025").valueOf(),
+        dueDate: dayjs("Monday, 7 April 2025").valueOf(),
+        closeDate: dayjs("Monday, 14 April 2025").valueOf(),
+        mark: null
+    },
+    {
+        id: "language-quiz-1",
+        title: "Language Quiz",
+        type: "Quiz",
+        submitDate: dayjs().valueOf(),
+        dueDate: dayjs().add(5, 'day').valueOf(),
+        closeDate: dayjs().add(10, 'day').valueOf(),
+        mark: null
+    },
+    {
+        id: "effects-of-history-1",
+        title: "Effects of History",
+        type: "Assignment",
+        submitDate: dayjs("Tuesday, 8 April 2025").valueOf(),
+        dueDate: dayjs("Tuesday, 8 April 2025").valueOf(),
+        closeDate: dayjs("Tuesday, 15 April 2025").valueOf(),
+        mark: null
+    },
+    {
+        id: "history-quiz-1",
+        title: "History Quiz",
+        type: "Quiz",
+        submitDate: dayjs().add(3, 'day').valueOf(),
+        dueDate: dayjs().add(7, 'day').valueOf(),
+        closeDate: dayjs().add(12, 'day').valueOf(),
+        mark: null
+    },
+    {
+        id: "effects-of-history-resit-1",
+        title: "Effects of History - Resit",
+        type: "Assignment",
+        submitDate: dayjs("Thursday, 10 April 2025").valueOf(),
+        dueDate: dayjs("Thursday, 10 April 2025").valueOf(),
+        closeDate: dayjs("Thursday, 17 April 2025").valueOf(),
+        mark: null
+    },
+    {
+        id: "guide-to-prayer-1",
+        title: "Guide to Prayer",
+        type: "Discussion",
+        submitDate: dayjs("Sunday, 13 April 2025").valueOf(),
+        dueDate: dayjs("Monday, 7 April 2025").valueOf(),
+        closeDate: dayjs("Monday, 14 April 2025").valueOf(),
+        mark: "100%"
+    },
+    {
+        id: "language-quiz-2",
+        title: "Language Quiz",
+        type: "Quiz",
+        submitDate: dayjs("Sunday, 13 April 2025").valueOf(),
+        dueDate: dayjs("Monday, 7 April 2025").valueOf(),
+        closeDate: dayjs("Monday, 14 April 2025").valueOf(),
+        mark: "50%"
+    },
+    {
+        id: "20th-century-history-1",
+        title: "20th Century History",
+        type: "Assignment",
+        submitDate: dayjs().valueOf(),
+        dueDate: dayjs().subtract(5, 'day').valueOf(),
+        closeDate: dayjs().subtract(4, 'day').valueOf(),
+        mark: "79%"
+    },
+    {
+        id: "event-analysis-1",
+        title: "Event Analysis",
+        type: "Assignment",
+        submitDate: null,
+        dueDate: dayjs().subtract(1, 'day').valueOf(),
+        closeDate: dayjs().add(5, 'day').valueOf(),
+        mark: null
+    },
+    {
+        id: "brief-history-1",
+        title: "Brief History",
+        type: "Quiz",
+        submitDate: dayjs("Wednesday, 16 April 2025").valueOf(),
+        dueDate: dayjs("Thursday, 10 April 2025").valueOf(),
+        closeDate: dayjs("Thursday, 17 April 2025").valueOf(),
+        mark: null
+    }
 ]
 
-// Sample Data
 const studentsArray: Student[] = [
     { id: '1', firstName: "Alice", lastName: "Johnson", color: "bg-blue-500", progress: 82 },
     { id: '2', firstName: "Ben", lastName: "Smith", color: "bg-green-400", progress: 68 },
@@ -102,8 +257,36 @@ async function getStudentData(id: string) {
 }
 
 export default async function TeacherStudentResultsPage(props: StudentResultsProps) {
-    const { studentId } = await props.params
-    const student = await getStudentData(studentId)
+    const query: string = (await props.searchParams).query?.toString() || '';
+    const student = await getStudentData((await props.params).studentId)
+    const viewMode: ViewMode = (await props.searchParams).view?.toString() as ViewMode || 'date';	
+
+    const filteredUpcoming = () => {
+        console.log(assignments)
+        console.log(assignments[0].closeDate)
+        
+		if (!query) {
+			return assignments
+		}
+
+		return assignments.filter((assignment: Assignment) => 
+			(assignment.title.toLowerCase().includes(query) || assignment.type.toLowerCase().includes(query))
+            &&
+            dayjs(assignment.submitDate).isAfter(dayjs())
+		)
+	}
+
+	const filteredPrevious = () => {
+		if (!query) {
+			return assignments
+		}
+
+		return assignments.filter((assignment: Assignment) => 
+			(assignment.title.toLowerCase().includes(query) || assignment.type.toLowerCase().includes(query))
+            &&
+            dayjs(assignment.submitDate).isBefore(dayjs())
+		)
+	}
 
     // If student info couldn't be retrieved, shows a not found page. 
     if (student == null) {
@@ -131,52 +314,23 @@ export default async function TeacherStudentResultsPage(props: StudentResultsPro
                 </h1>
             </div>
 
-                <div className="border border-gray-300 rounded-md overflow-x-scroll sm:overflow-auto">
-                    <table className="w-full">
-                        <thead className="bg-gray-100 border-b border-gray-300">
-                            <tr>
-                                <th className="text-left p-2 px-4">Assignment</th>
-                                <th className="text-left p-2 px-4 w-60">Submitted:</th>
-                                
-                                <th className="text-left p-2 px-4 w-80 hover:bg-gray-200">
-                                    <a 
-                                        className="flex justify-between items-center gap-2 cursor-pointer"
-                                    >
-                                        <p>Date</p>
+            <div className="flex flex-col sm:flex-col lg:flex-row gap-4 w-full sm:w-auto lg:w-auto justify-between mb-3 sm:mb-4 lg:mb-5">
+                <SearchBar placeholder="Search for Assignments..."/>
+                <ViewToggle currentView={viewMode}/>
+            </div>
 
-                                    </a>
-                                </th>
-
-                                <th className="text-left p-2 px-4 w-60">Download</th>
-                            </tr>
-                        </thead>
-                        
-                        <tbody>  
-                            {upcomingAssignments.map((assignment) => (
-                                <tr
-                                    key={assignment.title}
-                                    className="w-20 border-gray-100 hover:bg-gray-50 transition-colors"
-                                >
-                                    <td className="p-4">{assignment.type}</td>
-
-                                    <td className="p-4">{assignment.mark}</td>
-                                    <td className="p-4">{assignment.dueDate}</td>
-                                    {/* <td className="p-4">{assignment.lastAdded.format('dddd, MMMM D, YYYY')}</td> */}
-
-                                    <td className="p-4">
-                                        <a 
-                                            href="" 
-                                            className="text-blue-700 decoration-solid underline"
-                                            aria-disabled
-                                        > 
-                                            Link 
-                                        </a>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+            {/* Assignment Tables */}
+            <AssignmentTable
+                assignments={filteredUpcoming()}
+                title="Upcoming Assignments"
+                viewMode={viewMode}
+            />
+            
+            <AssignmentTable
+                assignments={filteredPrevious()}
+                title="Previous Assignments"
+                viewMode={viewMode}
+            />
         </>
     )
 }

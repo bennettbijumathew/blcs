@@ -9,6 +9,7 @@ interface AssignmentsProps {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 };
 
+
 interface Assignment {
 	id: string 
 	title: string
@@ -107,8 +108,8 @@ const previousAssignments: Assignment[] = [
 ]
 
 export default async function TeacherClassAssignments(props: AssignmentsProps) {
-    const query = (await props.searchParams).query?.toString() || '';
-    const viewMode = (await props.searchParams).view?.toString() as ViewMode;
+    const query: string = (await props.searchParams).query?.toString() || '';
+    const viewMode: ViewMode = (await props.searchParams).view?.toString() as ViewMode || 'date';	
 
 	const filteredUpcoming = () => {
 		if (!query) {
@@ -145,7 +146,7 @@ export default async function TeacherClassAssignments(props: AssignmentsProps) {
 				</a>
 			</PageHeader>
             
-            <div className="border border-gray-400 p-4 rounded-lg">
+            <div className="flex-1 border border-gray-400 p-4 rounded-lg">
 				<div className="flex flex-col sm:flex-col lg:flex-row gap-4 w-full sm:w-auto lg:w-auto justify-between mb-3 sm:mb-4 lg:mb-5">
 					<SearchBar placeholder="Search for Assignments..."/>
 					<ViewToggle currentView={viewMode}/>

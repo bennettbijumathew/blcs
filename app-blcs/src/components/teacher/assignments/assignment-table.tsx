@@ -156,23 +156,6 @@ export default function AssignmentTable (props: AssignmentTableProps) {
                                     </td>
                                 </tr>    
                             }
-
-                            {/* {props.assignments.map((assignment: Assignment, index: number) => (
-                                <tr key={assignment.id} className={`border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition-colors`}>
-                                    <td className="px-4 py-3 text-sm">
-                                        <Link 
-                                            href={`${pageLink}${assignment.id}`}
-                                            className="text-blue-600 hover:underline cursor-pointer"
-                                        >
-                                            {assignment.title}
-                                        </Link>
-                                    </td>
-                                    <td className="px-4 py-3 text-sm text-gray-700">{assignment.type}</td>
-                                    <td className="px-4 py-3 text-sm text-gray-700">{assignment.dueDate}</td>
-                                    <td className="px-4 py-3 text-sm text-gray-700">{assignment.closeDate}</td>
-                                    <td className="px-4 py-3 text-sm text-gray-700 fonmt-edium">{assignment.mark}</td>
-                                </tr>
-                            ))} */}
                         </tbody>
                     </table>
                 </div>

@@ -14,11 +14,12 @@ export default function ViewToggle(props: ViewToggleProps) {
     const searchParams = useSearchParams();
     const pathName = usePathname();
     const { push } = useRouter();
-    const params = new URLSearchParams(searchParams);
     
     // This function handles the view functionality. 
     // This is achieved by setting a search parameter to the specific view mode. 
     const handleViewChange = ((view: ViewMode) => {
+        const params = new URLSearchParams(searchParams);
+
         if (view == "date") {
             params.set("view", "date");
         }
@@ -32,7 +33,17 @@ export default function ViewToggle(props: ViewToggleProps) {
     })
 
     return (
-        <div className="flex flex-row cursor-pointer select-none w-70">
+        <div className="flex flex-row cursor-pointer select-none w-75">
+            <a
+                onClick={() => handleViewChange("date")}
+                className={`
+                    h-full flex items-center justify-center flex-1 py-1 border-1 border-r-0 last:border-r-1 border-gray-300 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors
+                    ${props.currentView === "date" ? 'bg-emerald-700 text-white' : 'hover:bg-gray-100 text-black'}
+                    `}
+            >
+                Show by Date
+            </a>
+
             <a
                 onClick={() => handleViewChange("type")}
                 className={`
@@ -41,16 +52,6 @@ export default function ViewToggle(props: ViewToggleProps) {
                 `}
             >
                 Show by Type
-            </a>
-
-            <a
-                onClick={() => handleViewChange("date")}
-                className={`
-                    h-full flex items-center justify-center flex-1 py-1 border-1 border-r-0 last:border-r-1 border-gray-300 divide-x-0 first:rounded-l-md last:rounded-r-md transition-colors
-                    ${props.currentView === "date" ? 'bg-emerald-700 text-white' : 'hover:bg-gray-100 text-black'}
-                `}
-            >
-                Show by Date
             </a>
         </div>
     );

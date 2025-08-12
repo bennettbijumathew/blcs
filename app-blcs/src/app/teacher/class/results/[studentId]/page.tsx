@@ -1,4 +1,3 @@
-import PageHeader from "@/components/teacher/page/page-header"
 import { ChevronLeftIcon } from "@heroicons/react/24/solid"
 import Link from "next/link"
 
@@ -14,6 +13,58 @@ interface Student {
     color: string
     progress: number
 };
+
+interface Assignment {
+	id: string 
+	title: string
+	type: string
+	dueDate: string
+	closeDate: string
+	mark: string
+}
+
+const upcomingAssignments: Assignment[] = [
+	{
+		id: "origins-of-language-1",
+		title: "Origins of Language",
+		type: "Discussion",
+		dueDate: "Monday, 7 April 2025",
+		closeDate: "Monday, 14 April 2025",
+		mark: "-/2"
+	},
+	{
+		id: "language-quiz-1",
+		title: "Language Quiz",
+		type: "Quiz",
+		dueDate: "Monday, 7 April 2025",
+		closeDate: "Monday, 14 April 2025",
+		mark: "-/2"
+	},
+	{
+		id: "effects-of-history-1",
+		title: "Effects of History",
+		type: "Assignment",
+		dueDate: "Tuesday, 8 April 2025",
+		closeDate: "Tuesday, 15 April 2025",
+		mark: "-/34"
+	},
+	{
+		id: "history-quiz-1",
+		title: "History Quiz",
+		type: "Quiz",
+		dueDate: "Thursday, 10 April 2025",
+		closeDate: "Thursday, 17 April 2025",
+		mark: "-/2"
+	},
+	{
+		id: "effects-of-history-resit-1",
+		title: "Effects of History - Resit",
+		type: "Assignment",
+		dueDate: "Thursday, 10 April 2025",
+		closeDate: "Thursday, 17 April 2025",
+		mark: "-/40"
+	}
+]
 
 // Sample Data
 const studentsArray: Student[] = [
@@ -73,15 +124,59 @@ export default async function TeacherStudentResultsPage(props: StudentResultsPro
     }
 
     return (
-		<div className="flex flex-1 flex-col gap-3 sm:gap-4 lg:gap-5">
-			{/* This section is the welcome header, with a placeholder picture */}
-            <PageHeader title={`${student.firstName} ${student.lastName}'s Grades`}>
-                <div className={`${student.color} rounded-full h-15 w-15`}/>
-            </PageHeader>
+        <>
+            <div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
+                <h1 className="font-bold text-lg">
+                    {`${student.firstName} ${student.lastName}'s Results View`}
+                </h1>
+            </div>
 
-			<main className="flex flex-col flex-grow justify-between border border-gray-400 rounded-lg p-4">
-                <p> {studentId} </p>
-            </main>
-        </div>
+                <div className="border border-gray-300 rounded-md overflow-x-scroll sm:overflow-auto">
+                    <table className="w-full">
+                        <thead className="bg-gray-100 border-b border-gray-300">
+                            <tr>
+                                <th className="text-left p-2 px-4">Assignment</th>
+                                <th className="text-left p-2 px-4 w-60">Submitted:</th>
+                                
+                                <th className="text-left p-2 px-4 w-80 hover:bg-gray-200">
+                                    <a 
+                                        className="flex justify-between items-center gap-2 cursor-pointer"
+                                    >
+                                        <p>Date</p>
+
+                                    </a>
+                                </th>
+
+                                <th className="text-left p-2 px-4 w-60">Download</th>
+                            </tr>
+                        </thead>
+                        
+                        <tbody>  
+                            {upcomingAssignments.map((assignment) => (
+                                <tr
+                                    key={assignment.title}
+                                    className="w-20 border-gray-100 hover:bg-gray-50 transition-colors"
+                                >
+                                    <td className="p-4">{assignment.type}</td>
+
+                                    <td className="p-4">{assignment.mark}</td>
+                                    <td className="p-4">{assignment.dueDate}</td>
+                                    {/* <td className="p-4">{assignment.lastAdded.format('dddd, MMMM D, YYYY')}</td> */}
+
+                                    <td className="p-4">
+                                        <a 
+                                            href="" 
+                                            className="text-blue-700 decoration-solid underline"
+                                            aria-disabled
+                                        > 
+                                            Link 
+                                        </a>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+        </>
     )
 }

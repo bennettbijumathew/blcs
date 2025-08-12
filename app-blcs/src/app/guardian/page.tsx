@@ -33,14 +33,14 @@ const posts = [
     title: "Cultural Events",
     href: "#",
     description:
-      "Help organize and participate in our vibrant cultural celebrations...",
+      "Help organize and participate in our vibrant cultural celebrations",
     imageUrl: "/PohelaBoishakh.jpg",
   },
   {
     id: 2,
     title: "Class Room Support",
     href: "#",
-    description: "Share your skills by volunteering as a teaching assistant...",
+    description: "Share your skills by volunteering as a teaching assistant",
     imageUrl: "/Classroom.jpg",
   },
   {
@@ -48,7 +48,7 @@ const posts = [
     title: "Community Outreach",
     href: "#",
     description:
-      "Represent our school at multicultural festivals and community events...",
+      "Represent our school at multicultural festivals and community events",
     imageUrl: "/Dance.jpg",
   },
 ];
@@ -58,21 +58,21 @@ const stayConnecteds = [
     id: 1,
     title: "Parent Portal",
     href: "#",
-    description: "Access your child's progress reports...",
+    description: "Access your child's progress reports",
     imageUrl: "/phone.png",
   },
   {
     id: 2,
     title: "Newsletter",
     href: "#",
-    description: "Receive our monthly newsletter...",
+    description: "Receive our monthly newsletter",
     imageUrl: "/mail.png",
   },
   {
     id: 3,
     title: "Parent-Teacher Meetings",
     href: "#",
-    description: "Schedule regular check-ins with teachers...",
+    description: "Schedule regular check-ins with teachers",
     imageUrl: "/calender.png",
   },
 ];
@@ -142,10 +142,10 @@ export default function Home() {
       {/* Stay Connected Section */}
       <main className="flex flex-col gap-8 items-center sm:items-start">
         <div className="bg-lime-100 my-12 w-screen">
-          <h2 className="px-7 text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+          <h2 className="px-7 text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl text-center pt-10">
             Staying Connected
           </h2>
-          <div className="mx-auto px-6 mt-16 grid max-w-2xl grid-cols-1 gap-10 lg:max-w-none lg:grid-cols-3">
+          <div className="mx-auto px-6 mt-14 grid max-w-2xl grid-cols-1 gap-10 lg:max-w-none lg:grid-cols-3">
             {stayConnecteds.map((item) => (
               <article
                 key={item.id}
@@ -205,7 +205,10 @@ export default function Home() {
           <h2 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl text-center">
             Where are we located?
           </h2>
-          <p className="mt-5 text-center"> located at 88 Rosebank Ave, Clayton South VIC 3169</p>
+          <p className="mt-5 text-center">
+            {" "}
+            located at 88 Rosebank Ave, Clayton South VIC 3169
+          </p>
           <a
             href="https://maps.app.goo.gl/Sy3ReGKLGh4V499o9"
             className="-m-1.5 p-1.5 "
@@ -217,7 +220,7 @@ export default function Home() {
               height={450}
               loading="lazy"
               sizes="(max-width: 768px) 100vw, 150px"
-              className="mb-4 rounded-xl object-cover "
+              className="mb-4 rounded-xl object-cover shadow-xl "
             />
           </a>
         </div>

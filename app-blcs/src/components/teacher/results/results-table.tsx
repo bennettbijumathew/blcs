@@ -4,7 +4,7 @@ import dayjs from "dayjs"
 import Link from "next/link"
 import { useState } from "react"
 
-interface AssignmentTableProps {
+interface ResultsTableProps {
     assignments: Assignment[]
     title: string
     viewMode: ViewMode
@@ -48,7 +48,7 @@ const groupByType = (assignments: Assignment[]): Record<string, Assignment[]> =>
     return sortedGrouped
 }
 
-export default function AssignmentTable (props: AssignmentTableProps) {
+export default function ResultsTable (props: ResultsTableProps) {
     const [tableExpanded, setTableExpanded] = useState<boolean>(true)
     
     const createRow = (assignment: Assignment, index: number) => {

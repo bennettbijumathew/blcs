@@ -1,5 +1,6 @@
 "use client"
 
+import dayjs from "dayjs"
 import Link from "next/link"
 import { useState } from "react"
 
@@ -7,9 +8,10 @@ interface Assignment {
 	id: string 
 	title: string
 	type: string
-	dueDate: string
-	closeDate: string
-	mark: string
+	submitDate: number | null
+	dueDate: number
+	closeDate: number
+	mark: string | null
 }
 
 type ViewMode = "type" | "date"
@@ -72,10 +74,10 @@ export default function AssignmentTable (props: AssignmentTableProps) {
                                 <table className="w-full">
                                     <thead>
                                         <tr className="bg-gray-100 border-b border-gray-300">
-                                            <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Title</th>
-                                            <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Due Date</th>
-                                            <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Close Date</th>
-                                            <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Mark:</th>
+                                            <th className="text-left px-4 py-3 w-80 text-sm font-semibold text-gray-700">Assignment Title</th>
+                                            <th className="text-left px-4 py-3 w-60 text-sm font-semibold text-gray-700">Assignment Due Date</th>
+                                            <th className="text-left px-4 py-3 w-60 text-sm font-semibold text-gray-700">Assignment Close Date</th>
+                                            <th className="text-left px-4 py-3 w-40 text-sm font-semibold text-gray-700">Mark:</th>
                                         </tr>
                                     </thead>
 
@@ -84,14 +86,14 @@ export default function AssignmentTable (props: AssignmentTableProps) {
                                             <tr key={assignment.id} className={`border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition-colors`}>
                                                 <td className="px-4 py-3 text-sm">
                                                     <Link 
-                                                        href={`${assignment.id}`}
+                                                        href={`${pageLink}${assignment.id}`}
                                                         className="text-blue-600 hover:underline cursor-pointer"
                                                     >
                                                         {assignment.title}
                                                     </Link>
                                                 </td>
-                                                <td className="px-4 py-3 text-sm text-gray-700">{assignment.dueDate}</td>
-                                                <td className="px-4 py-3 text-sm text-gray-700">{assignment.closeDate}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{dayjs(assignment.dueDate).format('dddd, MMMM D, YYYY')}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{dayjs(assignment.closeDate).format('dddd, MMMM D, YYYY')}</td>
                                                 <td className="px-4 py-3 text-sm text-gray-700 font-medium">{assignment.mark}</td>
                                             </tr>
                                         ))}
@@ -121,11 +123,11 @@ export default function AssignmentTable (props: AssignmentTableProps) {
                     <table className="w-full">
                         <thead>
                             <tr className="bg-gray-100 border-b border-gray-300">
-                                <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Title</th>
-                                <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Type</th>
-                                <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Due Date</th>
-                                <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Close Date</th>
-                                <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Mark:</th>
+                                <th className="text-left px-4 py-3 w-80 text-sm font-semibold text-gray-700">Assignment Title</th>
+                                <th className="text-left px-4 py-3 w-50 text-sm font-semibold text-gray-700">Type</th>
+                                <th className="text-left px-4 py-3 w-60 text-sm font-semibold text-gray-700">Assignment Due Date</th>
+                                <th className="text-left px-4 py-3 w-60 text-sm font-semibold text-gray-700">Assignment Close Date</th>
+                                <th className="text-left px-4 py-3 w-40 text-sm font-semibold text-gray-700">Mark:</th>
                             </tr>
                         </thead>
 
@@ -144,9 +146,18 @@ export default function AssignmentTable (props: AssignmentTableProps) {
                                             </Link>
                                         </td>
                                         <td className="px-4 py-3 text-sm text-gray-700">{assignment.type}</td>
-                                        <td className="px-4 py-3 text-sm text-gray-700">{assignment.dueDate}</td>
-                                        <td className="px-4 py-3 text-sm text-gray-700">{assignment.closeDate}</td>
-                                        <td className="px-4 py-3 text-sm text-gray-700 fonmt-edium">{assignment.mark}</td>
+                                        <td className="px-4 py-3 text-sm text-gray-700">{dayjs(assignment.dueDate).format('dddd, MMMM D, YYYY')}</td>
+                                        <td className="px-4 py-3 text-sm text-gray-700">{dayjs(assignment.closeDate).format('dddd, MMMM D, YYYY')}</td>
+                                        
+                                        {
+                                            assignment.mark != null
+                                            ?
+                                            // Shows the mark, if it has been given.
+                                            <td className="px-4 py-3 text-sm text-gray-700">{assignment.mark}</td>
+                                            :
+                                            // Hide the marks, as it has not been given.
+                                            <td className="px-4 py-3 text-sm text-gray-700">-</td>
+                                        }
                                     </tr>
                                 ))
                                 :

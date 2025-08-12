@@ -1,5 +1,5 @@
 import SearchBar from "@/components/teacher/page/search-bar"
-import AssignmentTable from "@/components/teacher/results/results-table"
+import ResultsTable from "@/components/teacher/results/results-table"
 import ViewToggle from "@/components/teacher/results/view-toggle"
 import { ChevronLeftIcon } from "@heroicons/react/24/solid"
 import dayjs from "dayjs"
@@ -151,8 +151,6 @@ const studentsArray: Student[] = [
     { id: '24', firstName: "Xavier", lastName: "Carter", color: "bg-indigo-400", progress: 88 }
 ];
 
-const pageLink = "/teacher/class/results"
-
 // Finds a student that have the same id
 async function getStudentData(id: string) {
     return studentsArray.find((student) => student.id == id)
@@ -164,48 +162,48 @@ export default async function TeacherStudentResultsPage(props: StudentResultsPro
     const viewMode: ViewMode = (await props.searchParams).view?.toString() as ViewMode || 'date';	
 
     const filteredUpcoming = () => {
-        // Returns the full array, if the query is not avaliable
-		if (!query) {
-			return assignments
-		}
+        // Returns the upcoming assignments.
+        if (!query) {
+            return assignments.filter((assignment: Assignment) => (dayjs(assignment.dueDate).isAfter(dayjs()) || dayjs(assignment.dueDate).isSame(dayjs())))
+        }
 
-        // Filters the array to have items that are related to query and is after today. 
-		return assignments.filter((assignment: Assignment) => 
-			(assignment.title.toLowerCase().includes(query) || assignment.type.toLowerCase().includes(query))
+        // Returns the upcoming assignments that have been filtered by the search query
+        return assignments.filter((assignment: Assignment) => 
+            (assignment.title.toLowerCase().includes(query) || assignment.type.toLowerCase().includes(query))
             &&
-            dayjs(assignment.submitDate).isAfter(dayjs())
-		)
-	}
+            (dayjs(assignment.dueDate).isAfter(dayjs()) || dayjs(assignment.dueDate).isSame(dayjs()))
+        )
+    }
 
-	const filteredPrevious = () => {
+    const filteredPrevious = () => {
         // Returns the full array, if the query is not avaliable
-		if (!query) {
-			return assignments
-		}
+        if (!query) {
+            return assignments.filter((assignment: Assignment) => (dayjs(assignment.dueDate).isBefore(dayjs()) || dayjs(assignment.dueDate).isSame(dayjs())))
+        }
 
         // Filters the array to have items that are related to query and is before today. 
-		return assignments.filter((assignment: Assignment) => 
-			(assignment.title.toLowerCase().includes(query) || assignment.type.toLowerCase().includes(query))
+        return assignments.filter((assignment: Assignment) => 
+            (assignment.title.toLowerCase().includes(query) || assignment.type.toLowerCase().includes(query))
             &&
-            dayjs(assignment.submitDate).isBefore(dayjs())
-		)
-	}
+            (dayjs(assignment.dueDate).isBefore(dayjs()) || dayjs(assignment.dueDate).isSame(dayjs()))	
+        )
+    }
 
     // If student info couldn't be retrieved, shows a not found page. 
     if (student == null) {
-        return (    
-            <div className="flex-1 flex flex-col border border-gray-400 rounded-md items-center justify-center">            
-                <h1 className="text-2xl font-bold text-gray-800 mb-4">Student Not Found</h1>
-                <p className="text-gray-600 mb-6">The student you&apos;re looking for doesn&apos;t exist or may have been removed.</p>
+        return (
+            <>
+                <div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
+                    <h1 className="font-bold text-lg"> 
+                        Result View
+                    </h1>
+                </div>
 
-                <Link
-                    className="flex w-50 justify-between rounded-md items-center p-2 pr-2.5 border border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer"
-                    href={`${pageLink}`}				
-                >
-                    <ChevronLeftIcon className="size-4"/>
-                    <p className="text-sm sm:text-base">Back to Results</p>
-                </Link>
-            </div>
+                <div className="h-full flex flex-col items-center justify-center">
+                    <h1 className="text-2xl font-bold text-gray-800 mb-4">Student Not Found</h1>
+                    <p className="text-gray-600 mb-6">The student you&apos;re looking for doesn&apos;t exist or may have been removed.</p>
+                </div>
+            </>
         )
     }
 
@@ -223,13 +221,13 @@ export default async function TeacherStudentResultsPage(props: StudentResultsPro
             </div>
 
             {/* Assignment Tables */}
-            <AssignmentTable
+            <ResultsTable
                 assignments={filteredUpcoming()}
                 title="Upcoming Assignments"
                 viewMode={viewMode}
             />
             
-            <AssignmentTable
+            <ResultsTable
                 assignments={filteredPrevious()}
                 title="Previous Assignments"
                 viewMode={viewMode}

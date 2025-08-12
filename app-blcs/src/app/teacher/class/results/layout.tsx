@@ -53,7 +53,7 @@ export default async function TeacherClassResultsPage(props: ResultsProps) {
             <div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">				
                 <PageHeader title="Results"/>
             
-                <section className="flex flex-1 gap-3 sm:gap-4 lg:gap-5">
+                <section className="flex flex-col lg:flex-row flex-1 gap-3 sm:gap-4 lg:gap-5">
                     <div className="flex flex-col flex-2 border border-gray-400 rounded-lg p-4">
                         <div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
                             <h1 className="font-bold text-lg">
@@ -61,7 +61,7 @@ export default async function TeacherClassResultsPage(props: ResultsProps) {
                             </h1>
                         </div>
 
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
+                        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
                             {students.map((student, key) => (
                                 <Link 
                                     className="flex items-center flex-row rounded-md border border-gray-300 p-3 min-h-20 cursor-pointer hover:bg-gray-100" 
@@ -69,7 +69,7 @@ export default async function TeacherClassResultsPage(props: ResultsProps) {
                                     key={key}
                                 >
                                     {/* Placeholder for image */}
-                                    <div className={`${student.color} rounded-full h-15 w-15 mr-3`}/>
+                                    <div className={`${student.color} rounded-full size-12 mr-3`}/>
                                     
                                     <div>
                                         <h1 className="font-semibold">{student.firstName} {student.lastName}</h1>

@@ -1,5 +1,3 @@
-'use client'
-
 import { PlusIcon } from "@heroicons/react/24/outline"
 import PageHeader from "@/components/teacher/page/header"
 import AssignmentTable from "@/components/teacher/assignments/assignment-table"

@@ -1,4 +1,4 @@
-import PageHeader from "@/components/teacher/page/page-header";
+import PageHeader from "@/components/teacher/page/header";
 import Link from "next/link";
 
 // Interfaces that are used throughout the code.

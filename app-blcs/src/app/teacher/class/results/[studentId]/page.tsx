@@ -19,106 +19,6 @@ interface Student {
     progress: number
 };
 
-// interface Assignment {
-// 	id: string 
-// 	title: string
-// 	type: string
-// 	dueDate: string
-// 	closeDate: string
-// 	mark: string
-// }
-
-type ViewMode = "type" | "date"
-
-
-// Sample data
-// const upcomingAssignments: Assignment[] = [
-// 	{
-// 		id: "origins-of-language-1",
-// 		title: "Origins of Language",
-// 		type: "Discussion",
-// 		submitDate: "Monday, 7 April 2025",
-// 		dueDate: "Monday, 7 April 2025",
-// 		closeDate: "Monday, 14 April 2025",
-// 		mark: "-/2"
-// 	},
-// 	{
-// 		id: "language-quiz-1",
-// 		title: "Language Quiz",
-// 		type: "Quiz",
-// 		dueDate: "Monday, 7 April 2025",
-// 		closeDate: "Monday, 14 April 2025",
-// 		mark: "-/2"
-// 	},
-// 	{
-// 		id: "effects-of-history-1",
-// 		title: "Effects of History",
-// 		type: "Assignment",
-// 		dueDate: "Tuesday, 8 April 2025",
-// 		closeDate: "Tuesday, 15 April 2025",
-// 		mark: "-/34"
-// 	},
-// 	{
-// 		id: "history-quiz-1",
-// 		title: "History Quiz",
-// 		type: "Quiz",
-// 		dueDate: "Thursday, 10 April 2025",
-// 		closeDate: "Thursday, 17 April 2025",
-// 		mark: "-/2"
-// 	},
-// 	{
-// 		id: "effects-of-history-resit-1",
-// 		title: "Effects of History - Resit",
-// 		type: "Assignment",
-// 		dueDate: "Thursday, 10 April 2025",
-// 		closeDate: "Thursday, 17 April 2025",
-// 		mark: "-/40"
-// 	}
-// ]
-
-// const previousAssignments: Assignment[] = [
-// 	{
-// 		id: "guide-to-prayer-1",
-// 		title: "Guide to Prayer",
-// 		type: "Discussion",
-// 		dueDate: "Monday, 7 April 2025",
-// 		closeDate: "Monday, 14 April 2025",
-// 		mark: "2/2"
-// 	},
-// 	{
-// 		id: "language-quiz-2",
-// 		title: "Language Quiz",
-// 		type: "Quiz",
-// 		dueDate: "Monday, 7 April 2025",
-// 		closeDate: "Monday, 14 April 2025",
-// 		mark: "1/2"
-// 	},
-// 	{
-// 		id: "20th-century-history-1",
-// 		title: "20th Century History",
-// 		type: "Assignment",
-// 		dueDate: "Tuesday, 8 April 2025",
-// 		closeDate: "Tuesday, 15 April 2025",
-// 		mark: "27/34"
-// 	},
-// 	{
-// 		id: "event-analysis-1",
-// 		title: "Event Analysis",
-// 		type: "Assignment",
-// 		dueDate: "Thursday, 10 April 2025",
-// 		closeDate: "Thursday, 17 April 2025",
-// 		mark: "-/2"
-// 	},
-// 	{
-// 		id: "brief-history-1",
-// 		title: "Brief History",
-// 		type: "Quiz",
-// 		dueDate: "Thursday, 10 April 2025",
-// 		closeDate: "Thursday, 17 April 2025",
-// 		mark: "-/40"
-// 	}
-// ]
-
 interface Assignment {
 	id: string 
 	title: string
@@ -128,6 +28,8 @@ interface Assignment {
 	closeDate: number
 	mark: string | null
 }
+
+type ViewMode = "type" | "date"
 
 const assignments: Assignment[] = [
   {
@@ -262,13 +164,12 @@ export default async function TeacherStudentResultsPage(props: StudentResultsPro
     const viewMode: ViewMode = (await props.searchParams).view?.toString() as ViewMode || 'date';	
 
     const filteredUpcoming = () => {
-        console.log(assignments)
-        console.log(assignments[0].closeDate)
-        
+        // Returns the full array, if the query is not avaliable
 		if (!query) {
 			return assignments
 		}
 
+        // Filters the array to have items that are related to query and is after today. 
 		return assignments.filter((assignment: Assignment) => 
 			(assignment.title.toLowerCase().includes(query) || assignment.type.toLowerCase().includes(query))
             &&
@@ -277,10 +178,12 @@ export default async function TeacherStudentResultsPage(props: StudentResultsPro
 	}
 
 	const filteredPrevious = () => {
+        // Returns the full array, if the query is not avaliable
 		if (!query) {
 			return assignments
 		}
 
+        // Filters the array to have items that are related to query and is before today. 
 		return assignments.filter((assignment: Assignment) => 
 			(assignment.title.toLowerCase().includes(query) || assignment.type.toLowerCase().includes(query))
             &&

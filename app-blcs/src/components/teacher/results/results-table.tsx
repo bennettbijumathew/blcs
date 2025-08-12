@@ -1,7 +1,6 @@
 "use client"
 
 import dayjs from "dayjs"
-import { create } from "domain"
 import Link from "next/link"
 import { useState } from "react"
 
@@ -52,6 +51,66 @@ const groupByType = (assignments: Assignment[]): Record<string, Assignment[]> =>
 export default function AssignmentTable (props: AssignmentTableProps) {
     const [tableExpanded, setTableExpanded] = useState<boolean>(true)
     
+    const createRow = (assignment: Assignment, index: number) => {
+        const submitDate = dayjs(assignment.submitDate)
+        const dueDate = dayjs(assignment.dueDate)
+        const closeDate = dayjs(assignment.closeDate)
+
+        return (
+            <tr 
+                key={assignment.id} 
+                className={`
+                    border-b border-gray-200 hover:bg-blue-50 transition-colors
+                    ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}
+                `}
+            >
+                <td className="px-4 py-3 text-sm">
+                    <Link 
+                        href={`${pageLink}${assignment.id}`}
+                        className="text-blue-600 hover:underline cursor-pointer"
+                    >
+                        {assignment.title}
+                    </Link>
+                </td>
+
+                <td className="px-4 py-3 text-sm text-gray-700">{assignment.type}</td>
+                <td className="px-4 py-3 text-sm text-gray-700">{dueDate.format('dddd, MMMM D')}</td>
+                <td className="px-4 py-3 text-sm text-gray-700">{closeDate.format('dddd, MMMM D')}</td>
+                
+                {
+                    assignment.submitDate != null
+                    ?
+                    // If the assignment has been submitted, display an assignment wth a submitted / late status.
+                    <td className="px-4 py-3 text-sm">
+                        <p className={`
+                            border p-0.5 text-center
+                            ${(submitDate.isBefore(dueDate) || submitDate.isSame(assignment.dueDate)) ? 'border-emerald-300 rounded-sm bg-emerald-200' : 'border-red-400 rounded-sm bg-red-300' }
+                        `}>
+                            {submitDate.format('dddd, MMMM D')}
+                        </p>
+                    </td>
+                    :
+                    // If the assignment has not been submitted, display an assignment with no submission status.
+                    <td className="px-4 py-3 text-sm">
+                        <p className="border p-0.5 text-center border-yellow-300 rounded-sm bg-yellow-200">
+                            No Submission    
+                        </p>
+                    </td>
+                }
+
+                {
+                    assignment.mark != null
+                    ?
+                    // Shows the mark, if it has been given.
+                    <td className="px-4 py-3 text-sm text-gray-700">{assignment.mark}</td>
+                    :
+                    // Hide the marks, as it has not been given.
+                    <td className="px-4 py-3 text-sm text-gray-700">-</td>
+                }
+            </tr>
+        )
+    }
+
     if (props.viewMode === "type") {
         const groupedAssignments: Record<string, Assignment[]> = groupByType(props.assignments)
         
@@ -59,7 +118,7 @@ export default function AssignmentTable (props: AssignmentTableProps) {
             <div className="mb-6">
                 <button
                     onClick={() => setTableExpanded(!tableExpanded)}
-                    className="flex items-center gap-2 bg-gray-100 border border-gray-300 px-4 py-2 mb-4 rounded w-full text-left hover:bg-gray-200 transition-colors"
+                    className="flex items-center gap-2 bg-gray-100 border border-gray-300 px-4 py-2 mb-4 rounded w-full text-left hover:bg-gray-200 transition-colors cursor-pointer"
                 >
                     <span className={`inline-block transition-transform ${tableExpanded ? 'rotate-0' : '-rotate-90'}`}>▼</span>
                     <span className="font-medium text-sm">{props.title}</span>
@@ -77,28 +136,16 @@ export default function AssignmentTable (props: AssignmentTableProps) {
                                     <thead>
                                         <tr className="bg-gray-100 border-b border-gray-300">
                                             <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Title</th>
-                                            <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Due Date</th>
-                                            <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Assignment Close Date</th>
-                                            <th className="text-left px-4 py-3 text-sm font-semibold text-gray-700">Mark:</th>
+                                            <th className="text-left w-30 px-4 py-3 text-sm font-semibold text-gray-700">Type</th>
+                                            <th className="text-left w-50 px-4 py-3 text-sm font-semibold text-gray-700">Due Date</th>
+                                            <th className="text-left w-50 px-4 py-3 text-sm font-semibold text-gray-700">Close Date</th>
+                                            <th className="text-left w-50 px-4 py-3 text-sm font-semibold text-gray-700">Submitted Date</th>
+                                            <th className="text-left w-30 px-4 py-3 text-sm font-semibold text-gray-700">Mark:</th>
                                         </tr>
                                     </thead>
 
                                     <tbody>
-                                        {typeAssignments.map((assignment: Assignment, index: number) => (
-                                            <tr key={assignment.id} className={`border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition-colors`}>
-                                                <td className="px-4 py-3 text-sm">
-                                                    <Link 
-                                                        href={`${assignment.id}`}
-                                                        className="text-blue-600 hover:underline cursor-pointer"
-                                                    >
-                                                        {assignment.title}
-                                                    </Link>
-                                                </td>
-                                                <td className="px-4 py-3 text-sm text-gray-700">{assignment.dueDate}</td>
-                                                <td className="px-4 py-3 text-sm text-gray-700">{assignment.closeDate}</td>
-                                                <td className="px-4 py-3 text-sm text-gray-700 font-medium">{assignment.mark}</td>
-                                            </tr>
-                                        ))}
+                                        {typeAssignments.map((assignment: Assignment, index: number) => createRow(assignment, index))}
                                     </tbody>
                                 </table>
                             </div>
@@ -114,12 +161,13 @@ export default function AssignmentTable (props: AssignmentTableProps) {
         <div className="mb-6">
             <button
                 onClick={() => setTableExpanded(!tableExpanded)}
-                className="flex items-center gap-2 bg-gray-100 border border-gray-300 px-4 py-2 mb-4 rounded w-full text-left hover:bg-gray-200 transition-colors"
+                className="flex items-center gap-2 bg-gray-100 border border-gray-300 px-4 py-2 mb-4 rounded w-full text-left hover:bg-gray-200 transition-colors cursor-pointer"
             >
                 <span className={`inline-block transition-transform ${tableExpanded ? 'rotate-0' : '-rotate-90'}`}>▼</span>
                 <span className="font-medium text-sm">{props.title}</span>
             </button>
 
+            {/* The table is only shown when it is expanded */}
             {tableExpanded && (
                 <div className="border border-gray-300 rounded overflow-hidden">
                     <table className="w-full">
@@ -138,61 +186,10 @@ export default function AssignmentTable (props: AssignmentTableProps) {
                             {
                                 props.assignments.length > 0
                                 ?
-                                props.assignments.map((assignment: Assignment, index: number) => {
-                                    const submitDate = dayjs(assignment.submitDate)
-                                    const dueDate = dayjs(assignment.dueDate)
-                                    const closeDate = dayjs(assignment.closeDate)
-
-                                    return (
-                                        <tr 
-                                            key={assignment.id} 
-                                            className={`
-                                                border-b border-gray-200 hover:bg-blue-50 transition-colors
-                                                ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}
-                                        `}>
-                                            <td className="px-4 py-3 text-sm">
-                                                <Link 
-                                                    href={`${pageLink}${assignment.id}`}
-                                                    className="text-blue-600 hover:underline cursor-pointer"
-                                                >
-                                                    {assignment.title}
-                                                </Link>
-                                            </td>
-
-                                            <td className="px-4 py-3 text-sm text-gray-700">{assignment.type}</td>
-                                            <td className="px-4 py-3 text-sm text-gray-700">{dueDate.format('dddd, MMMM D')}</td>
-                                            <td className="px-4 py-3 text-sm text-gray-700">{closeDate.format('dddd, MMMM D')}</td>
-                                            
-                                            {
-                                                assignment.submitDate != null
-                                                ?
-                                                <td className="px-4 py-3 text-sm">
-                                                    <p className={`
-                                                        border p-0.5 text-center
-                                                        ${(submitDate.isBefore(dueDate) || submitDate.isSame(assignment.dueDate)) ? 'border-emerald-300 rounded-sm bg-emerald-200' : 'border-red-400 rounded-sm bg-red-300' }
-                                                    `}>
-                                                        {submitDate.format('dddd, MMMM D')}
-                                                    </p>
-                                                </td>
-                                                :
-                                                <td className="px-4 py-3 text-sm">
-                                                    <p className="border p-0.5 text-center border-yellow-300 rounded-sm bg-yellow-200">
-                                                        No Submission    
-                                                    </p>
-                                                </td>
-                                            }
-
-                                            {
-                                                assignment.mark != null
-                                                ?
-                                                    <td className="px-4 py-3 text-sm text-gray-700">{assignment.mark}</td>
-                                                :
-                                                    <td className="px-4 py-3 text-sm text-gray-700">-</td>
-                                            }
-                                        </tr>
-                                    )
-                                })
+                                // If there are assignments, create rows for each assignment
+                                props.assignments.map((assignment: Assignment, index: number) => createRow(assignment, index))
                                 :
+                                // If not, show an empty message
                                 <tr className={`border-b border-gray-200 hover:bg-blue-50 transition-colors`}>
                                     <td colSpan={6} className="px-4 py-3 text-sm text-center text-gray-500">
                                         No assignments to display.

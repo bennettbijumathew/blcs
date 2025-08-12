@@ -54,7 +54,7 @@ export default async function TeacherClassResultsPage(props: ResultsProps) {
                 <PageHeader title="Results"/>
             
                 <section className="flex flex-1 gap-3 sm:gap-4 lg:gap-5">
-                    <div className="flex flex-col flex-2 h-fit border border-gray-400 rounded-lg p-4">
+                    <div className="flex flex-col flex-2 border border-gray-400 rounded-lg p-4">
                         <div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
                             <h1 className="font-bold text-lg">
                                 Enrolled Students 

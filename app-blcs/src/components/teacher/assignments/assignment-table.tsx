@@ -55,7 +55,7 @@ export default function AssignmentTable (props: AssignmentTableProps) {
             <div className="mb-6">
                 <button
                     onClick={() => setTableExpanded(!tableExpanded)}
-                    className="flex items-center gap-2 bg-gray-100 border border-gray-300 px-4 py-2 mb-4 rounded w-full text-left hover:bg-gray-200 transition-colors"
+                    className="flex items-center gap-2 bg-gray-100 border border-gray-300 px-4 py-2 mb-4 rounded w-full text-left hover:bg-gray-200 transition-colors cursor-pointer"
                 >
                     <span className={`inline-block transition-transform ${tableExpanded ? 'rotate-0' : '-rotate-90'}`}>▼</span>
                     <span className="font-medium text-sm">{props.title}</span>
@@ -110,7 +110,7 @@ export default function AssignmentTable (props: AssignmentTableProps) {
         <div className="mb-6">
             <button
                 onClick={() => setTableExpanded(!tableExpanded)}
-                className="flex items-center gap-2 bg-gray-100 border border-gray-300 px-4 py-2 mb-4 rounded w-full text-left hover:bg-gray-200 transition-colors"
+                className="flex items-center gap-2 bg-gray-100 border border-gray-300 px-4 py-2 mb-4 rounded w-full text-left hover:bg-gray-200 transition-colors cursor-pointer"
             >
                 <span className={`inline-block transition-transform ${tableExpanded ? 'rotate-0' : '-rotate-90'}`}>▼</span>
                 <span className="font-medium text-sm">{props.title}</span>

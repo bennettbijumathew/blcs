@@ -1,9 +1,7 @@
 import SearchBar from "@/components/teacher/page/search-bar"
 import ResultsTable from "@/components/teacher/results/results-table"
 import ViewToggle from "@/components/teacher/results/view-toggle"
-import { ChevronLeftIcon } from "@heroicons/react/24/solid"
 import dayjs from "dayjs"
-import Link from "next/link"
 
 // Interfaces that are used throughout the code.
 interface StudentResultsProps {

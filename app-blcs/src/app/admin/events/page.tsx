@@ -1,62 +1,103 @@
 'use client'
 import AdminSidebar from "@/components/admin/sidebar";
+
+import { ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline"
+import { redirect, RedirectType } from 'next/navigation'
+import dayjs, { Dayjs } from "dayjs"
 import { useState } from "react";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
+import Link from "next/link";
 
-interface Attendees {
-  firstName: string;
-  lastName: string;
-  allergies: string;
-  paymentStatus: "Paid" | "Unpaid" | "Pending";
+interface Event {
+    id: string
+    date: Dayjs
+    name: string
+}
 
-};
+const pageLink = "/admin/events/"
+
+const events: Event[] = [
+    {
+        id: "LSN1",
+        date: dayjs().add(4, 'days').hour(7).minute(0),
+        name: 'Orientation Day',
+    },
+    {
+        id: "LSN2",
+        date: dayjs().subtract(9, 'days').hour(8).minute(30),
+        name: 'Hackathon',
+    },
+    {
+        id: "LSN3",
+        date: dayjs().subtract(8, 'days').hour(9).minute(10),
+        name: 'Career Fair',
+    },
+    {
+        id: "LSN4",
+        date: dayjs().add(7, 'days').hour(10).minute(30),
+        name: 'Guest Lecture: AI in Industry',
+    },
+    {
+        id: "LSN5",
+        date: dayjs().add(6, 'days').hour(11).minute(45),
+        name: 'Team Building Workshop',
+    },
+    {
+        id: "LSN6",
+        date: dayjs().subtract(5, 'days').hour(12).minute(0),
+        name: 'Semester Break Trip',
+    },
+    {
+        id: "LSN7",
+        date: dayjs().add(4, 'days').hour(13).minute(50),
+        name: 'Guest Lecture',
+    },
+    {
+        id: "LSN8",
+        date: dayjs().subtract(3, 'days').hour(14).minute(50),
+        name: 'Tech Expo',
+    },
+    {
+        id: "LSN9",
+        date: dayjs().subtract(2, 'days').hour(8).minute(30),
+        name: 'Exam Prep Seminar',
+    },
+    {
+        id: "LSN10",
+        date: dayjs().subtract(1, 'day').hour(9).minute(45),
+        name: 'Final Day of School',
+    }
+];
+
+// This function is used to get the page amount for the pagination table. 
+const getPageAmount = (itemAmount: number, itemsPerPage: number) => {
+    return Math.ceil(itemAmount / itemsPerPage); 
+}
+
+// This function is used to get pagniated verison of the events array.
+const getPaginatedEvents = (array: Event[], itemsPerPage: number, currentPage: number) => {
+    // Returns the array in its current form if there are more item slots than items of events.
+    if (itemsPerPage >= array.length) {
+        return array;
+    }
+
+    // Returns an empty array, if the currentPage is outside the range of the page amount.
+    if (currentPage > getPageAmount(array.length, itemsPerPage) || currentPage < 0) {
+        return [];
+    }  
+    
+    // Returns a slice of array, that holds the items in the current page 
+    return array.slice(currentPage * itemsPerPage, (currentPage * itemsPerPage) + itemsPerPage);
+}
+
 
 
 
 export default function AdminDashboard() {
-    const [eventName, setEventName] = useState("");
-    const [eventLocation, setEventLocation] = useState("");
-    const [eventDesc, setEventDesc] = useState("");
-    const [eventCost, setEventCost] = useState("");
-    const [eventDate, setEventDate] = useState<Date | null>(null);
-    const [eventTime, setEventTime] = useState<Date | null>(null);
-
-    const submit = (e: React.FormEvent) => {
-      e.preventDefault();
-
-        // Logic to send data, whether to database or backend
-    };
-
-    const [attendees, setAttendees] = useState<Attendees[]>([
-      {firstName: "John", lastName: "Appleseed", allergies: "Peanuts", paymentStatus: "Paid"},
-      {firstName: "Luke", lastName: "Skywalker", allergies: "Soy", paymentStatus: "Unpaid"},
-
-    ]);
-
-    const [newAttendee, setNewAttendee] = useState<Attendees>({
-      firstName: "",
-      lastName: "",
-      allergies: "",
-      paymentStatus: "Pending"
-    });
-
-    const Add = () => {
-      setAttendees([...attendees, newAttendee]);
-      setNewAttendee({firstName: "", lastName: "", allergies: "", paymentStatus: "Pending"});
-    };
-
-    const Edit = (i: number, field: keyof Attendees, value: string) => {
-      const Updated = [...attendees];
-      Updated[i] = {...Updated[i], [field]: value};
-      setAttendees(Updated);
-    };
-
-    const Remove = (index: number) => {
-      setAttendees(attendees.filter((_, i) => i !== index));
-    };
-
-    const [isEditing, setIsEditing] = useState(false);
+    const [eventsArray, setEventsArray] = useState<Event[]>(events);
+  
+    // Variables for the pagination of the events table.
+    const [currentPage, setCurrentPage] = useState<number>(0);
+    const itemsInTable: number = 8;
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -77,244 +118,140 @@ export default function AdminDashboard() {
 
         {/* Dashboard Header */}
         <div className="bg-red-500 text-white px-6 py-6">
-          <h2 className="text-3xl font-bold">Create New Event</h2>
+          <h2 className="text-3xl font-bold">Events</h2>
         </div>
 
         {/* Dashboard Content */}
         <div className="p-6">
+          <div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
+            <div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">				
+                <section className="flex flex-col justify-between flex-1 border border-gray-400 rounded-lg p-4">
+                    <main className="mb-3 sm:mb-4 lg:mb-5">
+                        <div className="flex flex-row justify-between mb-3 sm:mb-4 lg:mb-5">
+                            <div className="relative flex-1">
+                                <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 size-4" />
+            
+                                <input
+                                    type="text"
+                                    placeholder="Search for Events..."
+                                    className="pl-10 pr-2 py-2 hover:bg-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent"
+                                    onChange={(e) => {
+                                        // Sets the array to items that have words that match items in the events array. 
+                                        setEventsArray(events.filter((event) => (
+                                            event.date.format('dddd MMMM D YYYY h:mmA').toLowerCase().includes(e.target.value.toLowerCase()) == true 
+                                            ||
+                                            event.name.toLowerCase().includes(e.target.value.toLowerCase()) == true
+                                        )))
+                                    }}
+                                />
+                            </div>
 
-          <form onSubmit={submit} className="space-y-4">
-            <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Event Name
-                </label>
-                <input
-                    type="text"
-                    value={eventName}
-                    onChange={(e) => setEventName(e.target.value)}
-                    placeholder="Enter event name"
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
+                            <Link href="/admin/events/create">
+                            <button className=" bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition cursor-pointer">
+                              Create New Event
+                            </button>
+                            </Link>
+
+                        </div>
+                        
+
+
+                        <div className="border border-gray-300 rounded-md overflow-x-scroll sm:overflow-auto">
+                            <table className="w-full">
+                                <thead className="bg-gray-100 border-b border-gray-300">
+                                    <tr>
+                                        <th className="text-left p-2 px-4 w-80">Name</th>
+                                        <th className="text-left p-2 px-4 w-60">Date</th>
+                                        <th className="text-left p-2 px-4 w-60">Timing</th>
+                                        <th className="text-left p-2 px-4 w-40">Actions</th>
+                                    </tr>
+                                </thead>
+                                    
+                                <tbody>  
+                                    {getPaginatedEvents(eventsArray, itemsInTable, currentPage).length > 0
+                                    ?
+                                    // If the items in the pagniated events are greater than 0, show the full table 	
+                                    getPaginatedEvents(eventsArray, itemsInTable, currentPage).map((event) => 
+                                        <tr
+                                            key={event.id}
+                                            className="w-20 border-gray-100 transition-colors"
+                                        >
+                                            <td className="p-4">{event.name}</td>
+                                            <td className="p-4 flex flex-col gap-1">{event.date.format('dddd, MMMM D, YYYY')}
+                                              <span
+                                              className={`inline-block px-1 py-1 rounded text-white text-sm text-center w-[80px] ${
+                                                event.date.isAfter(dayjs(), 'day') ? 'bg-green-600' : 'bg-red-600'
+                                              }`}
+                                              
+                                            >
+                                              {event.date.isAfter(dayjs(), 'day') ? 'Upcoming' : 'Previous'}
+                                            </span>
+                                            </td>
+                                            <td className="p-4">{event.date.format('h:mmA')}</td>
+                                            <td className="p-4">
+                                            <button
+                                              onClick={() => redirect(`${pageLink}${event.id}`, RedirectType.push)}
+                                              className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 cursor-pointer"
+                                            >
+                                              Edit
+                                            </button>
+                                          </td>
+                                        </tr>
+                                    )
+                                    :
+                                    // If the items are less than 0, show an indicator of an empty table. 
+                                    <tr>
+                                        <td colSpan={4} className="p-4 text-center text-gray-500">
+                                            No announcements to display.
+                                        </td>
+                                    </tr>
+
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </main>
+
+                    <div className="flex gap-4 justify-center pb-4 mt-3 sm:mt-4 lg:mt-5">
+                        <button
+                            onClick={() => setCurrentPage(currentPage - 1)}
+                            disabled={currentPage === 0}
+                            className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <ChevronLeftIcon className="w-4 h-4" />
+                        </button>
+                        
+                        {
+                            // Gets the page amount, and turns it into an array (ie. 4 -> [0, 1, 2, 3, 4])
+                            [...Array(getPageAmount(eventsArray.length, itemsInTable)).keys()].map((page) => (
+                                <button
+                                    key={page}
+                                    onClick={() => setCurrentPage(page)}
+                                    className={`px-4 py-2 rounded-md transition-colors cursor-pointer ${
+                                        currentPage === page
+                                        ? 
+                                        "bg-emerald-700 text-white hover:bg-green-800"
+                                        : 
+                                        "text-black border border-gray-300 hover:bg-gray-50"
+                                    }`
+                                }>
+                                    {page + 1}
+                                </button>
+                            ))
+                        }
+
+                        <button
+                            onClick={() => setCurrentPage(currentPage + 1)}
+                            disabled={currentPage + 1 === getPageAmount(eventsArray.length, itemsInTable) || getPageAmount(eventsArray.length, itemsInTable) === 0}
+                            className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <ChevronRightIcon className="w-4 h-4" />
+                        </button>
+                    </div>
+                </section>
             </div>
-
-            <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Event Location
-                </label>
-                <input
-                    type="text"
-                    value={eventLocation}
-                    onChange={(e) => setEventLocation(e.target.value)}
-                    placeholder="Enter event location"
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-            </div>
-
-            <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Event Description
-                </label>
-                <input
-                    type="text"
-                    value={eventDesc}
-                    onChange={(e) => setEventDesc(e.target.value)}
-                    placeholder="Enter event description"
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-            </div>
-
-            <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Event Cost
-                </label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
-                    $
-                  </span>
-                  <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={eventCost}
-                      onChange={(e) => setEventCost(e.target.value)}
-                      placeholder="Enter event cost"
-                      className="w-full border border-gray-300 rounded-lg px-3 pl-6 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-            </div>
-
-            <div className="relative max-w-sm">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Event Date
-                </label>
-                <div className="absolute inset-y-11 left-0 flex items-center pl-3.5 pointer-events-none z-10">
-                    <svg className="w-4 h-4 text-black dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M20 4a2 2 0 0 0-2-2h-2V1a1 1 0 0 0-2 0v1h-3V1a1 1 0 0 0-2 0v1H6V1a1 1 0 0 0-2 0v1H2a2 2 0 0 0-2 2v2h20V4ZM0 18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8H0v10Zm5-8h10a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2Z"/>
-                    </svg>
-                </div>
-                <DatePicker
-                id="default-datepicker" 
-                selected={eventDate}
-                onChange={(date) => setEventDate(date)}
-                className="bg-gray-50 border border-gray-300 bg-gray-100 text-black text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-2.5 placeholder-gray-500" 
-                placeholderText="Select date"
-                />
-            </div>
-
-            <div className="relative max-w-sm">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Event Start Time
-                </label>
-                <div className="absolute inset-y-11 left-0 flex items-center pl-3.5 pointer-events-none z-10">
-                    <svg className="w-4 h-4 text-black dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M20 4a2 2 0 0 0-2-2h-2V1a1 1 0 0 0-2 0v1h-3V1a1 1 0 0 0-2 0v1H6V1a1 1 0 0 0-2 0v1H2a2 2 0 0 0-2 2v2h20V4ZM0 18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8H0v10Zm5-8h10a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2Z"/>
-                    </svg>
-                </div>
-                <DatePicker
-                id="default-datepicker" 
-                selected={eventTime}
-                onChange={(time) => setEventTime(time)}
-                showTimeSelect
-                showTimeSelectOnly
-                timeIntervals={15}
-                dateFormat="h:mm aa"
-                className="bg-gray-50 border border-gray-300 bg-gray-100 text-black text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-2.5 placeholder-gray-500" 
-                placeholderText="Select time"
-                />
-            </div>
-
-            <div className="p-4 border border-gray-300 rounded-lg">
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="font-bold text-lg mb-4 text-gray-700">Attendees</h2>
-                  <button
-                  type="button"
-                  onClick={() => setIsEditing(!isEditing)}
-                  className={`px-8 py-2 rounded text-white ${isEditing ? "bg-green-600" : "bg-red-600"}`}
-                >
-                  {isEditing ? "Save Table" : "Edit Table"}
-                </button>
-              </div>
-              {/* Add New Attendee */}
-              <h2 className="text-gray-700 mb-1">+ Add Attendee</h2>
-              <div className="flex gap-2 mb-4">
-                <input
-                  type="text"
-                  placeholder="First Name"
-                  className="border-gray-300 border rounded p-2"
-                  value={newAttendee.firstName}
-                  onChange={(e) => setNewAttendee({ ...newAttendee, firstName: e.target.value })}
-                />
-                <input
-                  type="text"
-                  placeholder="Last Name"
-                  className="border-gray-300 border rounded p-2"
-                  value={newAttendee.lastName}
-                  onChange={(e) => setNewAttendee({ ...newAttendee, lastName: e.target.value })}
-                />
-                <input
-                  type="text"
-                  placeholder="Allergies"
-                  className="border-gray-300 border rounded p-2"
-                  value={newAttendee.allergies}
-                  onChange={(e) => setNewAttendee({ ...newAttendee, allergies: e.target.value })}
-                />
-                <select
-                  className="border-gray-300 border rounded p-2"
-                  value={newAttendee.paymentStatus}
-                  onChange={(e) => setNewAttendee({ ...newAttendee, paymentStatus: e.target.value as Attendees["paymentStatus"] })}
-                >
-                  <option>Paid</option>
-                  <option>Pending</option>
-                  <option>Unpaid</option>
-                </select>
-                <button
-                  onClick={Add}
-                  className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
-                >
-                  Add
-                </button>
-              </div>
-
-              {/* Table */}
-              <div className="border border-gray-300 rounded-lg shadow overflow-hidden">
-                <table className="w-full border-collapse table-fixed">
-                  <thead className="bg-gray-200">
-                    <tr>
-                      <th className="w-1/4 p-2 text-left">First Name</th>
-                      <th className="w-1/4 p-2 text-left">Last Name</th>
-                      <th className="w-1/4 p-2 text-left">Allergies</th>
-                      <th className="w-1/4 p-2 text-left">Payment Status</th>
-                      <th className="w-1/4 p-2 text-center">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {attendees.map((attendee, index) => (
-                      <tr key={index} className="">
-                        <td className="p-2">
-                          {isEditing ? (
-                            <input
-                              type="text"
-                              value={attendee.firstName}
-                              onChange={(e) => Edit(index, "firstName", e.target.value)}
-                              className="w-full p-2 bg-transparent border-none outline-none"
-                            />
-                            ): attendee.firstName}
-                        </td>
-                        <td className="p-2">
-                          {isEditing ? (
-                            <input
-                              type="text"
-                              value={attendee.lastName}
-                              onChange={(e) => Edit(index, "lastName", e.target.value)}
-                              className="w-full p-2 bg-transparent border-none outline-none"
-                            />
-                          ): attendee.lastName}
-                        </td>
-                        <td className="p-2">
-                          {isEditing ? (
-                            <input
-                              type="text"
-                              value={attendee.allergies}
-                              onChange={(e) => Edit(index, "allergies", e.target.value)}
-                              className="w-full p-2 bg-transparent border-none outline-none"
-                            />
-                          ): attendee.allergies}
-                        </td>
-                        <td className="p-2">
-                          {isEditing ? (
-                            <select
-                              value={attendee.paymentStatus}
-                              onChange={(e) => Edit(index, "paymentStatus", e.target.value)}
-                              className="w-full p-2 bg-transparent border-none outline-none"
-                            >
-                              <option>Paid</option>
-                              <option>Pending</option>
-                              <option>Unpaid</option>
-                            </select>
-                          ): attendee.paymentStatus}
-                        </td>
-                        <td className="p-2 text-center w-28 rounded-tr-lg">
-                          <button
-                            onClick={() => Remove(index)}
-                            className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-600"
-                          >
-                            Remove
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                    {attendees.length === 0 && (
-                      <tr>
-                        <td colSpan={4} className="p-4 text-center text-gray-500">
-                          No attendees found.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </form>
+        </div>
+          
 
         </div>
       </div>

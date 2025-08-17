@@ -78,7 +78,7 @@ export default function TeacherDetails() {
                             <button
                             onClick={() => setIsEditing(!isEditing)}
                             className={`px-4 py-2 rounded cursor-pointer ${
-                                isEditing ? "bg-green-600 hover:bg-green-700 text-white" : "bg-blue-600 hover:bg-blue-700 text-white"
+                                isEditing ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-emerald-600 hover:bg-emerald-700 text-white"
                             }`}
                             >
                             {isEditing ? "Save" : "Edit"}
@@ -104,21 +104,28 @@ export default function TeacherDetails() {
                         />
                         <div className="flex flex-col">
                             {isEditing ? (
-                                <input
-                                    className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                    value={guardian?.fullName}
-                                    onChange={(e) => setGuardian((prev) => prev && {...prev, fullName: e.target.value})}
-                                />
+                                <div className="flex items-center gap-x-1">
+                                    <span className="text-sm font-bold">Guardian Name:</span> {""}
+                                    <input
+                                        className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
+                                        value={guardian?.fullName}
+                                        onChange={(e) => setGuardian((prev) => prev && {...prev, fullName: e.target.value})}
+                                    />
+                                </div>
                             ):(
-                                <h1 className="font-bold text-sm">{guardian?.fullName}</h1>
+                                <h1 className="font-bold text-sm">Guardian Name: {guardian?.fullName}</h1>
                             )}
 
                             {isEditing ? (
-                                <input
-                                    className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                    value={guardian?.guardianID}
-                                    onChange={(e) => setGuardian((prev) => prev && {...prev, teacherID: e.target.value})}
-                                />
+                                <div className="flex items-center gap-x-1">
+                                    <span className="text-sm font-bold">Guardian ID:</span> {""}
+
+                                    <input
+                                        className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
+                                        value={guardian?.guardianID}
+                                        onChange={(e) => setGuardian((prev) => prev && {...prev, teacherID: e.target.value})}
+                                    />
+                                </div>
                             ):(
                                 <h1 className="font-bold text-sm">Guardian ID: {guardian?.guardianID}</h1>
                             )}
@@ -135,7 +142,7 @@ export default function TeacherDetails() {
                             <div className="p-1 border-b border-gray-400">
                                 <h1 className="font-bold text-xl">Children</h1>
                             </div>
-                            <div className="space-y-4 mt-2">
+                            <div className="space-y-2 mt-2">
                             {guardian?.childrenInfo.map((c, i) => (
                                 <div key={i} className="p-2">
                                 <p className="text-sm">
@@ -212,7 +219,7 @@ export default function TeacherDetails() {
                                         prev && { ...prev, childrenInfo: [...prev.childrenInfo, newChild] }
                                     );
                                     }}
-                                    className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 mt-3"
+                                    className="bg-emerald-700 text-white px-4 py-2 rounded hover:bg-green-800 mt-3"
                                 >
                                     Add Child
                                 </button>

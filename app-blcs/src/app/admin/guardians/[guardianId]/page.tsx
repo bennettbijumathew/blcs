@@ -22,7 +22,7 @@ interface Guardian {
     };
 }
 
-export default function TeacherDetails() {
+export default function GuardianDetails() {
 
     const { guardianId } = useParams();
     const [isEditing, setIsEditing] = useState(false);
@@ -113,7 +113,11 @@ export default function TeacherDetails() {
                                     />
                                 </div>
                             ):(
-                                <h1 className="font-bold text-sm">Guardian Name: {guardian?.fullName}</h1>
+                                <h1 className="text-sm">
+                                    <span className="font-bold">Guardian Name: </span>
+
+                                    {guardian?.fullName}
+                                </h1>
                             )}
 
                             {isEditing ? (
@@ -127,7 +131,11 @@ export default function TeacherDetails() {
                                     />
                                 </div>
                             ):(
-                                <h1 className="font-bold text-sm">Guardian ID: {guardian?.guardianID}</h1>
+                                <h1 className="text-sm">
+                                    <span className="font-bold">Guardian ID: </span>
+
+                                    {guardian?.guardianID}
+                                </h1>
                             )}
                         </div>
                     </section>

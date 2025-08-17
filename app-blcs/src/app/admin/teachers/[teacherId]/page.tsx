@@ -102,7 +102,7 @@ export default function TeacherDetails() {
                             <button
                             onClick={() => setIsEditing(!isEditing)}
                             className={`px-4 py-2 rounded cursor-pointer ${
-                                isEditing ? "bg-green-600 hover:bg-green-700 text-white" : "bg-blue-600 hover:bg-blue-700 text-white"
+                                isEditing ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-emerald-600 hover:bg-emerald-700 text-white"
                             }`}
                             >
                             {isEditing ? "Save" : "Edit"}
@@ -128,23 +128,39 @@ export default function TeacherDetails() {
                         />
                         <div className="flex flex-col">
                             {isEditing ? (
-                                <input
-                                    className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                    value={teacher?.fullName}
-                                    onChange={(e) => setTeacher((prev) => prev && {...prev, fullName: e.target.value})}
-                                />
+                                <div className="flex items-center gap-x-1">
+                                    <span className="text-sm font-bold">Guardian Name:</span> {""}
+
+                                    <input
+                                        className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
+                                        value={teacher?.fullName}
+                                        onChange={(e) => setTeacher((prev) => prev && {...prev, fullName: e.target.value})}
+                                    />
+                                </div>
                             ):(
-                                <h1 className="font-bold text-sm">{teacher?.fullName}</h1>
+                                <h1 className="text-sm">
+                                    <span className="font-bold">Teacher Name: </span>
+
+                                    {teacher?.fullName}
+                                </h1>
                             )}
 
                             {isEditing ? (
-                                <input
-                                    className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                    value={teacher?.teacherID}
-                                    onChange={(e) => setTeacher((prev) => prev && {...prev, teacherID: e.target.value})}
-                                />
+                                <div className="flex items-center gap-x-1">
+                                    <span className="text-sm font-bold">Guardian Name:</span> {""}
+
+                                    <input
+                                        className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
+                                        value={teacher?.teacherID}
+                                        onChange={(e) => setTeacher((prev) => prev && {...prev, teacherID: e.target.value})}
+                                    />
+                                </div>
                             ):(
-                                <h1 className="font-bold text-sm">Teacher ID: {teacher?.teacherID}</h1>
+                                <h1 className="text-sm">
+                                    <span className="font-bold">Teacher ID: </span>
+
+                                    {teacher?.teacherID}
+                                </h1>
                             )}
                         </div>
                     </section>
@@ -340,7 +356,7 @@ export default function TeacherDetails() {
                                         prev && { ...prev, allocatedClasses: [...prev.allocatedClasses, newClass] }
                                     );
                                     }}
-                                    className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 mt-3"
+                                    className="bg-emerald-700 text-white px-4 py-2 rounded hover:bg-emerald-800 mt-3"
                                 >
                                     Add Class
                                 </button>

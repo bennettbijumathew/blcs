@@ -22,7 +22,7 @@ const Classes: Event[] = [
 ]
 
 export default function Schedule() {
-  const [events, setEvents] = useState<Event[]>(Classes)
+  const [events] = useState<Event[]>(Classes)
 
   return (
     <div className="max-w-7xl mx-auto p-4">

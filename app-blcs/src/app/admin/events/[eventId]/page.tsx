@@ -14,7 +14,7 @@ interface Attendees {
 
 };
 
-export default function AdminDashboard() {
+export default function AdminCreateEvent() {
     const [eventId, setEventId] = useState("");
     const [eventName, setEventName] = useState("");
     const [eventLocation, setEventLocation] = useState("");

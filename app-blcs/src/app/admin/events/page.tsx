@@ -92,7 +92,7 @@ const getPaginatedEvents = (array: Event[], itemsPerPage: number, currentPage: n
 
 
 
-export default function AdminDashboard() {
+export default function AdminEventsList() {
     const [eventsArray, setEventsArray] = useState<Event[]>(events);
   
     // Variables for the pagination of the events table.

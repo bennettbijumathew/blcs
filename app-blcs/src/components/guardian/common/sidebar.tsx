@@ -14,8 +14,6 @@ export default function ParentSidebar({ activePage }: ParentSidebarProps) {
     { name: "Behaviour", href: "/guardian/behaviour", key: "behaviour" },
     { name: "Teacher Communication", href: "/guardian/communication", key: "communication" },
     { name: "Learning Resources", href: "/", key: "resources" },
-    { name: "Cultural Activities", href: "/", key: "cultural" },
-    { name: "Financial", href: "/", key: "financial" },
     { name: "Settings", href: "/", key: "settings" },
     { name: "Change Child View", href: "/", key: "change-child" },
   ];
@@ -48,3 +46,4 @@ export default function ParentSidebar({ activePage }: ParentSidebarProps) {
     </aside>
   );
 }
+

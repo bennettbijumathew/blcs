@@ -30,16 +30,17 @@ export default function ChildrenList() {
       <NavHeader />
 
       <div className="w-max min-h-screen">
-        <div className="sm:flex sm:items-center">
+        <div className="flex sm:items-center">
           <div className="sm:flex-auto">
             <h1 className="pt-4 text-base font-semibold text-gray-900">
               Children
             </h1>
-            <p className="mt-2 text-sm text-gray-700">
-              Select a child to view or manage their account.
-            </p>
 
-            <div className="mt-2 float-right">
+            {/* description + search bar side by side */}
+            <div className="mt-2 flex items-center justify-between gap-4">
+              <p className="text-sm text-gray-700">
+                Select a child to view or manage their account.
+              </p>
               <input
                 id="child-search"
                 name="children"
@@ -47,7 +48,9 @@ export default function ChildrenList() {
                 placeholder="Search for a child"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+                className="block rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 
+                   -outline-offset-1 outline-gray-300 placeholder:text-gray-400 
+                   focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
               />
             </div>
           </div>

@@ -145,7 +145,7 @@ export default function Home() {
           <h2 className="px-7 text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl text-center pt-10">
             Staying Connected
           </h2>
-          <div className="mx-auto px-6 mt-14 grid max-w-2xl grid-cols-1 gap-10 lg:max-w-none lg:grid-cols-3">
+          <div className="mx-auto px-6 my-12 grid max-w-2xl grid-cols-1 gap-10 lg:max-w-none lg:grid-cols-3">
             {stayConnecteds.map((item) => (
               <article
                 key={item.id}
@@ -160,17 +160,19 @@ export default function Home() {
                   sizes="(max-width: 768px) 100vw, 150px"
                   className="mb-4 rounded-xl object-cover"
                 />
-                <h3 className="text-lg font-semibold text-gray-900">
+                <h3 className="text-lg font-semibold text-gray-900 text-center">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-sm text-gray-600">{item.description}</p>
+                <p className="mt-2 text-sm text-gray-600 text-center">
+                  {item.description}
+                </p>
               </article>
             ))}
           </div>
         </div>
 
         {/* Curriculum Section */}
-        <div className="mx-auto max-w-7xl px-6 py-6 sm:py-32 lg:px-8 lg:py-40 w-full">
+        <div className="mx-auto max-w-5xl px-6 py-6 sm:py-32 lg:px-8 lg:py-40 w-full">
           <div className="mx-auto max-w-5xl">
             <h2 className="text-5xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
               Curriculum & Learning

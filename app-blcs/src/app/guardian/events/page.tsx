@@ -11,44 +11,43 @@ const slugify = (text: string) =>
     .replace(/\s+/g, "-")
     .replace(/[^\w-]+/g, "");
 
-    const events = [
-      {
-        name: "Dance Practice",
-        date: "Wednesday, 9 April 2025",
-        consent: "Yes",
-      },
-      {
-        name: "Chess Club",
-        date: "Wednesday, 9 April 2025",
-        consent: "No",
-      },
-      {
-        name: "Cultural Dress Day",
-        date: "Friday, 18 April 2025",
-        consent: "Yes",
-      },
-      {
-        name: "Parent-Teacher Meeting",
-        date: "Saturday, 19 April 2025",
-        consent: "No",
-      },
-      {
-        name: "Art Workshop",
-        date: "Monday, 21 April 2025",
-        consent: "Yes",
-      },
-      {
-        name: "Language Recital",
-        date: "Thursday, 24 April 2025",
-        consent: "Yes",
-      },
-      {
-        name: "Excursion to Cultural Centre",
-        date: "Tuesday, 29 April 2025",
-        consent: "Yes",
-      },
-    ];
-    
+const events = [
+  {
+    name: "Dance Practice",
+    date: "Wednesday, 9 April 2025",
+    consent: "Yes",
+  },
+  {
+    name: "Chess Club",
+    date: "Wednesday, 9 April 2025",
+    consent: "No",
+  },
+  {
+    name: "Cultural Dress Day",
+    date: "Friday, 18 April 2025",
+    consent: "Yes",
+  },
+  {
+    name: "Parent-Teacher Meeting",
+    date: "Saturday, 19 April 2025",
+    consent: "No",
+  },
+  {
+    name: "Art Workshop",
+    date: "Monday, 21 April 2025",
+    consent: "Yes",
+  },
+  {
+    name: "Language Recital",
+    date: "Thursday, 24 April 2025",
+    consent: "Yes",
+  },
+  {
+    name: "Excursion to Cultural Centre",
+    date: "Tuesday, 29 April 2025",
+    consent: "Yes",
+  },
+];
 
 export default function EventList() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -62,16 +61,15 @@ export default function EventList() {
       <NavHeader />
 
       <div className="w-max min-h-screen">
-        <div className="sm:flex sm:items-center">
+        <div className="flex sm:items-center">
           <div className="sm:flex-auto">
             <h1 className="pt-4 text-base font-semibold text-gray-900">
               Events
             </h1>
-            <p className="mt-2 text-sm text-gray-700">
-              Announcements of news and events from our community.
-            </p>
-
-            <div className="mt-2 float-right">
+            <div className="mt-2 flex items-center justify-between gap-4">
+              <p className="text-sm text-gray-700">
+                Announcements of news and events from our community.
+              </p>
               <input
                 id="event"
                 name="events"
@@ -79,12 +77,14 @@ export default function EventList() {
                 placeholder="Search for events"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+                className="block rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 
+                   -outline-offset-1 outline-gray-300 placeholder:text-gray-400 
+                   focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
               />
             </div>
           </div>
-          <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none"></div>
         </div>
+
         <div className="mt-8 flow-root">
           <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
             <div className="inline-block min-w-screen py-2 align-middle sm:px-6 lg:px-8">
@@ -116,10 +116,10 @@ export default function EventList() {
                           {event.date}
                         </td>
                         <td
-                          className={`whitespace-nowrap px-3 py-4 text-sm text-white rounded ${
+                          className={` font-extrabold text-center whitespace-nowrap px-3 py-4 text-lg  text-white  ${
                             event.consent.toLowerCase() === "yes"
-                              ? "bg-green-500"
-                              : "bg-red-500"
+                              ? "bg-green-300"
+                              : "bg-red-400"
                           }`}
                         >
                           {event.consent}

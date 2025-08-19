@@ -26,6 +26,10 @@ interface Student {
         className: string;
         classTeacher: string;
         classGrade: string;
+        showDropdownCode?: boolean;
+        showDropdownName?: boolean;
+        showDropdownTeacher?: boolean;
+        showDropdownGrade?: boolean;
     }[];
 }
 
@@ -34,6 +38,33 @@ export default function StudentDetails() {
     const { studentId } = useParams();
     const [isEditing, setIsEditing] = useState(false);
     const [student, setStudent] = useState<Student | null>(null);
+
+    const classNames = [
+    "Math",
+    "English",
+    "Chemistry",
+    "Bengali",
+    ];
+
+    const classCodes = [
+    "M1123",
+    "E2345",
+    "C457",
+    "B643",
+    ];
+
+    const classGrade = [
+    "12",
+    "11",
+    "10",
+    "9",
+    ];
+
+    const classTeachers = [
+    "Stacy White",
+    "John Spell",
+    "Fred Schrader",
+    ];
 
     useEffect(() => {
         const dummyData: Student = {
@@ -240,15 +271,41 @@ export default function StudentDetails() {
                                 <p className="text-sm">
                                     <span className="font-bold">Code:</span> {""}
                                     {isEditing ? (
-                                        <input
-                                            className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                            value={c.classCode}
-                                            onChange={(e) => {
-                                                const editClass = [...student.allocatedClasses];
-                                                editClass[i] = {...editClass[i], classCode: e.target.value};
-                                                setStudent((prev) => prev && {...prev, allocatedClasses: editClass});
-                                            }}
-                                        />
+                                        <div className="flex items-center gap-2 relative">
+                                            <input
+                                                className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 pointer-events-none"
+                                                value={c.classCode}
+                                                readOnly
+                                            />
+                                             <button
+                                                onClick={() => {
+                                                const classValues = [...student.allocatedClasses];
+                                                classValues[i].showDropdownCode = !classValues[i].showDropdownCode;
+                                                setStudent({ ...student, allocatedClasses: classValues });
+                                                }}
+                                                className="bg-emerald-500 text-white px-2 py-1 rounded hover:bg-emerald-600"
+                                            >
+                                                +
+                                            </button>
+                                            {c.showDropdownCode && (
+                                                <ul className="absolute top-full left-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10 w-40">
+                                                {classCodes.map((cls) => (
+                                                    <li
+                                                    key={cls}
+                                                    className="px-2 py-1 hover:bg-gray-200 cursor-pointer text-sm"
+                                                    onClick={() => {
+                                                        const classValues = [...student.allocatedClasses];
+                                                        classValues[i].classCode = cls;
+                                                        classValues[i].showDropdownCode = false;
+                                                        setStudent({ ...student, allocatedClasses: classValues });
+                                                    }}
+                                                    >
+                                                    {cls}
+                                                    </li>
+                                                ))}
+                                                </ul>
+                                            )}
+                                        </div>
                                     ):(
                                         c.classCode
                                     )}
@@ -256,15 +313,41 @@ export default function StudentDetails() {
                                 <p className="text-sm">
                                     <span className="font-bold">Name:</span> {""}
                                     {isEditing ? (
-                                        <input
-                                            className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                            value={c.className}
-                                            onChange={(e) => {
-                                                const editClass = [...student.allocatedClasses];
-                                                editClass[i] = {...editClass[i], className: e.target.value};
-                                                setStudent((prev) => prev && {...prev, allocatedClasses: editClass});
-                                            }}
-                                        />
+                                        <div className="flex items-center gap-2 relative">
+                                            <input
+                                                className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 pointer-events-none"
+                                                value={c.className}
+                                                readOnly
+                                            />
+                                            <button
+                                                onClick={() => {
+                                                const classValues = [...student.allocatedClasses];
+                                                classValues[i].showDropdownName = !classValues[i].showDropdownName;
+                                                setStudent({ ...student, allocatedClasses: classValues });
+                                                }}
+                                                className="bg-emerald-500 text-white px-2 py-1 rounded hover:bg-emerald-600"
+                                            >
+                                                +
+                                            </button>
+                                            {c.showDropdownName && (
+                                                <ul className="absolute top-full left-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10 w-40">
+                                                {classNames.map((cls) => (
+                                                    <li
+                                                    key={cls}
+                                                    className="px-2 py-1 hover:bg-gray-200 cursor-pointer text-sm"
+                                                    onClick={() => {
+                                                        const classValues = [...student.allocatedClasses];
+                                                        classValues[i].className = cls;
+                                                        classValues[i].showDropdownName = false;
+                                                        setStudent({ ...student, allocatedClasses: classValues });
+                                                    }}
+                                                    >
+                                                    {cls}
+                                                    </li>
+                                                ))}
+                                                </ul>
+                                            )}
+                                        </div>
                                     ):(
                                         c.className
                                     )}
@@ -273,15 +356,41 @@ export default function StudentDetails() {
                                 <p className="text-sm">
                                     <span className="font-bold">Teacher:</span> {""}
                                     {isEditing ? (
-                                        <input
-                                            className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                            value={c.classTeacher}
-                                            onChange={(e) => {
-                                                const editClass = [...student.allocatedClasses];
-                                                editClass[i] = {...editClass[i], classTeacher: e.target.value};
-                                                setStudent((prev) => prev && {...prev, allocatedClasses: editClass});
-                                            }}
-                                        />
+                                        <div className="flex items-center gap-2 relative">
+                                            <input
+                                                className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 pointer-events-none"
+                                                value={c.classTeacher}
+                                                readOnly
+                                            />
+                                            <button
+                                                onClick={() => {
+                                                const classValues = [...student.allocatedClasses];
+                                                classValues[i].showDropdownTeacher = !classValues[i].showDropdownTeacher;
+                                                setStudent({ ...student, allocatedClasses: classValues });
+                                                }}
+                                                className="bg-emerald-500 text-white px-2 py-1 rounded hover:bg-emerald-600"
+                                            >
+                                                +
+                                            </button>
+                                            {c.showDropdownTeacher && (
+                                                <ul className="absolute top-full left-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10 w-40">
+                                                {classTeachers.map((cls) => (
+                                                    <li
+                                                    key={cls}
+                                                    className="px-2 py-1 hover:bg-gray-200 cursor-pointer text-sm"
+                                                    onClick={() => {
+                                                        const updated = [...student.allocatedClasses];
+                                                        updated[i].classTeacher = cls;
+                                                        updated[i].showDropdownGrade = false;
+                                                        setStudent({ ...student, allocatedClasses: updated });
+                                                    }}
+                                                    >
+                                                    {cls}
+                                                    </li>
+                                                ))}
+                                                </ul>
+                                            )}
+                                        </div>
                                     ):(
                                         c.classTeacher
                                     )}
@@ -290,15 +399,41 @@ export default function StudentDetails() {
                                 <p className="text-sm">
                                     <span className="font-bold">Grade:</span> {""}
                                     {isEditing ? (
-                                        <input
-                                            className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                            value={c.classGrade}
-                                            onChange={(e) => {
-                                                const editClass = [...student.allocatedClasses];
-                                                editClass[i] = {...editClass[i], classGrade: e.target.value};
-                                                setStudent((prev) => prev && {...prev, allocatedClasses: editClass});
-                                            }}
-                                        />
+                                        <div className="flex items-center gap-2 relative">
+                                            <input
+                                                className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 pointer-events-none"
+                                                value={c.classGrade}
+                                                readOnly
+                                            />
+                                            <button
+                                                onClick={() => {
+                                                const classValues = [...student.allocatedClasses];
+                                                classValues[i].showDropdownGrade = !classValues[i].showDropdownGrade;
+                                                setStudent({ ...student, allocatedClasses: classValues });
+                                                }}
+                                                className="bg-emerald-500 text-white px-2 py-1 rounded hover:bg-emerald-600"
+                                            >
+                                                +
+                                            </button>
+                                            {c.showDropdownGrade && (
+                                                <ul className="absolute top-full left-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10 w-40">
+                                                {classGrade.map((cls) => (
+                                                    <li
+                                                    key={cls}
+                                                    className="px-2 py-1 hover:bg-gray-200 cursor-pointer text-sm"
+                                                    onClick={() => {
+                                                        const updated = [...student.allocatedClasses];
+                                                        updated[i].classGrade = cls;
+                                                        updated[i].showDropdownGrade = false;
+                                                        setStudent({ ...student, allocatedClasses: updated });
+                                                    }}
+                                                    >
+                                                    {cls}
+                                                    </li>
+                                                ))}
+                                                </ul>
+                                            )}
+                                        </div>
                                     ):(
                                         c.classGrade
                                     )}

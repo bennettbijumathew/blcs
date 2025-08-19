@@ -13,6 +13,7 @@ interface Guardian {
         childFullName: string;
         enrolledClasses: string;
         additionalInformation: string;
+        showDropdown?: boolean;
     }[];
 
     contactInfo: {
@@ -27,6 +28,13 @@ export default function GuardianDetails() {
     const { guardianId } = useParams();
     const [isEditing, setIsEditing] = useState(false);
     const [guardian, setGuardian] = useState<Guardian | null>(null);
+
+    const classes = [
+    "Math",
+    "English",
+    "Chemistry",
+    "Bengali",
+    ];
 
     useEffect(() => {
         const dummyData: Guardian = {
@@ -165,26 +173,65 @@ export default function GuardianDetails() {
                                                 setGuardian((prev) => prev && {...prev, childrenInfo: editChild});
                                             }}
                                         />
+                                    
                                     ):(
                                         c.childFullName
                                     )}
                                 </p>
-                                <p className="text-sm">
+                                <div className="text-sm flex items-center gap-2">
                                     <span className="font-bold">Enrolled Classes:</span> {""}
                                     {isEditing ? (
-                                        <input
-                                            className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                            value={c.enrolledClasses}
-                                            onChange={(e) => {
-                                                const editChild = [...guardian.childrenInfo];
-                                                editChild[i] = {...editChild[i], enrolledClasses: e.target.value};
-                                                setGuardian((prev) => prev && {...prev, childrenInfo: editChild});
-                                            }}
-                                        />
+                                         <div className="flex items-center gap-1 relative">
+                                            <textarea
+                                                className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
+                                                value={c.enrolledClasses}
+                                                readOnly
+                                            />
+                                            <button
+                                                onClick={() => {
+                                                    const editChild = [...guardian.childrenInfo];
+                                                    editChild[i] = {
+                                                    ...editChild[i],
+                                                    showDropdown: !editChild[i].showDropdown,
+                                                    };
+                                                    setGuardian((prev) => prev && { ...prev, childrenInfo: editChild });
+                                                }}
+                                                className="bg-emerald-500 text-white px-2 py-1 rounded hover:bg-emerald-600"
+                                                >
+                                                +
+                                            </button>
+                                            {c.showDropdown && (
+                                                <ul className="absolute top-full left-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10 w-40">
+                                                    {classes.map((cls) => (
+                                                    <li
+                                                        key={cls}
+                                                        className="px-2 py-1 hover:bg-gray-200 cursor-pointer text-sm"
+                                                        onClick={() => {
+                                                        const editChild = [...guardian.childrenInfo];
+                                                        const currentClasses = editChild[i].enrolledClasses
+                                                            ? editChild[i].enrolledClasses.split(", ").filter(Boolean)
+                                                            : [];
+                                                        if (!currentClasses.includes(cls)) currentClasses.push(cls);
+                                                        editChild[i] = {
+                                                            ...editChild[i],
+                                                            enrolledClasses: currentClasses.join(", "),
+                                                            showDropdown: false,
+                                                        };
+                                                        setGuardian((prev) =>
+                                                            prev ? { ...prev, childrenInfo: editChild } : prev
+                                                        );
+                                                        }}
+                                                    >
+                                                        {cls}
+                                                    </li>
+                                                    ))}
+                                                </ul>
+                                                )}
+                                        </div>
                                     ):(
                                         c.enrolledClasses
                                     )}
-                                </p>
+                                </div>
                                 
                                 <p className="text-sm">
                                     <span className="font-bold">Additional Information:</span> {""}

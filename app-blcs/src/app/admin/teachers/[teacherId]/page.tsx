@@ -31,6 +31,9 @@ interface Teacher {
         classCode: string;
         className: string;
         classGrade: string;
+        showDropdownCode?: boolean;
+        showDropdownName?: boolean;
+        showDropdownGrade?: boolean;
     }[];
 }
 
@@ -39,6 +42,27 @@ export default function TeacherDetails() {
     const { teacherId } = useParams();
     const [isEditing, setIsEditing] = useState(false);
     const [teacher, setTeacher] = useState<Teacher | null>(null);
+
+    const classNames = [
+    "Math",
+    "English",
+    "Chemistry",
+    "Bengali",
+    ];
+
+    const classCodes = [
+    "M1123",
+    "E2345",
+    "C457",
+    "B643",
+    ];
+
+    const classGrade = [
+    "12",
+    "11",
+    "10",
+    "9",
+    ];
 
     useEffect(() => {
         const dummyData: Teacher = {
@@ -64,9 +88,9 @@ export default function TeacherDetails() {
             },
 
             allocatedClasses: [
-            { classCode: "CH142", className: "Chemistry", classGrade: "12" },
-            { classCode: "EN643", className: "English", classGrade: "9" },
-            { classCode: "M1467", className: "Methods Maths", classGrade: "11" },
+            { classCode: "C457", className: "Chemistry", classGrade: "12" },
+            { classCode: "E2345", className: "English", classGrade: "9" },
+            { classCode: "M1123", className: "Maths", classGrade: "11" },
             ],
         };
 
@@ -286,15 +310,41 @@ export default function TeacherDetails() {
                                 <p className="text-sm">
                                     <span className="font-bold">Code:</span> {""}
                                     {isEditing ? (
-                                        <input
-                                            className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                            value={c.classCode}
-                                            onChange={(e) => {
-                                                const editClass = [...teacher.allocatedClasses];
-                                                editClass[i] = {...editClass[i], classCode: e.target.value};
-                                                setTeacher((prev) => prev && {...prev, allocatedClasses: editClass});
-                                            }}
-                                        />
+                                        <div className="flex items-center gap-2 relative">
+                                            <input
+                                                className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 pointer-events-none"
+                                                value={c.classCode}
+                                                readOnly
+                                            />
+                                            <button
+                                                onClick={() => {
+                                                const classValues = [...teacher.allocatedClasses];
+                                                classValues[i].showDropdownCode = !classValues[i].showDropdownCode;
+                                                setTeacher({ ...teacher, allocatedClasses: classValues });
+                                                }}
+                                                className="bg-emerald-500 text-white px-2 py-1 rounded hover:bg-emerald-600"
+                                            >
+                                                +
+                                            </button>
+                                            {c.showDropdownCode && (
+                                                <ul className="absolute top-full left-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10 w-40">
+                                                {classCodes.map((cls) => (
+                                                    <li
+                                                    key={cls}
+                                                    className="px-2 py-1 hover:bg-gray-200 cursor-pointer text-sm"
+                                                    onClick={() => {
+                                                        const classValues = [...teacher.allocatedClasses];
+                                                        classValues[i].classCode = cls;
+                                                        classValues[i].showDropdownCode = false;
+                                                        setTeacher({ ...teacher, allocatedClasses: classValues });
+                                                    }}
+                                                    >
+                                                    {cls}
+                                                    </li>
+                                                ))}
+                                                </ul>
+                                            )}
+                                        </div>
                                     ):(
                                         c.classCode
                                     )}
@@ -302,15 +352,42 @@ export default function TeacherDetails() {
                                 <p className="text-sm">
                                     <span className="font-bold">Name:</span> {""}
                                     {isEditing ? (
-                                        <input
-                                            className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                            value={c.className}
-                                            onChange={(e) => {
-                                                const editClass = [...teacher.allocatedClasses];
-                                                editClass[i] = {...editClass[i], className: e.target.value};
-                                                setTeacher((prev) => prev && {...prev, allocatedClasses: editClass});
-                                            }}
-                                        />
+                                        <div className="flex items-center gap-2 relative">
+                                            <input
+                                                className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 pointer-events-none"
+                                                value={c.className}
+                                                readOnly
+                                            />
+                                            <button
+                                                onClick={() => {
+                                                const classValues = [...teacher.allocatedClasses];
+                                                classValues[i].showDropdownName = !classValues[i].showDropdownName;
+                                                setTeacher({ ...teacher, allocatedClasses: classValues });
+                                                }}
+                                                className="bg-emerald-500 text-white px-2 py-1 rounded hover:bg-emerald-600"
+                                            >
+                                                +
+                                            </button>
+                                            {c.showDropdownName && (
+                                                <ul className="absolute top-full left-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10 w-40">
+                                                {classNames.map((cls) => (
+                                                    <li
+                                                    key={cls}
+                                                    className="px-2 py-1 hover:bg-gray-200 cursor-pointer text-sm"
+                                                    onClick={() => {
+                                                        const classValues = [...teacher.allocatedClasses];
+                                                        classValues[i].className = cls;
+                                                        classValues[i].showDropdownName = false;
+                                                        setTeacher({ ...teacher, allocatedClasses: classValues });
+                                                    }}
+                                                    >
+                                                    {cls}
+                                                    </li>
+                                                ))}
+                                                </ul>
+                                            )}
+                                                                
+                                        </div>
                                     ):(
                                         c.className
                                     )}
@@ -318,15 +395,41 @@ export default function TeacherDetails() {
                                 <p className="text-sm">
                                     <span className="font-bold">Grade:</span> {""}
                                     {isEditing ? (
-                                        <input
-                                            className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                            value={c.classGrade}
-                                            onChange={(e) => {
-                                                const editClass = [...teacher.allocatedClasses];
-                                                editClass[i] = {...editClass[i], classGrade: e.target.value};
-                                                setTeacher((prev) => prev && {...prev, allocatedClasses: editClass});
-                                            }}
-                                        />
+                                        <div className="flex items-center gap-2 relative">
+                                            <input
+                                                className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 pointer-events-none"
+                                                value={c.classGrade}
+                                                readOnly
+                                            />
+                                            <button
+                                                onClick={() => {
+                                                const classValues = [...teacher.allocatedClasses];
+                                                classValues[i].showDropdownGrade = !classValues[i].showDropdownGrade;
+                                                setTeacher({ ...teacher, allocatedClasses: classValues });
+                                                }}
+                                                className="bg-emerald-500 text-white px-2 py-1 rounded hover:bg-emerald-600"
+                                            >
+                                                +
+                                            </button>
+                                            {c.showDropdownGrade && (
+                                                <ul className="absolute top-full left-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10 w-40">
+                                                {classGrade.map((cls) => (
+                                                    <li
+                                                    key={cls}
+                                                    className="px-2 py-1 hover:bg-gray-200 cursor-pointer text-sm"
+                                                    onClick={() => {
+                                                        const updated = [...teacher.allocatedClasses];
+                                                        updated[i].classGrade = cls;
+                                                        updated[i].showDropdownGrade = false;
+                                                        setTeacher({ ...teacher, allocatedClasses: updated });
+                                                    }}
+                                                    >
+                                                    {cls}
+                                                    </li>
+                                                ))}
+                                                </ul>
+                                            )}
+                                        </div>
                                     ):(
                                         c.classGrade
                                     )}

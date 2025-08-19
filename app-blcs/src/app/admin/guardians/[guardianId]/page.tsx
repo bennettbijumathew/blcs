@@ -239,35 +239,9 @@ export default function GuardianDetails() {
                             <div className="p-1 border-b border-gray-400">
                                 <h1 className="font-bold text-xl">Contact Information & Addressing</h1>
                             </div>
-                            {isEditing ? (
-                                <input
-                                    className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                    value={guardian?.contactInfo.contactAddress}
-                                    onChange={(e) => setGuardian((prev) => prev ? {...prev, contactInfo: {...prev.contactInfo, contactAddress: e.target.value, },}: prev)}
-                                />
-                            ):(
                                 <p className="text-sm p-1 mt-2">Address: {guardian?.contactInfo.contactAddress}</p>
-                            )}
-
-                            {isEditing ? (
-                                <input
-                                    className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                    value={guardian?.contactInfo.contactPhoneNumber}
-                                    onChange={(e) => setGuardian((prev) => prev ? {...prev, contactInfo: {...prev.contactInfo, contactPhoneNumber: e.target.value, },}: prev)}
-                                />
-                            ):(
                                 <p className="text-sm p-1">Phone Number: {guardian?.contactInfo.contactPhoneNumber}</p>
-                            )}
-
-                            {isEditing ? (
-                                <input
-                                    className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
-                                    value={guardian?.contactInfo.contactEmail}
-                                    onChange={(e) => setGuardian((prev) => prev ? {...prev, contactInfo: {...prev.contactInfo, contactEmail: e.target.value, },}: prev)}
-                                />
-                            ):(
                                 <p className="text-sm p-1">Email: {guardian?.contactInfo.contactEmail}</p>
-                            )}
                         </section>
                     </div>
                 </div>

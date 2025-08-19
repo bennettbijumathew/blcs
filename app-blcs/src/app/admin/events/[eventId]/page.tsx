@@ -9,8 +9,7 @@ import "react-datepicker/dist/react-datepicker.css";
 interface Attendees {
   firstName: string;
   lastName: string;
-  allergies: string;
-  paymentStatus: "Paid" | "Unpaid" | "Pending";
+  role: "Teacher" | "Caregiver" | "Staff - Other";
 
 };
 
@@ -19,7 +18,6 @@ export default function AdminCreateEvent() {
     const [eventName, setEventName] = useState("");
     const [eventLocation, setEventLocation] = useState("");
     const [eventDesc, setEventDesc] = useState("");
-    const [eventCost, setEventCost] = useState("");
     const [eventDate, setEventDate] = useState<Date | null>(null);
     const [eventTime, setEventTime] = useState<Date | null>(null);
     const [showAddAttendee, setShowAddAttendee] = useState(false);
@@ -31,21 +29,20 @@ export default function AdminCreateEvent() {
     };
 
     const [attendees, setAttendees] = useState<Attendees[]>([
-      {firstName: "John", lastName: "Appleseed", allergies: "Peanuts", paymentStatus: "Paid"},
-      {firstName: "Luke", lastName: "Skywalker", allergies: "Soy", paymentStatus: "Unpaid"},
+      {firstName: "John", lastName: "Appleseed", role: "Teacher"},
+      {firstName: "Luke", lastName: "Skywalker", role: "Caregiver"},
 
     ]);
 
     const [newAttendee, setNewAttendee] = useState<Attendees>({
       firstName: "",
       lastName: "",
-      allergies: "",
-      paymentStatus: "Pending"
+      role: "Staff - Other",
     });
 
     const Add = () => {
       setAttendees([...attendees, newAttendee]);
-      setNewAttendee({firstName: "", lastName: "", allergies: "", paymentStatus: "Pending"});
+      setNewAttendee({firstName: "", lastName: "", role: "Staff - Other"});
     };
 
     const Edit = (i: number, field: keyof Attendees, value: string) => {
@@ -88,7 +85,7 @@ export default function AdminCreateEvent() {
           <form onSubmit={submit} className="space-y-4">
             <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Event Name
+                    Event ID
                 </label>
                 <input
                     type="text"
@@ -136,26 +133,6 @@ export default function AdminCreateEvent() {
                     placeholder="Enter Event Description"
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
-            </div>
-
-            <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Event Cost
-                </label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
-                    $
-                  </span>
-                  <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={eventCost}
-                      onChange={(e) => setEventCost(e.target.value)}
-                      placeholder="Enter event cost"
-                      className="w-full border border-gray-300 rounded-lg px-3 pl-6 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
             </div>
 
             <div className="relative max-w-sm">
@@ -241,21 +218,14 @@ export default function AdminCreateEvent() {
                     value={newAttendee.lastName}
                     onChange={(e) => setNewAttendee({ ...newAttendee, lastName: e.target.value })}
                     />
-                    <input
-                    type="text"
-                    placeholder="Allergies"
-                    className="border-gray-300 border rounded p-2"
-                    value={newAttendee.allergies}
-                    onChange={(e) => setNewAttendee({ ...newAttendee, allergies: e.target.value })}
-                    />
                     <select
                     className="border-gray-300 border rounded p-2"
-                    value={newAttendee.paymentStatus}
-                    onChange={(e) => setNewAttendee({ ...newAttendee, paymentStatus: e.target.value as Attendees["paymentStatus"] })}
+                    value={newAttendee.role}
+                    onChange={(e) => setNewAttendee({ ...newAttendee, role: e.target.value as Attendees["role"] })}
                     >
-                    <option>Paid</option>
-                    <option>Pending</option>
-                    <option>Unpaid</option>
+                    <option>Teacher</option>
+                    <option>Caregiver</option>
+                    <option>Staff - Other</option>
                     </select>
                     <button
                     onClick={Add}
@@ -273,8 +243,7 @@ export default function AdminCreateEvent() {
                     <tr>
                       <th className="w-1/4 p-2 text-left">First Name</th>
                       <th className="w-1/4 p-2 text-left">Last Name</th>
-                      <th className="w-1/4 p-2 text-left">Allergies</th>
-                      <th className="w-1/4 p-2 text-left">Payment Status</th>
+                      <th className="w-1/4 p-2 text-left">Role</th>
                       <th className="w-1/4 p-2 text-center">Actions</th>
                     </tr>
                   </thead>
@@ -303,26 +272,16 @@ export default function AdminCreateEvent() {
                         </td>
                         <td className="p-2">
                           {isEditing ? (
-                            <input
-                              type="text"
-                              value={attendee.allergies}
-                              onChange={(e) => Edit(index, "allergies", e.target.value)}
-                              className="w-full p-2 bg-transparent border-none outline-none"
-                            />
-                          ): attendee.allergies}
-                        </td>
-                        <td className="p-2">
-                          {isEditing ? (
                             <select
-                              value={attendee.paymentStatus}
-                              onChange={(e) => Edit(index, "paymentStatus", e.target.value)}
+                              value={attendee.role}
+                              onChange={(e) => Edit(index, "role", e.target.value)}
                               className="w-full p-2 bg-transparent border-none outline-none"
                             >
-                              <option>Paid</option>
-                              <option>Pending</option>
-                              <option>Unpaid</option>
+                              <option>Teacher</option>
+                              <option>Caregiver</option>
+                              <option>Staff - Other</option>
                             </select>
-                          ): attendee.paymentStatus}
+                          ): attendee.role}
                         </td>
                         <td className="p-2 text-center w-28 rounded-tr-lg">
                           <button

@@ -158,7 +158,7 @@ export default function AdminEventsList() {
                                             <tr>
                                                 <th className="text-left p-2 px-4 w-80">Name</th>
                                                 <th className="text-left p-2 px-4 w-60">Date</th>
-                                                <th className="text-left p-2 px-4 w-60">Timing</th>
+                                                <th className="text-left p-2 px-4 w-60">Start Time</th>
                                                 <th className="text-left p-2 px-4 w-40">Actions</th>
                                             </tr>
                                         </thead>

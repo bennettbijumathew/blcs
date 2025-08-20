@@ -4,10 +4,25 @@ import { useState, useEffect } from "react";
 import AdminSidebar from "@/components/admin/sidebar";
 import { useParams } from "next/navigation";
 import Image from "next/image";
+import { CheckIcon } from "@heroicons/react/24/outline";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+} from "recharts"
 
 interface Student {
     fullName: string;
     studentID: string;
+    attendance: number;
+
+    behaviour: {
+        detentions: number;
+        incidents: number;
+        suspensions: number;
+    }
 
     emergencyInfo: {
         emergencyFullName: string;
@@ -66,10 +81,26 @@ export default function StudentDetails() {
     "Fred Schrader",
     ];
 
+    const totalBehaviorIssues =
+        (student?.behaviour?.detentions ?? 0) +
+        (student?.behaviour?.incidents ?? 0) +
+        (student?.behaviour?.suspensions ?? 0);
+
+    const behaviorData = [
+        { name: "Detentions", value: student?.behaviour.detentions ?? 0, color: "#f59e0b" },
+        { name: "Incidents", value: student?.behaviour.incidents ?? 0, color: "#ef4444" },
+        { name: "Suspensions", value: student?.behaviour.suspensions ?? 0, color: "#dc2626" },
+    ];
+
     useEffect(() => {
         const dummyData: Student = {
             studentID: studentId as string,
             fullName: "Jay Hunt",
+            attendance: 57,
+
+            behaviour: { 
+                detentions: 2, incidents: 3, suspensions: 1 
+            },
 
             emergencyInfo: {
                 emergencyFullName: "Jacy Hunt",
@@ -182,6 +213,22 @@ export default function StudentDetails() {
                                     {student?.studentID}
                                 </h1>
                             )}
+                            {student && (
+                                <div className="flex items-center gap-1">
+                                    <span className="text-sm font-bold">Attendance:</span>{" "}
+                                    <span
+                                    className={`text-sm font-medium ${
+                                        student?.attendance >= 95
+                                        ? "text-green-600"
+                                        : student?.attendance >= 90
+                                        ? "text-yellow-600"
+                                        : "text-red-600"
+                                    }`}
+                                    >
+                                    {student?.attendance}%
+                                    </span>
+                                </div>
+                            )}
                         </div>
                     </section>
                 </div>
@@ -258,6 +305,56 @@ export default function StudentDetails() {
                                 <p className="text-sm p-1">Additional Notes: {student?.medicalInfo.medicalNotes}</p>
                             )}
                         </section>
+
+                        <div className="space-y-6">
+                            <div className="bg-gray-100 p-4 rounded-lg border border-gray-400">
+                                <h4 className="font-semibold mb-4 text-black font-bold text-xl">Behavior Summary</h4>
+
+                                <div className="grid grid-cols-3 gap-2 mb-4 text-center">
+                                <div className="bg-orange-100 p-3 rounded">
+                                    <div className="text-xl font-bold text-orange-800">{student?.behaviour.detentions}</div>
+                                    <div className="text-xs text-orange-600">Detentions</div>
+                                </div>
+                                <div className="bg-red-100 p-3 rounded">
+                                    <div className="text-xl font-bold text-red-800">{student?.behaviour.incidents}</div>
+                                    <div className="text-xs text-red-600">Incidents</div>
+                                </div>
+                                <div className="bg-red-200 p-3 rounded">
+                                    <div className="text-xl font-bold text-red-900">{student?.behaviour.suspensions}</div>
+                                    <div className="text-xs text-red-700">Suspensions</div>
+                                </div>
+                                </div>
+
+                                {totalBehaviorIssues > 0 && (
+                                <div className="h-40">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                    <PieChart>
+                                        <Pie
+                                        data={behaviorData.filter((item) => item.value > 0)}
+                                        cx="50%"
+                                        cy="50%"
+                                        innerRadius={30}
+                                        outerRadius={60}
+                                        dataKey="value"
+                                        >
+                                        {behaviorData.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={entry.color} />
+                                        ))}
+                                        </Pie>
+                                        <Tooltip />
+                                    </PieChart>
+                                    </ResponsiveContainer>
+                                </div>
+                                )}
+
+                                {totalBehaviorIssues === 0 && (
+                                <div className="text-center py-4">
+                                    <CheckIcon className="w-8 h-8 text-green-500 mx-auto mb-2" />
+                                    <p className="text-sm text-green-600 font-medium">No Behavior Issues</p>
+                                </div>
+                                )}
+                            </div>
+                        </div>
                     </div>
 
                     <div className="flex flex-col m-4">

@@ -1,9 +1,11 @@
 'use client'
 import AdminSidebar from "@/components/admin/sidebar";
+import { useParams} from "next/navigation";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import { events } from "../page"; 
 
 
 interface Attendees {
@@ -21,6 +23,8 @@ export default function AdminCreateEvent() {
     const [eventDate, setEventDate] = useState<Date | null>(null);
     const [eventTime, setEventTime] = useState<Date | null>(null);
     const [showAddAttendee, setShowAddAttendee] = useState(false);
+
+    const dummyData = useParams<{ eventId?: string }>();
     const pageLink = "/admin/events"
 
     const submit = (e: React.FormEvent) => {
@@ -29,9 +33,7 @@ export default function AdminCreateEvent() {
     };
 
     const [attendees, setAttendees] = useState<Attendees[]>([
-      {firstName: "John", lastName: "Appleseed", role: "Teacher"},
-      {firstName: "Luke", lastName: "Skywalker", role: "Caregiver"},
-
+     
     ]);
 
     const [newAttendee, setNewAttendee] = useState<Attendees>({
@@ -56,6 +58,22 @@ export default function AdminCreateEvent() {
     };
 
     const [isEditing, setIsEditing] = useState(false);
+
+    useEffect(() => {
+      if (dummyData?.eventId) {
+        const receivedEvent = events.find((e) => e.id === dummyData.eventId);
+        if (receivedEvent) {
+          setEventId(receivedEvent.id);
+          setEventName(receivedEvent.name);
+          setEventLocation(receivedEvent.location);
+          setEventDesc(receivedEvent.desc);
+          setEventDate(receivedEvent.date.toDate());
+          setEventTime(receivedEvent.date.toDate());
+          setAttendees(receivedEvent.attendees);
+        }
+      }
+
+    }, [dummyData?.eventId]);
 
   return (
     <div className="flex min-h-screen bg-gray-100">

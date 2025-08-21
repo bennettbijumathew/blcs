@@ -1,7 +1,7 @@
 "use client"
 
 import Timetable from "@/components/teacher/timetable/timetable"
-import PageHeader from "@/components/teacher/page/page-header"
+import PageHeader from "@/components/teacher/page/header"
 export default function TeacherSchedulePage() {
   return (
     <div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">

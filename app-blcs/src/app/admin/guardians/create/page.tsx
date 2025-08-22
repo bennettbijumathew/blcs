@@ -102,15 +102,6 @@ export default function GuardianCreate() {
         {/* Create Form Content */}
         <div className="p-6 ">
           <form onSubmit={handleSubmit} className="max-w-4xl">
-            {/* Create Button */}
-            <div className="mb-8">
-              <button
-                type="submit"
-                className="bg-green-700 hover:bg-green-800 text-white px-6 py-2 rounded-md font-medium transition-colors"
-              >
-                Create
-              </button>
-            </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 bg-white rounded-lg border border-gray-300 overflow-hidden p-3">
               {/* Left Column guardian Info */}

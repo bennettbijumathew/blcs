@@ -21,7 +21,6 @@ export default function ParentSidebar({ activePage }: ParentSidebarProps) {
       href: "/guardian/communication",
       key: "communication",
     },
-    { name: "Learning Resources", href: "/", key: "resources" },
     { name: "Settings", href: "/guardian/settings", key: "settings" },
     {
       name: "Change Child View",

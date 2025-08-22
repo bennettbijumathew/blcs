@@ -7,7 +7,6 @@ const navLinks = [
   { name: "Events", href: "/guardian/events" },
   { name: "Childrens", href: "/guardian/childrens" },
   { name: "Feedback", href: "/guardian/feedback" },
-  { name: "AcademicProgress", href: "/guardian/academicprogress" },
 ];
 
 export default function NavHeader() {

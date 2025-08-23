@@ -3,8 +3,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminSidebar from "@/components/admin/sidebar";
 
-interface TeacherForm {
-  teacherId: string;
+interface StudentForm {
+  studentId: string;
   firstName: string;
   lastName: string;
   username: string;
@@ -12,13 +12,18 @@ interface TeacherForm {
   dateOfBirth: string;
   address: string;
   phoneNumber: string;
-  subject: string;
+  enrolledClasses: string;
+  additionalInformation: string;
+  guardianName: string;
+  guardianPhone: string;
+  guardianEmail: string;
+  guardianAddress: string;
 }
 
-export default function TeacherCreate() {
+export default function StudentCreate() {
   const router = useRouter();
-  const [formData, setFormData] = useState<TeacherForm>({
-    teacherId: "",
+  const [formData, setFormData] = useState<StudentForm>({
+    studentId: "",
     firstName: "",
     lastName: "",
     username: "",
@@ -26,10 +31,15 @@ export default function TeacherCreate() {
     dateOfBirth: "",
     address: "",
     phoneNumber: "",
-    subject: "",
+    enrolledClasses: "",
+    additionalInformation: "",
+    guardianName: "",
+    guardianPhone: "",
+    guardianEmail: "",
+    guardianAddress: "",
   });
 
-  const handleInputChange = (field: keyof TeacherForm, value: string) => {
+  const handleInputChange = (field: keyof StudentForm, value: string) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,
@@ -38,12 +48,12 @@ export default function TeacherCreate() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Teacher data:", formData);
-    router.push("/admin/teachers");
+    console.log("Student data:", formData);
+    router.push("/admin/students");
   };
 
   const handleCancel = () => {
-    router.push("/admin/teachers");
+    router.push("/admin/students");
   };
 
   return (
@@ -55,10 +65,10 @@ export default function TeacherCreate() {
         <div className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex justify-between items-center">
             <h1 className="text-2xl font-semibold text-gray-900">
-              Create Teacher
+              Create Student
             </h1>
             <div className="flex items-center space-x-3">
-              <span className="text-gray-700 font-medium">John Smith</span>
+              <span className="text-gray-700 font-medium">Admin User</span>
               <div className="w-10 h-10 bg-gray-400 rounded-full"></div>
             </div>
           </div>
@@ -70,16 +80,16 @@ export default function TeacherCreate() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 bg-white rounded-lg border border-gray-300 p-6">
               {/* Left Column */}
               <div className="space-y-6">
-                {/* Teacher ID */}
+                {/* Student ID */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Teacher ID
+                    Student ID
                   </label>
                   <input
                     type="text"
-                    value={formData.teacherId}
+                    value={formData.studentId}
                     onChange={(e) =>
-                      handleInputChange("teacherId", e.target.value)
+                      handleInputChange("studentId", e.target.value)
                     }
                     placeholder="ID"
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -118,7 +128,7 @@ export default function TeacherCreate() {
                   />
                 </div>
 
-                {/* Username */}
+                {/* Username/Email */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Username/Email
@@ -184,18 +194,99 @@ export default function TeacherCreate() {
                   />
                 </div>
 
-                {/* Subject */}
+                {/* Enrolled Classes */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Subject
+                    Enrolled Classes
                   </label>
                   <input
                     type="text"
-                    value={formData.subject}
+                    value={formData.enrolledClasses}
                     onChange={(e) =>
-                      handleInputChange("subject", e.target.value)
+                      handleInputChange("enrolledClasses", e.target.value)
                     }
-                    placeholder="e.g. Math"
+                    placeholder="e.g. CH1824, EN6834"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                {/* Additional Info */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Additional Information
+                  </label>
+                  <textarea
+                    value={formData.additionalInformation}
+                    onChange={(e) =>
+                      handleInputChange("additionalInformation", e.target.value)
+                    }
+                    placeholder="Allergies, medical notes, etc."
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+
+            {/* Guardian Information */}
+            <div className="bg-white rounded-lg border border-gray-300 p-6 space-y-6">
+              <h2 className="text-lg font-semibold text-gray-900">
+                Guardian Information
+              </h2>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Guardian Name
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.guardianName}
+                    onChange={(e) =>
+                      handleInputChange("guardianName", e.target.value)
+                    }
+                    placeholder="Full Name"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Guardian Phone
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.guardianPhone}
+                    onChange={(e) =>
+                      handleInputChange("guardianPhone", e.target.value)
+                    }
+                    placeholder="(123) 456-7890"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Guardian Email
+                  </label>
+                  <input
+                    type="email"
+                    value={formData.guardianEmail}
+                    onChange={(e) =>
+                      handleInputChange("guardianEmail", e.target.value)
+                    }
+                    placeholder="example@email.com"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Guardian Address
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.guardianAddress}
+                    onChange={(e) =>
+                      handleInputChange("guardianAddress", e.target.value)
+                    }
+                    placeholder="123 Main St"
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
@@ -208,7 +299,7 @@ export default function TeacherCreate() {
                 type="submit"
                 className="bg-green-700 hover:bg-green-800 text-white px-6 py-2 rounded-md font-medium transition-colors"
               >
-                Create Teacher
+                Create Student
               </button>
               <button
                 type="button"

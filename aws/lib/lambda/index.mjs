@@ -1,7 +1,7 @@
 export async function handler(event) {
     return {
       ...event,
-      Response: {
+      response: {
         ...event.response,
         autoConfirmUser: true,
         autoVerifyEmail: true,

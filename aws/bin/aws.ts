@@ -60,3 +60,20 @@ new DatabaseStack(app, `${environment}-${stackId}-blcs-db`, {
   },
   description: "blcs db stack",
 });
+
+import { cognitoStack } from "../lib/cognito-stack";
+
+new cognitoStack(app, `${environment}-${stackId}-blcs-cognito`, {
+  stackName: `${environment}-${stackId}-blcs-cognito`,
+  env: {
+    account: process.env.CDK_DEFAULT_ACCOUNT,
+    region: process.env.CDK_DEFAULT_REGION,
+  },
+  tags: {
+    Owner: "Joono",
+    Project: "blcs",
+    Environment: environment!,
+  },
+  description: "blcs cognito stack",
+});
+

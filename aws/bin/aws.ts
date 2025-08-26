@@ -2,6 +2,8 @@
 import * as cdk from 'aws-cdk-lib';
 import { BlcsAppStack } from '../lib/blcs-app-stack';
 import { DatabaseStack } from '../lib/dynamo-db-stack';
+import { BlcsSvcStack } from '../lib/blcs-svc-stack';
+import { cognitoStack } from "../lib/cognito-stack";
 
 const app = new cdk.App();
 const stackId = process.env.STACK_ID;
@@ -61,8 +63,6 @@ new DatabaseStack(app, `${environment}-${stackId}-blcs-db`, {
   description: "blcs db stack",
 });
 
-import { cognitoStack } from "../lib/cognito-stack";
-
 new cognitoStack(app, `${environment}-${stackId}-blcs-cognito`, {
   stackName: `${environment}-${stackId}-blcs-cognito`,
   env: {
@@ -77,3 +77,16 @@ new cognitoStack(app, `${environment}-${stackId}-blcs-cognito`, {
   description: "blcs cognito stack",
 });
 
+new BlcsSvcStack(app, `${environment}-${stackId}-blcs-svc`, {
+  stackName: `${environment}-${stackId}-blcs-svc`,
+  env: {
+    account: process.env.CDK_DEFAULT_ACCOUNT,
+    region: process.env.CDK_DEFAULT_REGION,
+  },
+  tags: {
+    Owner: "Joono",
+    Project: "blcs",
+    Environment: environment!,
+  },
+  description: "blcs svc stack",
+});

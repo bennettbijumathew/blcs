@@ -10,8 +10,9 @@ import {
   UserGroupIcon,
   ShieldCheckIcon,
   DocumentTextIcon,
-  ArchiveBoxIcon
+  ArchiveBoxIcon,
 } from "@heroicons/react/24/outline";
+import { WalletIcon } from "lucide-react";
 
 const navLinks = [
   { name: "Dashboard", href: "/admin", icon: <HomeIcon className="w-5 h-5" /> },
@@ -22,6 +23,7 @@ const navLinks = [
   { name: "Guardians", href: "/admin/guardians", icon: <ShieldCheckIcon className="w-5 h-5" /> },
   { name: "Reports", href: "/admin/reports", icon: <DocumentTextIcon className="w-5 h-5" /> },
   { name: "Backlog", href: "/admin/backlog", icon: <ArchiveBoxIcon className="w-5 h-5" /> },
+  { name: "Feedback", href: "/admin/feedback", icon: <WalletIcon className="w-5 h-5" /> },
 ];
 
 export default function AdminSidebar() {

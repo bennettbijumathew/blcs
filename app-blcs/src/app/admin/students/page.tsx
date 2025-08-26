@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminSidebar from "@/components/admin/sidebar";
@@ -306,4 +307,5 @@ export default function Students() {
       </div>
     </div>
   );
+
 }

@@ -16,30 +16,30 @@ interface Student {
 
 // Sample Data
 const studentsArray: Student[] = [
-    { id: '1', firstName: "Alice", lastName: "Johnson", color: "bg-blue-500", progress: 82 },
-    { id: '2', firstName: "Ben", lastName: "Smith", color: "bg-green-400", progress: 68 },
-    { id: '3', firstName: "Carmen", lastName: "Lee", color: "bg-red-300", progress: 91 },
-    { id: '4', firstName: "Dylan", lastName: "Tran", color: "bg-yellow-500", progress: 76 },
-    { id: '5', firstName: "Ella", lastName: "Brown", color: "bg-purple-600", progress: 59 },
-    { id: '6', firstName: "Finn", lastName: "Nguyen", color: "bg-pink-400", progress: 45 },
-    { id: '7', firstName: "Grace", lastName: "Wilson", color: "bg-indigo-500", progress: 93 },
-    { id: '8', firstName: "Henry", lastName: "Kim", color: "bg-orange-400", progress: 71 },
-    { id: '9', firstName: "Isla", lastName: "Clark", color: "bg-teal-300", progress: 64 },
-    { id: '10', firstName: "Jack", lastName: "Lopez", color: "bg-emerald-500", progress: 87 },
-    { id: '11', firstName: "Kara", lastName: "Hall", color: "bg-cyan-400", progress: 52 },
-    { id: '12', firstName: "Liam", lastName: "Baker", color: "bg-lime-500", progress: 95 },
-    { id: '13', firstName: "Maya", lastName: "Adams", color: "bg-rose-400", progress: 33 },
-    { id: '14', firstName: "Noah", lastName: "Rivera", color: "bg-fuchsia-500", progress: 78 },
-    { id: '15', firstName: "Olivia", lastName: "Torres", color: "bg-sky-400", progress: 84 },
-    { id: '16', firstName: "Parker", lastName: "Perez", color: "bg-amber-500", progress: 67 },
-    { id: '17', firstName: "Quinn", lastName: "Stewart", color: "bg-violet-400", progress: 48 },
-    { id: '18', firstName: "Riley", lastName: "Garcia", color: "bg-gray-500", progress: 73 },
-    { id: '19', firstName: "Sophie", lastName: "Martinez", color: "bg-zinc-400", progress: 89 },
-    { id: '20', firstName: "Theo", lastName: "Robinson", color: "bg-neutral-500", progress: 58 },
-    { id: '21', firstName: "Uma", lastName: "Walker", color: "bg-stone-400", progress: 36 },
-    { id: '22', firstName: "Victor", lastName: "Young", color: "bg-slate-500", progress: 61 },
-    { id: '23', firstName: "Willow", lastName: "Green", color: "bg-yellow-300", progress: 96 },
-    { id: '24', firstName: "Xavier", lastName: "Carter", color: "bg-indigo-400", progress: 88 }
+    { id: '1', firstName: "Alice", lastName: "Johnson", color: "bg-blue-500", progress: 1 },
+    { id: '2', firstName: "Ben", lastName: "Smith", color: "bg-green-400", progress: 2 },
+    { id: '3', firstName: "Carmen", lastName: "Lee", color: "bg-red-300", progress: 3 },
+    { id: '4', firstName: "Dylan", lastName: "Tran", color: "bg-yellow-500", progress: 5 },
+    { id: '5', firstName: "Ella", lastName: "Brown", color: "bg-purple-600", progress: 4 },
+    { id: '6', firstName: "Finn", lastName: "Nguyen", color: "bg-pink-400", progress: 3 },
+    { id: '7', firstName: "Grace", lastName: "Wilson", color: "bg-indigo-500", progress: 2 },
+    { id: '8', firstName: "Henry", lastName: "Kim", color: "bg-orange-400", progress: 3 },
+    { id: '9', firstName: "Isla", lastName: "Clark", color: "bg-teal-300", progress: 4 },
+    { id: '10', firstName: "Jack", lastName: "Lopez", color: "bg-emerald-500", progress: 5 },
+    { id: '11', firstName: "Kara", lastName: "Hall", color: "bg-cyan-400", progress: 3 },
+    { id: '12', firstName: "Liam", lastName: "Baker", color: "bg-lime-500", progress: 4 },
+    { id: '13', firstName: "Maya", lastName: "Adams", color: "bg-rose-400", progress: 5 },
+    { id: '14', firstName: "Noah", lastName: "Rivera", color: "bg-fuchsia-500", progress: 5 },
+    { id: '15', firstName: "Olivia", lastName: "Torres", color: "bg-sky-400", progress: 4 },
+    { id: '16', firstName: "Parker", lastName: "Perez", color: "bg-amber-500", progress: 3 },
+    { id: '17', firstName: "Quinn", lastName: "Stewart", color: "bg-violet-400", progress: 4 },
+    { id: '18', firstName: "Riley", lastName: "Garcia", color: "bg-gray-500", progress: 3 },
+    { id: '19', firstName: "Sophie", lastName: "Martinez", color: "bg-zinc-400", progress: 5 },
+    { id: '20', firstName: "Theo", lastName: "Robinson", color: "bg-neutral-500", progress: 5 },
+    { id: '21', firstName: "Uma", lastName: "Walker", color: "bg-stone-400", progress: 3 },
+    { id: '22', firstName: "Victor", lastName: "Young", color: "bg-slate-500", progress: 1 },
+    { id: '23', firstName: "Willow", lastName: "Green", color: "bg-yellow-300", progress: 4 },
+    { id: '24', firstName: "Xavier", lastName: "Carter", color: "bg-indigo-400", progress: 4 }
 ];
 
 const pageLink: string = "/teacher/class/results";
@@ -73,7 +73,7 @@ export default async function TeacherClassResultsPage(props: ResultsProps) {
                                     
                                     <div>
                                         <h1 className="font-semibold">{student.firstName} {student.lastName}</h1>
-                                        <p className="text-sm"> Marked {student.progress}% of Work </p>
+                                        <p className="text-sm"> Marked {student.progress}/12 Assignments </p>
                                     </div>
                                 </Link>
                             ))}

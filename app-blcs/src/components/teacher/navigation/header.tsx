@@ -22,7 +22,6 @@ export default function NavHeader(props: NavHeaderProps) {
                 priority
                 src={BLCSLogo}
                 alt="BLCS logo"
-                className="w-38 sm:w-fit lg:w-fit"
             />
             
             <div className="flex items-center space-x-2 px-4">

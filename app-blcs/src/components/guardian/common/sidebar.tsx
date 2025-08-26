@@ -7,15 +7,26 @@ interface ParentSidebarProps {
 export default function ParentSidebar({ activePage }: ParentSidebarProps) {
   const navigationItems = [
     { name: "Dashboard", href: "/guardian/childrens", key: "dashboard" },
-    { name: "Academic Progress", href: "/guardian/academicprogress", key: "academic" },
+    {
+      name: "Academic Progress",
+      href: "/guardian/academicprogress",
+      key: "academic",
+    },
     { name: "Feedback", href: "/guardian/feedback", key: "feedback" },
-    { name: "Assignments", href: "/", key: "assignments" },
+    { name: "Assignments", href: "/guardian/assignments", key: "assignments" },
     { name: "Attendance", href: "/guardian/attendance", key: "attendance" },
     { name: "Behaviour", href: "/guardian/behaviour", key: "behaviour" },
-    { name: "Teacher Communication", href: "/guardian/communication", key: "communication" },
-    { name: "Learning Resources", href: "/", key: "resources" },
-    { name: "Settings", href: "/", key: "settings" },
-    { name: "Change Child View", href: "/", key: "change-child" },
+    {
+      name: "Teacher Communication",
+      href: "/guardian/communication",
+      key: "communication",
+    },
+    { name: "Settings", href: "/guardian/settings", key: "settings" },
+    {
+      name: "Change Child View",
+      href: "/guardian/change-child",
+      key: "change-child",
+    },
   ];
 
   return (

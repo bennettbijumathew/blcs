@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { events } from "../page"; 
+import { events } from "../mockEvents"; // <- same import works
+
 
 
 interface Attendees {

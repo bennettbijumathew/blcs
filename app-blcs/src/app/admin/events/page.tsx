@@ -22,7 +22,7 @@ interface Event {
 
 const pageLink = "/admin/events/"
 
-export const events: Event[] = [
+const events: Event[] = [
     {
         id: "LSN1",
         date: dayjs().add(4, 'days').hour(7).minute(0),

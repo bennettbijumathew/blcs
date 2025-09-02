@@ -5,7 +5,7 @@
 
 import { configure } from "@codegenie/serverless-express";
 import { APIGatewayProxyEvent, Context } from "aws-lambda";
-import app from "./app.js";
+import app from "./app.ts";
 
 const handler = async (event: APIGatewayProxyEvent, ctx: Context) => {
     const app_handler = configure({ app });

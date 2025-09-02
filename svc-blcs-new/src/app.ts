@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 
 import express from 'express';
-import { helloRoutes, studentsRoutes} from './routes/index.js';
+import { helloRoutes, studentsRoutes} from './routes/index.ts';
 
 const app = express();
 app

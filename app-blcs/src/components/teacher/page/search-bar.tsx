@@ -35,7 +35,7 @@ export default function SearchBar(props: SearchBarProps) {
     }, 300);   
 
     return (
-        <div className={`content-center relative w-full ${props.customStyle}`}>
+        <div className={`content-center relative ${props.customStyle}`}>
             <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 size-4" />
 
             <input

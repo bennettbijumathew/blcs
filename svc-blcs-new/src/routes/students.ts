@@ -35,7 +35,7 @@ export default class StudentsRouter {
 		try {
 			let studentID = parseInt(req.params.id);
 			let results = await getClassListFromMoodle(studentID); 
-
+			
 			res.status(200).send(JSON.stringify(results));
 		} 
 		

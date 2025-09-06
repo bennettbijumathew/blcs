@@ -14,10 +14,10 @@ interface Class {
   courseimage: string
 };
 
-async function getData(id: number) {
+async function getData(teacherID: number) {
   const classList: Class[] = []
 
-  const response = await fetch(`http://localhost:3001/student/${id}/classes/`, {cache: "force-cache"})
+  const response = await fetch(`http://localhost:3001/student/${teacherID}/classes/`, {cache: "force-cache"})
 
   if (!response.ok) {
 		throw new Error("Failed to fetch data")
@@ -32,14 +32,15 @@ async function getData(id: number) {
 			displayname: data[i].displayname,
 			courseimage: data[i].courseimage,
 		})
-	}	
+	}
 
-	return classList
+	return classList;
 }
 
 export default async function TeacherClasses(props: TeacherClassesProp) {
   // TODO: Add proper authentication for teachers and their roles
   const teacherID = 4;
+
   const classes: Class[] = await getData(teacherID);
   const query: string = (await props.searchParams).query?.toString() || '';
 
@@ -57,12 +58,13 @@ export default async function TeacherClasses(props: TeacherClassesProp) {
         <SearchBar placeholder="Search for Classes"/> 
       </PageHeader>
     
-      <main className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-        {searchData().map((item) => (
+      {
+        searchData().length > 0 || classes.length != 0
+        ?
+        <main className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+          {searchData().map((item) => (
             <a
               key={item.id}
-
-              // TODO: Add a proper link to this button.
               href="/teacher/class"
             >
               <div>
@@ -79,8 +81,14 @@ export default async function TeacherClasses(props: TeacherClassesProp) {
                 </div>
               </div>
             </a>
-        ))}
-      </main>
+          ))}
+        </main>
+        :
+        <div className="border rounded-lg border-gray-400 flex-1 text-center flex flex-col justify-center align-middle">
+          <h1 className="font-bold text-2xl">Classes not found</h1>
+          <p>To find a class, try a different query or restart the page.</p>
+        </div>
+      }
     </div>
   );
 }

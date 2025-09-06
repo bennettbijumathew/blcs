@@ -1,3 +1,6 @@
+// TODO: Remove this once the Moodle is setup
+export const dynamic = 'force-dynamic';
+
 import PageHeader from "@/components/teacher/page/header";
 import SearchBar from "@/components/teacher/page/search-bar";
 import Image from 'next/image'

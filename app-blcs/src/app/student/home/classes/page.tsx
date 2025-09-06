@@ -1,3 +1,6 @@
+// TODO: Remove this once the Moodle is setup
+export const dynamic = 'force-dynamic';
+
 import Link from "next/link";
 import Image from "next/image"
 

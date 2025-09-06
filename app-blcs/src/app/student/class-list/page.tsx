@@ -1,3 +1,4 @@
+// TODO: Remove this once the Moodle is setup
 export const dynamic = 'force-dynamic';
 
 import PageHeader from "@/components/teacher/page/header";

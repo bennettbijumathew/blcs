@@ -17,7 +17,7 @@ interface Class {
 async function getData(teacherID: number) {
   const classList: Class[] = []
 
-  const response = await fetch(`http://localhost:3001/student/${teacherID}/classes/`, {cache: "force-cache"})
+  const response = await fetch(`http://localhost:3001/teacher/${teacherID}/classes/`, {cache: "force-cache"})
 
   if (!response.ok) {
 		throw new Error("Failed to fetch data")

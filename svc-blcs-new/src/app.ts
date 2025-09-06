@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 
 import express from 'express';
-import { helloRoutes, studentsRoutes} from './routes/index.ts';
+import { helloRoutes, studentsRoutes, teacherRoutes} from './routes/index.ts';
 
 const app = express();
 app
@@ -11,6 +11,7 @@ app
   .use(express.text())
   .use(express.urlencoded({ extended: false }))
   .use(helloRoutes)
+  .use(teacherRoutes)
   .use(studentsRoutes);
 
 export default app;

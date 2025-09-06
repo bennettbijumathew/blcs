@@ -19,8 +19,8 @@ async function getData(teacherID: number) {
 
   const response = await fetch(`http://localhost:3001/teacher/${teacherID}/classes/`, {cache: "force-cache"})
 
-  if (!response.ok) {
-		throw new Error("Failed to fetch data")
+	if (!response.ok) {
+		return [];
 	}
 
 	const data = await response.json()

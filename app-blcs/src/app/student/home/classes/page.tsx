@@ -3,19 +3,19 @@ import Image from "next/image"
 
 // Interfaces that are used throughout the code.
 interface Class {
-  id: string, 
-  shortname: string, 
-  displayname: string,
-  courseimage: string
+	id: string, 
+	shortname: string, 
+	displayname: string,
+	courseimage: string
 };
 
 async function getData(studentID: number) {
-  const classList: Class[] = []
+	const classList: Class[] = []
 
-  const response = await fetch(`http://localhost:3001/student/${studentID}/classes/`, {cache: "force-cache"})
+	const response = await fetch(`http://localhost:3001/student/${studentID}/classes/`, {cache: "force-cache"})
 
-  if (!response.ok) {
-		throw new Error("Failed to fetch data")
+	if (!response.ok) {
+		return [];
 	}
 
 	const data = await response.json()

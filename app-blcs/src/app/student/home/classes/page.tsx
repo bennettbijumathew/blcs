@@ -61,7 +61,6 @@ export default async function StudentHomeClassesView() {
 
 					<p> To find your classes, try to restart the page </p>
 				</div>
-
 			</>
 		)
 	}

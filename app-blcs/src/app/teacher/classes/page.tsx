@@ -59,7 +59,7 @@ export default async function TeacherClasses(props: TeacherClassesProp) {
       </PageHeader>
     
       {
-        searchData().length > 0 || classes.length != 0
+        searchData().length > 0
         ?
         <main className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
           {searchData().map((item) => (

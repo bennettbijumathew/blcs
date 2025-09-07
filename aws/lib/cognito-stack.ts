@@ -24,13 +24,30 @@ export class cognitoStack extends cdk.Stack {
     });
 
     //client
-    const client = pool.addClient("customer-app-client");
+    const client = pool.addClient("customer-app-client", {
+      authFlows: {
+        userPassword: true,
+      },
+      oAuth: {
+        callbackUrls: ["http://localhost:3000/callback"], 
+        logoutUrls: ["http://localhost:3000/"],
+        flows: {
+          authorizationCodeGrant: true,
+        },
+      },
+    });
     const clientId = client.userPoolClientId;
+    const poolId = pool.userPoolId;
 
     //client id
     new cdk.CfnOutput(this, "clientIdOutput", {
       key: "clientId",
       value: clientId
     });
+    new cdk.CfnOutput(this, "userPoolIdOutput", {
+      key: "poolId",
+      value: poolId
+    });
+
   }
 }

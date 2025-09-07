@@ -2,7 +2,7 @@
 
 import { ReactNode, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Auth } from "aws-amplify";
+import { fetchAuthSession } from "aws-amplify/auth";
 
 interface RoleGuardProps {
   allowedGroups: string[];
@@ -17,9 +17,8 @@ export default function RoleGuard({ allowedGroups, children }: RoleGuardProps) {
     async function checkRole() {
       try {
     
-        const user = await Auth.currentAuthenticatedUser();
-
-        const groups: string[] = user.signInUserSession.idToken.payload["cognito:groups"] || [];
+        const { tokens } = await fetchAuthSession();
+        const groups = (tokens?.idToken?.payload["cognito:groups"] || []) as string[];
         
         const hasAccess = groups.some((group) => allowedGroups.includes(group));
 

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Auth } from "aws-amplify"
+import { fetchAuthSession } from "aws-amplify/auth";
 
 export default function CallbackPage() {
   const router = useRouter();
@@ -10,8 +10,8 @@ export default function CallbackPage() {
   useEffect(() => {
     async function redirectByRole() {
       try {
-        const user = await Auth.currentAuthenticatedUser();
-        const groups: string[] = user.signInUserSession.idToken.payload["cognito:groups"] || [];
+        const { tokens } = await fetchAuthSession();
+        const groups = (tokens?.idToken?.payload["cognito:groups"] || []) as string[];
 
         if (groups.includes("student")) {
           router.replace("/student");
@@ -25,8 +25,8 @@ export default function CallbackPage() {
           router.replace("/");
         }
       } catch (err) {
-        console.error("Error fetching user:", err);
-        router.replace("/login"); 
+        console.error("Error fetching user session:", err);
+        router.replace("/login");
       }
     }
 

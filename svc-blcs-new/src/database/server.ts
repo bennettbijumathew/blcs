@@ -1,6 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+ 
+ 
+ 
 import {
 	RDSDataClient,
 	ExecuteStatementCommand,
@@ -13,7 +13,7 @@ import "dotenv/config";
 const config: RDSDataClientConfig = {
 	region: "ap-southeast-2",
 };
-const client = new RDSDataClient(config) as RDSDataClient;
+const client = new RDSDataClient(config);
 
 
 async function createTable(): Promise<void> {

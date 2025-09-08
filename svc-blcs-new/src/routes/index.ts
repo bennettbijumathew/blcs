@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+ 
 import HelloRouter from './hello.js';
 import StudentsRouter from './students.js';
 

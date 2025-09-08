@@ -11,7 +11,8 @@
     "postbuild": "cd .next/standalone/ && zip -r app.zip ."
   },
   "dependencies": {
-
+    "@aws-sdk/client-dynamodb": "^3.883.0",
+    "@aws-sdk/lib-dynamodb": "^3.883.0",
     "@fullcalendar/core": "^6.1.19",
     "@fullcalendar/daygrid": "^6.1.19",
     "@fullcalendar/interaction": "^6.1.19",

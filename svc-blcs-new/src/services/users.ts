@@ -1,6 +1,6 @@
 import docClient from "./dynamodb.js";
 
-const USERS_TABLE = process.env.USERS_TABLE as string;
+const USERS_TABLE = process.env.USERS_TABLE!;
 
 export async function getUserById(userId: string) {
 	const result = await docClient

@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "title": "Student Settings",
+    "subtitle": "Customize your learning experience",
+    "language": {
+      "title": "Language Settings",
+      "subtitle": "Choose your preferred language for the interface",
+      "english": "English",
+      "englishDesc": "Default language",
+      "bengali": "বাংলা (Bengali)",
+      "bengaliDesc": "বাংলা ভাষায় ইন্টারফেস"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "subtitle": "Customize how the interface looks",
+      "darkMode": "Dark Mode",
+      "darkModeEnabled": "Dark theme is enabled",
+      "darkModeDisabled": "Switch to dark theme for better visibility in low light"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "subtitle": "Manage your notification preferences",
+      "assignmentReminders": "Assignment Reminders",
+      "assignmentRemindersDesc": "Get notified about upcoming assignments",
+      "classUpdates": "Class Updates",
+      "classUpdatesDesc": "Receive updates about class schedules",
+      "comingSoon": "Coming Soon"
+    },
+    "saveChanges": "Save Changes"
+  }
+}

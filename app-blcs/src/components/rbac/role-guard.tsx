@@ -1,8 +1,10 @@
 "use client";
 
+import "../../app/cognito-login/aws-login-config";
 import { ReactNode, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { fetchAuthSession } from "aws-amplify/auth";
+
 
 interface RoleGuardProps {
   allowedGroups: string[];

@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 
-import app from "./app.js";
+import app from "./app.ts";
 
-const port = process.env.PORT ?? '3000';
+const port = process.env.PORT ?? '3001';
 
 app.listen(port);
 

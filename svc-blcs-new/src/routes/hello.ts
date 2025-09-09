@@ -2,18 +2,20 @@
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-import { Router, Request, Response } from "express";
 import HttpError from "http-errors";
+import express from "express";
+
+const { Router } = express;
 
 export default class HelloRouter {
-	readonly routes: Router;
+	readonly routes: express.Router;
 
 	constructor() {
 		this.routes = Router();
 		this.routes.get("/hello", this.getTemplates);
 	}
 
-	getTemplates =  (req: Request, res: Response) => {
+	getTemplates = (req: express.Request, res: express.Response) => {
 
 		try {
             console.log('Request', req)

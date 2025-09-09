@@ -1,10 +1,14 @@
 import Image from "next/image"
+import { signOut } from "aws-amplify/auth"
+import { useRouter } from "next/navigation"
 
 interface ParentSidebarProps {
   activePage?: string
 }
 
 export default function ParentSidebar({ activePage }: ParentSidebarProps) {
+  const router = useRouter()
+
   const navigationItems = [
     { name: "Dashboard", href: "/guardian/childrens", key: "dashboard" },
     {
@@ -21,7 +25,7 @@ export default function ParentSidebar({ activePage }: ParentSidebarProps) {
       href: "/guardian/communication",
       key: "communication",
     },
-    { name: "Settings", href: "/guardian/settings", key: "settings" },
+    { name: "Sign Out", href: "#", key: "sign-out", action: async () => await signOut() }, //href: "/guardian/settings"
     {
       name: "Change Child View",
       href: "/guardian/change-child",
@@ -42,6 +46,11 @@ export default function ParentSidebar({ activePage }: ParentSidebarProps) {
           <a
             key={item.key}
             href={item.href}
+            onClick={item.key === "sign-out" ? async (e) => {
+              e.preventDefault();
+              await signOut();
+              router.replace("/login")
+            } : undefined}
             className={`block px-4 py-2 ${
               activePage === item.key
                 ? "bg-emerald-100 text-emerald-900"

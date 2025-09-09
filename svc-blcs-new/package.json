@@ -17,6 +17,7 @@
 		"lib/",
 		"package.json"
 	],
+	"type": "module",
 	"scripts": {
 		"build": "tsup && sh ./prepare-build.sh",
 		"format": "prettier .",

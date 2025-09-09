@@ -11,27 +11,23 @@ export default function ParentSidebar({ activePage }: ParentSidebarProps) {
   const router = useRouter()
 
   const navigationItems = [
-    { name: "Dashboard", href: "/guardian/childrens", key: "dashboard" },
-    {
-      name: "Academic Progress",
-      href: "/guardian/academicprogress",
-      key: "academic",
-    },
+    { name: "Dashboard", href: "/guardian/[childId]", key: "dashboard" },
+
+    { name: "Academic Progress", href: "/guardian/[childId]/academicprogress", key: "academic",},
+
     { name: "Feedback", href: "/guardian/feedback", key: "feedback" },
-    { name: "Assignments", href: "/guardian/assignments", key: "assignments" },
-    { name: "Attendance", href: "/guardian/attendance", key: "attendance" },
-    { name: "Behaviour", href: "/guardian/behaviour", key: "behaviour" },
-    {
-      name: "Teacher Communication",
-      href: "/guardian/communication",
-      key: "communication",
-    },
+
+    { name: "Assignments", href: "/guardian/[childId]/assignments", key: "assignments" },
+
+    { name: "Attendance", href: "/guardian/[childId]/attendance", key: "attendance" },
+
+    { name: "Behaviour", href: "/guardian/[childId]/behaviour", key: "behaviour" },
+
+    { name: "Teacher Communication", href: "/guardian/[childId]/communication", key: "communication", },
+
     { name: "Sign Out", href: "#", key: "sign-out", action: async () => await signOut() }, //href: "/guardian/settings"
-    {
-      name: "Change Child View",
-      href: "/guardian/change-child",
-      key: "change-child",
-    },
+
+    { name: "Change Child View", href: "/guardian/[childId]/change-child", key: "change-child",},
   ];
 
   return (

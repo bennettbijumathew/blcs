@@ -5,7 +5,7 @@ import BLCSLogo from "../../../../public/Logo.svg";
 const navLinks = [
   { name: "Home", href: "/guardian" },
   { name: "Events", href: "/guardian/events" },
-  { name: "Childrens", href: "/guardian/childrens" },
+  { name: "Childrens", href: "/guardian/[childId]" },
   { name: "Feedback", href: "/guardian/feedback" },
 ];
 

@@ -10,7 +10,6 @@
 	"author": {
 		"email": "73777352+joonopohr@users.noreply.github.com"
 	},
-	"type": "module",
 	"main": "lib/index.js",
 	"files": [
 		"LICENSE.md",
@@ -44,8 +43,9 @@
 		"lint-staged": "15.5.0",
 		"prettier": "3.5.3",
 		"release-it": "^19.0.4",
+		"ts-node": "^10.9.2",
 		"tsup": "^8.5.0",
-		"typescript": "5.8.2",
+		"typescript": "^5.8.3",
 		"typescript-eslint": "8.26.1",
 		"vitest": "3.0.9"
 	},
@@ -56,10 +56,11 @@
 		"provenance": true
 	},
 	"dependencies": {
+		"@aws-sdk/client-rds-data": "^3.879.0",
 		"@codegenie/serverless-express": "^4.17.0",
 		"aws-lambda": "^1.0.7",
 		"aws-sdk": "^2.1692.0",
-		"dotenv": "^17.2.1",
+		"dotenv": "^17.2.2",
 		"express": "^5.1.0",
 		"http-errors": "^2.0.0"
 	}

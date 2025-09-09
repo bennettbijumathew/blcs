@@ -5,6 +5,7 @@ import "@aws-amplify/ui-react/styles.css";
 import {  useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { fetchAuthSession } from "aws-amplify/auth";
+import "../../app/cognito-login/aws-login-config";
 
 function LoginPage() {
     const router = useRouter();

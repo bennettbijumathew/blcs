@@ -35,9 +35,8 @@ function LoginPage() {
 
     redirectByRole();
   }, [router]);
-  return <h1 className="text-2xl font-bold">You are logged in 🎉</h1>;
+  return null;
 }
 
-
-export default withAuthenticator(LoginPage);
+export default withAuthenticator(LoginPage, { hideSignUp: true });
         

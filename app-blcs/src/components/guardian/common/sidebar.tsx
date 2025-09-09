@@ -1,3 +1,4 @@
+"use client";
 import Image from "next/image"
 import { signOut } from "aws-amplify/auth"
 import { useRouter } from "next/navigation"
@@ -37,7 +38,8 @@ export default function ParentSidebar({ activePage }: ParentSidebarProps) {
     <aside className="hidden lg:flex lg:flex-col lg:self-start bg-white w-64 rounded-lg shadow border-r border-gray-200 lg:pt-5">
       <div className="p-4 flex flex-col items-center">
         <Image src="/student-avatar.png" alt="Child Avatar" width={80} height={80} className="rounded-full" />
-        <h2 className="mt-2 text-lg font-semibold">Cameron Wolley</h2>
+        {/* info below needs to be changed to be dynamic (based on user logged in) */}
+        <h2 className="mt-2 text-lg font-semibold">Cameron Wolley</h2> 
         <p className="text-sm text-gray-600">Year 4 | Age 9</p>
         <p className="text-sm text-gray-600">Intermediate Level</p>
       </div>

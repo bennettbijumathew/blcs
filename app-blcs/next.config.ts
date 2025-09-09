@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/",
-        destination: "", // cognito link to login
+        destination: "/login", // cognito link to login
         permanent: false
       }
     ]

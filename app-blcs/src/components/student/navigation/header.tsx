@@ -6,7 +6,7 @@ import { HomeIcon, ChatBubbleLeftEllipsisIcon, Bars3Icon, Cog6ToothIcon } from "
 const navLinks = [
     { name: "Home", href: "/student/home/messages", icon: <HomeIcon className="h-6 w-6" />},
     { name: "Messages", href: "/student/messages", icon: <ChatBubbleLeftEllipsisIcon className="h-6 w-6" />},
-    { name: "Settings", href: "/student/settings", icon: <Cog6ToothIcon className="h-6 w-6" />},
+    { name: "Settings", href: "/student/settings/en", icon: <Cog6ToothIcon className="h-6 w-6" />},
 ]
 
 // Interface for props that are received from the parent component.

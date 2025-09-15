@@ -1,0 +1,46 @@
+"use client";
+
+import { withAuthenticator } from "@aws-amplify/ui-react";
+import "@aws-amplify/ui-react/styles.css";
+import {  useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { fetchAuthSession } from "aws-amplify/auth";
+import "../../app/cognito-login/aws-login-config";
+
+function LoginPage() {
+    const router = useRouter();
+
+  useEffect(() => {
+    async function redirectByRole() {
+      try {
+        const { tokens } = await fetchAuthSession();
+        const groups = (tokens?.idToken?.payload["cognito:groups"] || []) as string[];
+
+        if (groups.includes("student")) {
+          router.replace("/student");
+        } else if (groups.includes("admin")) {
+          router.replace("/admin");
+        } else if (groups.includes("teacher")) {
+          router.replace("/teacher");
+        } else if (groups.includes("guardian")) {
+          router.replace("/guardian");
+        } else {
+          router.replace("/");
+        }
+      } catch (err) {
+        console.error("Error fetching user session:", err);
+        router.replace("/login");
+      }
+    }
+
+    redirectByRole();
+  }, [router]);
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-gray-50">
+      <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+    </div>
+  );
+}
+
+export default withAuthenticator(LoginPage, { hideSignUp: true });
+        

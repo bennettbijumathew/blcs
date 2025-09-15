@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "title": "শিক্ষার্থী সেটিংস",
+    "subtitle": "আপনার শেখার অভিজ্ঞতা কাস্টমাইজ করুন",
+    "language": {
+      "title": "ভাষার সেটিংস",
+      "subtitle": "ইন্টারফেসের জন্য আপনার পছন্দের ভাষা বেছে নিন",
+      "english": "English",
+      "englishDesc": "ডিফল্ট ভাষা",
+      "bengali": "বাংলা (Bengali)",
+      "bengaliDesc": "বাংলা ভাষায় ইন্টারফেস"
+    },
+    "appearance": {
+      "title": "চেহারা",
+      "subtitle": "ইন্টারফেস কেমন দেখাবে তা কাস্টমাইজ করুন",
+      "darkMode": "ডার্ক মোড",
+      "darkModeEnabled": "ডার্ক থিম সক্রিয় করা হয়েছে",
+      "darkModeDisabled": "কম আলোতে ভাল দৃশ্যমানতার জন্য ডার্ক থিমে স্যুইচ করুন"
+    },
+    "notifications": {
+      "title": "বিজ্ঞপ্তি",
+      "subtitle": "আপনার বিজ্ঞপ্তির পছন্দসমূহ পরিচালনা করুন",
+      "assignmentReminders": "অ্যাসাইনমেন্ট রিমাইন্ডার",
+      "assignmentRemindersDesc": "আসন্ন অ্যাসাইনমেন্ট সম্পর্কে বিজ্ঞপ্তি পান",
+      "classUpdates": "ক্লাস আপডেট",
+      "classUpdatesDesc": "ক্লাসের সময়সূচী সম্পর্কে আপডেট পান",
+      "comingSoon": "শীঘ্রই আসছে"
+    },
+    "saveChanges": "পরিবর্তন সংরক্ষণ করুন"
+  }
+}

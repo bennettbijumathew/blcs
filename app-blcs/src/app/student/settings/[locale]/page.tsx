@@ -1,4 +1,4 @@
-import { getDictionary } from './dictionaries'
+import { getDictionary } from '../../../../components/common/dictionaries'
 import StudentSettingsClient from './StudentSettingsClient'
 
 interface PageProps {

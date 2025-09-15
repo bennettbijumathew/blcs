@@ -1,5 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyHandler } from "aws-lambda";
-import { getUserById } from "../services/users.ts";
+import { getUserById } from "../utils/users.ts";
 
 export const handler: APIGatewayProxyHandler = async (event: APIGatewayProxyEvent) => {
     console.log(event)

@@ -1,29 +1,29 @@
- 
- 
- 
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-import { Router, Request, Response } from "express";
 import HttpError from "http-errors";
+import express from "express";
+
+const { Router } = express;
 
 export default class StudentsRouter {
-	readonly routes: Router;
+	readonly routes: express.Router;
 
 	constructor() {
 		this.routes = Router();
 		this.routes.get("/students", this.getStudents);
 	}
 
-	getStudents =  (req: Request, res: Response) => {
-
+	getStudents =  (req: express.Request, res: express.Response) => {
 		try {
-            console.log('Request', req)
-
 			res.status(200).send({ message: "Returning all students" });
-		} catch (err) {
+		} 
+		
+		catch (err) {
+			if (HttpError.isHttpError(err)) {
+				res.status(err.status).send({ message: err.message });
+			}
 
-			HttpError.isHttpError(err)
-				? res.status(err.status).send({ message: err.message })
-				: res.status(500).send({ message: "Unknown error" });
+			else {
+				res.status(500).send({ message: "Unknown error" });
+			}
 		}
 	};
 }

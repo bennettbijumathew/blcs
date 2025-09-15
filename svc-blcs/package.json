@@ -17,6 +17,7 @@
 		"lib/",
 		"package.json"
 	],
+	"type": "module",
 	"scripts": {
 		"build": "tsup && sh ./prepare-build.sh",
 		"format": "prettier .",
@@ -32,7 +33,7 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "9.22.0",
-		"@release-it/conventional-changelog": "10.0.0",
+		"@release-it/conventional-changelog": "^10.0.1",
 		"@types/aws-lambda": "^8.10.150",
 		"@types/express": "^5.0.3",
 		"@types/node": "^22.13.10",
@@ -43,7 +44,7 @@
 		"husky": "9.1.7",
 		"lint-staged": "15.5.0",
 		"prettier": "3.5.3",
-		"release-it": "18.1.2",
+		"release-it": "^19.0.4",
 		"ts-node": "^10.9.2",
 		"tsup": "^8.5.0",
 		"typescript": "^5.8.3",

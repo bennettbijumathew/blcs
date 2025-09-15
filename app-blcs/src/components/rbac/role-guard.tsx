@@ -41,7 +41,7 @@ export default function RoleGuard({ allowedGroups, children }: RoleGuardProps) {
 
  
   if (loading) {
-    return <p>Checking access...</p>;
+    return <p></p>;
   }
 
   return <>{children}</>;

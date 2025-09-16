@@ -8,6 +8,7 @@ const navLinks = [
   { name: "Events", href: "/guardian/events" },
   { name: "Childrens", href: "/guardian/[childId]" },
   { name: "Feedback", href: "/guardian/feedback" },
+  { name: "Settings", href: "/guardian/settings" }
 ];
 
 export default function NavHeader() {
@@ -17,7 +18,7 @@ export default function NavHeader() {
                 aria-label="Global"
                 className="flex items-center justify-between"
             >
-                <div className="flex pt-4">
+                <div className="flex pt-1.5">
                     <Link href="/guardian" >
                         <span className="sr-only">
                             Your Company
@@ -27,8 +28,6 @@ export default function NavHeader() {
                             priority
                             src={BLCSLogo}
                             alt="BLCS logo"
-                            width={200}
-                            height={40}
                             className="float-left"
                         />
                     </Link>

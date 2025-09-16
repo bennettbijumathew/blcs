@@ -480,27 +480,17 @@ export default function ParentBehaviorPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
-      <NavHeader />
-      <div className="flex flex-1 overflow-hidden lg:pl-4 pt-4">
-        {/* Sidebar */}
-        <Sidebar activePage="behavior" />
+    <div className="flex-1 overflow-hidden">
+      <main className="overflow-y-auto pt-4">
+        <div className="w-full lg:max-w-7xl lg:mx-auto">
+          <h1 className="text-2xl font-bold text-gray-800 mb-6">
+            Behavior
+          </h1>
 
-        {/* Main Content */}
-        <div className="flex-1 overflow-hidden">
-          <main className="overflow-y-auto px-4 py-6 lg:px-8">
-            <div className="w-full lg:max-w-7xl lg:mx-auto">
-              <h1 className="text-2xl font-bold text-gray-800 mb-6">
-                Behavior
-              </h1>
-
-              {/* ... keep your existing tabs / charts / UI */}
-              {/* Replace behaviorIncidents mock with SWR-fetched incidents */}
-            </div>
-          </main>
+          {/* ... keep your existing tabs / charts / UI */}
+          {/* Replace behaviorIncidents mock with SWR-fetched incidents */}
         </div>
-      </div>
-      <Footer />
+      </main>
     </div>
   );
 }

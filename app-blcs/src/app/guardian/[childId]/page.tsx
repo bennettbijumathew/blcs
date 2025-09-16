@@ -7,9 +7,6 @@ import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Toolti
 import { Bar } from "react-chartjs-2"
 import { Calendar, momentLocalizer } from "react-big-calendar"
 import moment from "moment"
-import NavHeader from "@/components/guardian/common/header"
-import Footer from "@/components/guardian/common/footer"
-import Sidebar from "@/components/guardian/common/sidebar"
 import "react-big-calendar/lib/css/react-big-calendar.css"
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
@@ -116,158 +113,148 @@ const ChildrenPage: NextPage = () => {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
-      <NavHeader />
-
-      <div className="flex flex-1">
-        <Sidebar />
-
-        <div className="flex-1 overflow-hidden">
-          <main className="overflow-y-auto px-4 py-6 lg:px-8">
-            <div className="w-full lg:max-w-7xl lg:mx-auto">
-              {/* Header with buttons */}
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
-                <h1 className="text-2xl font-bold text-gray-800 mb-4 md:mb-0">Cameron&apos;s Dashboard</h1>
-                <div className="flex space-x-3">
-                  {/* Download Report Button */}
-                  <button
-                    onClick={downloadReport}
-                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                  >
-                    Download Report
-                  </button>
-                  {/* Message Teacher Button as Link */}
-                  <Link
-                    href="/guardian/communication"
-                    className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 flex items-center justify-center"
-                  >
-                    Message Teacher
-                  </Link>
-                </div>
+      <div className="flex-1 overflow-hidden">
+        <main className="overflow-y-auto pt-4">
+          <div className="w-full lg:max-w-7xl lg:mx-auto">
+            {/* Header with buttons */}
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+              <h1 className="text-2xl font-bold text-gray-800 mb-4 md:mb-0">Cameron&apos;s Dashboard</h1>
+              <div className="flex space-x-3">
+                {/* Download Report Button */}
+                <button
+                  onClick={downloadReport}
+                  className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                >
+                  Download Report
+                </button>
+                {/* Message Teacher Button as Link */}
+                <Link
+                  href="/guardian/communication"
+                  className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 flex items-center justify-center"
+                >
+                  Message Teacher
+                </Link>
               </div>
+            </div>
 
-              {/* Stats Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-6">
-                {/* Academic Progress */}
-                <div className="bg-white p-6 rounded-lg shadow">
-                  <h2 className="text-lg font-semibold mb-4">Academic Progress</h2>
-                  {Object.entries(academicProgress).map(([subject, value]) => (
-                    <div key={subject} className="mb-4">
-                      <div className="flex justify-between">
-                        <span className="capitalize">{subject}</span>
-                        <span>{value}%</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-3">
-                        <div className="bg-green-500 h-3 rounded-full" style={{ width: `${value}%` }} />
-                      </div>
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-6">
+              {/* Academic Progress */}
+              <div className="bg-white p-6 rounded-lg shadow">
+                <h2 className="text-lg font-semibold mb-4">Academic Progress</h2>
+                {Object.entries(academicProgress).map(([subject, value]) => (
+                  <div key={subject} className="mb-4">
+                    <div className="flex justify-between">
+                      <span className="capitalize">{subject}</span>
+                      <span>{value}%</span>
                     </div>
-                  ))}
-                </div>
-
-                {/* Attendance */}
-                <div className="bg-white p-6 rounded-lg shadow">
-                  <h2 className="text-lg font-semibold mb-4">Attendance</h2>
-                  <div className="flex justify-between items-center mb-4">
-                    <div>
-                      <p className="text-3xl font-bold">{attendance.percentage}%</p>
-                      <p className="text-gray-600">
-                        {attendance.present}/{attendance.present + attendance.absent} Present
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-gray-600">{attendance.absent} Absent</p>
+                    <div className="w-full bg-gray-200 rounded-full h-3">
+                      <div className="bg-green-500 h-3 rounded-full" style={{ width: `${value}%` }} />
                     </div>
                   </div>
-                  <div className="h-36">
-                    <Bar
-                      data={{
-                        labels: attendance.monthly.labels,
-                        datasets: [
-                          { label: "Days Present", data: attendance.monthly.data, backgroundColor: "#3b82f6" },
-                        ],
-                      }}
-                      options={{
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                          y: { beginAtZero: true, max: Math.max(...attendance.monthly.data) + 2 },
-                        },
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Upcoming Events */}
-                <div className="bg-white p-6 rounded-lg shadow">
-                  <h2 className="text-lg font-semibold mb-4">Upcoming Events</h2>
-                  <ul className="divide-y divide-gray-200">
-                    {upcomingEvents.map((evt) => (
-                      <li key={evt.date} className="py-3 flex justify-between items-center">
-                        <span className="font-medium text-gray-700">{moment(evt.date).format("DD MMM")}</span>
-                        <span className="text-gray-800">{evt.name}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Recent Learning */}
-                <div className="bg-white p-6 rounded-lg shadow xl:col-span-2">
-                  <h2 className="text-lg font-semibold mb-4">Recent Learning</h2>
-                  {recentLearning.map((item) => (
-                    <div key={item.topic} className="mb-4">
-                      <div className="flex justify-between">
-                        <span>{item.topic}</span>
-                        <span>{item.progress}%</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-3">
-                        <div className="bg-blue-500 h-3 rounded-full" style={{ width: `${item.progress}%` }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                ))}
               </div>
 
-              {/* Timetable Calendar */}
-              <div className="mb-6">
-                <h2 className="text-lg font-semibold mb-4 text-center">Timetable</h2>
-                <div className="bg-white p-6 rounded-lg shadow w-full" style={{ height: 450 }}>
-                  <Calendar
-                    localizer={localizer}
-                    events={events}
-                    startAccessor="start"
-                    endAccessor="end"
-                    defaultDate={new Date()}
-                    defaultView="week"
-                    views={["week"]}
-                    toolbar={false}
-                    step={60}
-                    showMultiDayTimes={false}
-                    min={new Date(new Date().setHours(7, 0, 0, 0))}
-                    max={new Date(new Date().setHours(18, 0, 0, 0))}
-                    scrollToTime={new Date()}
-                    formats={{
-                      weekdayFormat: (date, culture, loc) => loc!.format(date, "ddd dd", culture),
-                      timeGutterFormat: (date, culture, loc) => loc!.format(date, "h:mm a", culture),
+              {/* Attendance */}
+              <div className="bg-white p-6 rounded-lg shadow col-span-1 lg:col-span-2">
+                <h2 className="text-lg font-semibold mb-4">Attendance</h2>
+                <div className="flex justify-between items-center mb-4">
+                  <div>
+                    <p className="text-3xl font-bold">{attendance.percentage}%</p>
+                    <p className="text-gray-600">
+                      {attendance.present}/{attendance.present + attendance.absent} Present
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-gray-600">{attendance.absent} Absent</p>
+                  </div>
+                </div>
+                <div className="h-36">
+                  <Bar
+                    data={{
+                      labels: attendance.monthly.labels,
+                      datasets: [
+                        { label: "Days Present", data: attendance.monthly.data, backgroundColor: "#3b82f6" },
+                      ],
                     }}
-                    style={{ height: "100%" }}
-                    eventPropGetter={(event) => ({
-                      style: {
-                        backgroundColor: event.resource?.color || "#3b82f6",
-                        borderRadius: "8px",
-                        color: "white",
-                        fontWeight: "bold",
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      scales: {
+                        y: { beginAtZero: true, max: Math.max(...attendance.monthly.data) + 2 },
                       },
-                    })}
+                    }}
                   />
                 </div>
               </div>
-            </div>
-          </main>
-        </div>
-      </div>
 
-      <Footer />
-    </div>
+              {/* Upcoming Events */}
+              <div className="bg-white p-6 rounded-lg shadow">
+                <h2 className="text-lg font-semibold mb-4">Upcoming Events</h2>
+                <ul className="divide-y divide-gray-200">
+                  {upcomingEvents.map((evt) => (
+                    <li key={evt.date} className="py-3 flex justify-between items-center">
+                      <span className="font-medium text-gray-700">{moment(evt.date).format("DD MMM")}</span>
+                      <span className="text-gray-800">{evt.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Recent Learning */}
+              <div className="bg-white p-6 rounded-lg shadow xl:col-span-2">
+                <h2 className="text-lg font-semibold mb-4">Recent Learning</h2>
+                {recentLearning.map((item) => (
+                  <div key={item.topic} className="mb-4">
+                    <div className="flex justify-between">
+                      <span>{item.topic}</span>
+                      <span>{item.progress}%</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-3">
+                      <div className="bg-blue-500 h-3 rounded-full" style={{ width: `${item.progress}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Timetable Calendar */}
+            <div className="mb-6">
+              <h2 className="text-lg font-semibold mb-4 text-center">Timetable</h2>
+              <div className="bg-white p-6 rounded-lg shadow w-full" style={{ height: 450 }}>
+                <Calendar
+                  localizer={localizer}
+                  events={events}
+                  startAccessor="start"
+                  endAccessor="end"
+                  defaultDate={new Date()}
+                  defaultView="week"
+                  views={["week"]}
+                  toolbar={false}
+                  step={60}
+                  showMultiDayTimes={false}
+                  min={new Date(new Date().setHours(7, 0, 0, 0))}
+                  max={new Date(new Date().setHours(18, 0, 0, 0))}
+                  scrollToTime={new Date()}
+                  formats={{
+                    weekdayFormat: (date, culture, loc) => loc!.format(date, "ddd dd", culture),
+                    timeGutterFormat: (date, culture, loc) => loc!.format(date, "h:mm a", culture),
+                  }}
+                  style={{ height: "100%" }}
+                  eventPropGetter={(event) => ({
+                    style: {
+                      backgroundColor: event.resource?.color || "#3b82f6",
+                      borderRadius: "8px",
+                      color: "white",
+                      fontWeight: "bold",
+                    },
+                  })}
+                />
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
   )
 }
 

@@ -2,10 +2,6 @@
 
 import { UserIcon } from "@heroicons/react/24/outline"
 
-import NavHeader from "@/components/guardian/common/header"
-import Footer from "@/components/guardian/common/footer"
-import Sidebar from "@/components/guardian/common/sidebar"
-
 // Mock data for Cameron Wolley
 const studentData = {
   id: 1,
@@ -44,15 +40,8 @@ const teachers = [
 
 export default function ParentCommunicationPage() {
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
-      <NavHeader />
-      <div className="flex flex-1 overflow-hidden lg:pl-4 pt-4">
-        {/* Sidebar */}
-        <Sidebar activePage="communication" />
-
-        {/* Main Content */}
         <div className="flex-1 overflow-hidden">
-          <main className="overflow-y-auto px-4 py-6 lg:px-8">
+          <main className="overflow-y-auto pt-4">
             <div className="w-full lg:max-w-7xl lg:mx-auto">
               <h1 className="text-2xl font-bold text-gray-800 mb-6">Teacher Communication</h1>
 
@@ -99,8 +88,5 @@ export default function ParentCommunicationPage() {
             </div>
           </main>
         </div>
-      </div>
-      <Footer />
-    </div>
   )
 }

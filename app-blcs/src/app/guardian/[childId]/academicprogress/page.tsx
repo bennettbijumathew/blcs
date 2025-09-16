@@ -15,9 +15,6 @@ import {
   type TooltipItem,
 } from "chart.js"
 import { Line } from "react-chartjs-2"
-import NavHeader from "@/components/guardian/common/header"
-import Footer from "@/components/guardian/common/footer"
-import Sidebar from "@/components/guardian/common/sidebar"
 import ChartDataLabels, { type Context } from "chartjs-plugin-datalabels"
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, ChartDataLabels)
@@ -171,84 +168,75 @@ const AcademicProgress: React.FC = () => {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
-      <NavHeader />
-      <div className="flex flex-1 overflow-hidden lg:pl-4 pt-4">
-        <Sidebar activePage="academic" />
+    <div className="flex-1 overflow-hidden">
+      <main className="overflow-y-auto pt-4">
+        <div className="w-full lg:max-w-7xl lg:mx-auto">
+          <h1 className="text-2xl font-bold text-gray-800 mb-6">Academic Progress</h1>
 
-        {/* Main Content */}
-        <div className="flex-1 overflow-hidden">
-          <main className="overflow-y-auto px-4 py-6 lg:px-8">
-            <div className="w-full lg:max-w-7xl lg:mx-auto">
-              <h1 className="text-2xl font-bold text-gray-800 mb-6">Academic Progress</h1>
+          {/* Subject Selector */}
+          <div className="mb-8">
+            <select
+              value={selectedSubject?.name || ""}
+              onChange={(e) => handleSubjectChange(e.target.value)}
+              className="w-full p-3 rounded-lg focus:ring-2 focus:ring-emerald-900 focus:border-emerald-900 font-bold"
+              style={{
+                backgroundColor: HEADER_COLOR,
+                color: "#fff",
+                border: `1px solid ${HEADER_COLOR}`,
+              }}
+            >
+              {subjects.map((subject) => (
+                <option key={subject.name} value={subject.name} className="bg-white text-emerald-900 font-medium">
+                  {subject.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-              {/* Subject Selector */}
-              <div className="mb-8">
-                <select
-                  value={selectedSubject?.name || ""}
-                  onChange={(e) => handleSubjectChange(e.target.value)}
-                  className="w-full p-3 rounded-lg focus:ring-2 focus:ring-emerald-900 focus:border-emerald-900 font-bold"
-                  style={{
-                    backgroundColor: HEADER_COLOR,
-                    color: "#fff",
-                    border: `1px solid ${HEADER_COLOR}`,
-                  }}
-                >
-                  {subjects.map((subject) => (
-                    <option key={subject.name} value={subject.name} className="bg-white text-emerald-900 font-medium">
-                      {subject.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+          <div className="p-6 rounded-lg shadow mb-8" style={{ backgroundColor: HEADER_COLOR }}>
+            <h2 className="text-lg font-semibold text-white mb-4">Average Grade</h2>
+            <div className="h-64">
+              <Line data={chartData} options={chartOptions} />
+            </div>
+          </div>
 
-              <div className="p-6 rounded-lg shadow mb-8" style={{ backgroundColor: HEADER_COLOR }}>
-                <h2 className="text-lg font-semibold text-white mb-4">Average Grade</h2>
-                <div className="h-64">
-                  <Line data={chartData} options={chartOptions} />
-                </div>
-              </div>
-
-              {/* Assessments List */}
-              <div className="bg-white p-6 rounded-lg shadow">
-                <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-lg font-semibold text-emerald-900">Previous Assessments</h2>
-                  <div>
-                    <span className="text-gray-600 mr-2">Teacher:</span>
-                    <span className="font-medium text-emerald-900">{selectedSubject?.teacher}</span>
-                  </div>
-                </div>
-
-                <ul className="space-y-4">
-                  {selectedSubject?.assessments.map((assessment) => (
-                    <li key={assessment.name} className="border-b border-gray-100 pb-4 last:border-0">
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center">
-                          <span className="font-medium text-gray-800">{assessment.name}</span>
-                        </div>
-                        <div className="flex items-center">
-                          <span
-                            className={`px-3 py-1 rounded-full text-sm font-medium ${
-                              assessment.grade >= 90
-                                ? "bg-green-100 text-green-800"
-                                : assessment.grade >= 70
-                                  ? "bg-yellow-100 text-yellow-800"
-                                  : "bg-red-100 text-red-800"
-                            }`}
-                          >
-                            {assessment.grade}%
-                          </span>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+          {/* Assessments List */}
+          <div className="bg-white p-6 rounded-lg shadow">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-lg font-semibold text-emerald-900">Previous Assessments</h2>
+              <div>
+                <span className="text-gray-600 mr-2">Teacher:</span>
+                <span className="font-medium text-emerald-900">{selectedSubject?.teacher}</span>
               </div>
             </div>
-          </main>
+
+            <ul className="space-y-4">
+              {selectedSubject?.assessments.map((assessment) => (
+                <li key={assessment.name} className="border-b border-gray-100 pb-4 last:border-0">
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center">
+                      <span className="font-medium text-gray-800">{assessment.name}</span>
+                    </div>
+                    <div className="flex items-center">
+                      <span
+                        className={`px-3 py-1 rounded-full text-sm font-medium ${
+                          assessment.grade >= 90
+                            ? "bg-green-100 text-green-800"
+                            : assessment.grade >= 70
+                              ? "bg-yellow-100 text-yellow-800"
+                              : "bg-red-100 text-red-800"
+                        }`}
+                      >
+                        {assessment.grade}%
+                      </span>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </div>
-      <Footer />
+      </main>
     </div>
   )
 }

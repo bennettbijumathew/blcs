@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import NavHeader from "@/components/guardian/common/header";
 
 const events = [
   {
@@ -76,15 +75,11 @@ export default async function EventDetailPage({
   if (!event) return notFound();
 
   return (
-    <div>
-      <NavHeader/>
-
-      <main className="p-8">
-        <h1 className="text-2xl font-bold">{event.name}</h1>
-        <p className="mt-2 text-gray-600">Date: {event.date}</p>
-        <p className="mt-1 text-gray-600">Consent: {event.consent}</p>
-        <p className="mt-4">{event.description}</p>
-      </main>
-    </div>
+    <main className="p-8 min-h-screen">
+      <h1 className="text-2xl font-bold">{event.name}</h1>
+      <p className="mt-2 text-gray-600">Date: {event.date}</p>
+      <p className="mt-1 text-gray-600">Consent: {event.consent}</p>
+      <p className="mt-4">{event.description}</p>
+    </main>
   );
 }

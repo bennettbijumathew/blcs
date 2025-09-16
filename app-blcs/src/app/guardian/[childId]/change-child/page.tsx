@@ -104,9 +104,10 @@ export default function ChildrenList() {
                           >
                             {child.currentView ? "Yes" : "No"}
                           </td>
+                          {/* Change child.name to an id*/}
                           <td className="whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm sm:pr-6">
                             <Link
-                              href={`/guardian/children/${slugify(child.name)}`}
+                              href={`/guardian/${slugify(child.name)}`}
                               className="text-indigo-600 hover:text-indigo-900"
                             >
                               Switch View

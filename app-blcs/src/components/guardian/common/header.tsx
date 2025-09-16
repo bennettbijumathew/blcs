@@ -1,11 +1,12 @@
 import Image from "next/image";
 import BLCSLogo from "../../../../public/Logo.svg";
+import Link from "next/link";
 
 // List of links that are used for this component
 const navLinks = [
   { name: "Home", href: "/guardian" },
   { name: "Events", href: "/guardian/events" },
-  { name: "Childrens", href: "/guardian/childrens" },
+  { name: "Childrens", href: "/guardian/[childId]" },
   { name: "Feedback", href: "/guardian/feedback" },
 ];
 
@@ -17,7 +18,7 @@ export default function NavHeader() {
                 className="flex items-center justify-between"
             >
                 <div className="flex pt-4">
-                    <a href="/guardian" >
+                    <Link href="/guardian" >
                         <span className="sr-only">
                             Your Company
                         </span>
@@ -30,18 +31,18 @@ export default function NavHeader() {
                             height={40}
                             className="float-left"
                         />
-                    </a>
+                    </Link>
                 </div>
 
                 <div className="flex flex-1 justify-end gap-x-2 pr-10">
                     {navLinks.map((item) => (
-                    <a
-                        key={item.name}
-                        href={item.href}
-                        className="text-sm font-semibold text-white hover:bg-emerald-700 p-2 rounded-md"
-                    >
-                        {item.name}
-                    </a>
+                        <a
+                            key={item.name}
+                            href={item.href}
+                            className="text-sm font-semibold text-white hover:bg-emerald-700 p-2 rounded-md"
+                        >
+                            {item.name}
+                        </a>
                     ))}
                 </div>
             </nav>

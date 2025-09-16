@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 import * as cdk from 'aws-cdk-lib';
 import { BlcsAppStack } from '../lib/blcs-app-stack';
-import { DatabaseStack } from '../lib/dynamo-db-stack';
+import { DatabaseStack } from '../lib/aurora-db-stack';
 import { BlcsSvcStack } from '../lib/blcs-svc-stack';
 import { cognitoStack } from "../lib/cognito-stack";
+import { FeedbackStack } from '../lib/guardian/feedback-dynamo-db-stack';
+import { BehaviorDynamoStack } from '../lib/guardian/student-behaviour-dynamo-db';
 
 const app = new cdk.App();
 const stackId = process.env.STACK_ID;
@@ -47,7 +49,39 @@ new BlcsAppStack(app, `${environment}-${stackId}-blcs-app`, {
 
   /* For more information, see https://docs.aws.amazon.com/cdk/latest/guide/environments.html */
 });
+new FeedbackStack(app, `${environment}-${stackId}-blcs-feedback`, {
+  stackName: `${environment}-${stackId}-blcs-feedback`,
+  env: {
+    account: process.env.CDK_DEFAULT_ACCOUNT,
+    region: process.env.CDK_DEFAULT_REGION,
+  },
+  tags: {
+    Owner: "blcs",
+    Project: "blcs",
+    Environment: "dev",
+  },
+  description: "blcs db stack",
 
+
+});
+
+new BehaviorDynamoStack(
+  app,
+  `${environment}-${stackId}-blcs-behaviour-dynamo-db`,
+  {
+    stackName: `${environment}-${stackId}-blcs-behaviour-dynamo-db`,
+    env: {
+      account: process.env.CDK_DEFAULT_ACCOUNT,
+      region: process.env.CDK_DEFAULT_REGION,
+    },
+    tags: {
+      Owner: "blcs",
+      Project: "blcs",
+      Environment: "dev",
+    },
+    description: "blcs behaviour db stack",
+  }
+);
 new DatabaseStack(app, `${environment}-${stackId}-blcs-db`, {
   stackId,
   stackName: `${environment}-${stackId}-blcs-db`,
@@ -56,7 +90,7 @@ new DatabaseStack(app, `${environment}-${stackId}-blcs-db`, {
     region: process.env.CDK_DEFAULT_REGION,
   },
   tags: {
-    Owner: "Bryan",
+    Owner: "blcs",
     Project: "blcs",
     Environment: "dev",
   },

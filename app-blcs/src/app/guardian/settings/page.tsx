@@ -3,12 +3,12 @@ import { signOut } from "@aws-amplify/auth";
 import { useRouter } from "next/navigation";
 
 export default function SettingsPage() {
-    const router = useRouter();
-    
-    const handleSignOut = async () => {
-        await signOut()
-        router.replace("/login")
-    }
+  const router = useRouter();
+  
+  const handleSignOut = async () => {
+      await signOut()
+      router.replace("/login")
+  }
 
   return (
     <div className="flex flex-1">

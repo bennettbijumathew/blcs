@@ -11,8 +11,11 @@ import {
   ShieldCheckIcon,
   DocumentTextIcon,
   ArchiveBoxIcon,
+  ClipboardDocumentIcon,
+  ArrowRightStartOnRectangleIcon
 } from "@heroicons/react/24/outline";
-import { WalletIcon } from "lucide-react";
+import { signOut } from "@aws-amplify/auth";
+import { useRouter } from "next/navigation";
 
 const navLinks = [
   { name: "Dashboard", href: "/admin", icon: <HomeIcon className="w-5 h-5" /> },
@@ -23,23 +26,29 @@ const navLinks = [
   { name: "Guardians", href: "/admin/guardians", icon: <ShieldCheckIcon className="w-5 h-5" /> },
   { name: "Reports", href: "/admin/reports", icon: <DocumentTextIcon className="w-5 h-5" /> },
   { name: "Backlog", href: "/admin/backlog", icon: <ArchiveBoxIcon className="w-5 h-5" /> },
-  { name: "Feedback", href: "/admin/feedback", icon: <WalletIcon className="w-5 h-5" /> },
+  { name: "Feedback", href: "/admin/feedback", icon: <ClipboardDocumentIcon className="w-5 h-5" /> },
 ];
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
 
+  const handleSignOut = async () => {
+      await signOut()
+      router.replace("/login")
+  }
+  
   return (
     <div className="w-40 bg-green-700 min-h-screen flex flex-col">
       {/* Header */}
       <div className=" text-white text-center border-b border-green-600">
          {/* BLCS Icon */}
-            <Image
-                priority={true}
-                src={BLCSLogo}
-                alt="BLCS logo"
-                className="select-none"
-            />
+          <Image
+              priority={true}
+              src={BLCSLogo}
+              alt="BLCS logo"
+              className="select-none"
+          />
       </div>
 
       {/* Navigation */}
@@ -61,6 +70,17 @@ export default function AdminSidebar() {
             <span>{link.name}</span>
           </Link>
         ))}
+
+        <a
+          onClick={handleSignOut}
+          className="flex items-center px-4 py-3 text-sm font-medium transition-colors rounded-lg hover:bg-green-600 text-white cursor-pointer"
+        >
+          <div className="mr-3">                                    
+            <ArrowRightStartOnRectangleIcon className="w-5 h-5"/>
+          </div>
+
+          <span>Log Out</span>
+        </a>
       </nav>
     </div>
   );

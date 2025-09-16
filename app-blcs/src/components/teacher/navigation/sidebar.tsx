@@ -1,4 +1,6 @@
-import { HomeIcon, MicrophoneIcon, ChatBubbleLeftEllipsisIcon, AcademicCapIcon, CalendarDaysIcon, HomeModernIcon, XMarkIcon, ArchiveBoxIcon } from "@heroicons/react/24/outline";
+import { signOut } from "@aws-amplify/auth";
+import { HomeIcon, MicrophoneIcon, ChatBubbleLeftEllipsisIcon, AcademicCapIcon, CalendarDaysIcon, HomeModernIcon, XMarkIcon, ArchiveBoxIcon, ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
+import { useRouter } from "next/navigation";
 
 // List of links that are used for this component
 const navLinks = [
@@ -19,6 +21,13 @@ interface NavHeaderProps {
 }
 
 export default function NavSidebar({isNavOpen, toggleNav}: NavHeaderProps) {
+    const router = useRouter();
+    
+    const handleSignOut = async () => {
+        await signOut()
+        router.replace("/login")
+    }
+    
     return (
         <nav 
             className={`
@@ -58,6 +67,21 @@ export default function NavSidebar({isNavOpen, toggleNav}: NavHeaderProps) {
                                 </span>
                             </a>
                         ))}
+
+                        <a
+                            onClick={handleSignOut}
+                            className="flex items-center px-4 py-3 text-white hover:bg-emerald-600 rounded-lg transition-colors border border-emerald-600 hover:border-emerald-500 cursor-pointer"
+                        >
+                            <div className="mr-4 flex items-center justify-center flex-shrink-0">
+                                <div className="w-5 h-5">
+                                    <ArrowRightStartOnRectangleIcon className="size-5"/>
+                                </div>
+                            </div>
+
+                            <span className="font-medium text-lg leading-5">
+                                Log Out
+                            </span>
+                        </a>
                     </div>
                 </div>
             </div>

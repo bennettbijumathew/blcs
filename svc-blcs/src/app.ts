@@ -7,6 +7,11 @@ import {
   guardianFeedbackRouter 
 } from "./routes/guardian/index.ts"
 
+import {
+    studentEventRouter,
+    studentDetailRouter,
+} from "./routes/student/index.ts"
+
 const app = express();
 app
   .use(express.json())
@@ -15,5 +20,9 @@ app
 
   // Routes that are used by the guardian pages
   .use("/guardian/", guardianFeedbackRouter)
+
+  // Routes that are used by the student pages
+  .use("/student/", studentEventRouter)
+  .use("/student/", studentDetailRouter)
 
 export default app;

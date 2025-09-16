@@ -11,7 +11,7 @@ export default function GuardianLayout(props: GuardianLayoutProps) {
         <RoleGuard allowedGroups={["guardian"]}>
             <div className="flex flex-col min-h-screen bg-gray-50">
                 <NavHeader/>
-                
+                    
                 {props.children}
 
                 <Footer/>

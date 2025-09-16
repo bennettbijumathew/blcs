@@ -23,7 +23,7 @@ export default function ParentSidebar() {
   ];
 
   return (
-    <aside className="hidden lg:flex lg:flex-col lg:self-start bg-white w-64 rounded-lg shadow border-r border-gray-200 lg:pt-5">
+    <aside className="sm:flex sm:flex-col sm:self-start bg-white w-full sm:w-64 rounded-lg shadow border-r border-gray-200 lg:pt-5">
       <div className="p-4 flex flex-col items-center">
         <Image src="/student-avatar.png" alt="Child Avatar" width={80} height={80} className="rounded-full" />
         {/* info below needs to be changed to be dynamic (based on user logged in's child) */}

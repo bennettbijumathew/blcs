@@ -13,7 +13,7 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-1">
       <main className="flex-1 px-6 py-6">
-        <h1 className="text-xl font-semibold text-gray-900 mb-6">Settings</h1>
+        <h1 className="text-2xl font-semibold text-gray-900 mb-6 mt-2">Settings</h1>
 
         <div className="space-y-6">
           <div className="bg-white shadow-sm ring-1 ring-gray-200 rounded-lg p-4">

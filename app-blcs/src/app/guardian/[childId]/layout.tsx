@@ -6,7 +6,7 @@ interface ChildLayoutProps {
 
 export default function GuardianChildLayout(props: ChildLayoutProps) {
     return (
-        <div className="flex flex-1 overflow-hidden p-6 gap-x-6">
+        <div className="flex flex-col sm:flex-row flex-1 overflow-hidden p-6 gap-x-6">
             <Sidebar/>
             
             {props.children}

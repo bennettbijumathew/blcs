@@ -60,10 +60,8 @@ export default function EventList() {
         <div className="sm:flex-auto">
           <div className="mt-2 flex items-center justify-between gap-4">
             <div>
-              <h1 className="text-base font-semibold text-gray-900">
-                Events
-              </h1>
-              <p className="text-sm text-gray-700">
+              <h1 className="text-2xl font-semibold text-gray-900">Events</h1>
+              <p className="text-md text-gray-700">
                 Announcements of news and events from our community.
               </p>
             </div>

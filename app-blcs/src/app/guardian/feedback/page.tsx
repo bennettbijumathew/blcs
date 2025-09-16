@@ -91,20 +91,19 @@ const FeedbackPage = () => {
 
   return (
     <div className="flex-1 px-4 lg:px-20 py-6">
-      <div className="mb-6 pb-4 border-b border-emerald-200">
-        <h1 className="text-4xl font-extrabold text-emerald-900 mb-1 tracking-tight">
-          Feedback Page
-        </h1>
-        <p className="text-emerald-700 font-semibold text-sm">
-          Dashboard <span className="mx-1">&gt;</span>{" "}
-          <span className="underline">Feedback</span>
-        </p>
+      <div className="mb-6 pb-4 border-b border-gray-200 max-w-4xl mx-auto">
+        <div>
+          <h1 className="text-2xl font-semibold text-gray-900">Feedback Page</h1>
+          <p className="text-md text-gray-700">
+            Feel free to provide feedback for your experience with the school.
+          </p>
+        </div>
       </div>
 
       <div className="bg-white p-8 rounded-xl shadow max-w-4xl mx-auto">
         {!submitted ? (
           <>
-            <h2 className="text-2xl font-bold text-gray-800 mb-6">
+            <h2 className="text-xl font-bold text-gray-800 mb-6">
               Feedback Form
             </h2>
             <form ref={formRef} className="space-y-6" onSubmit={handleSubmit}>

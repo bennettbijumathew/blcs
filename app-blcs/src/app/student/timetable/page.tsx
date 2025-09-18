@@ -33,7 +33,7 @@ async function getEventData() {
     return events; 
 }   
 
-export default async function SchoolTimetable() {
+export default async function StudentTimetable() {
     const events: Event[] = await getEventData()
 
     // Fetches data from yesterday to the next 6 days

@@ -7,6 +7,10 @@ import {
   guardianFeedbackRouter 
 } from "./routes/guardian/index.ts"
 
+import { 
+  teacherEventRouter 
+} from "./routes/teacher/index.ts"
+
 import {
     studentEventRouter,
     studentDetailRouter,
@@ -20,6 +24,9 @@ app
 
   // Routes that are used by the guardian pages
   .use("/guardian/", guardianFeedbackRouter)
+
+  // Routes that are used by the teacher pages
+  .use("/teacher/", teacherEventRouter)
 
   // Routes that are used by the student pages
   .use("/student/", studentEventRouter)

@@ -19,12 +19,18 @@ export default class StudentEventRouter {
     // Get all of the events from the table
 	getAllEvents = async (req: express.Request, res: express.Response) => {
 		try {
-			const params = {
-				TableName: "Events",
-			};
 
-            // Once you pass the table, the scan command returns all of the items in the events table.
-			const result = await ddbDocClient.send(new ScanCommand(params));
+			// This command gets all details of events that is created for students
+			const command = new ScanCommand({
+				TableName: "Events",
+				FilterExpression: "contains(viewers, :viewerType)",
+				ExpressionAttributeValues: {
+					":viewerType": "Student"
+				}
+			})
+
+            // The scan command is sent to the database client to return the result from DynamoDB
+			const result = await ddbDocClient.send(command);
 			
             // If the api call is successful, the api is able to send the result from the database client. 
 			res.status(200).send(result.Items);

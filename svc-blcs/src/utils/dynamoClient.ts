@@ -10,6 +10,7 @@ import 'dotenv/config'
 // // Once you have found those details, enter those keys into the equivlent variable and start the server. 
 const client = new DynamoDBClient({ 
 	region: process.env.AWS_REGION, 
+	endpoint: "http://localhost:8000",
 	credentials: { 
 		accessKeyId: process.env.AWS_DYNAMODB_ACCESS_KEY ?? "", 
 		secretAccessKey: process.env.AWS_DYNAMODB_SECRET_ACCESS_KEY ?? "" 

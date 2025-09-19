@@ -1,4 +1,4 @@
-import Timetable from '@/components/student/timetable/timetable'
+import Timetable from '@/components/common/timetable/timetable'
 import Event from "../../../interfaces/event"
 import dayjs from 'dayjs';
 import PageHeader from '@/components/teacher/page/header';
@@ -35,12 +35,13 @@ async function getEventData() {
 }   
 
 export default async function TeacherTimetable() {
+    // Fetches events data from the DynamoDB through the ExpressJS API
     const events: Event[] = await getEventData()
 
     // Fetches data from yesterday to the next 6 days
     const getUpcomingEvents = () => {
         return events.filter((item) => {
-            let startDate = dayjs(item.start)
+            const startDate = dayjs(item.start)
             
             if (startDate.isAfter(dayjs().subtract(1, 'day')) && startDate.isBefore(dayjs().add(6, 'day'))) {
                 return item

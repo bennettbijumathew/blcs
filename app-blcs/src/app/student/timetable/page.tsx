@@ -1,4 +1,4 @@
-import Timetable from '@/components/student/timetable/timetable'
+import Timetable from '@/components/common/timetable/timetable'
 import Event from "../../../interfaces/event"
 import dayjs from 'dayjs';
 
@@ -39,7 +39,7 @@ export default async function StudentTimetable() {
     // Fetches data from yesterday to the next 6 days
     const getUpcomingEvents = () => {
         return events.filter((item) => {
-            let startDate = dayjs(item.start)
+            const startDate = dayjs(item.start)
             
             if (startDate.isAfter(dayjs().subtract(1, 'day')) && startDate.isBefore(dayjs().add(6, 'day'))) {
                 return item

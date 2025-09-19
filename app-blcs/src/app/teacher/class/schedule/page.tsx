@@ -1,6 +1,6 @@
 "use client"
 
-import Timetable from "@/components/teacher/timetable/timetable"
+import Timetable from "@/components/common/timetable/timetable"
 import PageHeader from "@/components/teacher/page/header"
 export default function TeacherSchedulePage() {
   return (

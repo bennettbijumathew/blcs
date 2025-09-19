@@ -36,7 +36,7 @@ export default class StudentEventRouter {
 			res.status(200).send(result.Items);
 		} 
 		
-		catch (err) {
+		catch (err) {	
 			HttpError.isHttpError(err)
 				? res.status(err.status).send({ message: err.message })
 				: res.status(500).send({ message: "Unknown error" });

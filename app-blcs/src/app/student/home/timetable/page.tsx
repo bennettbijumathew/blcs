@@ -68,33 +68,32 @@ export default function TimetableView() {
 
 			<div className="overflow-y-scroll h-100 md:h-40 lg:h-40 flex-grow border border-gray-400 rounded-md">
 				{displayedTimes.map((time) => (
-						<div 
-							key={viewDate.hour(time).format('hA')}
-							className="flex h-28 border-b last:border-b-0 border-gray-400"
-						>
-							<div className="w-30 p-2 border-r border-gray-400 bg-gray-50"> 
-								<p className="text-right font-bold"> {viewDate.hour(time).format('hA')} </p>
-							</div>
-
-							<div className="w-full p-1"> 
-								{events.map((event) => (
-									// If the event starting time is the same as the current viewing date, create event on timeline.
-									event.start.isSame(viewDate.hour(time))
-									?
-									<div 
-										key={event.name}
-										className={`flex justify-between items-center h-10 p-2 m-2 rounded-md ${event.color}`}
-									> 
-										<h2 className="font-bold"> {event.name} </h2>
-										<p> {event.start.format('hA')} </p>
-									</div>
-									:
-									null
-								))}
-							</div>
+					<div 
+						key={viewDate.hour(time).format('hA')}
+						className="flex h-28 border-b last:border-b-0 border-gray-400"
+					>
+						<div className="w-30 p-2 border-r border-gray-400 bg-gray-50"> 
+							<p className="text-right font-bold"> {viewDate.hour(time).format('hA')} </p>
 						</div>
-					))
-				}
+
+						<div className="w-full p-1"> 
+							{events.map((event) => (
+								// If the event starting time is the same as the current viewing date, create event on timeline.
+								event.start.isSame(viewDate.hour(time))
+								?
+								<div 
+									key={event.name}
+									className={`flex justify-between items-center h-10 p-2 m-2 rounded-md ${event.color}`}
+								> 
+									<h2 className="font-bold"> {event.name} </h2>
+									<p> {event.start.format('hA')} </p>
+								</div>
+								:
+								null
+							))}
+						</div>
+					</div>
+				))}
 			</div>
 		</>
 	)

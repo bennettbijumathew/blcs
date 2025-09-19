@@ -18,5 +18,3 @@ const client = new DynamoDBClient({
 });
 
 export const ddbDocClient = DynamoDBDocumentClient.from(client);
-
-

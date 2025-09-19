@@ -1,3 +1,6 @@
+// TODO: This command is used to remove issues in the build
+export const dynamic = "force-dynamic";
+
 import Timetable from '@/components/common/timetable/timetable'
 import Event from "../../../interfaces/event"
 import dayjs from 'dayjs';
@@ -7,31 +10,34 @@ const apiLink = "http://localhost:3000"
 
 // This function fetches the events data from the ExpressJS API Route.
 async function getEventData() {
-    const response = await fetch(`${apiLink}/teacher/events`)
-    
-    // If the response isn't valid, an empty array is returned.
-    if (!response.ok) {
-        return []; 
-    }
+    // This section of the code runs when there is no issues in running that piece of code.
+    try {
+        const response = await fetch(`${apiLink}/teacher/events`)
+        const data = await response.json()
+        const events: Event[] = []
+        
+        // On getting the data from the API route, the data is filtered into the Event interface.
+        for (let i = 0; i < data.length; i++) {
+            events.push({
+                id: data[i].eventId,
+                title: data[i].title,
+                start: dayjs.unix(data[i].startDate).toISOString(),
+                end: dayjs.unix(data[i].endDate).toISOString(),
+                extendedProps: {
+                    type: 'event',
+                },
+                description: data[i].description
+            })
+        }
 
-    const data = await response.json()
-    const events: Event[] = []
+        return events; 
+    } 
     
-    // On getting the data from the API route, the data is filtered into the Event interface.
-    for (let i = 0; i < data.length; i++) {
-        events.push({
-            id: data[i].eventId,
-            title: data[i].title,
-            start: dayjs.unix(data[i].startDate).toISOString(),
-            end: dayjs.unix(data[i].endDate).toISOString(),
-            extendedProps: {
-                type: 'event',
-            },
-            description: data[i].description
-        })
+    // This section of the code runs when there is an issue with the code.
+    catch (error) {
+        console.error(error);
+        return [];
     }
-
-    return events; 
 }   
 
 export default async function TeacherTimetable() {

@@ -34,7 +34,7 @@ export default function Timetable(props: TimetableProps) {
           day: 'Day'
         }}  
         events={events}
-        eventColor="#0d449cff"
+        eventColor="#39684a"
         editable={false} 
         selectable={false} 
         height="auto"

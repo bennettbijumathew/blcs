@@ -28,6 +28,7 @@ async function getEventData() {
 	} 
 	
 	catch (error) {
+		console.error(error);
 		return [];
 	}
 

@@ -31,7 +31,7 @@ export default function DayTimetable(props: TimetableProps) {
           today: 'Today',
         }}  
         events={events}
-        eventColor="#0d449cff"
+        eventColor="#39684a"
         editable={false} 
         selectable={false} 
         height="auto"

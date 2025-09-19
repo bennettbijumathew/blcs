@@ -6,31 +6,56 @@ const apiLink = "http://localhost:3000"
 
 // This function fetches the events data from the ExpressJS API Route.
 async function getEventData() {
-    const response = await fetch(`${apiLink}/student/events`)
+    try {
+        const response = await fetch(`${apiLink}/student/events`)
+        const data = await response.json()
+        const events: Event[] = []
+        
+        for (let i = 0; i < data.length; i++) {
+            events.push({
+                id: data[i].eventId,
+                title: data[i].title,
+                start: dayjs.unix(data[i].startDate).toISOString(),
+                end: dayjs.unix(data[i].endDate).toISOString(),
+                extendedProps: {
+                    type: 'event',
+                },
+                description: data[i].description
+            })
+        }
+        return events; 
+    } 
     
-    // If the response isn't valid, an empty array is returned.
-    if (!response.ok) {
-        return []; 
+    catch (error) {
+        console.error(error);
+        return [];
     }
-
-    const data = await response.json()
-    const events: Event[] = []
     
-    // On getting the data from the API route, the data is filtered into the Event interface.
-    for (let i = 0; i < data.length; i++) {
-        events.push({
-            id: data[i].eventId,
-            title: data[i].title,
-            start: dayjs.unix(data[i].startDate).toISOString(),
-            end: dayjs.unix(data[i].endDate).toISOString(),
-            extendedProps: {
-                type: 'event',
-            },
-            description: data[i].description
-        })
-    }
+    // const response = await fetch(`${apiLink}/student/events`)
+    
+    // // If the response isn't valid, an empty array is returned.
+    // if (!response.ok) {
+    //     return []; 
+    // }
 
-    return events; 
+    // const data = await response.json()
+    // const events: Event[] = []
+    
+    // // On getting the data from the API route, the data is filtered into the Event interface.
+    // for (let i = 0; i < data.length; i++) {
+    //     events.push({
+    //         id: data[i].eventId,
+    //         title: data[i].title,
+    //         start: dayjs.unix(data[i].startDate).toISOString(),
+    //         end: dayjs.unix(data[i].endDate).toISOString(),
+    //         extendedProps: {
+    //             type: 'event',
+    //         },
+    //         description: data[i].description
+    //     })
+    // }
+
+    // return events; 
 }   
 
 export default async function StudentTimetable() {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, QueryCommand } from "@aws-sdk/lib-dynamodb";
 
+// DynamoDB client
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
@@ -14,9 +15,8 @@ export async function GET(
       new QueryCommand({
         TableName: "StudentBehavior",
         KeyConditionExpression: "studentId = :id",
-        ExpressionAttributeValues: {
-          ":id": params.studentId,
-        },
+        ExpressionAttributeValues: { ":id": params.studentId },
+        ScanIndexForward: false, // most recent first
       })
     );
 

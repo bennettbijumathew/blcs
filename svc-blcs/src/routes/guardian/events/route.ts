@@ -23,7 +23,7 @@ export default class GuardianEventRouter {
         TableName: "Events",
         FilterExpression: "contains(viewers, :viewerType) AND #data = :dataValue",
         ExpressionAttributeNames: {
-          "#data": "DATA",
+          "#data": "metadata"
         },
         ExpressionAttributeValues: {
           ":viewerType": "Guardian",

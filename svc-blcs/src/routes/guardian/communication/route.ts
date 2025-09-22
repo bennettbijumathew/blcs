@@ -19,13 +19,13 @@ export default class GuardianCommunicationRouter {
 
       const params = {
         TableName: "Users",
-        FilterExpression: "#data = :detailsValue AND begins_with(userId, :teacherPrefix)",
+        FilterExpression: "#data = :detailsValue AND begins_with(ID, :teacherPrefix)",
         ExpressionAttributeNames: {
-          "#data": "metadata"
+          "#data": "METADATA"
         },
         ExpressionAttributeValues: {
           ":detailsValue": "Details",
-          ":teacherPrefix": "Teacher#",
+          ":teacherPrefix": "Teacher::",
         },
       }
 

@@ -69,16 +69,6 @@ export default async function EventPage({ params }: EventPageProps) {
                 })()
               : "Date not available"}
           </p>
-
-          <h1 className="font-bold pt-4">Location:</h1>
-          <p>{eventDetail?.location || "Location not specified"}</p>
-
-          {eventDetail?.viewers && eventDetail.viewers.length > 0 && (
-            <>
-              <h1 className="font-bold pt-4">Target Audience:</h1>
-              <p>{eventDetail.viewers.join(", ")}</p>
-            </>
-          )}
         </div>
       </section>
 

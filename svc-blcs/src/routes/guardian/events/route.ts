@@ -24,7 +24,7 @@ export default class GuardianEventRouter {
         TableName: "Events",
         FilterExpression: "contains(viewers, :viewerType) AND #data = :dataValue",
         ExpressionAttributeNames: {
-          "#data": "metadata",
+          "#data": "METADATA",
         },
         ExpressionAttributeValues: {
           ":viewerType": "Guardian",
@@ -47,11 +47,11 @@ export default class GuardianEventRouter {
       const { eventId } = req.params
 
       const command = new QueryCommand({
-        TableName: "Events",
-        KeyConditionExpression: "eventId = :eventId AND metadata = :metadata",
-        ExpressionAttributeValues: {
-          ":eventId": eventId,
-          ":metadata": "Details",
+				TableName: "Events",
+				KeyConditionExpression: "ID = :eventId AND METADATA = :metadata",
+				ExpressionAttributeValues: {
+					":eventId": eventId,
+					":metadata": "Details",
         },
       })
 
@@ -78,16 +78,16 @@ export default class GuardianEventRouter {
         return res.status(400).send({ message: "Invalid consent value. Must be 'Yes' or 'No'" })
       }
 
+      // Update the Attendees item for this guardian
       const command = new UpdateCommand({
         TableName: "Events",
         Key: {
-          eventId: eventId,
-          metadata: `Guardian#${guardianId}#Consent`,
+          ID: eventId,
+          METADATA: `Attendees::${guardianId}`,
         },
-        UpdateExpression: "SET consent = :consent, consentLocked = :locked, updatedAt = :updatedAt",
+        UpdateExpression: "SET consentGiven = :consent, updatedAt = :updatedAt",
         ExpressionAttributeValues: {
-          ":consent": consent,
-          ":locked": true, // Lock consent after first selection
+          ":consent": consent === "Yes",
           ":updatedAt": new Date().toISOString(),
         },
         ReturnValues: "ALL_NEW",
@@ -110,13 +110,13 @@ export default class GuardianEventRouter {
       const command = new UpdateCommand({
         TableName: "Events",
         Key: {
-          eventId: eventId,
-          metadata: `Guardian#${guardianId}#Consent`,
+          ID: eventId,
+          METADATA: `Attendees::${guardianId}`,
         },
-        UpdateExpression: "SET consent = :consent, consentLocked = :locked, updatedAt = :updatedAt",
+        UpdateExpression: "SET consentGiven = :consent, updatedAt = :updatedAt",
         ExpressionAttributeValues: {
-          ":consent": "Pending",
-          ":locked": false,
+          // Reset to an neutral value; assuming false means not yet given consent
+          ":consent": false,
           ":updatedAt": new Date().toISOString(),
         },
         ReturnValues: "ALL_NEW",
@@ -137,14 +137,15 @@ export default class GuardianEventRouter {
       // To access the parameter in the url, the request parameters are accessed.
       const eventNumber = Number.parseInt(req.params.id)
 
-      // In the table, eventID is the partition key, while the metadata is the sort key.
-      // For this query command, the event id is referenced, and shows sort keys that start with "Attendees#"
+      // In the table, ID is the partition key, while the METADATA is the sort key.
+      // For this query command, the event id value should be "Event::<eventNumber>"
+      // and we fetch entries whose METADATA begins with "Attendees::"
       const command = new QueryCommand({
         TableName: "Events",
-        KeyConditionExpression: "eventId = :pkValue AND begins_with(metadata, :sortKey)",
+        KeyConditionExpression: "ID = :pkValue AND begins_with(METADATA, :sortKey)",
         ExpressionAttributeValues: {
-          ":pkValue": `Event#${eventNumber}`,
-          ":sortKey": "Attendees#",
+          ":pkValue": `Event::${eventNumber}`,
+          ":sortKey": "Attendees::",
         },
       })
 

@@ -147,7 +147,7 @@ import ConsentButton from "@/components/guardian/common/consent-button"
 import dayjs from "dayjs"
 
 interface Event {
-  ID: string
+  eventId: string
   title: string
   name?: string
   startDate: string
@@ -155,7 +155,7 @@ interface Event {
   description: string
   location: string
   viewers: string[]
-  DATA: string
+  metadata: string
 }
 
 async function getEvents(): Promise<Event[]> {
@@ -217,7 +217,7 @@ export default async function GuardianEventsPage() {
                     <tr key={index} className="w-20 border-gray-100 hover:bg-gray-50 transition-colors">
                       <th scope="row" className="p-4 text-left">
                         <Link
-                          href={`/guardian/events/event?name=${encodeURIComponent(event.title || "")}&eventId=${encodeURIComponent(event.ID || "")}`}
+                          href={`/guardian/events/${event.eventId}`}
                           className="hover:underline cursor-pointer font-normal"
                         >
                           {event.title || event.name || "No Title"}
@@ -238,7 +238,7 @@ export default async function GuardianEventsPage() {
                       </td>
 
                       <td className="p-4 text-left">
-                        <ConsentButton eventId={event.ID || ""} currentConsent="Pending" />
+                        <ConsentButton eventId={event.eventId || ""} currentConsent="Pending" />
                       </td>
                     </tr>
                   ))

@@ -1,60 +1,59 @@
-"use client"
-
-import { useSearchParams } from "next/navigation"
 import Link from "next/link"
-import { Suspense, useEffect, useState } from "react"
+import { notFound } from "next/navigation"
 import dayjs from "dayjs"
 
 interface EventDetail {
-  ID: string
+  eventId: string
   title: string
   startDate: string
   endDate: string
   description: string
   location: string
   viewers: string[]
-  DATA: string
+  metadata: string
 }
 
-function EventContent() {
-  const searchParams = useSearchParams()
-  const eventName = searchParams.get("name") || "Untitled Event"
-  const eventId = searchParams.get("eventId") || ""
-  const [eventDetail, setEventDetail] = useState<EventDetail | null>(null)
-  const [loading, setLoading] = useState(true)
+interface EventPageProps {
+  params: { eventId: string }
+}
 
-  useEffect(() => {
-    const fetchEventDetail = async () => {
-      if (!eventId) {
-        setLoading(false)
-        return
-      }
+async function getEventDetail(eventId: string): Promise<EventDetail | null> {
+  try {
+    const response = await fetch(`http://localhost:3000/guardian/events/events/${(eventId)}`, {
+      cache: "no-store",
+    })
 
-      try {
-        const response = await fetch(`http://localhost:3000/guardian/events/${eventId}`)
-        if (response.ok) {
-          const event = await response.json()
-          setEventDetail(event)
-        }
-      } catch (error) {
-        console.error("Error fetching event detail:", error)
-      } finally {
-        setLoading(false)
-      }
+    if (!response.ok) {
+      console.error("Failed to fetch event:", response.status, response.statusText)
+      return null
     }
 
-    fetchEventDetail()
-  }, [eventId])
+    const event = await response.json()
+    return event || null
+  } catch (error) {
+    console.error("Error fetching event detail:", error)
+    return null
+  }
+}
 
-  if (loading) {
-    return <div className="m-5">Loading Event Details...</div>
+export default async function EventPage({ params }: EventPageProps) {
+  const { eventId } = params
+
+  if (!eventId) {
+    notFound()
+  }
+
+  const eventDetail = await getEventDetail(eventId)
+
+  if (!eventDetail) {
+    notFound()
   }
 
   return (
     <>
       <section className="flex h-fit sm:h-20 lg:h-24 mb-0 sm:mb-0 lg:mb-0 m-3 sm:m-4 lg:m-5 p-4 border border-gray-400 rounded-lg bg-green-100">
         <div className="flex-1 content-center text-left">
-          <h1 className="font-bold text-lg">{eventDetail?.title || eventName}</h1>
+          <h1 className="font-bold text-lg">{eventDetail?.title || "Untitled Event"}</h1>
         </div>
       </section>
 
@@ -66,7 +65,13 @@ function EventContent() {
           <h1 className="font-bold pt-4">Date:</h1>
           <p>
             {eventDetail?.startDate
-              ? dayjs.unix(Number.parseInt(eventDetail.startDate)).format("dddd, DD MMMM YYYY")
+              ? (() => {
+                  const timestamp = typeof eventDetail.startDate === "string" ? eventDetail.startDate : ""
+                  const numericTimestamp = Number.parseInt(timestamp)
+                  return !isNaN(numericTimestamp)
+                    ? dayjs.unix(numericTimestamp).format("dddd, DD MMMM YYYY")
+                    : "Invalid Date"
+                })()
               : "Date not available"}
           </p>
 
@@ -92,13 +97,5 @@ function EventContent() {
         </div>
       </div>
     </>
-  )
-}
-
-export default function EventPage() {
-  return (
-    <Suspense fallback={<div>Loading Event...</div>}>
-      <EventContent />
-    </Suspense>
   )
 }

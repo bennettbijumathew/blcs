@@ -99,7 +99,7 @@ export const dynamic = "force-dynamic"
 import { UserIcon } from "@heroicons/react/24/outline"
 
 interface Teacher {
-  ID: string
+  userId: string
   firstName: string
   lastName: string
   email: string
@@ -147,7 +147,7 @@ export default async function ParentCommunicationPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {teachers.map((teacher) => (
                     <div
-                      key={teacher.ID}
+                      key={teacher.userId}
                       className="bg-gray-50 rounded-lg border p-6 hover:shadow-md transition-shadow"
                     >
                       <div className="flex items-center space-x-4 mb-4">

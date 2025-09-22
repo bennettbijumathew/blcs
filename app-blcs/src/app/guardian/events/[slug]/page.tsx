@@ -14,12 +14,12 @@ interface EventDetail {
 }
 
 interface EventPageProps {
-  params: { eventId: string }
+  params: Promise<{ slug: string }>
 }
 
 async function getEventDetail(eventId: string): Promise<EventDetail | null> {
   try {
-    const response = await fetch(`http://localhost:3000/guardian/events/events/${(eventId)}`, {
+    const response = await fetch(`http://localhost:3000/guardian/events/${eventId}`, {
       cache: "no-store",
     })
 
@@ -37,15 +37,10 @@ async function getEventDetail(eventId: string): Promise<EventDetail | null> {
 }
 
 export default async function EventPage({ params }: EventPageProps) {
-  const { eventId } = params
-
-  if (!eventId) {
-    notFound()
-  }
-
+  const eventId = (await params).slug
   const eventDetail = await getEventDetail(eventId)
 
-  if (!eventDetail) {
+  if (!eventDetail || !eventId) {
     notFound()
   }
 

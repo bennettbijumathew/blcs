@@ -50,7 +50,7 @@ export default class GuardianEventRouter {
         TableName: "Events",
         KeyConditionExpression: "eventId = :eventId AND metadata = :metadata",
         ExpressionAttributeValues: {
-          ":eventId": `Event#${eventId}`,
+          ":eventId": eventId,
           ":metadata": "Details",
         },
       })

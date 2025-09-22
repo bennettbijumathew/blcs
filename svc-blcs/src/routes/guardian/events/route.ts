@@ -11,6 +11,7 @@ export default class GuardianEventRouter {
   constructor() {
     this.routes = Router()
     this.routes.get("/events", this.getAllEvents)
+    this.routes.get("/events/:eventId", this.getSingleEvent)
     this.routes.put("/events/:eventId/consent", this.updateConsent)
     this.routes.put("/events/:eventId/reset", this.resetConsent)
     this.routes.get("/event/:id/attendees", this.getEventAttendeesList)
@@ -23,7 +24,7 @@ export default class GuardianEventRouter {
         TableName: "Events",
         FilterExpression: "contains(viewers, :viewerType) AND #data = :dataValue",
         ExpressionAttributeNames: {
-          "#data": "DATA",
+          "#data": "metadata",
         },
         ExpressionAttributeValues: {
           ":viewerType": "Guardian",
@@ -34,6 +35,33 @@ export default class GuardianEventRouter {
       const result = await ddbDocClient.send(command)
 
       res.status(200).send(result.Items)
+    } catch (err) {
+      HttpError.isHttpError(err)
+        ? res.status(err.status).send({ message: err.message })
+        : res.status(500).send({ message: "Unknown error" })
+    }
+  }
+
+  getSingleEvent = async (req: express.Request, res: express.Response) => {
+    try {
+      const { eventId } = req.params
+
+      const command = new QueryCommand({
+        TableName: "Events",
+        KeyConditionExpression: "eventId = :eventId AND metadata = :metadata",
+        ExpressionAttributeValues: {
+          ":eventId": `Event#${eventId}`,
+          ":metadata": "Details",
+        },
+      })
+
+      const result = await ddbDocClient.send(command)
+
+      if (!result.Items || result.Items.length === 0) {
+        return res.status(404).send({ message: "Event not found" })
+      }
+
+      res.status(200).send(result.Items[0])
     } catch (err) {
       HttpError.isHttpError(err)
         ? res.status(err.status).send({ message: err.message })
@@ -109,7 +137,7 @@ export default class GuardianEventRouter {
       // To access the parameter in the url, the request parameters are accessed.
       const eventNumber = Number.parseInt(req.params.id)
 
-      // In the table, userID is the partition key, while the metadata is the sort key.
+      // In the table, eventID is the partition key, while the metadata is the sort key.
       // For this query command, the event id is referenced, and shows sort keys that start with "Attendees#"
       const command = new QueryCommand({
         TableName: "Events",

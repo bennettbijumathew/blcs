@@ -1,3 +1,6 @@
+// TODO: This command is used to remove issues in the build
+export const dynamic = "force-dynamic";
+
 import Class from "@/interfaces/class";
 import Image from "next/image";
 import Link from "next/link";
@@ -52,8 +55,10 @@ export default async function HomeClassesView() {
 				</Link>
 			</div>
 					
-			<div className="overflow-y-scroll h-100 md:h-40 lg:h-40 flex-grow">
-				{classes.map((item) => (
+			{
+				classes.length > 0 
+				?
+				classes.map((item) => (
 					<a 
 						key={item.id}
 
@@ -79,8 +84,13 @@ export default async function HomeClassesView() {
 							/>							
 						</div>
 					</a>
-				))}
-			</div>
+				))
+				:
+				<div className="flex-1 p-4 items-center justify-center align-middle flex flex-col">
+					<h1 className="font-bold text-lg">Classes not found</h1>
+					<p>Try to restart the page.</p>
+				</div>
+			}
 		</>
 	)
 }

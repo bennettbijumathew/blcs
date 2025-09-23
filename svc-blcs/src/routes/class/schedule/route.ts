@@ -20,8 +20,8 @@ export default class ClassScheduleRouter {
             const response = await fetch(moodleURL);
             
             const result = await response.json()
-            console.log(result)
-            res.status(200).send(result);
+
+            res.status(200).send(result.events);
         } 
         
         catch (err) {

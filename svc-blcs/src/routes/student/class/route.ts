@@ -16,7 +16,6 @@ export default class StudentClassRouter {
 
     // Grabs the student's classes from Moodle
     getStudentClasses = async (req: express.Request, res: express.Response) => {
-        
         try {
             const studentID = req.params.id.toString();
             const moodleURL = `${moodleAPILink}&wsfunction=core_enrol_get_users_courses&userid=${studentID}`;

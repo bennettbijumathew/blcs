@@ -18,15 +18,15 @@ export default class StudentDetailRouter {
     // Grabs the student's details section from the database records
     getStudentDetails = async (req: express.Request, res: express.Response) => {
 		try {
-			const studentID = parseInt(req.params.id);
+			const studentID = req.params.id;
 
 			// In the table, userID is the partition key, while the metadata is the sort key.
 			// For this query command, the user's id is referenced, and the details row is refereneced.
 			const command = new QueryCommand({
 				TableName: "Users",
-				KeyConditionExpression: "userId = :pkValue AND metadata = :sortKey",
+				KeyConditionExpression: "ID = :pkValue AND METADATA = :sortKey",
 				ExpressionAttributeValues: {
-					":pkValue": `Student#${studentID}`,
+					":pkValue": studentID,
 					":sortKey": "Details",
 				}
 			});

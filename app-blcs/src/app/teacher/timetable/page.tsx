@@ -17,12 +17,12 @@ async function getEventData() {
         const events: Event[] = []
         
         // On getting the data from the API route, the data is filtered into the Event interface.
-        for (let i = 0; i < data.length; i++) {
+        for (let i = 0; i < data.length; i++) {            
             events.push({
                 id: data[i].eventId,
                 title: data[i].title,
                 start: dayjs.unix(data[i].startDate).toISOString(),
-                end: dayjs.unix(data[i].endDate).toISOString(),
+                end: data[i].endDate == null ? null : dayjs.unix(data[i].endDate).toISOString(),
                 extendedProps: {
                     type: 'event',
                 },
@@ -44,13 +44,17 @@ export default async function TeacherTimetable() {
     // Fetches events data from the DynamoDB through the ExpressJS API
     const events: Event[] = await getEventData()
 
-    // Fetches data from yesterday to the next 6 days
+    // Fetches data from yesterday to the next 12 days
     const getUpcomingEvents = () => {
-        return events.filter((item) => {
-            const startDate = dayjs(item.start)
+        let maxAmountOfItems = 5
+
+        return events.filter((item, index) => {
+            if (index < maxAmountOfItems) {
+                const startDate = dayjs(item.start)
             
-            if (startDate.isAfter(dayjs().subtract(1, 'day')) && startDate.isBefore(dayjs().add(6, 'day'))) {
-                return item
+                if (startDate.isAfter(dayjs().subtract(1, 'day')) && startDate.isBefore(dayjs().add(12, 'day'))) {
+                    return item
+                }   
             }   
         })
     }
@@ -72,12 +76,14 @@ export default async function TeacherTimetable() {
                                 Upcoming Dates
                             </h2>
 
-                            {getUpcomingEvents().map((item, index) => (
-                                <div 
-                                    key={index} 
-                                    className="flex border border-gray-400 rounded-lg p-3 mb-3"
-                                >
-                                    <div className="flex-1">
+                            {
+                                getUpcomingEvents().length > 0
+                                ?
+                                getUpcomingEvents().map((item, index) => (
+                                    <div 
+                                        key={index} 
+                                        className="flex flex-1 flex-col border border-gray-400 rounded-lg p-3 mb-3"
+                                    >
                                         <h1 className="font-semibold text-md">
                                             {item.title}
                                         </h1>
@@ -86,21 +92,28 @@ export default async function TeacherTimetable() {
                                             <p> {item.description} </p>
                                         </div>
 
-                                        <div className="text-sm text-gray-500 inline-block mt-2">
+                                        <div className="text-sm text-gray-500 flex flex-col mt-2">
                                             <p className='inline-block'> 
                                                 <span className="font-semibold"> Start of Event: </span>
                                                 {dayjs(item.start).format('dddd, MMMM D, YYYY, hh:mmA')}
                                             </p> 
 
-                                            <p className='inline-block'> 
-                                                <span className="font-semibold"> End of Event: </span>
-                                                {dayjs(item.end).format('dddd, MMMM D, YYYY, hh:mmA')}
-                                            </p> 
+                                            {
+                                                item.end == null
+                                                ?
+                                                null
+                                                :
+                                                <p className='inline-block'> 
+                                                    <span className="font-semibold"> End of Event: </span>
+                                                    {dayjs(item.end).format('dddd, MMMM D, YYYY, hh:mmA')}
+                                                </p>
+                                            } 
                                         </div>
-
                                     </div>
-                                </div>
-                            ))}
+                                ))
+                                :
+                                <h1> There are no upcoming events </h1>
+                            }
                         </div>
                     </section>
                 </div>

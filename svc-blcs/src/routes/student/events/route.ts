@@ -19,7 +19,6 @@ export default class StudentEventRouter {
     // Get all of the events from the table
 	getAllEvents = async (req: express.Request, res: express.Response) => {
 		try {
-
 			// This command gets all details of events that is created for students
 			const command = new ScanCommand({
 				TableName: "Events",
@@ -47,19 +46,19 @@ export default class StudentEventRouter {
 	getEventAttendeesList = async (req: express.Request, res: express.Response) => {
 		try {
             // To access the parameter in the url, the request parameters are accessed.
-			const eventNumber = parseInt(req.params.id);
+			const eventId = req.params.id;
 
 			// In the table, userID is the partition key, while the metadata is the sort key.
 			// For this query command, the event id is referenced, and shows sort keys that start with "Attendees#"
 			const command = new QueryCommand({
 				TableName: "Events",
-				KeyConditionExpression: "eventId = :pkValue AND begins_with(metadata, :sortKey)",
+				KeyConditionExpression: "ID = :pkValue AND begins_with(METADATA, :sortKey)",
 				ExpressionAttributeValues: {
-					":pkValue": `Event#${eventNumber}`,
-					":sortKey": "Attendees#",
+					":pkValue": eventId,
+					":sortKey": "Attendees::",
 				}
 			});
-
+			
 			// Sends the query command to the database client. 
 			const result = await ddbDocClient.send(command);
 			

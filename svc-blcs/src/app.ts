@@ -8,6 +8,7 @@ import {
 } from "./routes/guardian/index.ts"
 
 import { 
+  teacherClassRouter,
   teacherEventRouter 
 } from "./routes/teacher/index.ts"
 
@@ -28,6 +29,7 @@ app
 
   // Routes that are used by the teacher pages
   .use("/teacher/", teacherEventRouter)
+  .use("/teacher/", teacherClassRouter)
 
   // Routes that are used by the student pages
   .use("/student/", studentEventRouter)

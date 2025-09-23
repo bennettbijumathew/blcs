@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
 
 // Create slugs for URLs
 const slugify = (text: string) =>
@@ -11,18 +8,41 @@ const slugify = (text: string) =>
     .replace(/[^\w-]+/g, "");
 
 // Example children list (replace with dynamic data)
-const childrenList = [
-  { name: "John Smith", grade: "Year 4", currentView: true },
-  { name: "Samantha Smith", grade: "Year 6", currentView: false },
-  { name: "Oliver Smith", grade: "Year 2", currentView: false },
-];
+interface child {
+  ID: string;
+  firstName: string;
+  lastName: string;
+};
 
-export default function ChildrenList() {
-  const [searchTerm, setSearchTerm] = useState("");
+interface ChildrenProps {
+  searchParams: Promise<{[key: string]: string | string[] | undefined }>
+}
 
-  const filteredChildren = childrenList.filter((child) =>
-    child.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+const apiLink = "http://localhost:3000";
+
+async function getChildrenData(guardianId: string): Promise<child[]> {
+  try {
+    const response = await fetch(`${apiLink}/guardian/${guardianId}/change-child`);
+    const data = await response.json();
+
+    return data.map((child: any) => ({
+      ID: child.ID,
+      firstName: child.firstName,
+      lastName: child.lastName,
+    }))
+  } catch (err) {
+    console.error("Failure", err);
+    return [];
+  }
+}
+
+export default async function ChildrenList({ searchParams }: ChildrenProps) {
+  const guardianId = "4";
+  const params = await searchParams;
+  const children: child[] = await getChildrenData(guardianId)
+  const query: string = (await searchParams).query?.toString() || "";
+  const filteredChildren = query ? children.filter((child) => `${child.firstName} ${child.lastName}`.toLowerCase().includes(query.toLowerCase())): children;
+  const currentChildId: string = params.childId?.toString() || "";
 
   return (
     <main className="flex-1 pt-4">
@@ -46,8 +66,7 @@ export default function ChildrenList() {
               name="children"
               type="text"
               placeholder="Search for a child"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              defaultValue={query}
               className="block w-64 rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 
                           -outline-offset-1 outline-gray-300 placeholder:text-gray-400 
                           focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
@@ -80,24 +99,24 @@ export default function ChildrenList() {
                 </thead>
                 <tbody className="divide-y divide-gray-200 bg-white">
                   {filteredChildren.map((child) => (
-                    <tr key={child.name}>
+                    <tr key={child.ID}>
                       <td className="whitespace-nowrap py-4 pr-3 pl-4 text-sm font-medium text-gray-900 sm:pl-6">
-                        {child.name}
+                        {child.firstName} {child.lastName}
                       </td>
                       <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                        {child.grade}
+                        ???
                       </td>
                       <td
                         className={`whitespace-nowrap px-3 py-4 text-sm text-white ${
-                          child.currentView ? "bg-green-400" : "bg-gray-400"
+                          child.ID === currentChildId ? "bg-green-400" : "bg-gray-400"
                         }`}
                       >
-                        {child.currentView ? "Yes" : "No"}
+                        {child.ID === currentChildId ? "Yes" : "No"}
                       </td>
                       {/* Change child.name to an id*/}
                       <td className="whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm sm:pr-6">
                         <Link
-                          href={`/guardian/${slugify(child.name)}`}
+                          href={`/guardian/${slugify(`${child.firstName}-${child.lastName}`)}`}
                           className="text-indigo-600 hover:text-indigo-900"
                         >
                           Switch View

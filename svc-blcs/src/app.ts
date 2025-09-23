@@ -4,7 +4,8 @@
 
 import express from 'express';
 import { 
-  guardianFeedbackRouter 
+  guardianFeedbackRouter,
+  guardianChangeChildRouter
 } from "./routes/guardian/index.ts"
 
 import { 
@@ -24,6 +25,7 @@ app
 
   // Routes that are used by the guardian pages
   .use("/guardian/", guardianFeedbackRouter)
+  .use("/guardian/", guardianChangeChildRouter)
 
   // Routes that are used by the teacher pages
   .use("/teacher/", teacherEventRouter)

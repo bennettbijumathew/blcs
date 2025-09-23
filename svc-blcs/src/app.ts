@@ -13,10 +13,14 @@ import {
 } from "./routes/teacher/index.ts"
 
 import {
-    studentEventRouter,
-    studentDetailRouter,
-    studentClassRouter,
+  studentEventRouter,
+  studentDetailRouter,
+  studentClassRouter,
 } from "./routes/student/index.ts"
+
+import {
+  classScheduleRouter
+} from "./routes/class/index.ts"
 
 const app = express();
 app
@@ -35,5 +39,8 @@ app
   .use("/student/", studentEventRouter)
   .use("/student/", studentDetailRouter)
   .use("/student/", studentClassRouter)
+
+  // Rotues that are used for the class pages
+  .use("/class/", classScheduleRouter)
 
 export default app;

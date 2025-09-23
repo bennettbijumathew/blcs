@@ -17,18 +17,16 @@ async function getEventData(classId: string) {
 		
 		// On getting the assignment events data from the API route, the data is filtered into the Event interface.
 		for (let i = 0; i < data.length; i++) {      
-			if (data[i].modulename == "assign") {
-				events.push({
-					id: data[i].id,
-					title: data[i].name,
-					start: dayjs.unix(data[i].timestart).toISOString(),
-					end: undefined,
-					extendedProps: {
-						type: 'assignment',
-					},
-					description: data[i].description
-				})
-			}
+			events.push({
+				id: data[i].id,
+				title: data[i].name,
+				start: dayjs.unix(data[i].timestart).toISOString(),
+				end: undefined,
+				extendedProps: {
+					type: 'assignment',
+				},
+				description: data[i].description
+			})
 		}
 
 		return events; 
@@ -46,7 +44,7 @@ export default async function StudentClassSchedule() {
 	const events: Event[] = await getEventData(classId);
 
 	return (
-		<div className="h-auto m-3 sm:m-4 lg:m-5">
+		<div className="flex-1">
 			{/* Welcome Bar */}
 			<section className="flex h-fit sm:h-20 lg:h-24 mb-3 sm:mb-4 lg:mb-5 p-4 border border-gray-400 rounded-lg">
 				<h1 className="text-lg font-bold content-center"> 

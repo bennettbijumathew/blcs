@@ -2,7 +2,7 @@ export default interface Event {
   id: string
   title: string
   start: string
-  end?: string | null
+  end?: string | undefined
   color?: string
   extendedProps?: {
     classInfo?: string

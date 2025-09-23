@@ -16,20 +16,20 @@ async function getEventData() {
         const events: Event[] = []
         
         // On getting the data from the API route, the data is filtered into the Event interface.
-        for (let i = 0; i < data.length; i++) {            
+        for (let i = 0; i < data.length; i++) {      
+            console.log(data[i].endDate == undefined)      
+
             events.push({
                 id: data[i].eventId,
                 title: data[i].title,
                 start: dayjs.unix(data[i].startDate).toISOString(),
-                end: data[i].endDate == null ? null : dayjs.unix(data[i].endDate).toISOString(),
+                end: data[i].endDate == undefined ? undefined : dayjs.unix(data[i].endDate).toISOString(),
                 extendedProps: {
                     type: 'event',
                 },
                 description: data[i].description
             })
         }
-
-        console.log(events)
 
         return events; 
     } 
@@ -46,7 +46,7 @@ export default async function StudentTimetable() {
 
     // Fetches data from yesterday to the next 12 days
     const getUpcomingEvents = () => {
-        let maxAmountOfItems = 5
+        const maxAmountOfItems = 5
 
         return events.filter((item, index) => {
             if (index < maxAmountOfItems) {
@@ -103,9 +103,9 @@ export default async function StudentTimetable() {
                                             </p> 
 
                                             {
-                                                item.end == null
+                                                item.end == undefined
                                                 ?
-                                                null
+                                                undefined
                                                 :
                                                 <p className='inline-block'> 
                                                     <span className="font-semibold"> End of Event: </span>

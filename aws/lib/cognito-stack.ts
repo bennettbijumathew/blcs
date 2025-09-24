@@ -26,7 +26,6 @@ export class cognitoStack extends cdk.Stack {
       },
     });
 
-    //client
     const client = pool.addClient("customer-app-client", {
       authFlows: {
         userPassword: true,
@@ -42,12 +41,24 @@ export class cognitoStack extends cdk.Stack {
     const clientId = client.userPoolClientId;
     const poolId = pool.userPoolId;
     const userPoolProviderName = `cognito-idp.${cdk.Aws.REGION}.amazonaws.com/${poolId}`;
+
+    const identityPool = new cognito.CfnIdentityPool(this, "MyIdentityPool", {
+      allowUnauthenticatedIdentities: false,
+      cognitoIdentityProviders: [
+        {
+          clientId: clientId,
+          providerName: userPoolProviderName,
+        },
+      ],
+    });
+    const identityPoolId = identityPool.ref;
+    //client
     
     const authenticatedRole = new iam.Role(this, "CognitoDefaultAuthenticatedRole", {
       assumedBy: new iam.FederatedPrincipal(
         "cognito-identity.amazonaws.com",
         {
-          StringEquals: { "cognito-identity.amazonaws.com:aud": cdk.Aws.STACK_ID },
+          StringEquals: { "cognito-identity.amazonaws.com:aud": identityPoolId },
           "ForAnyValue:StringLike": { "cognito-identity.amazonaws.com:amr": "authenticated" },
         },
         "sts:AssumeRoleWithWebIdentity"
@@ -58,7 +69,7 @@ export class cognitoStack extends cdk.Stack {
       assumedBy: new iam.FederatedPrincipal(
         "cognito-identity.amazonaws.com",
         {
-          StringEquals: { "cognito-identity.amazonaws.com:aud": cdk.Aws.STACK_ID },
+          StringEquals: { "cognito-identity.amazonaws.com:aud": identityPoolId },
           "ForAnyValue:StringLike": { "cognito-identity.amazonaws.com:amr": "unauthenticated" },
         },
         "sts:AssumeRoleWithWebIdentity"
@@ -72,25 +83,16 @@ export class cognitoStack extends cdk.Stack {
       })
     );
 
-    const identityPool = new cognito.CfnIdentityPool(this, "MyIdentityPool", {
-      allowUnauthenticatedIdentities: false,
-      cognitoIdentityProviders: [
-        {
-          clientId: clientId,
-          providerName: userPoolProviderName,
-        },
-      ],
-    });
 
-     const identityPoolId = identityPool.ref;
-
-     new cognito.CfnIdentityPoolRoleAttachment(this, "IdentityPoolRoleAttachment", {
+     const roleAttachment = new cognito.CfnIdentityPoolRoleAttachment(this, "IdentityPoolRoleAttachment", {
       identityPoolId: identityPool.ref,
       roles: {
         authenticated: authenticatedRole.roleArn,
         unauthenticated: unauthenticatedRole.roleArn,
       },
     });
+
+    roleAttachment.addDependency(identityPool);
 
     new SsmStringParameter(this, "IdentityPoolIdParam", {
       name: "IdentityPoolId",

@@ -1,7 +1,7 @@
 import express from "express"
 import { guardianFeedbackRouter, guardianEventRouter, guardianCommunicationRouter } from "./routes/guardian/index.ts"
 
-import { studentEventRouter, studentDetailRouter } from "./routes/student/index.ts"
+import { studentEventRouter, studentDetailRouter, studentAnnouncementRouter, } from "./routes/student/index.ts"
 
 const app = express()
 app
@@ -17,5 +17,6 @@ app
   // Routes that are used by the student pages
   .use("/student/", studentEventRouter)
   .use("/student/", studentDetailRouter)
+  .use("/student/", studentAnnouncementRouter)
 
 export default app

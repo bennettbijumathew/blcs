@@ -41,7 +41,7 @@ export class cognitoStack extends cdk.Stack {
     });
     const clientId = client.userPoolClientId;
     const poolId = pool.userPoolId;
-    const userPoolProviderName = pool.userPoolProviderName;
+    const userPoolProviderName = `cognito-idp.${cdk.Aws.REGION}.amazonaws.com/${poolId}`;
     
     const authenticatedRole = new iam.Role(this, "CognitoDefaultAuthenticatedRole", {
       assumedBy: new iam.FederatedPrincipal(

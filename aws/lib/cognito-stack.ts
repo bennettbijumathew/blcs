@@ -68,7 +68,7 @@ export class cognitoStack extends cdk.Stack {
     authenticatedRole.addToPolicy(
       new iam.PolicyStatement({
         actions: ["dynamodb:GetItem", "dynamodb:Query"],
-        resources: ["arn:aws:dynamodb:ap-southeast-2:730335304134:table/Users"],
+        resources: ["arn:aws:dynamodb:ap-southeast-2:730335304134:table/Users/*"],
       })
     );
 

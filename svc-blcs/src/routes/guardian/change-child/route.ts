@@ -2,6 +2,7 @@ import HttpError from "http-errors";
 import express from "express";
 import { ddbDocClient } from "../../../utils/dynamoClient.ts";
 import { QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { CognitoJwtVerifier } from "aws-jwt-verify";
 
 const { Router } = express;
 
@@ -12,21 +13,34 @@ export default class GuardianChangeChildRouter {
         this.routes = Router();
 
         // With the :id, it takes a parameter such as the string 's4'
-        this.routes.get("/:id/change-child", this.getGuardianChildren);
+        this.routes.get("/change-child", this.getGuardianChildren);
     }
 
     // Grabs the student's details section from the database records
     getGuardianChildren = async (req: express.Request, res: express.Response) => {
         try {
-            const guardianID = req.params.id;
+            const header = req.headers.authorization;
+            if (!header) {
+                return res.status(401).send({ message: "Missing authentication header"});
+            }
+            const token = header.replace("Bearer " ,"");
 
+            const getUserId = CognitoJwtVerifier.create({
+                userPoolId: process.env.userPoolId as string,
+                tokenUse: "id",
+                clientId: process.env.userPoolClientId as string
+            });
+
+
+            const payload = await getUserId.verify(token);
+            const username = payload["cognito:username"];
             // In the table, userID is the partition key, while the metadata is the sort key.
             // For this query command, the user's id is referenced, and the details row is refereneced.
             const command = new QueryCommand({
                 TableName: "Users",
                 KeyConditionExpression: "ID = :pkValue AND begins_with(METADATA, :studentPrefix)",
                 ExpressionAttributeValues: {
-                    ":pkValue": `Guardian::${guardianID}`,
+                    ":pkValue": `Guardian::${username}`,
                     ":studentPrefix": "Student::",
                 }
             });

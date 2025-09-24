@@ -3,6 +3,7 @@ import { Construct } from "constructs";
 import { SsmStringParameter } from "./constructs/ssm";
 import path = require("path");
 import * as cognito from "aws-cdk-lib/aws-cognito";
+import * as iam from "aws-cdk-lib/aws-iam";
 
 export class cognitoStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -42,7 +43,34 @@ export class cognitoStack extends cdk.Stack {
     const poolId = pool.userPoolId;
     const userPoolProviderName = pool.userPoolProviderName;
     
-    
+    const authenticatedRole = new iam.Role(this, "CognitoDefaultAuthenticatedRole", {
+      assumedBy: new iam.FederatedPrincipal(
+        "cognito-identity.amazonaws.com",
+        {
+          StringEquals: { "cognito-identity.amazonaws.com:aud": cdk.Aws.STACK_ID },
+          "ForAnyValue:StringLike": { "cognito-identity.amazonaws.com:amr": "authenticated" },
+        },
+        "sts:AssumeRoleWithWebIdentity"
+      ),
+    });
+
+    const unauthenticatedRole = new iam.Role(this, "CognitoDefaultUnauthenticatedRole", {
+      assumedBy: new iam.FederatedPrincipal(
+        "cognito-identity.amazonaws.com",
+        {
+          StringEquals: { "cognito-identity.amazonaws.com:aud": cdk.Aws.STACK_ID },
+          "ForAnyValue:StringLike": { "cognito-identity.amazonaws.com:amr": "unauthenticated" },
+        },
+        "sts:AssumeRoleWithWebIdentity"
+      ),
+    });
+
+    authenticatedRole.addToPolicy(
+      new iam.PolicyStatement({
+        actions: ["dynamodb:GetItem", "dynamodb:Query"],
+        resources: ["arn:aws:dynamodb:ap-southeast-2:730335304134:table/Users"],
+      })
+    );
 
     const identityPool = new cognito.CfnIdentityPool(this, "MyIdentityPool", {
       allowUnauthenticatedIdentities: false,

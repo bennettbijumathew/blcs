@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getCurrentUser, fetchAuthSession } from "aws-amplify/auth"
 
 // Create slugs for URLs
 const slugify = (text: string) =>
@@ -6,6 +7,7 @@ const slugify = (text: string) =>
     .toLowerCase()
     .replace(/\s+/g, "-")
     .replace(/[^\w-]+/g, "");
+
 
 // Example children list (replace with dynamic data)
 interface child {
@@ -20,9 +22,24 @@ interface ChildrenProps {
 
 const apiLink = "http://localhost:3000";
 
-async function getChildrenData(guardianId: string): Promise<child[]> {
+async function getChildrenData(): Promise<child[]> {
   try {
-    const response = await fetch(`${apiLink}/guardian/${guardianId}/change-child`);
+    const { tokens } = await fetchAuthSession();
+    if (!tokens?.idToken) {
+      console.error("User is not authenticated")
+    }
+    const token = tokens?.idToken?.toString();
+    if (!token) throw new Error("No Token Found");
+
+    const response = await fetch(`${apiLink}/guardian/change-child`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failure: ${response.status}`);
+    }
     const data = await response.json();
 
     return data.map((child: any) => ({
@@ -37,9 +54,8 @@ async function getChildrenData(guardianId: string): Promise<child[]> {
 }
 
 export default async function ChildrenList({ searchParams }: ChildrenProps) {
-  const guardianId = "4";
   const params = await searchParams;
-  const children: child[] = await getChildrenData(guardianId)
+  const children: child[] = await getChildrenData()
   const query: string = (await searchParams).query?.toString() || "";
   const filteredChildren = query ? children.filter((child) => `${child.firstName} ${child.lastName}`.toLowerCase().includes(query.toLowerCase())): children;
   const currentChildId: string = params.childId?.toString() || "";

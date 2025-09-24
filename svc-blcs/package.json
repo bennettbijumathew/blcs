@@ -63,6 +63,7 @@
 		"@aws-sdk/client-rds-data": "^3.879.0",
 		"@aws-sdk/lib-dynamodb": "^3.883.0",
 		"@codegenie/serverless-express": "^4.17.0",
+		"aws-jwt-verify": "^5.1.0",
 		"aws-lambda": "^1.0.7",
 		"dotenv": "^17.2.2",
 		"eslint": "^9.35.0",

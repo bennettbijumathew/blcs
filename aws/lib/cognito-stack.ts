@@ -84,6 +84,14 @@ export class cognitoStack extends cdk.Stack {
 
      const identityPoolId = identityPool.ref;
 
+     new cognito.CfnIdentityPoolRoleAttachment(this, "IdentityPoolRoleAttachment", {
+      identityPoolId: identityPool.ref,
+      roles: {
+        authenticated: authenticatedRole.roleArn,
+        unauthenticated: unauthenticatedRole.roleArn,
+      },
+    });
+
     new SsmStringParameter(this, "IdentityPoolIdParam", {
       name: "IdentityPoolId",
       value: identityPoolId,

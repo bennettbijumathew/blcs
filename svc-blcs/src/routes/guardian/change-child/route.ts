@@ -3,6 +3,8 @@ import express from "express";
 import { ddbDocClient } from "../../../utils/dynamoClient.ts";
 import { QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
+import 'dotenv/config'
+import cors from "cors";
 
 const { Router } = express;
 
@@ -12,28 +14,46 @@ export default class GuardianChangeChildRouter {
     constructor() {
         this.routes = Router();
 
-        // With the :id, it takes a parameter such as the string 's4'
+        this.routes.use(cors({
+            origin: "http://localhost:3001",
+            credentials: true,
+            methods: ["GET", "POST", "OPTIONS"],
+            allowedHeaders: ["Content-Type", "Authorization"]
+        }));
+
         this.routes.get("/change-child", this.getGuardianChildren);
+
+        
     }
 
     // Grabs the student's details section from the database records
     getGuardianChildren = async (req: express.Request, res: express.Response) => {
         try {
+            
             const header = req.headers.authorization;
             if (!header) {
                 return res.status(401).send({ message: "Missing authentication header"});
             }
             const token = header.replace("Bearer " ,"");
 
-            const getUserId = CognitoJwtVerifier.create({
-                userPoolId: process.env.userPoolId as string,
-                tokenUse: "id",
-                clientId: process.env.userPoolClientId as string
-            });
+            let payload;
+            try {
+                const getUserId = CognitoJwtVerifier.create({
+                    userPoolId: process.env.userPoolId ?? "",
+                    tokenUse: "id",
+                    clientId: process.env.userPoolClientId ?? ""
+                });
+                payload = await getUserId.verify(token);
+                console.log("Cognito payload:", payload);
+            } catch (verifyErr) {
+                console.error("Token verification failed:", verifyErr);
+                return res.status(401).send({ message: "Invalid token" });
+            }
 
-
-            const payload = await getUserId.verify(token);
             const username = payload["cognito:username"];
+
+
+
             // In the table, userID is the partition key, while the metadata is the sort key.
             // For this query command, the user's id is referenced, and the details row is refereneced.
             const command = new QueryCommand({
@@ -46,6 +66,14 @@ export default class GuardianChangeChildRouter {
             });
 
             // Sends the query command to the database client. 
+            console.log("Querying DynamoDB with:", {
+                TableName: "Users",
+                KeyConditionExpression: "ID = :pkValue AND begins_with(METADATA, :studentPrefix)",
+                ExpressionAttributeValues: {
+                    ":pkValue": `Guardian::${username}`,
+                    ":studentPrefix": "Student::",
+                }
+            });
             const result = await ddbDocClient.send(command);
             const studentID = result.Items?.map(item => item.METADATA) ?? [];
 

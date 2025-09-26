@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
-import { getCurrentUser, fetchAuthSession } from "aws-amplify/auth"
+import { useEffect, useState } from "react";
+import { getIdToken } from "@/components/cognito-token/getToken";
 
 // Create slugs for URLs
 const slugify = (text: string) =>
@@ -10,55 +13,49 @@ const slugify = (text: string) =>
 
 
 // Example children list (replace with dynamic data)
-interface child {
+interface Child {
   ID: string;
   firstName: string;
   lastName: string;
 };
 
-interface ChildrenProps {
-  searchParams: Promise<{[key: string]: string | string[] | undefined }>
-}
+
 
 const apiLink = "http://localhost:3000";
 
-async function getChildrenData(): Promise<child[]> {
-  try {
-    const { tokens } = await fetchAuthSession();
-    if (!tokens?.idToken) {
-      console.error("User is not authenticated")
-    }
-    const token = tokens?.idToken?.toString();
-    if (!token) throw new Error("No Token Found");
 
-    const response = await fetch(`${apiLink}/guardian/change-child`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+export default function ChildrenList() {
+  const [children, setChildren] = useState<Child[]>([]);
 
-    if (!response.ok) {
-      throw new Error(`Failure: ${response.status}`);
-    }
-    const data = await response.json();
+  const [search, setSearch] = useState("");
+  const filteredChildren = children.filter((child) => `${child.firstName} ${child.lastName}`.toLowerCase().includes(search.toLowerCase()))
+  const [currentChildId, setCurrentChildId] = useState<string | null>(null);
 
-    return data.map((child: any) => ({
-      ID: child.ID,
-      firstName: child.firstName,
-      lastName: child.lastName,
-    }))
-  } catch (err) {
-    console.error("Failure", err);
-    return [];
-  }
-}
-
-export default async function ChildrenList({ searchParams }: ChildrenProps) {
-  const params = await searchParams;
-  const children: child[] = await getChildrenData()
-  const query: string = (await searchParams).query?.toString() || "";
-  const filteredChildren = query ? children.filter((child) => `${child.firstName} ${child.lastName}`.toLowerCase().includes(query.toLowerCase())): children;
-  const currentChildId: string = params.childId?.toString() || "";
+  useEffect(() => {
+    const fetchChildren = async () => {
+      try {
+        const token = await getIdToken();
+        if (!token) throw new Error("User Not Authenticated");
+        const response = await fetch(`${apiLink}/guardian/change-child`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (!response.ok) throw new Error(`Failed: ${response.status}`);
+        const data = await response.json();
+        setChildren(
+          data.map((child: any) => ({
+            ID: child.ID,
+            firstName: child.firstName,
+            lastName: child.lastName
+          }))
+        );
+      } catch (err: any) {
+        console.error("Failed", err)
+      }
+    };
+    fetchChildren();
+  }, []);
 
   return (
     <main className="flex-1 pt-4">
@@ -82,7 +79,8 @@ export default async function ChildrenList({ searchParams }: ChildrenProps) {
               name="children"
               type="text"
               placeholder="Search for a child"
-              defaultValue={query}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               className="block w-64 rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 
                           -outline-offset-1 outline-gray-300 placeholder:text-gray-400 
                           focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
@@ -129,7 +127,6 @@ export default async function ChildrenList({ searchParams }: ChildrenProps) {
                       >
                         {child.ID === currentChildId ? "Yes" : "No"}
                       </td>
-                      {/* Change child.name to an id*/}
                       <td className="whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm sm:pr-6">
                         <Link
                           href={`/guardian/${slugify(`${child.firstName}-${child.lastName}`)}`}

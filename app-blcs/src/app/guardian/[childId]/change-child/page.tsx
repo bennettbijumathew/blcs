@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 
 // Create slugs for URLs
 const slugify = (text: string) =>
@@ -7,59 +8,50 @@ const slugify = (text: string) =>
     .replace(/\s+/g, "-")
     .replace(/[^\w-]+/g, "");
 
-
-// Example children list (replace with dynamic data)
 interface Child {
   ID: string;
   firstName: string;
   lastName: string;
-};
+}
 
 const apiLink = "http://localhost:3000";
 
 export default async function ChildrenList() {
   let children: Child[] = [];
   let currentChild: string | null = null;
-  let token: string | null = null;
 
   try {
-    const tokenResponse = await fetch(`${apiLink}/session/getToken`)
-    const tokenData = await tokenResponse.json();
-    token = tokenData.token;
+    const cookieStore = cookies();
+    const token = cookieStore.get("cognitoIdToken")?.value ?? null;
+
     if (!token) throw new Error("User Not Authenticated");
 
     const response = await fetch(`${apiLink}/guardian/change-child`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: "no-store"
-      });
-        if (!response.ok) throw new Error(`Failed: ${response.status}`);
-        const data = await response.json();
-        children = data.map((child: any) => ({
-            ID: child.ID,
-            firstName: child.firstName,
-            lastName: child.lastName
-          }))
-  } catch (err: any) {
-        console.error("Failed", err)
-  }
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
 
-  
-  
+    if (!response.ok) throw new Error(`Failed: ${response.status}`);
+
+    const data = await response.json();
+
+    children = data.map((child: any) => ({
+      ID: child.ID,
+      firstName: child.firstName,
+      lastName: child.lastName,
+    }));
+  } catch (err: any) {
+    console.error("Failed to load children:", err);
+  }
 
   return (
     <main className="flex-1 pt-4">
       <div className="sm:flex sm:items-center">
         <div className="sm:flex-auto">
-
           {/* description + search in same row */}
           <div className="mt-2 flex items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">
-                Children
-              </h1>
-
+              <h1 className="text-2xl font-bold text-gray-800">Children</h1>
               <p className="text-sm text-gray-700">
                 Select a child to view or manage their account.
               </p>
@@ -118,7 +110,9 @@ export default async function ChildrenList() {
                       </td>
                       <td className="whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm sm:pr-6">
                         <Link
-                          href={`/guardian/${slugify(`${child.firstName}-${child.lastName}`)}`}
+                          href={`/guardian/${slugify(
+                            `${child.firstName}-${child.lastName}`
+                          )}`}
                           className="text-indigo-600 hover:text-indigo-900"
                         >
                           Switch View

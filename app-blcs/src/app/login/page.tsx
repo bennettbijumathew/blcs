@@ -22,7 +22,8 @@ function LoginPage() {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
-          }
+          },
+          credentials: "include"
         });
 
         const groups = (tokens?.idToken?.payload["cognito:groups"] || []) as string[];

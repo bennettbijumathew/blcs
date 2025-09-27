@@ -1,8 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { getIdToken } from "@/components/cognito-token/getToken";
 
 // Create slugs for URLs
 const slugify = (text: string) =>
@@ -19,43 +15,38 @@ interface Child {
   lastName: string;
 };
 
-
-
 const apiLink = "http://localhost:3000";
 
+export default async function ChildrenList() {
+  let children: Child[] = [];
+  let currentChild: string | null = null;
+  let token: string | null = null;
 
-export default function ChildrenList() {
-  const [children, setChildren] = useState<Child[]>([]);
+  try {
+    const tokenResponse = await fetch(`${apiLink}/session/getToken`)
+    const tokenData = await tokenResponse.json();
+    token = tokenData.token;
+    if (!token) throw new Error("User Not Authenticated");
 
-  const [search, setSearch] = useState("");
-  const filteredChildren = children.filter((child) => `${child.firstName} ${child.lastName}`.toLowerCase().includes(search.toLowerCase()))
-  const [currentChildId, setCurrentChildId] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchChildren = async () => {
-      try {
-        const token = await getIdToken();
-        if (!token) throw new Error("User Not Authenticated");
-        const response = await fetch(`${apiLink}/guardian/change-child`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+    const response = await fetch(`${apiLink}/guardian/change-child`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store"
+      });
         if (!response.ok) throw new Error(`Failed: ${response.status}`);
         const data = await response.json();
-        setChildren(
-          data.map((child: any) => ({
+        children = data.map((child: any) => ({
             ID: child.ID,
             firstName: child.firstName,
             lastName: child.lastName
           }))
-        );
-      } catch (err: any) {
+  } catch (err: any) {
         console.error("Failed", err)
-      }
-    };
-    fetchChildren();
-  }, []);
+  }
+
+  
+  
 
   return (
     <main className="flex-1 pt-4">
@@ -79,8 +70,6 @@ export default function ChildrenList() {
               name="children"
               type="text"
               placeholder="Search for a child"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
               className="block w-64 rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 
                           -outline-offset-1 outline-gray-300 placeholder:text-gray-400 
                           focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
@@ -112,7 +101,7 @@ export default function ChildrenList() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200 bg-white">
-                  {filteredChildren.map((child) => (
+                  {children.map((child) => (
                     <tr key={child.ID}>
                       <td className="whitespace-nowrap py-4 pr-3 pl-4 text-sm font-medium text-gray-900 sm:pl-6">
                         {child.firstName} {child.lastName}
@@ -122,10 +111,10 @@ export default function ChildrenList() {
                       </td>
                       <td
                         className={`whitespace-nowrap px-3 py-4 text-sm text-white ${
-                          child.ID === currentChildId ? "bg-green-400" : "bg-gray-400"
+                          child.ID === currentChild ? "bg-green-400" : "bg-gray-400"
                         }`}
                       >
-                        {child.ID === currentChildId ? "Yes" : "No"}
+                        {child.ID === currentChild ? "Yes" : "No"}
                       </td>
                       <td className="whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm sm:pr-6">
                         <Link

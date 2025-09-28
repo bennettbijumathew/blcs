@@ -16,8 +16,11 @@ export default class GuardianChangeChildRouter {
 
     getGuardianChildren = async (req: express.Request, res: express.Response) => {
         try {
-            const token = req.cookies.idToken;
-            if (!token) return res.status(401).json({ message: "User Not Authenticated" });
+            const authHeader = req.headers.authorization;
+            if (!authHeader || !authHeader.startsWith("Bearer ")) {
+                return res.status(401).json({ message: "No Bearer token provided" });
+            }
+            const token = authHeader.replace("Bearer ", "");
 
             const verifier = CognitoJwtVerifier.create({
                 userPoolId: process.env.userPoolId ?? "",

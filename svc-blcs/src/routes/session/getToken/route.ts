@@ -30,7 +30,7 @@ export default class SessionRouter {
             if (!header) return res.status(400).json({ message: "No token provided" });
 
             const token = header.replace("Bearer ", "");
-            res.cookie("idToken", token, {
+            res.cookie("cognitoIdToken", token, {
                 httpOnly: true,
                 secure: process.env.NODE_ENV === "production",
                 sameSite: "lax",

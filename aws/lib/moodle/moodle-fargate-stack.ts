@@ -139,6 +139,7 @@ export class MoodleFargateStack extends cdk.Stack {
         healthyThresholdCount: 2,
         unhealthyThresholdCount: 10,
         path: "/",
+        healthyHttpCodes: "200-399", //To avoid deadlock with multiple tasks
       },
     });
 

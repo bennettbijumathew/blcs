@@ -56,7 +56,7 @@ export class MoodleDbStack extends cdk.Stack {
       }),
       credentials: rds.Credentials.fromSecret(dbSecret),
       writer: rds.ClusterInstance.serverlessV2("Writer"),
-      serverlessV2MinCapacity: 1,
+      serverlessV2MinCapacity: 0.5,
       serverlessV2MaxCapacity: 4,
       vpc,
       securityGroups: [dbSecurityGroup],

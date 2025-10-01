@@ -58,33 +58,35 @@ export default async function HomeClassesView() {
 			{
 				classes.length > 0 
 				?
-				classes.map((item) => (
-					<a 
-						key={item.id}
+					(<div className="overflow-y-scroll h-100 md:h-40 lg:h-40 flex-grow">
+						{classes.map((item) => (
+							<a 
+								key={item.id}
 
-						// TODO: Need to change this to a class link via [slug].tsx
-						href="/teacher/class"
-					>
-						<div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100 transition-colors">
-							<div className="content-center">
-								<p className="text-sm"> 
-									{item.shortname} 
-								</p>
+								// TODO: Need to change this to a class link via [slug].tsx
+								href="/teacher/class"
+							>
+								<div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100 transition-colors">
+									<div className="content-center">
+										<p className="text-sm"> 
+											{item.shortname} 
+										</p>
 
-								<h2 className="text-md font-bold"> 
-									{item.fullname} 
-								</h2>
-							</div>
+										<h2 className="text-md font-bold"> 
+											{item.fullname} 
+										</h2>
+									</div>
 
-							<Image 
-								src={item.courseimage} 
-								alt={`Class Image for ${item.shortname}`} 
-								width={15} height={15} 
-								className="rounded-lg h-16 w-16 object-cover"
-							/>							
-						</div>
-					</a>
-				))
+									<Image 
+										src={item.courseimage} 
+										alt={`Class Image for ${item.shortname}`} 
+										width={15} height={15} 
+										className="rounded-lg h-16 w-16 object-cover"
+									/>							
+								</div>
+							</a>
+						))}
+					</div>)
 				:
 				<div className="flex-1 p-4 items-center justify-center align-middle flex flex-col">
 					<h1 className="font-bold text-lg">Classes not found</h1>

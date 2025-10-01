@@ -1,7 +1,10 @@
+'use client'
+
 import PageHeader from "@/components/teacher/page/header"
 import { AcademicCapIcon, InboxIcon, ArchiveBoxIcon, CalendarDaysIcon, FilmIcon, MapIcon, StarIcon } from "@heroicons/react/24/solid"
 import dayjs, { Dayjs } from "dayjs"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 // Interfaces that are used throughout the code.
 interface HomeView {
@@ -58,6 +61,8 @@ const views: HomeView[] = [
 
 // For the teacher homepage, the layout is created with a place to store the page's current view such as events list. 
 export default function TeacherHomeLayout({children}: {children: React.ReactNode}) {
+	const pathname = usePathname()
+	
 	return (
 		<div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
 			{/* This section is the welcome header */}
@@ -84,7 +89,10 @@ export default function TeacherHomeLayout({children}: {children: React.ReactNode
 								href={item.link}
 								className="h-full font-semibold"
 							>
-								<div className="flex items-center justify-between h-full border border-gray-400 p-4 rounded-md hover:bg-gray-100 transition-colors">
+								<div className={`
+									flex items-center justify-between h-full border border-gray-400 p-4 rounded-md hover:bg-gray-100 transition-colors
+									${item.link == pathname ? "bg-gray-100" : null }
+								`}>
 									{item.icon}
 
 									<p className="text-right select-none">{item.name}</p>

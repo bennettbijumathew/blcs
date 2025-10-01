@@ -41,7 +41,7 @@ async function getClassesData(studentId: string) {
 }   
 
 export default async function StudentClassList(props: StudentClassesProp) {
-  const studentId = "4";
+  const studentId = "2";
   const classes: Class[] = await getClassesData(studentId)
   
   // Gets the query from the link. This is managed by NextJS

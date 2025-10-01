@@ -36,7 +36,7 @@ export default function ParentBehaviorPage() {
   const studentId = encodeURIComponent(rawStudentId);
 
   const { data: behaviorIncidents = [], error } = useSWR(
-    `/api/behavior/${studentId}`,
+    `/api/behaviour/${studentId}`,
     fetcher
   );
 

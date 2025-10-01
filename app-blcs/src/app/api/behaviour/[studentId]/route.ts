@@ -1,30 +1,38 @@
 import { NextResponse } from "next/server";
-import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { DynamoDBClient, QueryCommand } from "@aws-sdk/client-dynamodb";
 
-// DynamoDB client
 const client = new DynamoDBClient({});
-const docClient = DynamoDBDocumentClient.from(client);
 
 export async function GET(
   req: Request,
   { params }: { params: { studentId: string } }
 ) {
   try {
-    const data = await docClient.send(
+    const studentId = decodeURIComponent(params.studentId);
+    const result = await client.send(
       new QueryCommand({
         TableName: "StudentBehavior",
         KeyConditionExpression: "studentId = :id",
-        ExpressionAttributeValues: { ":id": params.studentId },
-        ScanIndexForward: false, // most recent first
+        ExpressionAttributeValues: {
+          ":id": { S: studentId },
+        },
       })
     );
 
-    return NextResponse.json(data.Items ?? []);
-  } catch (err) {
-    console.error("DynamoDB query failed:", err);
+    const incidents = result.Items?.map((item) => ({
+      recordDate: item.recordDate?.S,
+      type: item.type?.S,
+      reason: item.reason?.S,
+      reportedBy: item.reportedBy?.S,
+      status: item.status?.S || "Resolved",
+      resolution: item.resolution?.S,
+    }));
+
+    return NextResponse.json(incidents || []);
+  } catch (error) {
+    console.error("Error fetching behavior incidents:", error);
     return NextResponse.json(
-      { error: "Failed to fetch data" },
+      { error: "Failed to fetch incidents" },
       { status: 500 }
     );
   }

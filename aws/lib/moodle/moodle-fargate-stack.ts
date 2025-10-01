@@ -44,8 +44,8 @@ export class MoodleFargateStack extends cdk.Stack {
 
     // Fargate Task Definition
     const taskDef = new ecs.FargateTaskDefinition(this, "MoodleTaskDef", {
-      memoryLimitMiB: 4096,
-      cpu: 2048,
+      memoryLimitMiB: 2048,
+      cpu: 1024,
     });
 
     // Grant EFS permissions to task role
@@ -77,7 +77,7 @@ export class MoodleFargateStack extends cdk.Stack {
     const container = taskDef.addContainer("MoodleContainer", {
       containerName: "moodle",
       image: ecs.ContainerImage.fromRegistry("php:8.1-apache"),
-      memoryLimitMiB: 4096,
+      memoryLimitMiB: 2048,
       logging: ecs.LogDrivers.awsLogs({ streamPrefix: "ecs-moodle" }),
       stopTimeout: cdk.Duration.seconds(120),
       command: [

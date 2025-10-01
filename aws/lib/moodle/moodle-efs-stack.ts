@@ -34,7 +34,8 @@ export class MoodleEfsStack extends cdk.Stack {
     const fileSystem = new efs.FileSystem(this, "MoodleEfs", {
       vpc,
       securityGroup: efsSecurityGroup,
-      lifecyclePolicy: efs.LifecyclePolicy.AFTER_14_DAYS,
+      lifecyclePolicy: efs.LifecyclePolicy.AFTER_7_DAYS,
+      outOfInfrequentAccessPolicy: efs.OutOfInfrequentAccessPolicy.AFTER_1_ACCESS,
       performanceMode: efs.PerformanceMode.GENERAL_PURPOSE,
       encrypted: true,
       removalPolicy: cdk.RemovalPolicy.DESTROY,

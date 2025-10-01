@@ -3,6 +3,7 @@ import { Construct } from "constructs";
 import * as ec2 from "aws-cdk-lib/aws-ec2";
 import * as ecs from "aws-cdk-lib/aws-ecs";
 import * as ecsPatterns from "aws-cdk-lib/aws-ecs-patterns";
+import * as elbv2 from "aws-cdk-lib/aws-elasticloadbalancingv2";
 import * as efs from "aws-cdk-lib/aws-efs";
 import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
 import * as rds from "aws-cdk-lib/aws-rds";
@@ -43,8 +44,8 @@ export class MoodleFargateStack extends cdk.Stack {
 
     // Fargate Task Definition
     const taskDef = new ecs.FargateTaskDefinition(this, "MoodleTaskDef", {
-      memoryLimitMiB: 2048,
-      cpu: 1024,
+      memoryLimitMiB: 4096,
+      cpu: 2048,
     });
 
     // Grant EFS permissions to task role
@@ -74,28 +75,16 @@ export class MoodleFargateStack extends cdk.Stack {
 
     // Moodle container
     const container = taskDef.addContainer("MoodleContainer", {
-      image: ecs.ContainerImage.fromRegistry("bitnami/moodle:4.4"),
-      logging: ecs.LogDrivers.awsLogs({ streamPrefix: "moodle" }),
-      environment: {
-        MOODLE_DATABASE_TYPE: "mysqli",
-        MOODLE_DATABASE_HOST: "10.0.2.57",
-        MOODLE_DATABASE_NAME: "moodle",
-        MOODLE_DATABASE_USER: "moodleuser",
-        MOODLE_DATABASE_PORT_NUMBER: "3306",
-        ALLOW_EMPTY_PASSWORD: "no",
-        MOODLE_SKIP_INSTALL: "no",
-        BITNAMI_DEBUG: "true",
-        MOODLE_USERNAME: "admin",
-        MOODLE_PASSWORD: "bitnami123",
-        MOODLE_EMAIL: "admin@example.com",
-        MOODLE_DATA_DIR: "/bitnami/moodledata",
-      },
-      secrets: {
-        MOODLE_DATABASE_PASSWORD: ecs.Secret.fromSecretsManager(
-          dbSecret,
-          "password"
-        ),
-      },
+      containerName: "moodle",
+      image: ecs.ContainerImage.fromRegistry("php:8.1-apache"),
+      memoryLimitMiB: 4096,
+      logging: ecs.LogDrivers.awsLogs({ streamPrefix: "ecs-moodle" }),
+      stopTimeout: cdk.Duration.seconds(120),
+      command: [
+        "sh", "-c",
+"apt-get update && apt-get install -y wget unzip libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libicu-dev libxml2-dev libonig-dev && docker-php-ext-configure gd --with-freetype --with-jpeg && docker-php-ext-install mysqli pdo pdo_mysql zip gd intl soap exif && echo 'max_input_vars = 5000' >> /usr/local/etc/php/conf.d/moodle.ini && echo 'post_max_size = 512M' >> /usr/local/etc/php/conf.d/moodle.ini && echo 'upload_max_filesize = 512M' >> /usr/local/etc/php/conf.d/moodle.ini && wget https://download.moodle.org/download.php/direct/stable401/moodle-4.1.11.zip -O /tmp/moodle.zip && unzip /tmp/moodle.zip -d /var/www/ && mv /var/www/moodle/* /var/www/html/ && mkdir -p /var/www/moodledata && chown -R www-data:www-data /var/www/html /var/www/moodledata && apache2-foreground"
+      ],
+
     });
 
     container.addPortMappings({
@@ -104,32 +93,61 @@ export class MoodleFargateStack extends cdk.Stack {
     });
 
     container.addMountPoints({
-      containerPath: "/bitnami/moodledata",
       sourceVolume: "MoodleEfsVolume",
+      containerPath: "/var/www/moodledata",
       readOnly: false,
     });
 
     // Fargate Service
-    new ecsPatterns.ApplicationLoadBalancedFargateService(
-      this,
-      "MoodleService",
-      {
-        cluster,
-        taskDefinition: taskDef,
-        desiredCount: 1,
-        publicLoadBalancer: true,
-        assignPublicIp: true,
-        securityGroups: [fargateSecurityGroup],
-        taskSubnets: {
-          subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS,
-        },
-        healthCheckGracePeriod: cdk.Duration.minutes(15),
-        listenerPort: 80,
-      }
-    );
+    const service = new ecs.FargateService(this, "MoodleService", {
+      cluster,
+      taskDefinition: taskDef,
+      desiredCount: 1,
+      vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
+      enableECSManagedTags: true,
+      maxHealthyPercent: 200,
+      minHealthyPercent: 50,
+      healthCheckGracePeriod: cdk.Duration.seconds(1800), // 30 minutes
+      circuitBreaker: { rollback: true },
+    });
+
+    // Application Load Balancer
+    const alb = new elbv2.ApplicationLoadBalancer(this, "MoodleALB", {
+      vpc,
+      internetFacing: true,
+      vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
+    });
+
+    const listener = alb.addListener("MoodleListener", {
+      port: 80,
+      protocol: elbv2.ApplicationProtocol.HTTP,
+      open: true,
+    });
+
+    const targetGroup = listener.addTargets("MoodleTargets", {
+      port: 80,
+      targets: [
+        service.loadBalancerTarget({
+          containerName: "moodle",
+          containerPort: 80,
+          protocol: ecs.Protocol.TCP,
+        }),
+      ],
+      healthCheck: {
+        timeout: cdk.Duration.seconds(20),
+        interval: cdk.Duration.seconds(300),
+        healthyThresholdCount: 2,
+        unhealthyThresholdCount: 10,
+        path: "/",
+      },
+    });
 
     new cdk.CfnOutput(this, "MoodleServiceEndpoint", {
-      value: `http://${cluster.clusterName}`,
+      value: `http://${alb.loadBalancerDnsName}`,
+    });
+    
+    new cdk.CfnOutput(this, "FargateSecurityGroupId", {
+      value: fargateSecurityGroup.securityGroupId,
     });
   }
 

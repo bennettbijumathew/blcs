@@ -52,7 +52,7 @@ export class MoodleDbStack extends cdk.Stack {
     // Aurora Serverless v2 Cluster
     const dbCluster = new rds.DatabaseCluster(this, "MoodleAuroraCluster", {
       engine: rds.DatabaseClusterEngine.auroraMysql({
-        version: rds.AuroraMysqlEngineVersion.VER_3_08_2,
+        version: rds.AuroraMysqlEngineVersion.VER_3_10_0,
       }),
       credentials: rds.Credentials.fromSecret(dbSecret),
       writer: rds.ClusterInstance.serverlessV2("Writer"),
@@ -60,7 +60,7 @@ export class MoodleDbStack extends cdk.Stack {
       serverlessV2MaxCapacity: 4,
       vpc,
       securityGroups: [dbSecurityGroup],
-      defaultDatabaseName: "moodle",
+      defaultDatabaseName: "moodle_fresh",
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
 

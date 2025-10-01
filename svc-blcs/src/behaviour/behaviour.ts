@@ -10,7 +10,7 @@ const client = new DynamoDBClient({});
 export async function getIncidents(studentId: string) {
 	const result = await client.send(
 		new QueryCommand({
-			TableName: process.env.BEHAVIOR_TABLE!,
+			TableName: "StudentBehavior",
 			KeyConditionExpression: "studentId = :id",
 			ExpressionAttributeValues: {
 				":id": { S: studentId },
@@ -19,8 +19,11 @@ export async function getIncidents(studentId: string) {
 	);
 
 	return result.Items?.map((item) => ({
-		recordDate: item.recordDate.S,
-		type: item.type.S,
-		reason: item.reason.S,
+		recordDate: item.recordDate?.S,
+		type: item.type?.S,
+		reason: item.reason?.S,
+		reportedBy: item.reportedBy?.S,
+		status: item.status?.S || "Resolved",
+		resolution: item.resolution?.S,
 	}));
 }

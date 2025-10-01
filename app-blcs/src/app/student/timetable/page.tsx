@@ -17,8 +17,6 @@ async function getEventData() {
         
         // On getting the data from the API route, the data is filtered into the Event interface.
         for (let i = 0; i < data.length; i++) {      
-            console.log(data[i].endDate == undefined)      
-
             events.push({
                 id: data[i].eventId,
                 title: data[i].title,

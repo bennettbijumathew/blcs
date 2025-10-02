@@ -18,6 +18,10 @@ import {
 } from "./routes/student/index.ts"
 
 import {
+    studentCreateRouter
+} from "./routes/admin/index.ts"
+
+import {
     sessionRouter
 } from "./routes/session/index.ts"
 
@@ -37,6 +41,8 @@ app
   // Routes that are used by the student pages
   .use("/student/", studentEventRouter)
   .use("/student/", studentDetailRouter)
+
+  .use("/admin/", studentCreateRouter)
 
   .use("/session/", sessionRouter)
 

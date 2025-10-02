@@ -5,16 +5,17 @@ const client = new DynamoDBClient({});
 
 export async function GET(
   req: Request,
-  { params }: { params: { studentId: string } }
+  { params }: { params: Promise<{ studentId: string }> }
 ) {
   try {
-    const studentId = decodeURIComponent(params.studentId);
+    const { studentId } = await params;
+    const decodedStudentId = decodeURIComponent(studentId);
     const result = await client.send(
       new QueryCommand({
         TableName: "StudentBehavior",
         KeyConditionExpression: "studentId = :id",
         ExpressionAttributeValues: {
-          ":id": { S: studentId },
+          ":id": { S: decodedStudentId },
         },
       })
     );

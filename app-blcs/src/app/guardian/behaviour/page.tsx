@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import {
@@ -30,7 +30,7 @@ import Footer from "@/components/guardian/common/footer";
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
-export default function ParentBehaviorPage() {
+function BehaviorContent() {
   const searchParams = useSearchParams();
   const rawStudentId = searchParams.get("studentId") || "student#1";
   const studentId = encodeURIComponent(rawStudentId);
@@ -485,6 +485,14 @@ export default function ParentBehaviorPage() {
       </div>
       <Footer />
     </div>
+  );
+}
+
+export default function ParentBehaviorPage() {
+  return (
+    <Suspense fallback={<div className="p-4">Loading...</div>}>
+      <BehaviorContent />
+    </Suspense>
   );
 }
 

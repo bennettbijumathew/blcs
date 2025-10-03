@@ -10,6 +10,7 @@ import { FckNatStack } from "../lib/moodle/fck-nat-stack";
 import { MoodleFargateStack } from "../lib/moodle/moodle-fargate-stack";
 import { MoodleEfsStack } from "../lib/moodle/moodle-efs-stack";
 import { MoodleDbStack } from "../lib/moodle/moodle-db-stack";
+import { IamUserStack } from "../lib/role/iam-user-stack";
 import * as ec2 from "aws-cdk-lib/aws-ec2";
 
 const app = new cdk.App();
@@ -129,4 +130,12 @@ const dbStack = new MoodleDbStack(app, `${environment}-${stackId}-moodle-db`, {
   env: envConfig,
   tags: defaultTags,
   description: "Moodle Aurora DB stack",
+});
+
+// ✅ IAM User Stack
+new IamUserStack(app, `${environment}-${stackId}-iam-user`, {
+  stackName: `${environment}-${stackId}-iam-user`,
+  env: envConfig,
+  tags: defaultTags,
+  description: "IAM User for blcs-AWS-Role",
 });

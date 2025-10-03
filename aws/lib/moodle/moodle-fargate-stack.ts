@@ -82,7 +82,7 @@ export class MoodleFargateStack extends cdk.Stack {
       stopTimeout: cdk.Duration.seconds(120),
       command: [
         "sh", "-c",
-"apt-get update && apt-get install -y wget unzip libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libicu-dev libxml2-dev libonig-dev && docker-php-ext-configure gd --with-freetype --with-jpeg && docker-php-ext-install mysqli pdo pdo_mysql zip gd intl soap exif && echo 'max_input_vars = 5000' >> /usr/local/etc/php/conf.d/moodle.ini && echo 'post_max_size = 512M' >> /usr/local/etc/php/conf.d/moodle.ini && echo 'upload_max_filesize = 512M' >> /usr/local/etc/php/conf.d/moodle.ini && wget https://download.moodle.org/download.php/direct/stable401/moodle-4.1.11.zip -O /tmp/moodle.zip && unzip /tmp/moodle.zip -d /var/www/ && mv /var/www/moodle/* /var/www/html/ && mkdir -p /var/www/moodledata && chown -R www-data:www-data /var/www/html /var/www/moodledata && apache2-foreground"
+"apt-get update && apt-get install -y wget unzip libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libicu-dev libxml2-dev libonig-dev libpq-dev && docker-php-ext-configure gd --with-freetype --with-jpeg && docker-php-ext-install pgsql pdo pdo_pgsql zip gd intl soap exif && echo 'max_input_vars = 5000' >> /usr/local/etc/php/conf.d/moodle.ini && echo 'post_max_size = 512M' >> /usr/local/etc/php/conf.d/moodle.ini && echo 'upload_max_filesize = 512M' >> /usr/local/etc/php/conf.d/moodle.ini && wget https://download.moodle.org/download.php/direct/stable404/moodle-4.4.4.zip -O /tmp/moodle.zip && unzip /tmp/moodle.zip -d /var/www/ && mv /var/www/moodle/* /var/www/html/ && mkdir -p /var/www/moodledata && chown -R www-data:www-data /var/www/html /var/www/moodledata && apache2-foreground"
       ],
 
     });

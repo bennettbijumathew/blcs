@@ -25,11 +25,11 @@ export class MoodleDbStack extends cdk.Stack {
       allowAllOutbound: true,
     });
 
-    // Allow MySQL access from VPC
+    // Allow PostgreSQL access from VPC
     dbSecurityGroup.addIngressRule(
       ec2.Peer.ipv4(vpc.vpcCidrBlock),
-      ec2.Port.tcp(3306),
-      "Allow MySQL access from VPC"
+      ec2.Port.tcp(5432),
+      "Allow PostgreSQL access from VPC"
     );
     
     // Allow all traffic from VPC for debugging
@@ -49,15 +49,15 @@ export class MoodleDbStack extends cdk.Stack {
       },
     });
 
-    // Aurora Serverless v2 Cluster
+    // Aurora Serverless v2 Cluster with PostgreSQL
     const dbCluster = new rds.DatabaseCluster(this, "MoodleAuroraCluster", {
-      engine: rds.DatabaseClusterEngine.auroraMysql({
-        version: rds.AuroraMysqlEngineVersion.VER_3_10_0,
+      engine: rds.DatabaseClusterEngine.auroraPostgres({
+        version: rds.AuroraPostgresEngineVersion.VER_15_4,
       }),
       credentials: rds.Credentials.fromSecret(dbSecret),
       writer: rds.ClusterInstance.serverlessV2("Writer"),
       serverlessV2MinCapacity: 0.5,
-      serverlessV2MaxCapacity: 4,
+      serverlessV2MaxCapacity: 2,
       vpc,
       securityGroups: [dbSecurityGroup],
       defaultDatabaseName: "moodle_fresh",

@@ -5,63 +5,81 @@ import { QueryCommand } from "@aws-sdk/lib-dynamodb";
 
 const { Router } = express;
 
-export default class StudentAnnouncementRouter {
-  readonly routes: express.Router;
+export default class StudentClassAnnouncementRouter {
+	readonly routes: express.Router;
 
-  constructor() {
-    this.routes = Router();
+	constructor() {
+		this.routes = Router();
+		
+		// Get all announcements for a specific class
+		this.routes.get("/classes/:classId/announcements", this.getClassAnnouncements);
+		
+		// Get a specific announcement from a specific class
+		this.routes.get("/classes/:classId/announcements/:announcementId", this.getSpecificAnnouncement);
+	}
 
-    // Get all announcements for a given class
-    this.routes.get("/:classId/announcements", this.getAllAnnouncements);
+	// Get all announcements for a specific class (e.g., /classes/1/announcements)
+	getClassAnnouncements = async (req: express.Request, res: express.Response) => {
+		try {
+			const classId = req.params.classId;
 
-    // Get a specific announcement for a class
-    this.routes.get("/:classId/announcement/:id", this.getAnnouncementById);
-  }
+			// Query for all announcements in the specified class
+			// This uses the ID as partition key and filters for announcement metadata
+			const command = new QueryCommand({
+				TableName: "Classes",
+				KeyConditionExpression: "ID = :pkValue AND begins_with(METADATA, :sortKey)",
+				ExpressionAttributeValues: {
+					":pkValue": `Class::${classId}`,
+					":sortKey": "Announcement::",
+				}
+			});
 
-  // Get all announcements for a given class
-  getAllAnnouncements = async (req: express.Request, res: express.Response) => {
-    try {
-      const classId = req.params.classId; // e.g. "Class::1"
+			const result = await ddbDocClient.send(command);
+			
+			// If no announcements found, return empty array
+			if (!result.Items || result.Items.length === 0) {
+				return res.status(200).send([]);
+			}
 
-      const command = new QueryCommand({
-        TableName: "Announcements",
-        KeyConditionExpression: "ID = :classId AND begins_with(METADATA, :metaPrefix)",
-        ExpressionAttributeValues: {
-          ":classId": classId,
-          ":metaPrefix": "Announcement::",
-        },
-      });
+			res.status(200).send(result.Items);
+		} 
+		catch (err) {
+			HttpError.isHttpError(err)
+				? res.status(err.status).send({ message: err.message })
+				: res.status(500).send({ message: "Unknown error" });
+		}
+	};
 
-      const result = await ddbDocClient.send(command);
-      res.status(200).send(result.Items);
-    } catch (err) {
-      HttpError.isHttpError(err)
-        ? res.status(err.status).send({ message: err.message })
-        : res.status(500).send({ message: "Unknown error" });
-    }
-  };
+	// Get a specific announcement from a specific class (e.g., /classes/1/announcements/1)
+	getSpecificAnnouncement = async (req: express.Request, res: express.Response) => {
+		try {
+			const classId = req.params.classId;
+			const announcementId = req.params.announcementId;
 
-  // Get a specific announcement by ID for a class
-  getAnnouncementById = async (req: express.Request, res: express.Response) => {
-    try {
-      const classId = req.params.classId;     // e.g. "Class::1"
-      const announcementId = req.params.id;   // e.g. "3"
+			// Query for the specific announcement using both partition key and sort key
+			const command = new QueryCommand({
+				TableName: "Classes",
+				KeyConditionExpression: "ID = :pkValue AND METADATA = :sortKey",
+				ExpressionAttributeValues: {
+					":pkValue": `Class::${classId}`,
+					":sortKey": `Announcement::${announcementId}`,
+				}
+			});
 
-      const command = new QueryCommand({
-        TableName: "Announcements",
-        KeyConditionExpression: "ID = :classId AND METADATA = :metaValue",
-        ExpressionAttributeValues: {
-          ":classId": classId,
-          ":metaValue": `Announcement::${announcementId}`,
-        },
-      });
+			const result = await ddbDocClient.send(command);
+			
+			// If no announcement found, return 404
+			if (!result.Items || result.Items.length === 0) {
+				return res.status(404).send({ message: "Announcement not found" });
+			}
 
-      const result = await ddbDocClient.send(command);
-      res.status(200).send(result.Items);
-    } catch (err) {
-      HttpError.isHttpError(err)
-        ? res.status(err.status).send({ message: err.message })
-        : res.status(500).send({ message: "Unknown error" });
-    }
-  };
+			// Return the single announcement (should only be one item)
+			res.status(200).send(result.Items[0]);
+		} 
+		catch (err) {
+			HttpError.isHttpError(err)
+				? res.status(err.status).send({ message: err.message })
+				: res.status(500).send({ message: "Unknown error" });
+		}
+	};
 }

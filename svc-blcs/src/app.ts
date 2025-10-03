@@ -1,9 +1,14 @@
 import express from "express"
 import { guardianFeedbackRouter, guardianEventRouter, guardianCommunicationRouter } from "./routes/guardian/index.ts"
+import GuardianAttendanceRouter from "./routes/guardian/attendance/route.ts"
 
-import { studentEventRouter, studentDetailRouter, studentAnnouncementRouter, } from "./routes/student/index.ts"
+import { studentEventRouter, studentDetailRouter, studentClassAnnouncementRouter, } from "./routes/student/index.ts"
 
 const app = express()
+
+// Initialize the attendance router
+const guardianAttendanceRouter = new GuardianAttendanceRouter()
+
 app
   .use(express.json())
   .use(express.text())
@@ -13,10 +18,11 @@ app
   .use("/guardian/", guardianFeedbackRouter)
   .use("/guardian/", guardianEventRouter)
   .use("/guardian/", guardianCommunicationRouter)
+  .use("/guardian/", guardianAttendanceRouter.routes)
 
   // Routes that are used by the student pages
   .use("/student/", studentEventRouter)
   .use("/student/", studentDetailRouter)
-  .use("/student/", studentAnnouncementRouter)
+  .use("/student/", studentClassAnnouncementRouter)
 
 export default app

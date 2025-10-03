@@ -488,7 +488,15 @@ function BehaviorContent() {
   );
 }
 
+export default function ParentBehaviorPage() {
+  return (
+    <Suspense fallback={<div className="p-4">Loading...</div>}>
+      <BehaviorContent />
+    </Suspense>
+  );
+}
 
+// /* eslint-disable @typescript-eslint/no-explicit-any */
 // "use client";
 
 // import { useState } from "react";

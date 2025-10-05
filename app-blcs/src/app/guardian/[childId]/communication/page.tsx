@@ -145,9 +145,9 @@ export default async function ParentCommunicationPage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {teachers.map((teacher) => (
+                  {teachers.map((teacher, index) => (
                     <div
-                      key={teacher.userId}
+                      key={`${teacher.userId}-${index}`} // Updated key for uniqueness
                       className="bg-gray-50 rounded-lg border p-6 hover:shadow-md transition-shadow"
                     >
                       <div className="flex items-center space-x-4 mb-4">

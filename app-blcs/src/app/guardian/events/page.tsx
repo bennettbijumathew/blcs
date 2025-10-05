@@ -141,6 +141,7 @@
 //   );
 // }
 
+// Frontend to Backend connection 
 import Link from "next/link"
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import ConsentButton from "@/components/guardian/common/consent-button"

@@ -17,7 +17,7 @@ export default function ParentCommunicationPage() {
 
   useEffect(() => {
     const selectedChildId = Cookies.get("selectedChildId");
-    setStudentId(selectedChildId || "student#1");
+    setStudentId(selectedChildId);
   }, []);
 
   useEffect(() => {

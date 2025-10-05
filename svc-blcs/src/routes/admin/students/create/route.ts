@@ -13,7 +13,7 @@ interface Student {
     lastName: string;
     tempPassword: string;
     dateOfBirth?: string;
-    conditions?: Condition[]
+    conditions?: Condition[];
 }
 
 interface Condition {
@@ -41,7 +41,7 @@ export default class StudentCreateRouter {
 
     postStudent = async (req: express.Request, res: express.Response) => {
         try {
-            const rawBody = req.body as FormBody
+            const rawBody = req.body as Record<string, unknown> & FormBody;
             const { studentId, firstName, lastName, tempPassword, dateOfBirth } = rawBody;
 
             const conditionNames = Array.isArray(rawBody.conditionName) 
@@ -61,6 +61,18 @@ export default class StudentCreateRouter {
 
                 if (name && plan) {
                     conditions.push({ name, plan });
+                }
+            }
+
+            const guardians: string[] = [];
+
+            for (const key in rawBody) {
+                if (key.startsWith('guardianId_')) {
+                    const guardianId = rawBody[key];
+                    
+                    if (typeof guardianId === 'string' && guardianId.trim().length > 0) {
+                        guardians.push(guardianId.trim());
+                    }
                 }
             }
 
@@ -104,6 +116,19 @@ export default class StudentCreateRouter {
                     })
                     await ddbDocClient.send(studentConditionsCommand);
                 }
+            }
+
+            for (const guardianId of guardians) {
+                if (!guardianId) continue; 
+                
+                const guardianAddCommand = new PutCommand({
+                    TableName: "Users",
+                    Item: {
+                        ID: `Student::${studentId}`,
+                        METADATA: guardianId
+                    }
+                });
+                await ddbDocClient.send(guardianAddCommand);
             }
 
             res.redirect(302, 'http://localhost:3001/admin/students/');

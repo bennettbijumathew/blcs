@@ -15,9 +15,9 @@ interface Guardian {
     dateOfBirth: string;
     address: string;
     phoneNumber: string;
-    children?: { studentId: string }[];
 }
 
+type GuardianFormBody = Record<string, unknown> & Guardian;
 export default class GuardianCreateRouter {
     readonly routes: express.Router;
     private cognitoClient: CognitoIdentityProviderClient;
@@ -33,13 +33,18 @@ export default class GuardianCreateRouter {
 
     postGuardian = async (req: express.Request, res: express.Response) => {
         try {
-            const { guardianId, firstName, lastName, tempPassword, dateOfBirth, /*address,*/ phoneNumber } = req.body as Guardian;
-            let children: { studentId: string }[] = [];
+            const rawBody = req.body as GuardianFormBody;
+            const { guardianId, firstName, lastName, tempPassword, dateOfBirth, /*address,*/ phoneNumber } = rawBody
+            const childrenStudentIds: string[] = [];
 
-            if (Array.isArray(req.body.children)) {
-                children = req.body.children.map((id) => ({ studentId: id.trim() }));
-            } else if (req.body.children) {
-                children = [{ studentId: req.body.children.trim() }];
+            for (const key in rawBody) {
+                if (key.startsWith('childId_')) {
+                    const studentId = rawBody[key];
+                    
+                    if (typeof studentId === 'string' && studentId.trim().length > 0) {
+                        childrenStudentIds.push(studentId.trim());
+                    }
+                }
             }
 
             await this.cognitoClient.send(new AdminCreateUserCommand({
@@ -69,13 +74,13 @@ export default class GuardianCreateRouter {
             })
             await ddbDocClient.send(guardianDetailsCommand);
 
-            if (children.length > 0) {
-                for (const child of children) {
+            if (childrenStudentIds.length > 0) {
+                for (const studentId of childrenStudentIds) {
                     const childAddCommand = new PutCommand({
                         TableName: "Users",
                         Item: {
                             ID: `Guardian::${guardianId}`,
-                            METADATA: child.studentId,
+                            METADATA: studentId
                         }
                     })
                     await ddbDocClient.send(childAddCommand);

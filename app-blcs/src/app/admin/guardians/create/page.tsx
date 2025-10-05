@@ -1,6 +1,6 @@
 import AdminSidebar from "@/components/admin/sidebar";
 import Link from "next/link";
-import Children from "@/components/admin/multipleChildren";
+import Children from "@/components/admin/connectChildren";
 
 export default function GuardianCreate() {
   return (
@@ -132,7 +132,7 @@ export default function GuardianCreate() {
               </div>
             </div>
 
-            {/* Children Section (Dynamic) */}
+            {/* Children Section */}
             <Children />
 
             {/* Action Buttons */}

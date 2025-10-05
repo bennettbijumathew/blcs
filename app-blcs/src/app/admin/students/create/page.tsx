@@ -1,6 +1,7 @@
 import AdminSidebar from "@/components/admin/sidebar";
 import Link from "next/link";
 import Conditions from "@/components/admin/conditions";
+import Guardians from "@/components/admin/connectGuardians";
 
 
 export default function StudentCreate() {
@@ -104,6 +105,8 @@ export default function StudentCreate() {
 
             {/* Condition Information */}
             <Conditions/>
+            {/* Guardian Section */}
+            <Guardians/>
 
             {/* Action Buttons */}
             <div className="flex space-x-4 mt-8 pt-6 border-t border-gray-200">

@@ -27,6 +27,7 @@
 		"test": "vitest",
 		"tsc": "tsc",
 		"postbuild": "cd lib/ && zip -r svc.zip ."
+		
 	},
 	"lint-staged": {
 		"*": "prettier --ignore-unknown --write"

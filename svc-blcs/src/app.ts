@@ -3,9 +3,13 @@
  
 
 import express from 'express';
+import cors from "cors";
 import { 
   guardianFeedbackRouter,
-  guardianChangeChildRouter
+  guardianChangeChildRouter,
+  guardianCommunicationRouter,
+  guardianAttendanceRouter,
+  guardianBehaviourRouter
 } from "./routes/guardian/index.ts"
 
 import { 
@@ -26,6 +30,12 @@ import {
 } from "./routes/session/index.ts"
 
 const app = express();
+
+app.use(cors({
+  origin: "http://localhost:3001",
+  credentials: true,
+}));
+
 app
   .use(express.json())
   .use(express.text())
@@ -34,6 +44,9 @@ app
   // Routes that are used by the guardian pages
   .use("/guardian/", guardianFeedbackRouter)
   .use("/guardian/", guardianChangeChildRouter)
+  .use("/guardian/", guardianCommunicationRouter)
+  .use("/guardian/", guardianAttendanceRouter)
+  .use("/guardian/", guardianBehaviourRouter)
 
   // Routes that are used by the teacher pages
   .use("/teacher/", teacherEventRouter)

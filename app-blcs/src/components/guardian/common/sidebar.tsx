@@ -2,24 +2,24 @@
 
 import Image from "next/image"
 import { usePathname } from "next/navigation"
+import Cookies from "js-cookie";
 
 export default function ParentSidebar() {
   const userPathname = usePathname();
+  const selectedChildId = Cookies.get("selectedChildId");
 
   const navigationItems = [
-    { name: "Dashboard", href: "/guardian/[childId]", key: "dashboard" },
+    { name: "Dashboard", href: `/guardian/childrens/${selectedChildId}/dashboard`, key: "dashboard" },
 
-    { name: "Academic Progress", href: "/guardian/[childId]/academicprogress", key: "academic",},
-        
-    { name: "Assignments", href: "/guardian/[childId]/assignments", key: "assignments" },
+    { name: "Academic Progress", href: `/guardian/childrens/${selectedChildId}/academicprogress`, key: "academic",},
     
-    { name: "Attendance", href: "/guardian/[childId]/attendance", key: "attendance" },
+    { name: "Attendance", href: `/guardian/childrens/${selectedChildId}/attendance`, key: "attendance" },
     
-    { name: "Behaviour", href: "/guardian/[childId]/behaviour", key: "behaviour" },
+    { name: "Behaviour", href: `/guardian/childrens/${selectedChildId}/behaviour`, key: "behaviour" },
     
-    { name: "Teacher Communication", href: "/guardian/[childId]/communication", key: "communication", },
+    { name: "Teacher Communication", href: `/guardian/childrens/${selectedChildId}/communication`, key: "communication", },
     
-    { name: "Change Child View", href: "/guardian/[childId]/change-child", key: "change-child",},
+    { name: "Change Child View", href: "/guardian/childrens", key: "change-child",},
   ];
 
   return (

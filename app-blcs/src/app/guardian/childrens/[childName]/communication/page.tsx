@@ -1,44 +1,41 @@
-"use client"
+"use client";
 
-import { UserIcon } from "@heroicons/react/24/outline"
+import { useEffect, useState } from "react";
+import { UserIcon } from "@heroicons/react/24/outline";
+import Cookies from "js-cookie";
 
-// Mock data for Cameron Wolley
-const studentData = {
-  id: 1,
-  name: "Cameron Wolley",
-  yearLevel: 4,
-  age: 9,
-  class: "Intermediate Level",
+interface Teacher {
+  userId: string
+  firstName: string
+  lastName: string
+  email: string
 }
 
-const teachers = [
-  {
-    id: 1,
-    name: "Ms. Rahman",
-    subject: "Bengali Language",
-    email: "s.rahman@blcs.edu",
-    phone: "+44 20 7946 0958",
-    avatar: "SR",
-  },
-  {
-    id: 2,
-    name: "Mr. Ahmed",
-    subject: "Cultural Studies",
-    email: "m.ahmed@blcs.edu",
-    phone: "+44 20 7946 0959",
-    avatar: "MA",
-  },
-  {
-    id: 3,
-    name: "Ms. Khan",
-    subject: "Mathematics",
-    email: "f.khan@blcs.edu",
-    phone: "+44 20 7946 0960",
-    avatar: "FK",
-  },
-]
-
 export default function ParentCommunicationPage() {
+  const [studentId, setStudentId] = useState<string | null>(null);
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
+
+  useEffect(() => {
+    const selectedChildId = Cookies.get("selectedChildId");
+    setStudentId(selectedChildId || "student#1");
+  }, []);
+
+  useEffect(() => {
+    if (!studentId) return;
+
+    const fetchTeachers = async () => {
+      try {
+        const res = await fetch(`http://localhost:3000/guardian/communication/${studentId}`);
+        const data = await res.json();
+        setTeachers(data || []);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    fetchTeachers();
+  }, [studentId]);
+
   return (
     <div className="flex-1 overflow-hidden">
       <main className="overflow-y-auto pt-4">
@@ -50,22 +47,26 @@ export default function ParentCommunicationPage() {
               <div className="space-y-4">
                 <div className="flex items-center gap-2 mb-6">
                   <UserIcon className="w-5 h-5 text-emerald-600" />
-                  <h3 className="text-lg font-semibold">{studentData.name}&apos;s Teachers</h3>
+                  <h3 className="text-lg font-semibold">{studentId}&apos;s Teachers</h3>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {teachers.map((teacher) => (
                     <div
-                      key={teacher.id}
+                      key={teacher.userId}
                       className="bg-gray-50 rounded-lg border p-6 hover:shadow-md transition-shadow"
                     >
                       <div className="flex items-center space-x-4 mb-4">
                         <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center">
-                          <span className="text-emerald-700 font-bold">{teacher.avatar}</span>
+                          <span className="text-emerald-700 font-bold">
+                            {teacher.firstName?.charAt(0)}
+                            {teacher.lastName?.charAt(0)}
+                          </span>
                         </div>
                         <div>
-                          <h4 className="font-semibold text-gray-900">{teacher.name}</h4>
-                          <p className="text-sm text-gray-600">{teacher.subject}</p>
+                          <h4 className="font-semibold text-gray-900">
+                            {teacher.firstName} {teacher.lastName}
+                          </h4>
                         </div>
                       </div>
 
@@ -74,14 +75,16 @@ export default function ParentCommunicationPage() {
                           <span className="font-medium">Email:</span>
                           <span>{teacher.email}</span>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium">Phone:</span>
-                          <span>{teacher.phone}</span>
-                        </div>
                       </div>
                     </div>
                   ))}
                 </div>
+
+                {teachers.length === 0 && (
+                  <div className="text-center py-8">
+                    <div className="text-gray-500">No teachers found</div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

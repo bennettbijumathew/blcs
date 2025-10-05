@@ -22,7 +22,8 @@ import {
 } from "./routes/student/index.ts"
 
 import {
-    studentCreateRouter
+    studentCreateRouter,
+    guardianCreateRouter
 } from "./routes/admin/index.ts"
 
 import {
@@ -56,6 +57,7 @@ app
   .use("/student/", studentDetailRouter)
 
   .use("/admin/", studentCreateRouter)
+  .use("/admin/", guardianCreateRouter)
 
   .use("/session/", sessionRouter)
 

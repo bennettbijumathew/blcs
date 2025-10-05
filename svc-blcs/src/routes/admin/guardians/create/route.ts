@@ -15,17 +15,7 @@ interface Guardian {
     dateOfBirth: string;
     address: string;
     phoneNumber: string;
-    children?: Children[]
-}
-
-
-interface Children {
-    studentId: string;
-}
-
-interface FormBody extends Student {
-    conditionName?: string | string[];
-    conditionPlan?: string | string[];
+    children?: { studentId: string }[];
 }
 
 export default class GuardianCreateRouter {
@@ -34,81 +24,65 @@ export default class GuardianCreateRouter {
 
     constructor() {
         this.routes = Router();
-        this.routes.post("/guardians/create", this.postStudent);
+        this.routes.post("/guardians/create", this.postGuardian);
 
         this.cognitoClient = new CognitoIdentityProviderClient({
             region: process.env.AWS_REGION ?? "",
         });
     }
 
-    postStudent = async (req: express.Request, res: express.Response) => {
+    postGuardian = async (req: express.Request, res: express.Response) => {
         try {
-            const rawBody = req.body as FormBody
-            const { studentId, firstName, lastName, tempPassword, dateOfBirth } = rawBody;
+            const { guardianId, firstName, lastName, tempPassword, dateOfBirth, /*address,*/ phoneNumber } = req.body as Guardian;
+            let children: { studentId: string }[] = [];
 
-            const conditionNames = Array.isArray(rawBody.conditionName) 
-                ? rawBody.conditionName 
-                : (rawBody.conditionName ? [rawBody.conditionName] : []);
-                
-            const conditionPlans = Array.isArray(rawBody.conditionPlan) 
-                ? rawBody.conditionPlan 
-                : (rawBody.conditionPlan ? [rawBody.conditionPlan] : []);
-
-            const conditions: Condition[] = [];
-            const count = Math.min(conditionNames.length, conditionPlans.length);
-
-            for (let i = 0; i < count; i++) {
-                const name = conditionNames[i]?.trim();
-                const plan = conditionPlans[i]?.trim();
-
-                if (name && plan) {
-                    conditions.push({ name, plan });
-                }
+            if (Array.isArray(req.body.children)) {
+                children = req.body.children.map((id) => ({ studentId: id.trim() }));
+            } else if (req.body.children) {
+                children = [{ studentId: req.body.children.trim() }];
             }
 
             await this.cognitoClient.send(new AdminCreateUserCommand({
                 UserPoolId: process.env.userPoolId ?? "",
-                Username: studentId,
+                Username: guardianId,
                 TemporaryPassword: tempPassword,
-                MessageAction: "SUPPRESS"
-            }))
+                MessageAction: "SUPPRESS",
+            }));
 
             await this.cognitoClient.send(new AdminAddUserToGroupCommand({
                 UserPoolId: process.env.userPoolId ?? "",
-                Username: studentId,
-                GroupName: "student"
-            }))
+                Username: guardianId,
+                GroupName: "guardian",
+            }));
 
-            const studentDetailsCommand = new PutCommand({
+            const guardianDetailsCommand = new PutCommand({
                 TableName: "Users",
                 Item: {
-                    ID: `Student::${studentId}`,
+                    ID: `Guardian::${guardianId}`,
                     METADATA: "Details",
                     firstName,
                     lastName,
-                    birthDate: dateOfBirth
+                    birthDate: dateOfBirth,
+                    phoneNumber,
+                    //address
                 }
             })
-            await ddbDocClient.send(studentDetailsCommand);
+            await ddbDocClient.send(guardianDetailsCommand);
 
-            if (conditions.length > 0) {
-                for (let i = 0; i < conditions.length; i++) {
-                    const condition = conditions[i];
-
-                    const studentConditionsCommand = new PutCommand({
+            if (children.length > 0) {
+                for (const child of children) {
+                    const childAddCommand = new PutCommand({
                         TableName: "Users",
                         Item: {
-                            ID: `Student::${studentId}`,
-                            METADATA: `Condition::${String(i + 1)}`,
-                            conditions: condition.name,
-                            planOfAction: condition.plan
+                            ID: `Guardian::${guardianId}`,
+                            METADATA: child.studentId,
                         }
                     })
-                    await ddbDocClient.send(studentConditionsCommand);
+                    await ddbDocClient.send(childAddCommand);
                 }
             }
 
-            res.redirect(302, 'http://localhost:3001/admin/students/');
+            res.redirect(302, 'http://localhost:3001/admin/guardians/');
             return;
 
         } catch (err: unknown) {

@@ -2,13 +2,6 @@ import AdminSidebar from "@/components/admin/sidebar";
 import Link from "next/link";
 import Conditions from "@/components/admin/conditions";
 
-// studentId
-// firstName
-// lastName
-// tempPassword
-// dateOfBirth
-// conditionName
-// conditionPlan
 
 export default function StudentCreate() {
   return (

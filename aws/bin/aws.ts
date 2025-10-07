@@ -7,6 +7,7 @@ import { cognitoStack } from "../lib/cognito-stack";
 import { FeedbackStack } from "../lib/guardian/feedback-dynamo-db-stack";
 import { BehaviorDynamoStack } from "../lib/guardian/student-behaviour-dynamo-db";
 import { TeacherSchoolActionsDynamoDbStack } from "../lib/teacher/teacher-schoolactions-dynamo-db-stack";
+import { TeacherResourcesStack } from "../lib/teacher/resources";
 import { FckNatStack } from "../lib/moodle/fck-nat-stack";
 import { MoodleFargateStack } from "../lib/moodle/moodle-fargate-stack";
 import { MoodleEfsStack } from "../lib/moodle/moodle-efs-stack";
@@ -75,6 +76,17 @@ new TeacherSchoolActionsDynamoDbStack(
     env: envConfig,
     tags: defaultTags,
     description: "Teacher school actions db stack",
+  }
+);
+
+new TeacherResourcesStack(
+  app,
+  `${environment}-${stackId}-teacher-resources`,
+  {
+    stackName: `${environment}-${stackId}-teacher-resources`,
+    env: envConfig,
+    tags: defaultTags,
+    description: "Teacher resources S3 and DynamoDB stack",
   }
 );
 

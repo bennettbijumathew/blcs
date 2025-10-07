@@ -18,8 +18,12 @@
 		"package.json"
 	],
 	"type": "module",
+	"ts-node": {
+		"esm": true
+	},
 	"scripts": {
 		"build": "esbuild && sh ./prepare-build.sh",
+		"dev": "tsx src/server.ts",
 		"format": "prettier .",
 		"lint": "eslint . --max-warnings 0",
 		"lint:fix": "eslint . --fix",
@@ -27,7 +31,6 @@
 		"test": "vitest",
 		"tsc": "tsc",
 		"postbuild": "cd lib/ && zip -r svc.zip ."
-		
 	},
 	"lint-staged": {
 		"*": "prettier --ignore-unknown --write"
@@ -37,8 +40,10 @@
 		"@release-it/conventional-changelog": "^10.0.1",
 		"@types/aws-lambda": "^8.10.150",
 		"@types/express": "^5.0.3",
+		"@types/multer": "^2.0.0",
 		"@types/node": "^22.13.10",
 		"@types/react": "^19.1.12",
+		"@types/uuid": "^10.0.0",
 		"@vitest/coverage-v8": "3.0.9",
 		"@vitest/eslint-plugin": "1.1.38",
 		"console-fail-test": "0.5.0",
@@ -48,6 +53,7 @@
 		"prettier": "3.5.3",
 		"release-it": "^19.0.4",
 		"ts-node": "^10.9.2",
+		"tsx": "^4.20.6",
 		"typescript": "^5.8.3",
 		"typescript-eslint": "8.26.1",
 		"vitest": "3.0.9"
@@ -61,15 +67,19 @@
 	"dependencies": {
 		"@aws-sdk/client-dynamodb": "^3.883.0",
 		"@aws-sdk/client-rds-data": "^3.879.0",
-		"@aws-sdk/lib-dynamodb": "^3.883.0",
+		"@aws-sdk/client-s3": "^3.901.0",
+		"@aws-sdk/lib-dynamodb": "^3.902.0",
+		"@aws-sdk/s3-request-presigner": "^3.901.0",
 		"@codegenie/serverless-express": "^4.17.0",
 		"aws-lambda": "^1.0.7",
 		"dotenv": "^17.2.2",
 		"eslint": "^9.35.0",
 		"express": "^5.1.0",
 		"http-errors": "^2.0.0",
+		"multer": "^2.0.2",
 		"next": "^15.5.2",
 		"react": "^19.1.1",
-		"react-dom": "^19.1.1"
+		"react-dom": "^19.1.1",
+		"uuid": "^13.0.0"
 	}
 }

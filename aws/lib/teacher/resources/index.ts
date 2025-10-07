@@ -1,0 +1,1 @@
+export { TeacherResourcesStack } from './teacher-resources-stack';

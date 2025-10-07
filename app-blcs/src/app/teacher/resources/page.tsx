@@ -72,7 +72,7 @@ export default function TeacherResourcesPage() {
         try {
             const response = await fetch('http://localhost:3002/api/resources');
             const data = await response.json();
-            const resources = data.map((item: any) => ({
+            const resources = data.map((item: { id: string; name: string; downloadLink: string; lastAdded: string }) => ({
                 ...item,
                 lastAdded: dayjs(item.lastAdded)
             }));

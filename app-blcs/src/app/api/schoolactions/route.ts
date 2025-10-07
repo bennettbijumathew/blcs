@@ -49,7 +49,7 @@ export async function GET(request: Request) {
             acknowledgedByCurrentTeacher,
             totalAcknowledgments: ackResult.Items?.length ?? 0,
           };
-        } catch (ackError) {
+        } catch {
           // If acknowledgments table doesn't exist, use mock data
           return {
             ...action,
@@ -128,7 +128,7 @@ export async function PATCH(request: Request) {
           },
         })
       );
-    } catch (dbError) {
+    } catch {
       // If DynamoDB fails, store in memory for testing
       mockAcknowledgments.add(`${actionId}-${teacherId}`);
     }

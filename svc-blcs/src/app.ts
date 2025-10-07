@@ -9,7 +9,8 @@ import {
   guardianChangeChildRouter,
   guardianCommunicationRouter,
   guardianAttendanceRouter,
-  guardianBehaviourRouter
+  guardianBehaviourRouter,
+  guardianDashboardRouter
 } from "./routes/guardian/index.ts"
 
 import { 
@@ -23,7 +24,8 @@ import {
 
 import {
     studentCreateRouter,
-    guardianCreateRouter
+    guardianCreateRouter,
+    teacherCreateRouter
 } from "./routes/admin/index.ts"
 
 import {
@@ -48,6 +50,7 @@ app
   .use("/guardian/", guardianCommunicationRouter)
   .use("/guardian/", guardianAttendanceRouter)
   .use("/guardian/", guardianBehaviourRouter)
+  .use("/guardian/", guardianDashboardRouter)
 
   // Routes that are used by the teacher pages
   .use("/teacher/", teacherEventRouter)
@@ -58,6 +61,7 @@ app
 
   .use("/admin/", studentCreateRouter)
   .use("/admin/", guardianCreateRouter)
+  .use("/admin/", teacherCreateRouter)
 
   .use("/session/", sessionRouter)
 

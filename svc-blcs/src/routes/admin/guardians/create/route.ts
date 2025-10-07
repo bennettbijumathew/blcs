@@ -15,6 +15,7 @@ interface Guardian {
     dateOfBirth: string;
     address: string;
     phoneNumber: string;
+    email: string;
 }
 
 type GuardianFormBody = Record<string, unknown> & Guardian;
@@ -34,7 +35,7 @@ export default class GuardianCreateRouter {
     postGuardian = async (req: express.Request, res: express.Response) => {
         try {
             const rawBody = req.body as GuardianFormBody;
-            const { guardianId, firstName, lastName, tempPassword, dateOfBirth, /*address,*/ phoneNumber } = rawBody
+            const { guardianId, firstName, lastName, tempPassword, dateOfBirth, /*address,*/ phoneNumber, email } = rawBody
             const childrenStudentIds: string[] = [];
 
             for (const key in rawBody) {
@@ -69,6 +70,7 @@ export default class GuardianCreateRouter {
                     lastName,
                     birthDate: dateOfBirth,
                     phoneNumber,
+                    email,
                     //address
                 }
             })

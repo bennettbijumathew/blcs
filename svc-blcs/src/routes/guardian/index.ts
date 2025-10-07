@@ -3,12 +3,14 @@ import GuardianChangeChildRouter from './change-child/route.ts';
 import GuardianCommunicationRouter from "../guardian/communication/route.ts";
 import GuardianAttendanceRouter from './attendance/route.ts';
 import GuardianBehaviourRouter from './behaviour/route.ts'
+import GuardianDashboardRouter from './dashboard/route.ts';
 
 const guardianFeedbackRouter = new FeedbackRouter().routes
 const guardianChangeChildRouter = new GuardianChangeChildRouter().routes
 const guardianCommunicationRouter = new GuardianCommunicationRouter().routes
 const guardianAttendanceRouter = new GuardianAttendanceRouter().routes
 const guardianBehaviourRouter = new GuardianBehaviourRouter().routes
+const guardianDashboardRouter = new GuardianDashboardRouter().routes
 
 
 export {
@@ -16,5 +18,6 @@ export {
     guardianChangeChildRouter,
     guardianCommunicationRouter,
     guardianAttendanceRouter,
-    guardianBehaviourRouter
+    guardianBehaviourRouter,
+    guardianDashboardRouter
 }

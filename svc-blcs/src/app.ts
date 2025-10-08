@@ -3,6 +3,8 @@ import { guardianFeedbackRouter, guardianEventRouter, guardianCommunicationRoute
 
 import { studentEventRouter, studentDetailRouter } from "./routes/student/index.ts"
 
+import { teacherEventRouter, teacherZoomRouter } from "./routes/teacher/index.ts"
+
 const app = express()
 app
   .use(express.json())
@@ -18,4 +20,6 @@ app
   .use("/student/", studentEventRouter)
   .use("/student/", studentDetailRouter)
 
+  .use("/teacher/", teacherEventRouter)
+  .use("/teacher/", teacherZoomRouter)
 export default app

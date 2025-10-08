@@ -187,7 +187,7 @@ export default async function HomeEventsView() {
 		<h1 className="font-bold text-lg">Events</h1>
 
 		<Link
-		  href="/student/events"
+		  href="/teacher/events"
 		  className="flex border border-gray-300 pl-2 pr-2 rounded-sm hover:bg-gray-100 transition-colors"
 		>
 		  <p className="text-sm self-center select-none"> View More </p>

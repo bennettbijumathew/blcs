@@ -1,227 +1,72 @@
-"use client";
-import AdminSidebar from "@/components/admin/sidebar";
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  MagnifyingGlassIcon,
-} from "@heroicons/react/24/outline";
-import { redirect, RedirectType } from "next/navigation";
-import dayjs, { Dayjs } from "dayjs";
-import { useState } from "react";
-import Link from "next/link";
-import { events as mockEvents } from "./mockEvents"; // imported events
+export const dynamic = "force-dynamic";
+
+import EventsClient from "./EventClient";
 
 interface Event {
-  id: string;
-  date: Dayjs;
+  eventId: string;
+  date: string;
+  time: string;
   name: string;
   location: string;
   desc: string;
-  attendees: {
-    firstName: string;
-    lastName: string;
-    role: "Teacher" | "Caregiver" | "Staff - Other";
-  }[];
 }
 
-const pageLink = "/admin/events/";
+interface DynamoDBEvent {
+  ID: string;
+  METADATA: string;
+  title?: string;
+  startDate?: string;
+  location?: string;
+  description?: string;
+  consentGiven?: boolean;
+  endDate?: string;
+  eventRole?: string;
+  userId?: string;
+  viewers?: string[];
+}
 
-export default function AdminEventsList() {
-  const [eventsArray, setEventsArray] = useState<Event[]>(mockEvents);
-  const [currentPage, setCurrentPage] = useState<number>(0);
-  const itemsInTable: number = 8;
+const apiLink = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
-  // Pagination helpers
-  const getPageAmount = (itemAmount: number, itemsPerPage: number) =>
-    Math.ceil(itemAmount / itemsPerPage);
+async function getEventsData(): Promise<Event[]> {
+  try {
+    const response = await fetch(`${apiLink}/admin/events`, {
+      cache: "no-store",
+    });
 
-  const getPaginatedEvents = (
-    array: Event[],
-    itemsPerPage: number,
-    currentPage: number
-  ) => {
-    if (itemsPerPage >= array.length) return array;
-    if (
-      currentPage > getPageAmount(array.length, itemsPerPage) ||
-      currentPage < 0
-    )
+    if (!response.ok) {
+      console.error(`Failed to fetch events: ${response.status}`);
       return [];
-    return array.slice(
-      currentPage * itemsPerPage,
-      currentPage * itemsPerPage + itemsPerPage
-    );
-  };
+    }
 
-  return (
-    <div className="flex min-h-screen bg-gray-100">
-      <AdminSidebar />
+    const data: DynamoDBEvent[] = await response.json();
+    console.log("Received events data:", data);
 
-      <div className="flex-1">
-        {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-6 py-4">
-          <div className="flex justify-between items-center">
-            <h1 className="text-2xl font-semibold text-gray-900">
-              Welcome, John
-            </h1>
-            <div className="flex items-center space-x-3">
-              <span className="text-gray-700 font-medium">John Smith</span>
-              <div className="w-10 h-10 bg-gray-400 rounded-full"></div>
-            </div>
-          </div>
-        </div>
+    // Transform DynamoDB data to match EventsClient interface
+    const transformedData: Event[] = data.map((item, index) => ({
+      eventId: `${item.ID || item.METADATA || "unknown"}-${index}`,
+      name: item.title || "Untitled Event",
+      date: item.startDate || new Date().toISOString(),
+      time: item.startDate || new Date().toISOString(),
+      location: item.location || "TBD",
+      desc: item.description || "",
+    }));
 
-        {/* Dashboard Header */}
-        <div className="bg-red-500 text-white px-6 py-6">
-          <h2 className="text-3xl font-bold">Events</h2>
-        </div>
+    if (process.env.NODE_ENV === "development") {
+      const ids = transformedData.map((e) => e.eventId);
+      const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+      if (duplicates.length > 0) {
+        console.warn("Duplicate event IDs found:", duplicates);
+      }
+    }
 
-        {/* Dashboard Content */}
-        <div className="flex flex-1 flex-col p-6 gap-3 sm:gap-4 lg:gap-5">
-          <section className="flex flex-col justify-between flex-1">
-            <main className="mb-3 sm:mb-4 lg:mb-5">
-              <div className="flex flex-row justify-between mb-3 sm:mb-4 lg:mb-5">
-                <div className="relative flex-1">
-                  <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 size-4" />
+    return transformedData;
+  } catch (error) {
+    console.error("Error fetching events:", error);
+    return [];
+  }
+}
 
-                  <input
-                    type="text"
-                    placeholder="Search for Events..."
-                    className="pl-10 pr-2 py-2 hover:bg-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent"
-                    onChange={(e) => {
-                      const query = e.target.value.toLowerCase();
-                      setEventsArray(
-                        mockEvents.filter(
-                          (event) =>
-                            event.name.toLowerCase().includes(query) ||
-                            event.date
-                              .format("dddd MMMM D YYYY h:mmA")
-                              .toLowerCase()
-                              .includes(query)
-                        )
-                      );
-                    }}
-                  />
-                </div>
-
-                <Link href="/admin/events/create">
-                  <button className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-md transition cursor-pointer">
-                    Create New Event
-                  </button>
-                </Link>
-              </div>
-
-              <div className="border border-gray-300 rounded-md overflow-x-scroll sm:overflow-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-100 border-b border-gray-300">
-                    <tr>
-                      <th className="text-left p-2 px-4 w-80">Name</th>
-                      <th className="text-left p-2 px-4 w-60">Date</th>
-                      <th className="text-left p-2 px-4 w-60">Start Time</th>
-                      <th className="text-left p-2 px-4 w-40">Actions</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {getPaginatedEvents(eventsArray, itemsInTable, currentPage)
-                      .length > 0 ? (
-                      getPaginatedEvents(
-                        eventsArray,
-                        itemsInTable,
-                        currentPage
-                      ).map((event) => (
-                        <tr
-                          key={event.id}
-                          className="w-20 border-gray-100 transition-colors"
-                        >
-                          <td className="p-4">{event.name}</td>
-                          <td className="p-4 flex flex-col gap-1">
-                            {event.date.format("dddd, MMMM D, YYYY")}
-                            <span
-                              className={`inline-block px-1 py-1 rounded text-white text-sm text-center w-[80px] ${
-                                event.date.isAfter(dayjs(), "day")
-                                  ? "bg-green-600"
-                                  : "bg-red-600"
-                              }`}
-                            >
-                              {event.date.isAfter(dayjs(), "day")
-                                ? "Upcoming"
-                                : "Previous"}
-                            </span>
-                          </td>
-                          <td className="p-4">{event.date.format("h:mmA")}</td>
-                          <td className="p-4">
-                            <button
-                              onClick={() =>
-                                redirect(
-                                  `${pageLink}${event.id}`,
-                                  RedirectType.push
-                                )
-                              }
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded cursor-pointer"
-                            >
-                              Edit
-                            </button>
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td
-                          colSpan={4}
-                          className="p-4 text-center text-gray-500"
-                        >
-                          No events to display.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </main>
-
-            {/* Pagination */}
-            <div className="flex gap-4 justify-center pb-4 mt-3 sm:mt-4 lg:mt-5">
-              <button
-                onClick={() => setCurrentPage(currentPage - 1)}
-                disabled={currentPage === 0}
-                className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <ChevronLeftIcon className="w-4 h-4" />
-              </button>
-
-              {[
-                ...Array(
-                  getPageAmount(eventsArray.length, itemsInTable)
-                ).keys(),
-              ].map((page) => (
-                <button
-                  key={page}
-                  onClick={() => setCurrentPage(page)}
-                  className={`px-4 py-2 rounded-md transition-colors cursor-pointer ${
-                    currentPage === page
-                      ? "bg-emerald-700 text-white hover:bg-green-800"
-                      : "text-black border border-gray-300 hover:bg-gray-50"
-                  }`}
-                >
-                  {page + 1}
-                </button>
-              ))}
-
-              <button
-                onClick={() => setCurrentPage(currentPage + 1)}
-                disabled={
-                  currentPage + 1 ===
-                    getPageAmount(eventsArray.length, itemsInTable) ||
-                  getPageAmount(eventsArray.length, itemsInTable) === 0
-                }
-                className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <ChevronRightIcon className="w-4 h-4" />
-              </button>
-            </div>
-          </section>
-        </div>
-      </div>
-    </div>
-  );
+export default async function EventsPage() {
+  const eventsData = await getEventsData();
+  return <EventsClient eventsData={eventsData} />;
 }

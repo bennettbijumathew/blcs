@@ -787,8 +787,8 @@
 
 // Frontend to Backend connection 
 import dayjs from "dayjs"
-import { CalendarIcon, VideoCameraIcon } from "@heroicons/react/24/outline"
 import PageHeader from "@/components/teacher/page/header"
+import { CalendarIcon, VideoCameraIcon } from "@heroicons/react/24/outline"
 
 interface ZoomItem {
   ID: string
@@ -815,9 +815,10 @@ async function getZoomData() {
     const data: ZoomItem[] = await res.json()
     return data
   } catch (error) {
-    return []
+    console.error("Error fetching Zoom data:", error)
+    return [] 
   }
-}
+  }
 
 function formatTime(time: string) {
   return dayjs(`2000-01-01T${time}`).format("h:mm A")
@@ -830,10 +831,11 @@ function formatDate(dateString: string) {
 export default async function TeacherZoomPage({
   searchParams,
 }: {
-  searchParams: { tab?: string }
+  searchParams: Promise<{ tab?: string }>
 }) {
   const zoomData = await getZoomData()
-  const activeTab = searchParams.tab || "sessions"
+  const params = await searchParams
+  const activeTab = params.tab || "sessions"
 
   // Separate sessions (with zoomLink) and recordings (with recordingLink)
   const sessions = zoomData
@@ -841,9 +843,9 @@ export default async function TeacherZoomPage({
     .map((item) => ({
       id: item.METADATA.split("::")[1],
       name: item.title || "Untitled Session",
-      date: dayjs.unix(Number.parseInt(item.startDate)).format("YYYY-MM-DD"),
-      startTime: dayjs.unix(Number.parseInt(item.startDate)).format("HH:mm"),
-      endTime: dayjs.unix(Number.parseInt(item.endDate)).format("HH:mm"),
+      date: formatDate(item.startDate),
+      startTime: formatTime(item.startDate),
+      endTime: formatTime(item.endDate),
       link: item.zoomLink || "",
       isRecurring: item.recurruring !== "one-time",
       recurringPattern: item.recurruring || "weekly",
@@ -853,8 +855,8 @@ export default async function TeacherZoomPage({
   const recordings = zoomData
     .filter((item) => item.recordingLink)
     .map((item) => {
-      const start = dayjs.unix(Number.parseInt(item.startDate))
-      const end = dayjs.unix(Number.parseInt(item.endDate))
+      const start = dayjs(item.startDate)
+      const end = dayjs(item.endDate)
       const durationMinutes = end.diff(start, "minute")
       const hours = Math.floor(durationMinutes / 60)
       const minutes = durationMinutes % 60
@@ -866,7 +868,7 @@ export default async function TeacherZoomPage({
       return {
         id: item.METADATA.split("::")[1],
         name: item.title || "Untitled Recording",
-        date: dayjs.unix(Number.parseInt(item.startDate)).format("YYYY-MM-DD"),
+        date: formatDate(item.startDate),
         duration,
         link: item.recordingLink || "",
         description: item.description || "",

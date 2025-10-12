@@ -124,7 +124,6 @@
 // Backend to Frontend connection 
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeftIcon } from "@heroicons/react/24/outline";
 import dayjs from "dayjs";
 
 interface Event {

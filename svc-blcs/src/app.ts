@@ -1,7 +1,7 @@
 import express from "express"
 import { guardianFeedbackRouter, guardianEventRouter, guardianCommunicationRouter } from "./routes/guardian/index.ts"
 
-import { studentEventRouter, studentDetailRouter } from "./routes/student/index.ts"
+import { studentEventRouter, studentDetailRouter, studentZoomRouter } from "./routes/student/index.ts"
 
 import { teacherEventRouter, teacherZoomRouter } from "./routes/teacher/index.ts"
 
@@ -19,7 +19,9 @@ app
   // Routes that are used by the student pages
   .use("/student/", studentEventRouter)
   .use("/student/", studentDetailRouter)
+  .use("/student/", studentZoomRouter)
 
+  // Routes that are used by the teacher pages
   .use("/teacher/", teacherEventRouter)
   .use("/teacher/", teacherZoomRouter)
 export default app

@@ -62,75 +62,68 @@
 // }
 
 // Frontend to Backend connection
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import dayjs from "dayjs";
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import dayjs from "dayjs"
 
 interface EventDetail {
-  eventId: string;
-  title: string;
-  startDate: string;
-  endDate: string;
-  description: string;
-  location: string;
-  viewers: string[];
-  metadata: string;
-  consent?: string;
+  eventId: string
+  title: string
+  startDate: string
+  endDate: string
+  description: string
+  location: string
+  viewers: string[]
+  metadata: string
+  consent?: string
 }
 
 async function getEventDetail(eventId: string): Promise<EventDetail | null> {
   try {
     const response = await fetch(`http://localhost:3000/student/events/${eventId}`, {
       cache: "no-store",
-    });
+    })
 
     if (!response.ok) {
-      console.error("Failed to fetch event:", response.status, response.statusText);
-      return null;
+      return null
     }
 
-    const event = await response.json();
-    return event || null;
+    const data: EventDetail = await response.json()
+    return data
   } catch (error) {
-    console.error("Error fetching event detail:", error);
-    return null;
+    console.error("Error fetching event detail:", error)
+    return null
   }
 }
 
 export default async function StudentEventDetailPage({
   params,
 }: {
-  // In the App Router, params can be a promise. Accept either shape.
-  params: { eventId: string } | Promise<{ eventId: string }>;
+  params: { eventId: string } | Promise<{ eventId: string }>
 }) {
-  // Await params before using
-  const { eventId } = (await params) as { eventId: string };
+  const { eventId } = (await params) as { eventId: string }
 
-  const eventDetail = await getEventDetail(eventId);
+  const eventDetail = await getEventDetail(eventId)
 
   if (!eventDetail) {
-    notFound();
+    notFound()
   }
 
   const formatDate = (dateStr: string) => {
-    const timestamp = typeof dateStr === "string" ? dateStr : "";
-    const numericTimestamp = Number.parseInt(timestamp);
-    return !isNaN(numericTimestamp)
-      ? dayjs.unix(numericTimestamp).format("dddd, DD MMMM YYYY")
-      : "Invalid Date";
-  };
+    const timestamp = typeof dateStr === "string" ? dateStr : ""
+    const numericTimestamp = Number.parseInt(timestamp)
+    return !isNaN(numericTimestamp) ? dayjs.unix(numericTimestamp).format("dddd, DD MMMM YYYY") : "Invalid Date"
+  }
 
-  // Compute consent display similarly to the list view
-  const consentValue = eventDetail?.consent;
-  const isYes = typeof consentValue === "string" && consentValue.toLowerCase() === "yes";
-  const isNo = typeof consentValue === "string" && consentValue.toLowerCase() === "no";
-  const consentText = isYes ? "Yes" : isNo ? "No" : "Pending";
-  const badgeClasses =
-    isYes
-      ? "bg-green-200 text-green-900"
-      : isNo
+  const consentValue = eventDetail?.consent
+  const isYes = typeof consentValue === "string" && consentValue.toLowerCase() === "yes"
+  const isNo = typeof consentValue === "string" && consentValue.toLowerCase() === "no"
+  const consentText = isYes ? "Yes" : isNo ? "No" : "Pending"
+  const badgeClasses = isYes
+    ? "bg-green-200 text-green-900"
+    : isNo
       ? "bg-red-200 text-red-900"
-      : "bg-yellow-200 text-black";
+      : "bg-yellow-200 text-black"
 
   return (
     <>
@@ -146,14 +139,10 @@ export default async function StudentEventDetailPage({
           <p>{eventDetail?.description || "No description available for this event."}</p>
 
           <h1 className="font-bold pt-4">Start Date</h1>
-          <p>
-            {eventDetail?.startDate ? formatDate(eventDetail.startDate) : "Date not available"}
-          </p>
+          <p>{eventDetail?.startDate ? formatDate(eventDetail.startDate) : "Date not available"}</p>
 
           <h1 className="font-bold pt-4">End Date</h1>
-          <p>
-            {eventDetail?.endDate ? formatDate(eventDetail.endDate) : "Date not available"}
-          </p>
+          <p>{eventDetail?.endDate ? formatDate(eventDetail.endDate) : "Date not available"}</p>
 
           <h1 className="font-bold pt-4">Location</h1>
           <p>{eventDetail?.location || "Location not specified"}</p>
@@ -170,5 +159,5 @@ export default async function StudentEventDetailPage({
         </div>
       </div>
     </>
-  );
+  )
 }

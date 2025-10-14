@@ -3,23 +3,21 @@
 import Image from "next/image"
 import { usePathname } from "next/navigation"
 
-export default function ParentSidebar() {
+interface ParentSidebarProps {
+  activePage?: string;
+}
+
+export default function ParentSidebar({ activePage }: ParentSidebarProps) {
   const userPathname = usePathname();
 
   const navigationItems = [
     { name: "Dashboard", href: "/guardian/[childId]", key: "dashboard" },
-
-    { name: "Academic Progress", href: "/guardian/[childId]/academicprogress", key: "academic",},
-        
+    { name: "Academic Progress", href: "/guardian/[childId]/academicprogress", key: "academic" },
     { name: "Assignments", href: "/guardian/[childId]/assignments", key: "assignments" },
-    
     { name: "Attendance", href: "/guardian/[childId]/attendance", key: "attendance" },
-    
-    { name: "Behaviour", href: "/guardian/[childId]/behaviour", key: "behaviour" },
-    
-    { name: "Teacher Communication", href: "/guardian/[childId]/communication", key: "communication", },
-    
-    { name: "Change Child View", href: "/guardian/[childId]/change-child", key: "change-child",},
+    { name: "Behaviour", href: "/guardian/[childId]/behaviour", key: "behavior" },
+    { name: "Teacher Communication", href: "/guardian/[childId]/communication", key: "communication" },
+    { name: "Change Child View", href: "/guardian/[childId]/change-child", key: "change-child" },
   ];
 
   return (
@@ -37,11 +35,9 @@ export default function ParentSidebar() {
             key={item.key}
             href={item.href}
             className={`block px-4 py-2 ${
-              item.href === userPathname
+              activePage === item.key || item.href === userPathname
                 ? "bg-emerald-100 text-emerald-900"
-                : item.href === "/"
-                  ? "text-gray-500 hover:bg-gray-100 hover:text-gray-900"
-                  : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+                : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
             }`}
           >
             {item.name}

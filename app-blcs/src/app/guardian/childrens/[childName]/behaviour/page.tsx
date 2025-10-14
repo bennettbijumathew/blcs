@@ -40,7 +40,7 @@ function BehaviorContent() {
   const [studentId, setStudentId] = useState<string | null>(null);
 
   useEffect(() => {
-    const selectedChildId = Cookies.get("selectedChildId");
+    const selectedChildId = Cookies.get("selectedChildId") ?? null;
     setStudentId(selectedChildId);
   }, []);
 

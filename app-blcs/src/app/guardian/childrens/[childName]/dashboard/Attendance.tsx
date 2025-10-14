@@ -5,13 +5,7 @@ import { CalendarIcon } from "@heroicons/react/24/outline"
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts"
 
 interface AttendanceRecord {
-  ID: string
-  METADATA: string
   status: "Present" | "Late" | "Not Present"
-  studentId: string
-  teacherId: string
-  notes?: string
-  creationDate?: string
 }
 
 interface AttendanceClientProps {

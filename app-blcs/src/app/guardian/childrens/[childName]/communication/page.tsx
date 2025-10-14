@@ -16,7 +16,7 @@ export default function ParentCommunicationPage() {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
 
   useEffect(() => {
-    const selectedChildId = Cookies.get("selectedChildId");
+    const selectedChildId = Cookies.get("selectedChildId") ?? null;
     setStudentId(selectedChildId);
   }, []);
 

@@ -24,8 +24,7 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 const localizer = momentLocalizer(moment)
 
 interface AttendanceItem {
-  ID: string
-  creationDate: string
+  status: "Present" | "Late" | "Not Present"
 }
 
 interface UpcomingEvent {
@@ -65,7 +64,7 @@ const GuardianDashboardPage: NextPage = () => {
   ])
 
   useEffect(() => {
-    const selectedChildId = Cookies.get("selectedChildId")
+    const selectedChildId = Cookies.get("selectedChildId") ?? null;
     setStudentId(selectedChildId)
   }, [])
 
@@ -92,6 +91,7 @@ const GuardianDashboardPage: NextPage = () => {
 
         const data: DashboardData = await res.json()
         setDashboardData(data)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (err: any) {
         console.error("Fetch error:", err)
         setError(err.message || "An unknown error occurred while fetching dashboard data.")
@@ -198,7 +198,7 @@ const GuardianDashboardPage: NextPage = () => {
               <button
                 onClick={downloadReport}
                 className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-400"
-                disabled={loading || error || !dashboardData}
+                disabled={loading || !!error || !dashboardData}
               >
                 Download Report
               </button>

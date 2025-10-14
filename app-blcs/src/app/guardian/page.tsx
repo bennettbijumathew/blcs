@@ -5,8 +5,6 @@ import {
   DisclosurePanel,
 } from "@headlessui/react";
 import { MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
-import NavHeader from "@/components/guardian/common/header";
-import Footer from "@/components/guardian/common/footer";
 
 const CL = [
   {
@@ -80,11 +78,9 @@ const stayConnecteds = [
 export default function Home() {
   return (
     <div className="flex flex-col content-end justify-items-center min-h-screen">
-      <NavHeader />
-
       <div className="bg-lime-100 my-12 w-screen">
         <div className="px-6 py-24 sm:px-6 sm:py-12 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-2xl text-center py-4">
             <h2 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
               For Parents & Guardians.
             </h2>
@@ -92,14 +88,6 @@ export default function Home() {
               Join us in nurturing our children&apos;s connection to Bengali
               Language, culture, and heritage
             </p>
-            <div className="mt-10 flex items-center justify-center gap-x-6">
-              <a
-                href="#"
-                className="rounded-md bg-green-300 px-3.5 py-2.5 text-sm font-semibold text-black shadow-sm hover:bg-green-200"
-              >
-                Get Involved
-              </a>
-            </div>
           </div>
         </div>
       </div>
@@ -172,7 +160,7 @@ export default function Home() {
         </div>
 
         {/* Curriculum Section */}
-        <div className="mx-auto max-w-5xl px-6 py-6 sm:py-32 lg:px-8 lg:py-40 w-full">
+        <div className="mx-auto max-w-5xl px-6 py-6 sm:py-8 lg:px-8 w-full">
           <div className="mx-auto max-w-5xl">
             <h2 className="text-5xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
               Curriculum & Learning
@@ -227,9 +215,6 @@ export default function Home() {
           </a>
         </div>
       </main>
-
-      {/* Footer */}
-      <Footer />
     </div>
   );
 }

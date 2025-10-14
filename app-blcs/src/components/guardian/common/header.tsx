@@ -1,12 +1,14 @@
 import Image from "next/image";
 import BLCSLogo from "../../../../public/Logo.svg";
+import Link from "next/link";
 
 // List of links that are used for this component
 const navLinks = [
   { name: "Home", href: "/guardian" },
   { name: "Events", href: "/guardian/events" },
-  { name: "Childrens", href: "/guardian/childrens" },
+  { name: "Childrens", href: "/guardian/[childId]" },
   { name: "Feedback", href: "/guardian/feedback" },
+  { name: "Settings", href: "/guardian/settings" }
 ];
 
 export default function NavHeader() {
@@ -16,8 +18,8 @@ export default function NavHeader() {
                 aria-label="Global"
                 className="flex items-center justify-between"
             >
-                <div className="flex pt-4">
-                    <a href="/guardian" >
+                <div className="flex pt-1.5">
+                    <Link href="/guardian" >
                         <span className="sr-only">
                             Your Company
                         </span>
@@ -26,22 +28,20 @@ export default function NavHeader() {
                             priority
                             src={BLCSLogo}
                             alt="BLCS logo"
-                            width={200}
-                            height={40}
                             className="float-left"
                         />
-                    </a>
+                    </Link>
                 </div>
 
                 <div className="flex flex-1 justify-end gap-x-2 pr-10">
                     {navLinks.map((item) => (
-                    <a
-                        key={item.name}
-                        href={item.href}
-                        className="text-sm font-semibold text-white hover:bg-emerald-700 p-2 rounded-md"
-                    >
-                        {item.name}
-                    </a>
+                        <a
+                            key={item.name}
+                            href={item.href}
+                            className="text-sm font-semibold text-white hover:bg-emerald-700 p-2 rounded-md"
+                        >
+                            {item.name}
+                        </a>
                     ))}
                 </div>
             </nav>

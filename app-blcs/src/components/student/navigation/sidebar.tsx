@@ -1,14 +1,16 @@
-import { HomeIcon, MicrophoneIcon, UserIcon, ChatBubbleLeftEllipsisIcon, AcademicCapIcon, CalendarDaysIcon, HomeModernIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { HomeIcon, MicrophoneIcon, UserIcon, ChatBubbleLeftEllipsisIcon, AcademicCapIcon, CalendarDaysIcon, HomeModernIcon, XMarkIcon, ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
+import { signOut } from "aws-amplify/auth"
+import { useRouter } from "next/navigation"
 
 // List of links that are used for this component
 const navLinks = [
-	{ name: "Home", href: "/student", icon: <HomeIcon className="w-5 h-5"/>},
-	{ name: "Classes", href: "/student/class-list", icon: <AcademicCapIcon className="w-5 h-5"/>},
-	{ name: "Timetable", href: "/student/timetable", icon: <CalendarDaysIcon className="w-5 h-5"/>},
-	{ name: "School Home Page", href: "https://blcsmelb.org/", icon: <HomeModernIcon className="w-5 h-5"/>},
-	{ name: "Events", href: "/student/events", icon: <MicrophoneIcon className="w-5 h-5"/>},
-	{ name: "Messages", href: "/student/messages", icon: <ChatBubbleLeftEllipsisIcon className="w-5 h-5"/>},
-	{ name: "My Profile", href: "/student/profile", icon: <UserIcon className="w-5 h-5"/>},
+	{ name: "Home", href: "/student", icon: <HomeIcon className="size-5"/>},
+	{ name: "Classes", href: "/student/class-list", icon: <AcademicCapIcon className="size-5"/>},
+	{ name: "Timetable", href: "/student/timetable", icon: <CalendarDaysIcon className="size-5"/>},
+	{ name: "School Home Page", href: "https://blcsmelb.org/", icon: <HomeModernIcon className="size-5"/>},
+	{ name: "Events", href: "/student/events", icon: <MicrophoneIcon className="size-5"/>},
+	{ name: "Messages", href: "/student/messages", icon: <ChatBubbleLeftEllipsisIcon className="size-5"/>},
+	{ name: "My Profile", href: "/student/profile", icon: <UserIcon className="size-5"/>},
 ]
 
 // Interface for props that are received from the parent component.
@@ -19,6 +21,13 @@ interface NavHeaderProps {
 }
 
 export default function NavSidebar({isNavOpen, toggleNav}: NavHeaderProps) {
+    const router = useRouter();
+    
+    const handleSignOut = async () => {
+        await signOut()
+        router.replace("/login")
+    }
+
     return (
         <nav className={`fixed top-0 right-0 h-full w-80 bg-emerald-700 shadow-xl transform transition-transform duration-300 ease-in-out z-40
             ${isNavOpen ? 'translate-x-0' : 'translate-x-full'}`}
@@ -55,6 +64,21 @@ export default function NavSidebar({isNavOpen, toggleNav}: NavHeaderProps) {
                                 </span>
                             </a>
                         ))}
+
+                        <a
+                            onClick={handleSignOut}
+                            className="flex items-center px-4 py-3 text-white hover:bg-emerald-600 rounded-lg transition-colors border border-emerald-600 hover:border-emerald-500 cursor-pointer"
+                        >
+                            <div className="mr-4 flex items-center justify-center flex-shrink-0">
+                                <div className="w-5 h-5">
+                                    <ArrowRightStartOnRectangleIcon className="size-5"/>
+                                </div>
+                            </div>
+
+                            <span className="font-medium text-lg leading-5">
+                                Log Out
+                            </span>
+                        </a>
                     </div>
                 </div>
             </div>

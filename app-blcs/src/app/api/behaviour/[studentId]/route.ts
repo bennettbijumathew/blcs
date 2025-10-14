@@ -10,6 +10,7 @@ export async function GET(
   try {
     const { studentId } = await params;
     const decodedStudentId = decodeURIComponent(studentId);
+    
     const result = await client.send(
       new QueryCommand({
         TableName: "StudentBehavior",
@@ -17,6 +18,7 @@ export async function GET(
         ExpressionAttributeValues: {
           ":id": { S: decodedStudentId },
         },
+        ScanIndexForward: false, // most recent first
       })
     );
 

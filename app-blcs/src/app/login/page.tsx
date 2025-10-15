@@ -11,11 +11,22 @@ function LoginPage() {
     const router = useRouter();
 
   useEffect(() => {
-    async function redirectByRole() {
+    async function redirect() {
       try {
         const { tokens } = await fetchAuthSession();
-        const groups = (tokens?.idToken?.payload["cognito:groups"] || []) as string[];
+        const token = tokens?.idToken?.toString();
+        if (!token) throw new Error("No Token Found");
 
+       
+        await fetch("http://localhost:3000/session/getToken", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          credentials: "include"
+        });
+
+        const groups = (tokens?.idToken?.payload["cognito:groups"] || []) as string[];
         if (groups.includes("student")) {
           router.replace("/student");
         } else if (groups.includes("admin")) {
@@ -33,7 +44,7 @@ function LoginPage() {
       }
     }
 
-    redirectByRole();
+    redirect();
   }, [router]);
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-50">

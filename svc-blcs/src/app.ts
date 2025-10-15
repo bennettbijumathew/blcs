@@ -3,64 +3,66 @@
  
 
 import express from 'express';
+import cors from "cors";
 import { 
-  guardianFeedbackRouter 
+  guardianFeedbackRouter,
+  guardianChangeChildRouter,
+  guardianCommunicationRouter,
+  guardianAttendanceRouter,
+  guardianBehaviourRouter,
+  guardianDashboardRouter
 } from "./routes/guardian/index.ts"
 
 import { 
-  teacherClassRouter,
   teacherEventRouter 
 } from "./routes/teacher/index.ts"
 
 import {
-  studentEventRouter,
-  studentDetailRouter,
-  studentClassRouter,
+    studentEventRouter,
+    studentDetailRouter,
 } from "./routes/student/index.ts"
 
 import {
-  classScheduleRouter
-} from "./routes/class/index.ts"
+    studentCreateRouter,
+    guardianCreateRouter,
+    teacherCreateRouter
+} from "./routes/admin/index.ts"
 
-import resourcesRouter from "./routes/resources.ts"
+import {
+    sessionRouter
+} from "./routes/session/index.ts"
 
 const app = express();
+
+app.use(cors({
+  origin: "http://localhost:3001",
+  credentials: true,
+}));
+
 app
-  .use((req, res, next) => {
-    res.header('Access-Control-Allow-Origin', '*');
-    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
-    if (req.method === 'OPTIONS') {
-      res.sendStatus(200);
-    } else {
-      next();
-    }
-  })
   .use(express.json())
   .use(express.text())
   .use(express.urlencoded({ extended: false }))
 
   // Routes that are used by the guardian pages
   .use("/guardian/", guardianFeedbackRouter)
+  .use("/guardian/", guardianChangeChildRouter)
+  .use("/guardian/", guardianCommunicationRouter)
+  .use("/guardian/", guardianAttendanceRouter)
+  .use("/guardian/", guardianBehaviourRouter)
+  .use("/guardian/", guardianDashboardRouter)
 
   // Routes that are used by the teacher pages
   .use("/teacher/", teacherEventRouter)
-  .use("/teacher/", teacherClassRouter)
 
   // Routes that are used by the student pages
   .use("/student/", studentEventRouter)
   .use("/student/", studentDetailRouter)
-  .use("/student/", studentClassRouter)
 
-  // Rotues that are used for the class pages
-  .use("/class/", classScheduleRouter)
+  .use("/admin/", studentCreateRouter)
+  .use("/admin/", guardianCreateRouter)
+  .use("/admin/", teacherCreateRouter)
 
-  // Test route
-  .get('/api/test', (req, res) => {
-    res.json({ message: 'Backend is working!' });
-  })
-
-  // Routes for teacher resources
-  .use("/api/resources", resourcesRouter)
+  .use("/session/", sessionRouter)
 
 export default app;

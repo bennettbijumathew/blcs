@@ -6,7 +6,7 @@ import Link from "next/link";
 const navLinks = [
   { name: "Home", href: "/guardian" },
   { name: "Events", href: "/guardian/events" },
-  { name: "Childrens", href: "/guardian/[childId]" },
+  { name: "Childrens", href: "/guardian/childrens" },
   { name: "Feedback", href: "/guardian/feedback" },
   { name: "Settings", href: "/guardian/settings" }
 ];

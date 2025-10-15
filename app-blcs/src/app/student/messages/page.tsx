@@ -11,6 +11,7 @@ interface MessageData {
 	author: string
 }
 
+
 const initialMessages: MessageData[] = [ 
 	{
 		id: 0,

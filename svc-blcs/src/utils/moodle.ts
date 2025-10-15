@@ -1,4 +1,3 @@
-
 import 'dotenv/config';
 
 const websiteLink = process.env.MOODLE_LINK ?? "";

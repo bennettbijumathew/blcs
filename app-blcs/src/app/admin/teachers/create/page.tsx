@@ -1,199 +1,167 @@
-"use client";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import AdminSidebar from "@/components/admin/sidebar";
+import Link from "next/link";
 
 export default function TeacherCreate() {
-  const router = useRouter();
-
-  interface TeacherForm {
-    teacherId: string;
-    firstName: string;
-    lastName: string;
-    username: string;
-    temporaryPassword: string;
-    dateOfBirth: string;
-    address: string;
-    phoneNumber: string;
-    subject: string;
-  }
-
-  const [formData, setFormData] = useState<TeacherForm>({
-    teacherId: "",
-    firstName: "",
-    lastName: "",
-    username: "",
-    temporaryPassword: "",
-    dateOfBirth: "",
-    address: "",
-    phoneNumber: "",
-    subject: "",
-  });
-
-  const handleInputChange = (field: keyof TeacherForm, value: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("Teacher data:", formData);
-    router.push("/admin/teachers");
-  };
-
-  const handleCancel = () => {
-    router.push("/admin/teachers");
-  };
-
   return (
     <div className="flex min-h-screen bg-gray-100">
       <AdminSidebar />
 
       <div className="flex-1">
-        {/* Topbar */}
+        {/* Header */}
         <div className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex justify-between items-center">
-            <h1 className="text-2xl font-semibold text-gray-900">Teachers</h1>
+            <h1 className="text-2xl font-semibold text-gray-900">
+              Create Teacher
+            </h1>
             <div className="flex items-center space-x-3">
-              <span className="text-gray-700 font-medium">John Smith</span>
+              <span className="text-gray-700 font-medium">Admin User</span>
               <div className="w-10 h-10 bg-gray-400 rounded-full"></div>
             </div>
           </div>
         </div>
 
-        {/* Form */}
-        <main className="p-6">
+        {/* Create Form */}
+        <div className="p-6">
           <form
-            onSubmit={handleSubmit}
-            className="bg-white shadow-md rounded-lg p-6 space-y-6"
+            action="http://localhost:3000/admin/teachers/create"
+            method="POST"
+            className="max-w-4xl space-y-8"
           >
-            {/* Teacher Info */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Teacher ID
-                </label>
-                <input
-                  type="text"
-                  value={formData.teacherId}
-                  onChange={(e) =>
-                    handleInputChange("teacherId", e.target.value)
-                  }
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-indigo-600 focus:border-indigo-600 sm:text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  First Name
-                </label>
-                <input
-                  type="text"
-                  value={formData.firstName}
-                  onChange={(e) =>
-                    handleInputChange("firstName", e.target.value)
-                  }
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-indigo-600 focus:border-indigo-600 sm:text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Last Name
-                </label>
-                <input
-                  type="text"
-                  value={formData.lastName}
-                  onChange={(e) =>
-                    handleInputChange("lastName", e.target.value)
-                  }
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-indigo-600 focus:border-indigo-600 sm:text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Username
-                </label>
-                <input
-                  type="text"
-                  value={formData.username}
-                  onChange={(e) =>
-                    handleInputChange("username", e.target.value)
-                  }
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-indigo-600 focus:border-indigo-600 sm:text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Temporary Password
-                </label>
-                <input
-                  type="password"
-                  value={formData.temporaryPassword}
-                  onChange={(e) =>
-                    handleInputChange("temporaryPassword", e.target.value)
-                  }
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-indigo-600 focus:border-indigo-600 sm:text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Date of Birth
-                </label>
-                <input
-                  type="date"
-                  value={formData.dateOfBirth}
-                  onChange={(e) =>
-                    handleInputChange("dateOfBirth", e.target.value)
-                  }
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-indigo-600 focus:border-indigo-600 sm:text-sm"
-                />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 bg-white rounded-lg border border-gray-300 p-6">
+              {/* Left Column */}
+              <div className="space-y-6">
+                {/* Teacher ID */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Teacher ID
+                  </label>
+                  <input
+                    name="teacherId"
+                    type="text"
+                    required
+                    placeholder="Teacher ID"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                {/* First Name */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    First Name
+                  </label>
+                  <input
+                    name="firstName"
+                    type="text"
+                    required
+                    placeholder="First Name"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                {/* Last Name */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Last Name
+                  </label>
+                  <input
+                    name="lastName"
+                    type="text"
+                    required
+                    placeholder="Last Name"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                {/* Temporary Password */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Temporary Password
+                  </label>
+                  <input
+                    name="tempPassword"
+                    type="password"
+                    required
+                    placeholder="Temporary Password"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Phone Number
-                </label>
-                <input
-                  type="text"
-                  value={formData.phoneNumber}
-                  onChange={(e) =>
-                    handleInputChange("phoneNumber", e.target.value)
-                  }
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-indigo-600 focus:border-indigo-600 sm:text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Subject
-                </label>
-                <input
-                  type="text"
-                  value={formData.subject}
-                  onChange={(e) => handleInputChange("subject", e.target.value)}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-indigo-600 focus:border-indigo-600 sm:text-sm"
-                />
+              {/* Right Column */}
+              <div className="space-y-6">
+                {/* Date of Birth */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Date of Birth
+                  </label>
+                  <input
+                    name="dateOfBirth"
+                    type="date"
+                    required
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                {/* Address */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Address
+                  </label>
+                  <textarea
+                    name="address"
+                    required
+                    placeholder="Address"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 h-20 resize-none"
+                  ></textarea>
+                </div>
+
+                {/* Email */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Email
+                  </label>
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    placeholder="E.g. johnappleseed@gmail.com"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                {/* Phone Number */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Phone Number
+                  </label>
+                  <input
+                    name="phoneNumber"
+                    type="tel"
+                    required
+                    placeholder="Phone Number"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-end space-x-4 pt-6">
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-              >
-                Cancel
-              </button>
+            <div className="flex space-x-4 mt-8 pt-6 border-t border-gray-200">
               <button
                 type="submit"
-                className="rounded-md bg-green-700 px-4 py-2 text-sm font-medium text-white shadow hover:bg-green-700"
+                className="bg-green-700 hover:bg-green-800 text-white px-6 py-2 rounded-md font-medium transition-colors"
               >
                 Create Teacher
               </button>
+              <Link
+                href="/admin/teachers"
+                className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md font-medium transition-colors"
+              >
+                Cancel
+              </Link>
             </div>
           </form>
-        </main>
+        </div>
       </div>
     </div>
   );

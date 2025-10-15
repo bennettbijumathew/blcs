@@ -2,22 +2,24 @@
 
 import Image from "next/image"
 import { usePathname } from "next/navigation"
+import Cookies from "js-cookie";
 
-interface ParentSidebarProps {
-  activePage?: string;
-}
-
-export default function ParentSidebar({ activePage }: ParentSidebarProps) {
+export default function ParentSidebar() {
   const userPathname = usePathname();
+  const selectedChildId = Cookies.get("selectedChildId");
 
   const navigationItems = [
-    { name: "Dashboard", href: "/guardian/[childId]", key: "dashboard" },
-    { name: "Academic Progress", href: "/guardian/[childId]/academicprogress", key: "academic" },
-    { name: "Assignments", href: "/guardian/[childId]/assignments", key: "assignments" },
-    { name: "Attendance", href: "/guardian/[childId]/attendance", key: "attendance" },
-    { name: "Behaviour", href: "/guardian/[childId]/behaviour", key: "behavior" },
-    { name: "Teacher Communication", href: "/guardian/[childId]/communication", key: "communication" },
-    { name: "Change Child View", href: "/guardian/[childId]/change-child", key: "change-child" },
+    { name: "Dashboard", href: `/guardian/childrens/${selectedChildId}/dashboard`, key: "dashboard" },
+
+    { name: "Academic Progress", href: `/guardian/childrens/${selectedChildId}/academicprogress`, key: "academic",},
+    
+    { name: "Attendance", href: `/guardian/childrens/${selectedChildId}/attendance`, key: "attendance" },
+    
+    { name: "Behaviour", href: `/guardian/childrens/${selectedChildId}/behaviour`, key: "behaviour" },
+    
+    { name: "Teacher Communication", href: `/guardian/childrens/${selectedChildId}/communication`, key: "communication", },
+    
+    { name: "Change Child View", href: "/guardian/childrens", key: "change-child",},
   ];
 
   return (
@@ -35,9 +37,11 @@ export default function ParentSidebar({ activePage }: ParentSidebarProps) {
             key={item.key}
             href={item.href}
             className={`block px-4 py-2 ${
-              activePage === item.key || item.href === userPathname
+              item.href === userPathname
                 ? "bg-emerald-100 text-emerald-900"
-                : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+                : item.href === "/"
+                  ? "text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                  : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
             }`}
           >
             {item.name}

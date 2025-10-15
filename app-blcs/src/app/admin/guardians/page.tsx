@@ -22,7 +22,7 @@ interface StudentData {
 
 const apiLink = "http://localhost:3000"
 
-async function getGuardiansData(): Promise<any[]> {
+async function getGuardiansData(): Promise<(GuardianData & { children: string })[]> {
   try {
     const response = await fetch(`${apiLink}/admin/guardians`, {
       cache: 'no-store'
@@ -51,7 +51,7 @@ async function getGuardiansData(): Promise<any[]> {
       cache: 'no-store'
     });
     
-    let studentsMap = new Map();
+    const studentsMap = new Map();
     if (studentsResponse.ok) {
       const studentsData = await studentsResponse.json();
       const studentDetails = studentsData.filter((item: StudentData) => 

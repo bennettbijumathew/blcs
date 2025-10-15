@@ -12,6 +12,18 @@ interface TeacherData {
   phoneNumber?: string;
 }
 
+//Type for raw API items
+interface RawTeacherItem {
+  METADATA: string;
+  ID: string;
+  firstName?: string;
+  lastName?: string;
+  gender?: string;
+  birthDate?: number;
+  email?: string;
+  phoneNumber?: string;
+}
+
 const apiLink = "http://localhost:3000"
 
 async function getTeachersData(): Promise<TeacherData[]> {
@@ -25,15 +37,23 @@ async function getTeachersData(): Promise<TeacherData[]> {
       return []
     }
     
-    const data = await response.json()
+    const data = (await response.json()) as RawTeacherItem[]
     console.log("Received teachers data:", data)
     
     // Filter to only get Detail entries for the teachers list
-    const teacherDetails = data.filter((item: any) => 
-      item.METADATA === "Details" && item.ID.startsWith("Teacher::")
-    );
+    const teacherDetails: TeacherData[] = data
+      .filter(item => item.METADATA === "Details" && item.ID.startsWith("Teacher::"))
+      .map(item => ({
+        ID: item.ID,
+        firstName: item.firstName,
+        lastName: item.lastName,
+        gender: item.gender,
+        birthDate: item.birthDate,
+        email: item.email,
+        phoneNumber: item.phoneNumber,
+      }))
     
-    return teacherDetails || []
+    return teacherDetails
   } catch (error) {
     console.error("Error fetching teachers:", error)
     return []
@@ -42,6 +62,5 @@ async function getTeachersData(): Promise<TeacherData[]> {
 
 export default async function TeachersPage() {
   const teachersData = await getTeachersData()
-  
   return <TeachersClient teachersData={teachersData} />
 }

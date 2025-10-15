@@ -10,11 +10,6 @@ import {
   ChartBarIcon,
 } from "@heroicons/react/24/outline"
 import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   PieChart,
@@ -40,7 +35,6 @@ interface AttendanceClientProps {
 
 export default function AttendanceClient({ 
   attendanceRecords, 
-  studentId, 
   studentName 
 }: AttendanceClientProps) {
   const [activeTab, setActiveTab] = useState<"overview" | "records">("overview")

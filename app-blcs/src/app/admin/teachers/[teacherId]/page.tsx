@@ -1,39 +1,77 @@
-export const dynamic = "force-dynamic"
+export const dynamic = "force-dynamic";
 
-import TeacherDetailsClient from "./TeacherDetailsClient"
+import TeacherDetailsClient from "./TeacherDetailsClient";
 
-interface TeacherData {
-  id: string;
-  details: any;
-  classes: any[];
-  other: any[];
+// Type for a class item
+interface TeacherClass {
+  classCode?: string;
+  className?: string;
 }
 
-const apiLink = "http://localhost:3000"
+// Type for teacher details
+interface TeacherDetails {
+  firstName?: string;
+  lastName?: string;
+  gender?: string;
+  birthDate?: number;
+  email?: string;
+  phoneNumber?: string;
+  [key: string]: unknown; 
+}
+
+// Type for teacher data returned by API
+interface TeacherData {
+  id: string;
+  details: TeacherDetails;
+  classes: TeacherClass[];
+  other: unknown[];
+}
+
+// Raw API response
+interface RawTeacherData {
+  id: string;
+  details?: TeacherDetails;
+  classes?: TeacherClass[];
+  other?: unknown[];
+}
+
+interface PageProps {
+  params: Promise<{ teacherId: string }>;
+}
+
+const apiLink = "http://localhost:3000";
 
 async function getTeacherData(teacherId: string): Promise<TeacherData | null> {
   try {
     const response = await fetch(`${apiLink}/admin/teacher/${teacherId}`, {
-      cache: 'no-store'
-    })
-    
+      cache: "no-store",
+    });
+
     if (!response.ok) {
-      console.error(`Failed to fetch teacher: ${response.status}`)
-      return null
+      console.error(`Failed to fetch teacher: ${response.status}`);
+      return null;
     }
-    
-    const data = await response.json()
-    console.log("Received teacher data:", data)
-    
-    return data
+
+    const data = (await response.json()) as RawTeacherData;
+    console.log("Received teacher data:", data);
+
+    return {
+      id: data.id,
+      details: data.details || {},
+      classes: data.classes || [],
+      other: data.other || [],
+    };
   } catch (error) {
-    console.error("Error fetching teacher:", error)
-    return null
+    console.error("Error fetching teacher:", error);
+    return null;
   }
 }
 
-export default async function TeacherDetailsPage({ params }: { params: { teacherId: string } }) {
-  const teacherData = await getTeacherData(params.teacherId)
+export default async function TeacherDetailsPage({ params }: PageProps) {
+  // Await params to get the actual values
+  const { teacherId } = await params;
   
-  return <TeacherDetailsClient teacherData={teacherData} teacherId={params.teacherId} />
+  const teacherData = await getTeacherData(teacherId);
+
+  return <TeacherDetailsClient teacherData={teacherData} teacherId={teacherId} />;
 }

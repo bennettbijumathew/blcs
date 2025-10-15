@@ -3,7 +3,8 @@
 		"declaration": true,
 		"declarationMap": true,
 		"esModuleInterop": true,
-		"module": "commonjs",
+		"module": "ESNext",
+		"moduleResolution": "node",
 		"noEmit": true,
 		"resolveJsonModule": true,
 		"skipLibCheck": true,
@@ -11,5 +12,8 @@
 		"target": "ES2022",
 		"allowImportingTsExtensions": true
 	},
-	"include": ["src"]
+	"include": ["src"],
+	"ts-node": {
+		"esm": true
+	}
 }

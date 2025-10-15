@@ -5,6 +5,7 @@ import { AcademicCapIcon, InboxIcon, ArchiveBoxIcon, CalendarDaysIcon, FilmIcon,
 import dayjs, { Dayjs } from "dayjs"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import useSWR from "swr"
 
 // Interfaces that are used throughout the code.
 interface HomeView {
@@ -21,10 +22,7 @@ interface Teacher {
 // These variables are temporary data structures that are used throughout the website.
 const currentDate: Dayjs = dayjs()
 
-const currentTeacher: Teacher = {
-	name: 'Sarah Jones', 
-	pendingAcknowledgement: 3
-}
+const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 const views: HomeView[] = [
 	{
@@ -62,6 +60,18 @@ const views: HomeView[] = [
 // For the teacher homepage, the layout is created with a place to store the page's current view such as events list. 
 export default function TeacherHomeLayout({children}: {children: React.ReactNode}) {
 	const pathname = usePathname()
+	interface Action {
+		acknowledgedByCurrentTeacher: boolean;
+	}
+	
+	const { data: actions = [] } = useSWR('/api/schoolactions?teacherId=teacher1', fetcher)
+	
+	const pendingCount = actions.filter((action: Action) => !action.acknowledgedByCurrentTeacher).length
+	
+	const currentTeacher: Teacher = {
+		name: 'Sarah Jones', 
+		pendingAcknowledgement: pendingCount
+	}
 	
 	return (
 		<div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">

@@ -6,6 +6,8 @@ import { BlcsSvcStack } from "../lib/blcs-svc-stack";
 import { cognitoStack } from "../lib/cognito-stack";
 import { FeedbackStack } from "../lib/guardian/feedback-dynamo-db-stack";
 import { BehaviorDynamoStack } from "../lib/guardian/student-behaviour-dynamo-db";
+import { TeacherSchoolActionsDynamoDbStack } from "../lib/teacher/teacher-schoolactions-dynamo-db-stack";
+import { TeacherResourcesStack } from "../lib/teacher/resources";
 import { FckNatStack } from "../lib/moodle/fck-nat-stack";
 import { MoodleFargateStack } from "../lib/moodle/moodle-fargate-stack";
 import { MoodleEfsStack } from "../lib/moodle/moodle-efs-stack";
@@ -66,6 +68,28 @@ new BehaviorDynamoStack(
   }
 );
 
+new TeacherSchoolActionsDynamoDbStack(
+  app,
+  `${environment}-${stackId}-teacher-schoolactions-db`,
+  {
+    stackName: `${environment}-${stackId}-teacher-schoolactions-db`,
+    env: envConfig,
+    tags: defaultTags,
+    description: "Teacher school actions db stack",
+  }
+);
+
+new TeacherResourcesStack(
+  app,
+  `${environment}-${stackId}-teacher-resources`,
+  {
+    stackName: `${environment}-${stackId}-teacher-resources`,
+    env: envConfig,
+    tags: defaultTags,
+    description: "Teacher resources S3 and DynamoDB stack",
+  }
+);
+
 new DatabaseStack(app, `${environment}-${stackId}-blcs-db`, {
   stackId,
   stackName: `${environment}-${stackId}-blcs-db`,
@@ -81,12 +105,13 @@ new cognitoStack(app, `${environment}-${stackId}-blcs-cognito`, {
   description: "blcs cognito stack",
 });
 
-new BlcsSvcStack(app, `${environment}-${stackId}-blcs-svc`, {
-  stackName: `${environment}-${stackId}-blcs-svc`,
-  env: envConfig,
-  tags: defaultTags,
-  description: "blcs service stack",
-});
+// Temporarily commented out until zip file is ready
+// new BlcsSvcStack(app, `${environment}-${stackId}-blcs-svc`, {
+//   stackName: `${environment}-${stackId}-blcs-svc`,
+//   env: envConfig,
+//   tags: defaultTags,
+//   description: "blcs service stack",
+// });
 
 // ===== Moodle Infrastructure =====
 const fckNatStack = new FckNatStack(

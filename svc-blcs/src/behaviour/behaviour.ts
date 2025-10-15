@@ -1,7 +1,5 @@
-// svc/src/behavior.ts
 import {
 	DynamoDBClient,
-	GetItemCommand,
 	QueryCommand,
 } from "@aws-sdk/client-dynamodb";
 
@@ -19,11 +17,11 @@ export async function getIncidents(studentId: string) {
 	);
 
 	return result.Items?.map((item) => ({
-		recordDate: item.recordDate?.S,
-		type: item.type?.S,
-		reason: item.reason?.S,
-		reportedBy: item.reportedBy?.S,
-		status: item.status?.S || "Resolved",
-		resolution: item.resolution?.S,
+		recordDate: item.recordDate.S,
+		type: item.type.S,
+		reason: item.reason.S,
+		reportedBy: item.reportedBy.S,
+		status: item.status.S ?? "Resolved",
+		resolution: item.resolution.S,
 	}));
 }

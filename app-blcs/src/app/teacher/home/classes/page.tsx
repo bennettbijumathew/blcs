@@ -24,7 +24,7 @@ async function getClassesData(teacherId: string) {
 			})
 		}
 		
-		return data;
+		return classList;
 	} 
 	
 	// This section of the code runs when there is an issue with the code.

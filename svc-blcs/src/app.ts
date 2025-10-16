@@ -1,9 +1,6 @@
- 
- 
- 
-
 import express from 'express';
 import cors from "cors";
+
 import { 
   guardianFeedbackRouter,
   guardianChangeChildRouter,
@@ -14,18 +11,20 @@ import {
 } from "./routes/guardian/index.ts"
 
 import { 
+  teacherClassRouter,
   teacherEventRouter 
 } from "./routes/teacher/index.ts"
 
 import {
-    studentEventRouter,
-    studentDetailRouter,
+  studentEventRouter,
+  studentDetailRouter,
+  studentClassRouter,
 } from "./routes/student/index.ts"
 
 import {
-    studentCreateRouter,
-    guardianCreateRouter,
-    teacherCreateRouter
+  studentCreateRouter,
+  guardianCreateRouter,
+  teacherCreateRouter
 } from "./routes/admin/index.ts"
 
 import {
@@ -37,7 +36,7 @@ import {
 } from "./routes/class/index.ts"
 
 import {
-    sessionRouter
+  sessionRouter
 } from "./routes/session/index.ts"
 
 const app = express();
@@ -62,9 +61,11 @@ app
 
   // Routes that are used by the teacher pages
   .use("/teacher/", teacherEventRouter)
+  .use("/teacher/", teacherClassRouter)
 
   // Routes that are used by the student pages
   .use("/student/", studentEventRouter)
+  .use("/student/", studentClassRouter)
   .use("/student/", studentDetailRouter)
 
   // Rotues that are used for the class pages

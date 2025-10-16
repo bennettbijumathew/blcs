@@ -35,7 +35,7 @@ interface AttendanceClientProps {
 
 export default function AttendanceClient({ 
   attendanceRecords, 
-  studentId, 
+  // studentId, // Unused but kept for interface compatibility
   studentName 
 }: AttendanceClientProps) {
   const [activeTab, setActiveTab] = useState<"overview" | "records">("overview")

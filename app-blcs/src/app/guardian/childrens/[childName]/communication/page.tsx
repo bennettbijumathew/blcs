@@ -73,7 +73,7 @@ export default function ParentCommunicationPage() {
                     Available Teachers
                   </h2>
                   <p className="text-sm text-gray-600 mt-1">
-                    Contact your child's teachers directly
+                    Contact your child&apos;s teachers directly
                   </p>
                 </div>
 

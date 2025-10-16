@@ -27,7 +27,6 @@ export default class StudentEventRouter {
 					":viewerType": "Student"
 				}
 			})
-
             // The scan command is sent to the database client to return the result from DynamoDB
 			const result = await ddbDocClient.send(command);
 			

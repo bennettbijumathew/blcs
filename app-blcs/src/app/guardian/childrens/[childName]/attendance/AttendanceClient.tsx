@@ -1,5 +1,11 @@
+<<<<<<< HEAD:app-blcs/src/app/guardian/childrens/[childName]/attendance/AttendanceClient.tsx
+export const dynamic = "force-dynamic"
+
+<<<<<<<< HEAD:app-blcs/src/app/guardian/childrens/[childName]/attendance/AttendanceClient.tsx
+=======
 "use client"
 
+>>>>>>> announcements-backend:app-blcs/src/app/guardian/[childId]/attendance/AttendanceClient.tsx
 import { useState, useMemo } from "react"
 import {
   CalendarIcon,
@@ -10,17 +16,31 @@ import {
   ChartBarIcon,
 } from "@heroicons/react/24/outline"
 import {
+<<<<<<< HEAD:app-blcs/src/app/guardian/childrens/[childName]/attendance/AttendanceClient.tsx
   // LineChart,
   // Line,
   // XAxis,
   // YAxis,
   // CartesianGrid,
+=======
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+>>>>>>> announcements-backend:app-blcs/src/app/guardian/[childId]/attendance/AttendanceClient.tsx
   Tooltip,
   ResponsiveContainer,
   PieChart,
   Pie,
   Cell,
 } from "recharts"
+<<<<<<< HEAD:app-blcs/src/app/guardian/childrens/[childName]/attendance/AttendanceClient.tsx
+========
+import AttendanceClient from "./AttendanceClient"
+>>>>>>>> announcements-backend:app-blcs/src/app/guardian/[childId]/attendance/page.tsx
+=======
+>>>>>>> announcements-backend:app-blcs/src/app/guardian/[childId]/attendance/AttendanceClient.tsx
 
 interface AttendanceRecord {
   ID: string
@@ -32,6 +52,10 @@ interface AttendanceRecord {
   creationDate?: string
 }
 
+<<<<<<< HEAD:app-blcs/src/app/guardian/childrens/[childName]/attendance/AttendanceClient.tsx
+<<<<<<<< HEAD:app-blcs/src/app/guardian/childrens/[childName]/attendance/AttendanceClient.tsx
+=======
+>>>>>>> announcements-backend:app-blcs/src/app/guardian/[childId]/attendance/AttendanceClient.tsx
 interface AttendanceClientProps {
   attendanceRecords: AttendanceRecord[]
   studentId: string
@@ -40,7 +64,11 @@ interface AttendanceClientProps {
 
 export default function AttendanceClient({ 
   attendanceRecords, 
+<<<<<<< HEAD:app-blcs/src/app/guardian/childrens/[childName]/attendance/AttendanceClient.tsx
   // studentId, 
+=======
+  studentId, 
+>>>>>>> announcements-backend:app-blcs/src/app/guardian/[childId]/attendance/AttendanceClient.tsx
   studentName 
 }: AttendanceClientProps) {
   const [activeTab, setActiveTab] = useState<"overview" | "records">("overview")
@@ -91,9 +119,34 @@ export default function AttendanceClient({
         return "bg-yellow-100 text-yellow-800"
       default:
         return "bg-gray-100 text-gray-800"
+<<<<<<< HEAD:app-blcs/src/app/guardian/childrens/[childName]/attendance/AttendanceClient.tsx
+========
+const apiLink = "http://localhost:3000"
+
+async function getAttendanceData(studentId: string): Promise<AttendanceRecord[]> {
+  try {
+    const response = await fetch(`${apiLink}/guardian/attendance/${studentId}`, {
+      cache: 'no-store'
+    })
+    if (!response.ok) {
+      console.error(`Failed to fetch attendance: ${response.status}`)
+      return []
+>>>>>>>> announcements-backend:app-blcs/src/app/guardian/[childId]/attendance/page.tsx
+    }
+    const data = await response.json()
+    return data || []
+  } catch (error) {
+    console.error("Error fetching attendance:", error)
+    return []
+  }
+}
+
+<<<<<<<< HEAD:app-blcs/src/app/guardian/childrens/[childName]/attendance/AttendanceClient.tsx
+=======
     }
   }
 
+>>>>>>> announcements-backend:app-blcs/src/app/guardian/[childId]/attendance/AttendanceClient.tsx
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "Present":
@@ -106,8 +159,28 @@ export default function AttendanceClient({
         return <ClockIcon className="w-4 h-4 text-gray-600" />
     }
   }
+<<<<<<< HEAD:app-blcs/src/app/guardian/childrens/[childName]/attendance/AttendanceClient.tsx
+========
+interface PageProps {
+  params: Promise<{ childId: string }>
+}
+>>>>>>>> announcements-backend:app-blcs/src/app/guardian/[childId]/attendance/page.tsx
+
+export default async function AttendancePage({ params }: PageProps) {
+  const resolvedParams = await params
+  const childId = resolvedParams.childId
+  
+  // You might want to fetch child name from another API or pass it differently
+  const studentName = `Child ${childId}`
+  
+  const attendanceRecords = await getAttendanceData(childId)
+  
+  return (
+<<<<<<<< HEAD:app-blcs/src/app/guardian/childrens/[childName]/attendance/AttendanceClient.tsx
+=======
 
   return (
+>>>>>>> announcements-backend:app-blcs/src/app/guardian/[childId]/attendance/AttendanceClient.tsx
     <main className="flex-1 overflow-y-auto pt-4">
       <div className="w-full lg:max-w-7xl lg:mx-auto">
         <h1 className="text-2xl font-bold text-gray-800 mb-6">Attendance</h1>
@@ -315,5 +388,15 @@ export default function AttendanceClient({
         </div>
       </div>
     </main>
+<<<<<<< HEAD:app-blcs/src/app/guardian/childrens/[childName]/attendance/AttendanceClient.tsx
+========
+    <AttendanceClient 
+      attendanceRecords={attendanceRecords}
+      studentId={childId}
+      studentName={studentName}
+    />
+>>>>>>>> announcements-backend:app-blcs/src/app/guardian/[childId]/attendance/page.tsx
+=======
+>>>>>>> announcements-backend:app-blcs/src/app/guardian/[childId]/attendance/AttendanceClient.tsx
   )
 }

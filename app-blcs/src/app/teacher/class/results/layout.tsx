@@ -1,4 +1,5 @@
 import PageHeader from "@/components/teacher/page/header";
+import Image from "next/image";
 import Link from "next/link";
 
 // Interfaces that are used throughout the code.
@@ -10,43 +11,47 @@ interface Student {
     id: string
     firstName: string
     lastName: string
-    color: string
-    progress: number
+    image: string
 };
 
-// Sample Data
-const studentsArray: Student[] = [
-    { id: '1', firstName: "Alice", lastName: "Johnson", color: "bg-blue-500", progress: 1 },
-    { id: '2', firstName: "Ben", lastName: "Smith", color: "bg-green-400", progress: 2 },
-    { id: '3', firstName: "Carmen", lastName: "Lee", color: "bg-red-300", progress: 3 },
-    { id: '4', firstName: "Dylan", lastName: "Tran", color: "bg-yellow-500", progress: 5 },
-    { id: '5', firstName: "Ella", lastName: "Brown", color: "bg-purple-600", progress: 4 },
-    { id: '6', firstName: "Finn", lastName: "Nguyen", color: "bg-pink-400", progress: 3 },
-    { id: '7', firstName: "Grace", lastName: "Wilson", color: "bg-indigo-500", progress: 2 },
-    { id: '8', firstName: "Henry", lastName: "Kim", color: "bg-orange-400", progress: 3 },
-    { id: '9', firstName: "Isla", lastName: "Clark", color: "bg-teal-300", progress: 4 },
-    { id: '10', firstName: "Jack", lastName: "Lopez", color: "bg-emerald-500", progress: 5 },
-    { id: '11', firstName: "Kara", lastName: "Hall", color: "bg-cyan-400", progress: 3 },
-    { id: '12', firstName: "Liam", lastName: "Baker", color: "bg-lime-500", progress: 4 },
-    { id: '13', firstName: "Maya", lastName: "Adams", color: "bg-rose-400", progress: 5 },
-    { id: '14', firstName: "Noah", lastName: "Rivera", color: "bg-fuchsia-500", progress: 5 },
-    { id: '15', firstName: "Olivia", lastName: "Torres", color: "bg-sky-400", progress: 4 },
-    { id: '16', firstName: "Parker", lastName: "Perez", color: "bg-amber-500", progress: 3 },
-    { id: '17', firstName: "Quinn", lastName: "Stewart", color: "bg-violet-400", progress: 4 },
-    { id: '18', firstName: "Riley", lastName: "Garcia", color: "bg-gray-500", progress: 3 },
-    { id: '19', firstName: "Sophie", lastName: "Martinez", color: "bg-zinc-400", progress: 5 },
-    { id: '20', firstName: "Theo", lastName: "Robinson", color: "bg-neutral-500", progress: 5 },
-    { id: '21', firstName: "Uma", lastName: "Walker", color: "bg-stone-400", progress: 3 },
-    { id: '22', firstName: "Victor", lastName: "Young", color: "bg-slate-500", progress: 1 },
-    { id: '23', firstName: "Willow", lastName: "Green", color: "bg-yellow-300", progress: 4 },
-    { id: '24', firstName: "Xavier", lastName: "Carter", color: "bg-indigo-400", progress: 4 }
-];
 
 const pageLink: string = "/teacher/class/results";
+const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
+
+async function getStudentsInClass(classId: string) {
+    // This section of the code runs when there is no issues in running that piece of code.
+    try {
+        const response = await fetch(`${apiLink}/class/${classId}/students`)
+        const data = await response.json()
+        const studentsList: Student[] = [] 
+
+        console.log(data)
+
+        // Filters the data from the api call to the required information
+        for (let i = 0; i < data.length; i++) { 
+            studentsList.push({
+                id: data[i].id,
+                firstName: data[i].firstname,
+                lastName: data[i].lastname,
+                image: data[i].profileimageurlsmall
+            })
+        }
+
+        // Sends the array back for the page to use 
+        return studentsList
+    }
+
+    // This section of the code runs when there is an issue with the code.
+    catch (error) {
+        console.error(error);
+        return [];
+    }
+}
 
 export default async function TeacherClassResultsPage(props: ResultsProps) {    
     // Ensures that a query is passed through so that the array can be filtered. 
-    const students: Student[] = studentsArray; 
+    const classId = "9";
+    const students: Student[] = await getStudentsInClass(classId); 
     
     return (
         <>
@@ -68,12 +73,25 @@ export default async function TeacherClassResultsPage(props: ResultsProps) {
                                     href={`${pageLink}/${student.id}`}
                                     key={key}
                                 >
-                                    {/* Placeholder for image */}
-                                    <div className={`${student.color} rounded-full size-12 mr-3`}/>
+                                    {
+                                        student.image == ""
+                                        ?
+                                        <div
+                                            className="bg-gray-300 rounded-full size-12 mr-3"
+                                        />
+                                        :
+                                        <Image 
+                                            src={student.image} 
+                                            className="rounded-full size-12 mr-3"
+                                            alt={`Picture of ${student.firstName}`}
+                                            width={20}
+                                            height={20}
+                                            // priority={true}
+                                        />
+                                    }
                                     
                                     <div>
                                         <h1 className="font-semibold">{student.firstName} {student.lastName}</h1>
-                                        <p className="text-sm"> Marked {student.progress}/12 Assignments </p>
                                     </div>
                                 </Link>
                             ))}

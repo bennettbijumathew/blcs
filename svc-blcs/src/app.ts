@@ -29,6 +29,14 @@ import {
 } from "./routes/admin/index.ts"
 
 import {
+  classAboutRouter,
+  classScheduleRouter,
+  classResultRouter,
+  classDetailsRouter,
+  classSyncRouter
+} from "./routes/class/index.ts"
+
+import {
     sessionRouter
 } from "./routes/session/index.ts"
 
@@ -59,6 +67,14 @@ app
   .use("/student/", studentEventRouter)
   .use("/student/", studentDetailRouter)
 
+  // Rotues that are used for the class pages
+  .use("/class/", classAboutRouter)
+  .use("/class/", classScheduleRouter)
+  .use("/class/", classResultRouter)
+  .use("/class/", classDetailsRouter)
+  .use("/class/", classSyncRouter)
+
+  // Routes that are used for the admin pages
   .use("/admin/", studentCreateRouter)
   .use("/admin/", guardianCreateRouter)
   .use("/admin/", teacherCreateRouter)

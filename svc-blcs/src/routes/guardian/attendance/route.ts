@@ -1,7 +1,7 @@
 import HttpError from "http-errors";
 import express from "express";
 import { ddbDocClient } from "../../../utils/dynamoClient.ts";
-import { ScanCommand, ScanCommandInput } from "@aws-sdk/lib-dynamodb";
+import { ScanCommand } from "@aws-sdk/lib-dynamodb";
 
 const { Router } = express;
 
@@ -21,7 +21,7 @@ export default class GuardianAttendanceRouter {
 			const studentId = req.params.studentId;
 
 			// Scan the table and filter for attendance records with matching studentId
-			const params: ScanCommandInput = {
+			const params = {
 				TableName: "Classes",
 				FilterExpression: "contains(METADATA, :attendance) AND studentId = :studentId",
 				ExpressionAttributeValues: {

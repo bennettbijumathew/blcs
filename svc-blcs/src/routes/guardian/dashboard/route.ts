@@ -1,7 +1,7 @@
 import HttpError from "http-errors";
 import express from "express";
 import { ddbDocClient } from "../../../utils/dynamoClient.ts";
-import { ScanCommand, ScanCommandInput } from "@aws-sdk/lib-dynamodb";
+import { ScanCommand } from "@aws-sdk/lib-dynamodb";
 
 const { Router } = express;
 
@@ -29,7 +29,7 @@ export default class GuardianDashboardRouter {
 
             const currentTime = Math.floor(Date.now() / 1000); 
 
-            const attendanceParams: ScanCommandInput = {
+            const attendanceParams = {
 				TableName: "Classes",
 				FilterExpression: "contains(METADATA, :attendance) AND studentId = :studentId",
 				ExpressionAttributeValues: {
@@ -49,7 +49,7 @@ export default class GuardianDashboardRouter {
                 return (b.METADATA || "").localeCompare(a.METADATA || "");
             });
 
-            const attendeeParams: ScanCommandInput = {
+            const attendeeParams = {
                 TableName: "Events",
                 FilterExpression: "begins_with(METADATA, :attendeesPrefix) AND userId = :studentKey",
                 ExpressionAttributeValues: {
@@ -64,7 +64,7 @@ export default class GuardianDashboardRouter {
             
             const eventIds = attendeesResult.Items?.map(item => item.ID as string).filter(Boolean) ?? [];
 
-            const eventDetailsParams: ScanCommandInput = {
+            const eventDetailsParams = {
                 TableName: "Events",
                 FilterExpression: "METADATA = :details",
                 ExpressionAttributeValues: {

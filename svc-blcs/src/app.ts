@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from "cors";
 
+// Guardian routes
 import { 
   guardianFeedbackRouter,
   guardianChangeChildRouter,
@@ -10,23 +11,33 @@ import {
   guardianDashboardRouter
 } from "./routes/guardian/index.ts"
 
+// Teacher routes
 import { 
   teacherClassRouter,
   teacherEventRouter 
 } from "./routes/teacher/index.ts"
 
+// Student routes
 import {
+  studentClassRouter,
   studentEventRouter,
   studentDetailRouter,
-  studentClassRouter,
+  studentClassAnnouncementRouter
 } from "./routes/student/index.ts"
 
+// Admin routes
 import {
-  studentCreateRouter,
-  guardianCreateRouter,
-  teacherCreateRouter
+    studentCreateRouter,
+    guardianCreateRouter,
+    teacherCreateRouter,
+    adminFeedbackRouter,
+    adminEventRouter,
+    adminStudentsRouter,
+    adminTeachersRouter,
+    adminGuardiansRouter
 } from "./routes/admin/index.ts"
 
+// Class routes
 import {
   classAboutRouter,
   classScheduleRouter,
@@ -35,6 +46,7 @@ import {
   classSyncRouter
 } from "./routes/class/index.ts"
 
+// Session routes
 import {
   sessionRouter
 } from "./routes/session/index.ts"
@@ -51,7 +63,7 @@ app
   .use(express.text())
   .use(express.urlencoded({ extended: false }))
 
-  // Routes that are used by the guardian pages
+  // Guardian routes
   .use("/guardian/", guardianFeedbackRouter)
   .use("/guardian/", guardianChangeChildRouter)
   .use("/guardian/", guardianCommunicationRouter)
@@ -59,27 +71,34 @@ app
   .use("/guardian/", guardianBehaviourRouter)
   .use("/guardian/", guardianDashboardRouter)
 
-  // Routes that are used by the teacher pages
+  // Teacher routes
   .use("/teacher/", teacherEventRouter)
   .use("/teacher/", teacherClassRouter)
 
-  // Routes that are used by the student pages
+  // Student routes
   .use("/student/", studentEventRouter)
   .use("/student/", studentClassRouter)
   .use("/student/", studentDetailRouter)
+  .use("/student/", studentClassAnnouncementRouter)
 
-  // Rotues that are used for the class pages
+  // Admin routes
+  .use("/admin/", studentCreateRouter)
+  .use("/admin/", guardianCreateRouter)
+  .use("/admin/", teacherCreateRouter)
+  .use("/admin/", adminFeedbackRouter)
+  .use("/admin/", adminEventRouter)
+  .use("/admin/", adminStudentsRouter)
+  .use("/admin/", adminTeachersRouter)
+  .use("/admin/", adminGuardiansRouter)
+
+  // Class routes
   .use("/class/", classAboutRouter)
   .use("/class/", classScheduleRouter)
   .use("/class/", classResultRouter)
   .use("/class/", classDetailsRouter)
   .use("/class/", classSyncRouter)
 
-  // Routes that are used for the admin pages
-  .use("/admin/", studentCreateRouter)
-  .use("/admin/", guardianCreateRouter)
-  .use("/admin/", teacherCreateRouter)
-
+  // Session routes
   .use("/session/", sessionRouter)
 
 export default app;

@@ -10,7 +10,8 @@ export default class GuardianCommunicationRouter {
 
   constructor() {
     this.routes = Router()
-    this.routes.get("/communication/:studentId", this.getTeachers)
+    this.routes.get("/communication/:studentId", this.getTeachers) // HEAD version
+    this.routes.get("/communication", this.getTeachers) // announcements-backend version
   }
 
   getTeachers = async (req: express.Request, res: express.Response) => {
@@ -19,7 +20,7 @@ export default class GuardianCommunicationRouter {
 
       const params = {
         TableName: "Users",
-        FilterExpression: "#data = :detailsValue AND begins_with(ID, :teacherPrefix)",
+        FilterExpression: "#data = :detailsValue AND begins_with(ID, :teacherPrefix)", // Using HEAD version
         ExpressionAttributeNames: {
           "#data": "METADATA"
         },
@@ -27,6 +28,8 @@ export default class GuardianCommunicationRouter {
           ":detailsValue": "Details",
           ":teacherPrefix": "Teacher::",
         },
+        // Alternative: FilterExpression: "#data = :detailsValue AND begins_with(userId, :teacherPrefix)"
+        // Alternative: "#data": "metadata", ":teacherPrefix": "Teacher#"
       }
 
       console.log("Scanning Users table with params:", params)

@@ -26,7 +26,8 @@ export default class GuardianAttendanceRouter {
 				FilterExpression: "contains(METADATA, :attendance) AND studentId = :studentId",
 				ExpressionAttributeValues: {
 					":attendance": "Attendance::",
-					":studentId": studentId,
+					":studentId": `Student::${studentId}`, // announcements-backend format
+					// Alternative format: ":studentId": studentId, // HEAD format
 				}
 			};
 
@@ -44,16 +45,18 @@ export default class GuardianAttendanceRouter {
 					return new Date(b.creationDate).getTime() - new Date(a.creationDate).getTime();
 				}
 				// Fallback to sorting by METADATA
-				return (b.METADATA || "").localeCompare(a.METADATA || "");
+				return (b.METADATA ?? "").localeCompare(a.METADATA ?? "");
 			});
 
 			res.status(200).send(sortedItems);
 		} 
 		catch (err) {
 			console.error("Error fetching attendance:", err);
-			HttpError.isHttpError(err)
-				? res.status(err.status).send({ message: err.message })
-				: res.status(500).send({ message: "Unknown error" });
+			if (HttpError.isHttpError(err)) {
+				return res.status(err.status).send({ message: err.message });
+			} else {
+				return res.status(500).send({ message: "Unknown error" });
+			}
 		}
 	};
 }

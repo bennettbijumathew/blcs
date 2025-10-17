@@ -129,11 +129,20 @@ export default class StudentCreateRouter {
             for (const guardianId of guardians) {
                 if (!guardianId) continue; 
                 
+                const childAddToGuardianCommand = new PutCommand({
+                    TableName: "Users",
+                    Item: {
+                        ID: `Guardian::${guardianId}`,
+                        METADATA: `Student::${studentId}`
+                    }
+                })
+                await ddbDocClient.send(childAddToGuardianCommand);
+
                 const guardianAddCommand = new PutCommand({
                     TableName: "Users",
                     Item: {
                         ID: `Student::${studentId}`,
-                        METADATA: guardianId
+                        METADATA: `Guardian::${guardianId}`
                     }
                 });
                 await ddbDocClient.send(guardianAddCommand);

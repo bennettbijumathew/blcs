@@ -2,10 +2,12 @@ import express from "express";
 import { ddbDocClient } from "../../../../utils/dynamoClient.ts";
 import { PutCommand } from "@aws-sdk/lib-dynamodb";
 import HttpError from "http-errors";
-import { CognitoIdentityProviderClient, AdminCreateUserCommand, AdminAddUserToGroupCommand } from "@aws-sdk/client-cognito-identity-provider";
+import { AdminCreateUserCommand, AdminAddUserToGroupCommand } from "@aws-sdk/client-cognito-identity-provider";
 import 'dotenv/config'
+import { cognitoClient } from "../../../../utils/cognitoClient.ts";
 
 const { Router } = express;
+const websiteLink = process.env.WEBSITE_LINK || "";
 
 interface Guardian {
     guardianId: string;
@@ -21,15 +23,10 @@ interface Guardian {
 type GuardianFormBody = Record<string, unknown> & Guardian;
 export default class GuardianCreateRouter {
     readonly routes: express.Router;
-    private cognitoClient: CognitoIdentityProviderClient;
 
     constructor() {
         this.routes = Router();
         this.routes.post("/guardians/create", this.postGuardian);
-
-        this.cognitoClient = new CognitoIdentityProviderClient({
-            region: process.env.AWS_REGION ?? "",
-        });
     }
 
     postGuardian = async (req: express.Request, res: express.Response) => {
@@ -48,14 +45,28 @@ export default class GuardianCreateRouter {
                 }
             }
 
-            await this.cognitoClient.send(new AdminCreateUserCommand({
+            await cognitoClient.send(new AdminCreateUserCommand({
                 UserPoolId: process.env.userPoolId ?? "",
                 Username: guardianId,
                 TemporaryPassword: tempPassword,
                 MessageAction: "SUPPRESS",
+                UserAttributes: [
+                    {
+                        Name: "family_name", 
+                        Value: lastName,
+                    },
+                    {
+                        Name: "given_name", 
+                        Value: firstName,
+                    },
+                    {
+                        Name: "email", 
+                        Value: email,
+                    }
+                ],
             }));
 
-            await this.cognitoClient.send(new AdminAddUserToGroupCommand({
+            await cognitoClient.send(new AdminAddUserToGroupCommand({
                 UserPoolId: process.env.userPoolId ?? "",
                 Username: guardianId,
                 GroupName: "guardian",
@@ -78,18 +89,27 @@ export default class GuardianCreateRouter {
 
             if (childrenStudentIds.length > 0) {
                 for (const studentId of childrenStudentIds) {
-                    const childAddCommand = new PutCommand({
+                    const childAddToGuardianCommand = new PutCommand({
                         TableName: "Users",
                         Item: {
                             ID: `Guardian::${guardianId}`,
-                            METADATA: studentId
+                            METADATA: `Student::${studentId}`
                         }
                     })
-                    await ddbDocClient.send(childAddCommand);
+                    await ddbDocClient.send(childAddToGuardianCommand);
+
+                    const guardianAddtoChildCommand = new PutCommand({
+                        TableName: "Users",
+                        Item: {
+                            ID: `Student::${studentId}`,
+                            METADATA: `Guardian::${guardianId}`
+                        }
+                    })
+                    await ddbDocClient.send(guardianAddtoChildCommand);
                 }
             }
 
-            res.redirect(302, 'http://localhost:3001/admin/guardians/');
+            res.redirect(302, `${websiteLink}/admin/guardians/`);
             return;
 
         } catch (err: unknown) {

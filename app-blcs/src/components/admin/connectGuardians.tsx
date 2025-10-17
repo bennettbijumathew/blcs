@@ -26,7 +26,7 @@ export default function Guardians() {
             <input
               name={`guardianId_${guardian.id}`}
               type="text"
-              placeholder="Enter Child ID"
+              placeholder="Enter Guardian ID"
               required
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
@@ -49,7 +49,7 @@ export default function Guardians() {
         onClick={addGuardian}
         className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md"
       >
-        + Add Another Child
+        + Add Another Guardian
       </button>
     </div>
   );

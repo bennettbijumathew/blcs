@@ -8,6 +8,7 @@ import 'dotenv/config'
 import dayjs from "dayjs";
 
 const { Router } = express;
+const websiteLink = process.env.WEBSITE_LINK || "";
 
 interface Student {
     studentId: string;
@@ -86,10 +87,6 @@ export default class StudentCreateRouter {
                     {
                         Name: "given_name", 
                         Value: firstName,
-                    },
-                    {
-                        Name: "email",
-                        Value: "example@example.com"
                     }
                 ],
             }))
@@ -132,17 +129,26 @@ export default class StudentCreateRouter {
             for (const guardianId of guardians) {
                 if (!guardianId) continue; 
                 
+                const childAddToGuardianCommand = new PutCommand({
+                    TableName: "Users",
+                    Item: {
+                        ID: `Guardian::${guardianId}`,
+                        METADATA: `Student::${studentId}`
+                    }
+                })
+                await ddbDocClient.send(childAddToGuardianCommand);
+
                 const guardianAddCommand = new PutCommand({
                     TableName: "Users",
                     Item: {
                         ID: `Student::${studentId}`,
-                        METADATA: guardianId
+                        METADATA: `Guardian::${guardianId}`
                     }
                 });
                 await ddbDocClient.send(guardianAddCommand);
             }
 
-            res.redirect(302, 'http://localhost:3001/admin/students/');
+            res.redirect(302, `${websiteLink}/admin/students/`);
             return;
 
         } catch (err: unknown) {

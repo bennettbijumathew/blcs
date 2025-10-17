@@ -2,10 +2,12 @@ import express from "express";
 import { ddbDocClient } from "../../../../utils/dynamoClient.ts";
 import { PutCommand } from "@aws-sdk/lib-dynamodb";
 import HttpError from "http-errors";
-import { CognitoIdentityProviderClient, AdminCreateUserCommand, AdminAddUserToGroupCommand } from "@aws-sdk/client-cognito-identity-provider";
+import { AdminCreateUserCommand, AdminAddUserToGroupCommand } from "@aws-sdk/client-cognito-identity-provider";
 import 'dotenv/config'
+import { cognitoClient } from "../../../../utils/cognitoClient.ts";
 
 const { Router } = express;
+const websiteLink = process.env.WEBSITE_LINK || "";
 
 interface Teacher {
     teacherId: string;
@@ -20,29 +22,38 @@ interface Teacher {
 
 export default class TeacherCreateRouter {
     readonly routes: express.Router;
-    private cognitoClient: CognitoIdentityProviderClient;
 
     constructor() {
         this.routes = Router();
         this.routes.post("/teachers/create", this.postTeacher);
-
-        this.cognitoClient = new CognitoIdentityProviderClient({
-            region: process.env.AWS_REGION ?? "",
-        });
     }
 
     postTeacher = async (req: express.Request, res: express.Response) => {
         try {
             const { teacherId, firstName, lastName, tempPassword, dateOfBirth, /*address,*/ phoneNumber, email } = req.body as Teacher;
 
-            await this.cognitoClient.send(new AdminCreateUserCommand({
+            await cognitoClient.send(new AdminCreateUserCommand({
                 UserPoolId: process.env.userPoolId ?? "",
                 Username: teacherId,
                 TemporaryPassword: tempPassword,
                 MessageAction: "SUPPRESS",
+                UserAttributes: [
+                    {
+                        Name: "family_name", 
+                        Value: lastName,
+                    },
+                    {
+                        Name: "given_name", 
+                        Value: firstName,
+                    },
+                    {
+                        Name: "email", 
+                        Value: email,
+                    }
+                ],
             }));
 
-            await this.cognitoClient.send(new AdminAddUserToGroupCommand({
+            await cognitoClient.send(new AdminAddUserToGroupCommand({
                 UserPoolId: process.env.userPoolId ?? "",
                 Username: teacherId,
                 GroupName: "teacher",
@@ -63,7 +74,7 @@ export default class TeacherCreateRouter {
             })
             await ddbDocClient.send(teacherDetailsCommand);
 
-            res.redirect(302, 'http://localhost:3001/admin/teachers/');
+            res.redirect(302, `${websiteLink}/admin/teachers/`);
             return;
 
         } catch (err: unknown) {

@@ -24,7 +24,7 @@ export default function GuardianCreate() {
         {/* Create Form */}
         <div className="p-6">
           <form
-            action="http://localhost:3000/admin/guardians/create"
+            action={`${process.env.NEXT_PUBLIC_WEBSITE_LINK}/admin/guardians/create`}
             method="POST"
             className="max-w-4xl space-y-8"
           >

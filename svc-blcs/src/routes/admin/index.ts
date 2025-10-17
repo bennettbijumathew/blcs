@@ -5,7 +5,7 @@ import TeacherCreateRouter from './teachers/create/route.ts';
 import AdminFeedbackRouter from '../admin/feedback/route.ts';
 import AdminEventRouter from '../admin/events/route.ts';
 import AdminStudentsRouter from '../admin/students/route.ts';
-import AdminTeachersRouter from './teacher/route.ts';
+import AdminTeachersRouter from './teachers/route.ts';
 import AdminGuardiansRouter from './guardians/route.ts';
 
 const studentCreateRouter = new StudentCreateRouter().routes

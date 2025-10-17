@@ -8,6 +8,7 @@ import 'dotenv/config'
 import dayjs from "dayjs";
 
 const { Router } = express;
+const websiteLink = process.env.WEBSITE_LINK || "";
 
 interface Student {
     studentId: string;
@@ -86,10 +87,6 @@ export default class StudentCreateRouter {
                     {
                         Name: "given_name", 
                         Value: firstName,
-                    },
-                    {
-                        Name: "email",
-                        Value: "example@example.com"
                     }
                 ],
             }))
@@ -142,7 +139,7 @@ export default class StudentCreateRouter {
                 await ddbDocClient.send(guardianAddCommand);
             }
 
-            res.redirect(302, 'http://localhost:3001/admin/students/');
+            res.redirect(302, `${websiteLink}/admin/students/`);
             return;
 
         } catch (err: unknown) {

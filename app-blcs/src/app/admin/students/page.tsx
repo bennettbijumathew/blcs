@@ -24,7 +24,7 @@ async function getStudentsData(): Promise<StudentData[]> {
     }
     
     const data = await response.json()
-    console.log("Received students data:", data)
+    console.log("Received students data")
     
     // Filter to only get Detail entries for the students list
     const studentDetails = data.filter((item: any) => 

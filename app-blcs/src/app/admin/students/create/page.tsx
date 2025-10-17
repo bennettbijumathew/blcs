@@ -2,6 +2,7 @@ import AdminSidebar from "@/components/admin/sidebar";
 import Link from "next/link";
 import Conditions from "@/components/admin/conditions";
 import Guardians from "@/components/admin/connectGuardians";
+import dayjs from "dayjs";
 
 
 export default function StudentCreate() {
@@ -98,6 +99,7 @@ export default function StudentCreate() {
                     required
                     type="date"
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    max={dayjs().format("YYYY-MM-DD")}
                   />
                 </div>
               </div>

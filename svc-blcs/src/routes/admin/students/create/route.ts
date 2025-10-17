@@ -1,9 +1,11 @@
 import express from "express";
 import { ddbDocClient } from "../../../../utils/dynamoClient.ts";
+import { cognitoClient } from "../../../../utils/cognitoClient.ts";
 import { PutCommand } from "@aws-sdk/lib-dynamodb";
 import HttpError from "http-errors";
-import { CognitoIdentityProviderClient, AdminCreateUserCommand, AdminAddUserToGroupCommand } from "@aws-sdk/client-cognito-identity-provider";
+import { AdminCreateUserCommand, AdminAddUserToGroupCommand } from "@aws-sdk/client-cognito-identity-provider";
 import 'dotenv/config'
+import dayjs from "dayjs";
 
 const { Router } = express;
 
@@ -28,15 +30,10 @@ interface FormBody extends Student {
 
 export default class StudentCreateRouter {
     readonly routes: express.Router;
-    private cognitoClient: CognitoIdentityProviderClient;
 
     constructor() {
         this.routes = Router();
         this.routes.post("/students/create", this.postStudent);
-
-        this.cognitoClient = new CognitoIdentityProviderClient({
-            region: process.env.AWS_REGION ?? "",
-        });
     }
 
     postStudent = async (req: express.Request, res: express.Response) => {
@@ -75,15 +72,29 @@ export default class StudentCreateRouter {
                     }
                 }
             }
-
-            await this.cognitoClient.send(new AdminCreateUserCommand({
+                        
+            await cognitoClient.send(new AdminCreateUserCommand({
                 UserPoolId: process.env.userPoolId ?? "",
                 Username: studentId,
                 TemporaryPassword: tempPassword,
-                MessageAction: "SUPPRESS"
+                MessageAction: "SUPPRESS",
+                UserAttributes: [
+                    {
+                        Name: "family_name", 
+                        Value: lastName,
+                    },
+                    {
+                        Name: "given_name", 
+                        Value: firstName,
+                    },
+                    {
+                        Name: "email",
+                        Value: "example@example.com"
+                    }
+                ],
             }))
 
-            await this.cognitoClient.send(new AdminAddUserToGroupCommand({
+            await cognitoClient.send(new AdminAddUserToGroupCommand({
                 UserPoolId: process.env.userPoolId ?? "",
                 Username: studentId,
                 GroupName: "student"
@@ -96,7 +107,7 @@ export default class StudentCreateRouter {
                     METADATA: "Details",
                     firstName,
                     lastName,
-                    birthDate: dateOfBirth
+                    birthDate: dayjs(dateOfBirth).unix(),
                 }
             })
             await ddbDocClient.send(studentDetailsCommand);

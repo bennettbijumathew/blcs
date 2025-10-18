@@ -7,9 +7,6 @@ import {
   ChatBubbleLeftIcon,
   ExclamationTriangleIcon,
   StarIcon,
-  EyeIcon,
-  CheckCircleIcon,
-  ClockIcon,
 } from "@heroicons/react/24/outline";
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
 

@@ -38,16 +38,17 @@ async function getAnnouncementData(classId: string, announcementId: string): Pro
 
 interface PageProps {
     params: Promise<{ announcementId: string }>
-    searchParams: { [key: string]: string | string[] | undefined }
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
 export default async function AnnouncementPage({ params, searchParams }: PageProps) {
-    const resolvedParams = await params
-    const { announcementId } = resolvedParams
+    // Await both params and searchParams
+    const { announcementId } = await params
+    const resolvedSearchParams = await searchParams
     
-    const classId = (searchParams.classId as string) || "1"
-    const className = (searchParams.className as string) || "Unknown Class"
-    const classCode = (searchParams.classCode as string) || ""
+    const classId = (resolvedSearchParams.classId as string) || "1"
+    const className = (resolvedSearchParams.className as string) || "Unknown Class"
+    const classCode = (resolvedSearchParams.classCode as string) || ""
     
     const announcement = await getAnnouncementData(classId, announcementId)
     

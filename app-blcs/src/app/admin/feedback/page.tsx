@@ -65,17 +65,22 @@ async function getFeedbackData(): Promise<Feedback[]> {
       return []
     }
     
-    const data = await response.json()
-    console.log("Received feedback data:", data)
-    
-    const transformedData = data.map((item: any) => {
-      const statusStyling = getStatusStyling(item.status || 'new');
-      
+    type BackendFeedback = Partial<Feedback> & {
+    feedbackId?: string;
+    ID?: string;
+    };
+
+    const data: BackendFeedback[] = await response.json();
+    console.log("Received feedback data:", data);
+
+    const transformedData: Feedback[] = data.map((item) => {
+      const statusStyling = getStatusStyling(item.status ?? 'new');
+
       return {
         id: item.id || item.feedbackId || item.ID || Math.random().toString(),
-        rating: item.rating || 0,
-        status: item.status || 'New',
-        date: item.date || new Date(item.createdAt || Date.now()).toLocaleDateString('en-GB'),
+        rating: item.rating ?? 0,
+        status: item.status ?? 'New',
+        date: item.date ?? new Date(item.createdAt ?? Date.now()).toLocaleDateString('en-GB'),
         statusColor: statusStyling.color,
         statusIcon: statusStyling.icon,
         guardianId: item.guardianId,
@@ -84,6 +89,7 @@ async function getFeedbackData(): Promise<Feedback[]> {
         createdAt: item.createdAt
       };
     });
+
     
     return transformedData || []
   } catch (error) {

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import AdminSidebar from "@/components/admin/sidebar";
 import Image from "next/image";
 import { CheckIcon } from "@heroicons/react/24/outline";
@@ -12,28 +11,60 @@ import {
   Tooltip,
 } from "recharts";
 
+//types
+interface StudentDetails {
+  firstName?: string;
+  lastName?: string;
+  gender?: string;
+  birthDate?: number;
+  email?: string;
+  phoneNumber?: string;
+}
+
+interface Condition {
+  conditions?: string;
+  planOfAction?: string;
+}
+
+interface Incident {
+  incidentType?: string;
+  incidentDate?: number;
+  incidentMessage?: string;
+  reporter?: string;
+}
+
+interface Guardian {
+  firstName?: string;
+  lastName?: string;
+  phoneNumber?: string;
+  email?: string;
+}
+
 interface StudentDetailsClientProps {
-  studentData: any;
+  studentData: {
+    details: StudentDetails;
+    conditions: Condition[];
+    incidents: Incident[];
+    guardians: Guardian[];
+  } | null;
   studentId: string;
 }
 
-export default function StudentDetailsClient({ studentData, studentId }: StudentDetailsClientProps) {
-  const [isEditing, setIsEditing] = useState(false);
+export default function StudentDetailsClient({
+  studentData,
+  studentId,
+}: StudentDetailsClientProps) {
 
-  // Format date from timestamp
   const formatDate = (timestamp?: number) => {
     if (!timestamp) return "N/A";
-    const date = new Date(timestamp * 1000);
-    return date.toLocaleDateString();
+    return new Date(timestamp * 1000).toLocaleDateString();
   };
 
-  // Calculate age
   const calculateAge = (birthDate?: number) => {
     if (!birthDate) return "N/A";
     const today = new Date();
     const birth = new Date(birthDate * 1000);
-    const age = today.getFullYear() - birth.getFullYear();
-    return age;
+    return today.getFullYear() - birth.getFullYear();
   };
 
   if (!studentData) {
@@ -47,15 +78,22 @@ export default function StudentDetailsClient({ studentData, studentId }: Student
     );
   }
 
-  // Count behaviour issues
-  const detentions = studentData.incidents.filter((i: any) => i.incidentType?.toLowerCase() === "detention").length || 0;
-  const suspensions = studentData.incidents.filter((i: any) => i.incidentType?.toLowerCase() === "suspension").length || 0;
-  const incidents = studentData.incidents.filter((i: any) => 
-    i.incidentType?.toLowerCase() !== "detention" && 
-    i.incidentType?.toLowerCase() !== "suspension"
-  ).length || 0;
+  //Behavior calculation
+  const detentions = studentData.incidents.filter(
+    (i) => i.incidentType?.toLowerCase() === "detention"
+  ).length;
 
-  const totalBehaviorIssues = detentions + incidents + suspensions;
+  const suspensions = studentData.incidents.filter(
+    (i) => i.incidentType?.toLowerCase() === "suspension"
+  ).length;
+
+  const incidents = studentData.incidents.filter(
+    (i) =>
+      i.incidentType?.toLowerCase() !== "detention" &&
+      i.incidentType?.toLowerCase() !== "suspension"
+  ).length;
+
+  const totalBehaviorIssues = detentions + suspensions + incidents;
 
   const behaviorData = [
     { name: "Detentions", value: detentions, color: "#f59e0b" },
@@ -63,14 +101,12 @@ export default function StudentDetailsClient({ studentData, studentId }: Student
     { name: "Suspensions", value: suspensions, color: "#dc2626" },
   ];
 
-  // Get primary guardian (first one)
   const primaryGuardian = studentData.guardians[0];
 
   return (
     <div className="flex min-h-screen bg-gray-100">
       <AdminSidebar />
-      
-      {/* Main Content */}
+
       <div className="flex-1">
         {/* Header */}
         <div className="bg-white border-b border-gray-200 px-6 py-4">
@@ -88,27 +124,7 @@ export default function StudentDetailsClient({ studentData, studentId }: Student
           <h2 className="text-3xl font-bold">Student Details</h2>
         </div>
 
-        <div className="p-1">
-          <div className="flex flex-1 flex-col m-1 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
-            <div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">				
-              <div className="space-x-4">
-                <button
-                  onClick={() => setIsEditing(!isEditing)}
-                  className={`px-4 py-2 rounded cursor-pointer ${
-                    isEditing ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-emerald-600 hover:bg-emerald-700 text-white"
-                  }`}
-                >
-                  {isEditing ? "Save" : "Edit"}
-                </button>
-
-                <button className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 cursor-pointer">
-                  Remove
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
+        {/* Student Info */}
         <div className="p-1">
           <div className="flex flex-col m-4 gap-2">
             <section className="flex items-center border border-gray-400 rounded-lg p-4 gap-4">
@@ -122,7 +138,7 @@ export default function StudentDetailsClient({ studentData, studentId }: Student
               <div className="flex flex-col">
                 <h1 className="text-sm">
                   <span className="font-bold">Student Name: </span>
-                  {studentData.details?.firstName} {studentData.details?.lastName}
+                  {studentData.details.firstName} {studentData.details.lastName}
                 </h1>
                 <h1 className="text-sm">
                   <span className="font-bold">Student ID: </span>
@@ -130,21 +146,23 @@ export default function StudentDetailsClient({ studentData, studentId }: Student
                 </h1>
                 <div className="flex items-center gap-1">
                   <span className="text-sm font-bold">Age:</span>
-                  <span className="text-sm">{calculateAge(studentData.details?.birthDate)}</span>
+                  <span className="text-sm">{calculateAge(studentData.details.birthDate)}</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <span className="text-sm font-bold">Gender:</span>
-                  <span className="text-sm">{studentData.details?.gender || "N/A"}</span>
+                  <span className="text-sm">{studentData.details.gender || "N/A"}</span>
                 </div>
               </div>
             </section>
           </div>
         </div>
-        
+
+        {/* Sections: Guardians, Conditions, Behavior */}
         <div className="p-1">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Left Column */}
             <div className="flex flex-col m-4 gap-5">
-              {/* Emergency Contact Information */}
+              {/* Emergency Contact */}
               <section className="flex flex-col justify-between flex-1 border border-gray-400 rounded-lg p-3">
                 <div className="p-1 border-b border-gray-400">
                   <p className="font-bold text-xl">Emergency Contact Information</p>
@@ -152,30 +170,22 @@ export default function StudentDetailsClient({ studentData, studentId }: Student
                 <p className="text-sm p-1 mt-2">
                   Name: {primaryGuardian?.firstName} {primaryGuardian?.lastName}
                 </p>
-                <p className="text-sm p-1">
-                  Relationship: Guardian
-                </p>
-                <p className="text-sm p-1">
-                  Phone Number: {primaryGuardian?.phoneNumber || "N/A"}
-                </p>
-                <p className="text-sm p-1">
-                  Email: {primaryGuardian?.email || "N/A"}
-                </p>
+                <p className="text-sm p-1">Relationship: Guardian</p>
+                <p className="text-sm p-1">Phone: {primaryGuardian?.phoneNumber || "N/A"}</p>
+                <p className="text-sm p-1">Email: {primaryGuardian?.email || "N/A"}</p>
               </section>
 
-              {/* Medical Information */}
+              {/* Medical Info */}
               <section className="flex flex-col justify-between flex-1 border border-gray-400 rounded-lg p-3">
                 <div className="p-1 border-b border-gray-400">
                   <h1 className="font-bold text-xl">Medical Information</h1>
                 </div>
-                <p className="text-sm p-1 mt-2">
-                  Date of Birth: {formatDate(studentData.details?.birthDate)}
-                </p>
+                <p className="text-sm p-1 mt-2">Date of Birth: {formatDate(studentData.details.birthDate)}</p>
                 <div className="text-sm p-1">
                   <span className="font-bold">Conditions & Allergies:</span>
                   {studentData.conditions.length > 0 ? (
                     <ul className="ml-4 mt-1">
-                      {studentData.conditions.map((condition: any, index: number) => (
+                      {studentData.conditions.map((condition, index) => (
                         <li key={index} className="mb-1">
                           • {condition.conditions || "N/A"}
                           {condition.planOfAction && (
@@ -242,15 +252,16 @@ export default function StudentDetailsClient({ studentData, studentId }: Student
               </div>
             </div>
 
-            {/* Incidents Section */}
+            {/* Right Column incidents & Guardians */}
             <div className="flex flex-col m-4">
+              {/* Incident History */}
               <section className="border border-gray-400 rounded-lg p-4">
                 <div className="p-1 border-b border-gray-400">
                   <h1 className="font-bold text-xl">Incident History</h1>
                 </div>
                 <div className="space-y-4 mt-2">
                   {studentData.incidents.length > 0 ? (
-                    studentData.incidents.map((incident: any, index: number) => (
+                    studentData.incidents.map((incident, index) => (
                       <div key={index} className="p-3 bg-gray-50 rounded-lg">
                         <p className="text-sm">
                           <span className="font-bold">Date:</span> {formatDate(incident.incidentDate)}
@@ -279,7 +290,7 @@ export default function StudentDetailsClient({ studentData, studentId }: Student
                 </div>
                 <div className="space-y-3 mt-2">
                   {studentData.guardians.length > 0 ? (
-                    studentData.guardians.map((guardian: any, index: number) => (
+                    studentData.guardians.map((guardian, index) => (
                       <div key={index} className="p-3 bg-gray-50 rounded-lg">
                         <p className="text-sm">
                           <span className="font-bold">Name:</span> {guardian.firstName} {guardian.lastName}

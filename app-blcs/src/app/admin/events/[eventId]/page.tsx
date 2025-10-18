@@ -17,6 +17,10 @@ interface Event {
   time: string;
 }
 
+interface PageProps {
+  params: Promise<{ eventId: string }>;
+}
+
 const apiLink = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"
 
 async function getEventData(eventId: string): Promise<Event | null> {
@@ -45,7 +49,7 @@ async function getEventData(eventId: string): Promise<Event | null> {
     console.error("Error fetching event:", error)
     return null
   }
-}
+} 
 
 async function getEventAttendees(eventId: string): Promise<Attendees[]> {
   try {
@@ -58,15 +62,15 @@ async function getEventAttendees(eventId: string): Promise<Attendees[]> {
       return []
     }
     
-    const data = await response.json()
-    console.log("Received attendees data:", data)
-    
+    const data: Partial<Attendees>[] = await response.json();
+    console.log("Received attendees data:", data);
+
     // Transform the data from your backend format
-    const transformedData = data.map((item: any) => ({
-      firstName: item.firstName || '',
-      lastName: item.lastName || '',
-      role: item.role || 'Staff - Other',
-    }))
+    const transformedData: Attendees[] = data.map((item) => ({
+      firstName: item.firstName ?? '',
+      lastName: item.lastName ?? '',
+      role: item.role ?? 'Staff - Other',
+    }));
     
     return transformedData || []
   } catch (error) {
@@ -75,24 +79,23 @@ async function getEventAttendees(eventId: string): Promise<Attendees[]> {
   }
 }
 
-export default async function EventEditPage({ 
-  params 
-}: { 
-  params: { eventId: string } 
-}) {
-  const isEditMode = params.eventId !== 'create'
+export default async function EventEditPage({ params }: PageProps) {
+  // Await params to get the actual values
+  const { eventId } = await params;
   
+  const isEditMode = eventId !== "create"
+
   let eventData: Event | null = null
   let attendeesData: Attendees[] = []
-  
+
   if (isEditMode) {
-    eventData = await getEventData(params.eventId)
-    attendeesData = await getEventAttendees(params.eventId)
+    eventData = await getEventData(eventId)
+    attendeesData = await getEventAttendees(eventId)
   }
-  
+
   return (
-    <EventEditClient 
-      eventData={eventData} 
+    <EventEditClient
+      eventData={eventData}
       attendeesData={attendeesData}
       isEditMode={isEditMode}
     />

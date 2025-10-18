@@ -1,41 +1,85 @@
-export const dynamic = "force-dynamic"
+export const dynamic = "force-dynamic";
 
-import StudentDetailsClient from "./StudentDetailsClient"
+import StudentDetailsClient from "./StudentDetailsClient";
+
+//types
+interface StudentDetails {
+  firstName?: string;
+  lastName?: string;
+  gender?: string;
+  birthDate?: number;
+  email?: string;
+  phoneNumber?: string;
+}
+
+interface Condition {
+  conditions?: string;
+  planOfAction?: string;
+}
+
+interface Incident {
+  incidentType?: string;
+  description?: string;
+  date?: string;
+}
+
+interface GuardianRelation {
+  guardianId: string;
+  relationshipType?: string;
+  firstName?: string;
+  lastName?: string;
+}
+
+interface OtherData {
+  [key: string]: unknown;
+}
 
 interface StudentData {
   id: string;
-  details: any;
-  conditions: any[];
-  incidents: any[];
-  guardians: any[];
-  other: any[];
+  details: StudentDetails;
+  conditions: Condition[];
+  incidents: Incident[];
+  guardians: GuardianRelation[];
+  other: OtherData[];
 }
 
-const apiLink = "http://localhost:3000"
+interface PageProps {
+  params: Promise<{ studentId: string }>;
+}
+
+const apiLink = "http://localhost:3000";
 
 async function getStudentData(studentId: string): Promise<StudentData | null> {
   try {
     const response = await fetch(`${apiLink}/admin/student/${studentId}`, {
-      cache: 'no-store'
-    })
-    
+      cache: "no-store",
+    });
+
     if (!response.ok) {
-      console.error(`Failed to fetch student: ${response.status}`)
-      return null
+      console.error(`Failed to fetch student: ${response.status}`);
+      return null;
     }
-    
-    const data = await response.json()
-    console.log("Received student data:", data)
-    
-    return data
+
+    const data: StudentData = await response.json();
+    console.log("Received student data:", data);
+
+    return data;
   } catch (error) {
-    console.error("Error fetching student:", error)
-    return null
+    console.error("Error fetching student:", error);
+    return null;
   }
 }
 
-export default async function StudentDetailsPage({ params }: { params: { studentId: string } }) {
-  const studentData = await getStudentData(params.studentId)
+export default async function StudentDetailsPage({ params }: PageProps) {
+  // Await params to get the actual values
+  const { studentId } = await params;
   
-  return <StudentDetailsClient studentData={studentData} studentId={params.studentId} />
+  const studentData = await getStudentData(studentId);
+
+  return (
+    <StudentDetailsClient
+      studentData={studentData}
+      studentId={studentId}
+    />
+  );
 }

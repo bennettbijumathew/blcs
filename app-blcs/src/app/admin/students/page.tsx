@@ -40,7 +40,6 @@ async function getStudentsData(): Promise<StudentData[]> {
     const studentDetails = data.filter(
       (item: RawStudent) =>
         item.METADATA === "Details" && item.ID.startsWith("Student::")
-    )
     );
 
     return studentDetails;

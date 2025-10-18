@@ -20,17 +20,15 @@ export default class GuardianEventRouter {
   // Get all of the events from the table
   getAllEvents = async (req: express.Request, res: express.Response) => {
     try {
-      const command = new ScanCommand({
-        TableName: "Events",
-        FilterExpression: "contains(viewers, :viewerType) AND #data = :dataValue",
-        ExpressionAttributeNames: {
-          "#data": "metadata",
-        },
-        ExpressionAttributeValues: {
-          ":viewerType": "Guardian",
-          ":dataValue": "Details",
-        },
-      })
+      // This command gets all details of events that is created for guardians
+			const command = new ScanCommand({
+				TableName: "Events",
+				FilterExpression: "contains(viewers, :viewerType)",
+				ExpressionAttributeValues: {
+					":viewerType": "Guardian"
+				}
+			})
+
 
       const result = await ddbDocClient.send(command)
 
@@ -42,32 +40,36 @@ export default class GuardianEventRouter {
     }
   }
 
+  // Get a single event by ID
   getSingleEvent = async (req: express.Request, res: express.Response) => {
     try {
-      const { eventId } = req.params
+      // Expecting eventId as a string path param
+      const { eventId } = req.params;
 
       const command = new QueryCommand({
         TableName: "Events",
-        KeyConditionExpression: "eventId = :eventId AND metadata = :metadata",
+        KeyConditionExpression: "ID = :eventId AND METADATA = :metadata",
         ExpressionAttributeValues: {
           ":eventId": eventId,
           ":metadata": "Details",
         },
-      })
+      });
 
-      const result = await ddbDocClient.send(command)
+      const result = await ddbDocClient.send(command);
 
+      // If nothing found, return 404
       if (!result.Items || result.Items.length === 0) {
-        return res.status(404).send({ message: "Event not found" })
+        return res.status(404).send({ message: "Event not found" });
       }
 
-      res.status(200).send(result.Items[0])
+      // Return the first (and presumably only) matching item
+      res.status(200).send(result.Items[0]);
     } catch (err) {
       HttpError.isHttpError(err)
         ? res.status(err.status).send({ message: err.message })
-        : res.status(500).send({ message: "Unknown error" })
+        : res.status(500).send({ message: "Unknown error" });
     }
-  }
+  };
 
   updateConsent = async (req: express.Request, res: express.Response) => {
     try {

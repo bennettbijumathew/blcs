@@ -14,7 +14,8 @@ import {
 // Teacher routes
 import { 
   teacherClassRouter,
-  teacherEventRouter 
+  teacherEventRouter,
+  teacherZoomRouter
 } from "./routes/teacher/index.ts"
 
 // Student routes
@@ -22,7 +23,8 @@ import {
   studentClassRouter,
   studentEventRouter,
   studentDetailRouter,
-  studentClassAnnouncementRouter
+  studentClassAnnouncementRouter,
+  studentZoomRouter
 } from "./routes/student/index.ts"
 
 // Admin routes
@@ -80,6 +82,12 @@ app
   .use("/student/", studentClassRouter)
   .use("/student/", studentDetailRouter)
   .use("/student/", studentClassAnnouncementRouter)
+  .use("/student/", studentZoomRouter)
+
+  // Teacher routes
+  .use("/teacher/", teacherEventRouter)
+  .use("/teacher/", teacherClassRouter)
+  .use("/teacher/", teacherZoomRouter)
 
   // Admin routes
   .use("/admin/", studentCreateRouter)

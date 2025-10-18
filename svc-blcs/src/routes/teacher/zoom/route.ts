@@ -1,0 +1,199 @@
+import express from "express"
+import { ddbDocClient } from "../../../utils/dynamoClient.ts"
+import { ScanCommand, PutCommand, UpdateCommand, DeleteCommand } from "@aws-sdk/lib-dynamodb"
+import HttpError from "http-errors"
+
+const { Router } = express
+
+export default class TeacherZoomRouter {
+  readonly routes: express.Router
+
+  constructor() {
+    this.routes = Router()
+    this.routes.get("/zoom", this.getZoomData)
+    this.routes.post("/zoom", this.postZoomEntry)
+    this.routes.put("/:zoomId", this.putZoomEntry)
+    this.routes.delete("/:zoomId", this.deleteZoomEntry)
+  }
+
+  // GET all zoom sessions and recordings for Class::1
+  getZoomData = async (req: express.Request, res: express.Response) => {
+    try {
+      const params = {
+        TableName: "Classes",
+        FilterExpression: "ID = :classId AND begins_with(#metadata, :zoom)",
+        ExpressionAttributeNames: {
+          "#metadata": "METADATA",
+        },
+        ExpressionAttributeValues: {
+          ":classId": "Class::1",
+          ":zoom": "Zoom::",
+        },
+      }
+
+      const result = await ddbDocClient.send(new ScanCommand(params))
+      res.json(result.Items || [])
+    } catch (err: unknown) {
+      if (HttpError.isHttpError(err)) {
+        return res.status(err.status).send({ message: err.message })
+      }
+      if (err instanceof Error) {
+        return res.status(500).send({ message: err.message })
+      }
+      return res.status(500).send({ message: "Unknown Error" })
+    }
+  }
+
+  // POST create new zoom session/recording for Class::1
+  postZoomEntry = async (req: express.Request, res: express.Response) => {
+    try {
+      const { title, startDate, endDate, zoomLink, recordingLink, description, recurruring } = req.body
+
+      const scanParams = {
+        TableName: "Classes",
+        FilterExpression: "ID = :classId AND begins_with(#metadata, :zoom)",
+        ExpressionAttributeNames: {
+          "#metadata": "METADATA",
+        },
+        ExpressionAttributeValues: {
+          ":classId": "Class::1",
+          ":zoom": "Zoom::",
+        },
+      }
+
+      const existingItems = await ddbDocClient.send(new ScanCommand(scanParams))
+      const maxId =
+        existingItems.Items?.reduce((max, item) => {
+          const id = Number.parseInt(item.METADATA.split("::")[1])
+          return id > max ? id : max
+        }, 0) || 0
+
+      const newZoomId = maxId + 1
+
+      const putCommand = new PutCommand({
+        TableName: "Classes",
+        Item: {
+          ID: "Class::1",
+          METADATA: `Zoom::${newZoomId}`,
+          title,
+          startDate,
+          endDate,
+          description,
+          recurruring,
+          ...(zoomLink && { zoomLink }),
+          ...(recordingLink && { recordingLink }),
+        },
+      })
+
+      await ddbDocClient.send(putCommand)
+
+      res.status(201).json({ success: true, zoomId: newZoomId })
+      return
+    } catch (err: unknown) {
+      if (HttpError.isHttpError(err)) {
+        return res.status(err.status).send({ message: err.message })
+      }
+      if (err instanceof Error) {
+        return res.status(500).send({ message: err.message })
+      }
+      return res.status(500).send({ message: "Unknown Error" })
+    }
+  }
+
+  // PUT update zoom session/recording for Class::1
+  putZoomEntry = async (req: express.Request, res: express.Response) => {
+    try {
+      const { zoomId } = req.params
+      const { title, startDate, endDate, zoomLink, recordingLink, description, recurruring } = req.body
+
+      const updateExpression = []
+      const expressionAttributeValues: any = {}
+      const expressionAttributeNames: any = {}
+
+      if (title) {
+        updateExpression.push("#title = :title")
+        expressionAttributeNames["#title"] = "title"
+        expressionAttributeValues[":title"] = title
+      }
+      if (startDate) {
+        updateExpression.push("startDate = :startDate")
+        expressionAttributeValues[":startDate"] = startDate
+      }
+      if (endDate) {
+        updateExpression.push("endDate = :endDate")
+        expressionAttributeValues[":endDate"] = endDate
+      }
+      if (zoomLink !== undefined) {
+        updateExpression.push("zoomLink = :zoomLink")
+        expressionAttributeValues[":zoomLink"] = zoomLink
+      }
+      if (recordingLink !== undefined) {
+        updateExpression.push("recordingLink = :recordingLink")
+        expressionAttributeValues[":recordingLink"] = recordingLink
+      }
+      if (description !== undefined) {
+        updateExpression.push("#description = :description")
+        expressionAttributeNames["#description"] = "description"
+        expressionAttributeValues[":description"] = description
+      }
+      if (recurruring) {
+        updateExpression.push("recurruring = :recurruring")
+        expressionAttributeValues[":recurruring"] = recurruring
+      }
+
+      const updateCommand = new UpdateCommand({
+        TableName: "Classes",
+        Key: {
+          ID: "Class::1",
+          METADATA: `Zoom::${zoomId}`,
+        },
+        UpdateExpression: `SET ${updateExpression.join(", ")}`,
+        ExpressionAttributeValues: expressionAttributeValues,
+        ...(Object.keys(expressionAttributeNames).length > 0 && {
+          ExpressionAttributeNames: expressionAttributeNames,
+        }),
+      })
+
+      await ddbDocClient.send(updateCommand)
+
+      res.status(200).json({ success: true })
+      return
+    } catch (err: unknown) {
+      if (HttpError.isHttpError(err)) {
+        return res.status(err.status).send({ message: err.message })
+      }
+      if (err instanceof Error) {
+        return res.status(500).send({ message: err.message })
+      }
+      return res.status(500).send({ message: "Unknown Error" })
+    }
+  }
+
+  // DELETE zoom session/recording for Class::1
+  deleteZoomEntry = async (req: express.Request, res: express.Response) => {
+    try {
+      const { zoomId } = req.params
+
+      const deleteCommand = new DeleteCommand({
+        TableName: "Classes",
+        Key: {
+          ID: "Class::1",
+          METADATA: `Zoom::${zoomId}`,
+        },
+      })
+
+      await ddbDocClient.send(deleteCommand)
+
+      res.status(200).json({ success: true })
+      return
+    } catch (err: unknown) {
+      if (HttpError.isHttpError(err)) {
+        return res.status(err.status).send({ message: err.message })
+      }
+      if (err instanceof Error) {
+        return res.status(500).send({ message: err.message })
+      }
+      return res.status(500).send({ message: "Unknown Error" })
+    }
+  }
+}

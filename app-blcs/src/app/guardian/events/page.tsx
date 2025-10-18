@@ -141,13 +141,14 @@
 //   );
 // }
 
+// Frontend to Backend connection 
 import Link from "next/link"
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import ConsentButton from "@/components/guardian/common/consent-button"
 import dayjs from "dayjs"
 
 interface Event {
-  eventId: string
+  ID: string
   title: string
   name?: string
   startDate: string
@@ -217,7 +218,7 @@ export default async function GuardianEventsPage() {
                     <tr key={index} className="w-20 border-gray-100 hover:bg-gray-50 transition-colors">
                       <th scope="row" className="p-4 text-left">
                         <Link
-                          href={`/guardian/events/${event.eventId}`}
+                          href={`/guardian/events/${event.ID}`}
                           className="hover:underline cursor-pointer font-normal"
                         >
                           {event.title || event.name || "No Title"}
@@ -238,7 +239,7 @@ export default async function GuardianEventsPage() {
                       </td>
 
                       <td className="p-4 text-left">
-                        <ConsentButton eventId={event.eventId || ""} currentConsent="Pending" />
+                        <ConsentButton eventId={event.ID || ""} currentConsent="Pending" />
                       </td>
                     </tr>
                   ))

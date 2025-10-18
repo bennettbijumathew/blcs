@@ -1,11 +1,13 @@
 import TeacherEventRouter from '../teacher/events/route.ts';
 import TeacherClassRouter from './class/route.ts';
+import TeacherZoomRouter from '../teacher/zoom/route.ts';
 
 const teacherEventRouter = new TeacherEventRouter().routes
 const teacherClassRouter = new TeacherClassRouter().routes
+const teacherZoomRouter = new TeacherZoomRouter().routes
 
-// Make sure to update the app.ts alongside this.
 export {
     teacherEventRouter,
-    teacherClassRouter
+    teacherClassRouter,
+    teacherZoomRouter,
 }

@@ -10,7 +10,7 @@ export default class GuardianEventRouter {
 
   constructor() {
     this.routes = Router()
-    this.routes.get("/events", this.getAllEvents)
+    this.routes.get("/events/child-specific/:childId", this.getAllEvents)
     this.routes.get("/events/:eventId", this.getSingleEvent)
     this.routes.put("/events/:eventId/consent", this.updateConsent)
     this.routes.put("/events/:eventId/reset", this.resetConsent)
@@ -20,19 +20,40 @@ export default class GuardianEventRouter {
   // Get all of the events from the table
   getAllEvents = async (req: express.Request, res: express.Response) => {
     try {
-      // This command gets all details of events that is created for guardians
-			const command = new ScanCommand({
-				TableName: "Events",
-				FilterExpression: "contains(viewers, :viewerType)",
-				ExpressionAttributeValues: {
-					":viewerType": "Guardian"
-				}
-			})
+      const { childId } = req.params;
 
+      const getChildEvents = new ScanCommand({
+        TableName: "Events",
+        FilterExpression: "begins_with(METADATA, :attendeesPrefix) AND userId = :studentKey",
+        ExpressionAttributeValues: {
+          ":attendeesPrefix": "Attendees::",
+           ":studentKey": childId,
+        },
+        ProjectionExpression: "ID"
+      });
 
-      const result = await ddbDocClient.send(command)
+      const childEventsResult = await ddbDocClient.send(getChildEvents);
+      const childEventIds = (childEventsResult.Items ?? []).map(item => item.ID);
 
-      res.status(200).send(result.Items)
+      if (childEventIds.length === 0) {
+        return [];
+      }
+
+      const getGuardianViewableEvents = new ScanCommand({
+        TableName: "Events",
+        FilterExpression: "METADATA = :details AND contains(viewers, :viewerType)",
+        ExpressionAttributeValues: {
+          ":details": "Details",
+          ":viewerType": "Guardian",
+        },
+      });
+
+      const guardianEventsResult = await ddbDocClient.send(getGuardianViewableEvents);
+      const guardianEvents = guardianEventsResult.Items ?? [];
+
+      const filteredEvents = guardianEvents.filter(event => childEventIds.includes(event.ID));
+
+      res.status(200).send(filteredEvents);
     } catch (err) {
       HttpError.isHttpError(err)
         ? res.status(err.status).send({ message: err.message })

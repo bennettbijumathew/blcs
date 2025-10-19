@@ -32,6 +32,7 @@ export default function ParentSidebar() {
     { name: "Attendance", href: `/guardian/childrens/${selectedChildId}/attendance`, key: "attendance" },
     { name: "Behaviour", href: `/guardian/childrens/${selectedChildId}/behaviour`, key: "behaviour" },
     { name: "Teacher Communication", href: `/guardian/childrens/${selectedChildId}/communication`, key: "communication" },
+    { name: "Events", href: `/guardian/childrens/${selectedChildId}/events`, key: "events" },
     { name: "Change Child View", href: "/guardian/childrens", key: "change-child" },
   ];
 

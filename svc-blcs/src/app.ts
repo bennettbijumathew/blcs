@@ -8,7 +8,8 @@ import {
   guardianCommunicationRouter,
   guardianAttendanceRouter,
   guardianBehaviourRouter,
-  guardianDashboardRouter
+  guardianDashboardRouter,
+  guardianEventRouter
 } from "./routes/guardian/index.ts"
 
 // Teacher routes
@@ -72,6 +73,7 @@ app
   .use("/guardian/", guardianAttendanceRouter)
   .use("/guardian/", guardianBehaviourRouter)
   .use("/guardian/", guardianDashboardRouter)
+  .use("/guardian/", guardianEventRouter)
 
   // Teacher routes
   .use("/teacher/", teacherEventRouter)

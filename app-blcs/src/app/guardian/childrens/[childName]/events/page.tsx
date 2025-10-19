@@ -146,6 +146,7 @@ import Link from "next/link"
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import ConsentButton from "@/components/guardian/common/consent-button"
 import dayjs from "dayjs"
+import { cookies } from "next/headers"
 
 interface Event {
   ID: string
@@ -159,9 +160,9 @@ interface Event {
   metadata: string
 }
 
-async function getEvents(): Promise<Event[]> {
+async function getEvents(selectedChildId: string): Promise<Event[]> {
   try {
-    const response = await fetch("http://localhost:3000/guardian/events", {
+    const response = await fetch(`http://localhost:3000/guardian/events/child-specific/${selectedChildId}`, {
       cache: "no-store",
     })
 
@@ -178,7 +179,17 @@ async function getEvents(): Promise<Event[]> {
 }
 
 export default async function GuardianEventsPage() {
-  const events = await getEvents()
+  const cookieStore = await cookies()
+  const selectedChildId = cookieStore.get("selectedChildId")?.value
+
+  if (!selectedChildId) {
+    return (
+      <div className="p-6 text-center text-gray-600">
+        No child selected. Please choose a child first.
+      </div>
+    )
+  }
+  const events = await getEvents(selectedChildId)
 
   return (
     <div className="flex flex-col flex-1 m-3 sm:m-4 lg:m-5">
@@ -218,7 +229,7 @@ export default async function GuardianEventsPage() {
                     <tr key={index} className="w-20 border-gray-100 hover:bg-gray-50 transition-colors">
                       <th scope="row" className="p-4 text-left">
                         <Link
-                          href={`/guardian/events/${event.ID}`}
+                          href={`/guardian/childrens/${selectedChildId}/events/${event.ID}`}
                           className="hover:underline cursor-pointer font-normal"
                         >
                           {event.title || event.name || "No Title"}

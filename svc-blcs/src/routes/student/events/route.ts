@@ -26,12 +26,8 @@ export default class StudentEventRouter {
 					":viewerType": "Student"
 				}
 			})
-<<<<<<< HEAD
-            // The scan command is sent to the database client to return the result from DynamoDB
-=======
 
 			// The scan command is sent to the database client to return the result from DynamoDB
->>>>>>> events-backend
 			const result = await ddbDocClient.send(command);
 			
 			// If the api call is successful, the api is able to send the result from the database client. 
@@ -79,13 +75,8 @@ export default class StudentEventRouter {
 	// Get the attendees that are involved with the event
 	getEventAttendeesList = async (req: express.Request, res: express.Response) => {
 		try {
-<<<<<<< HEAD
             // To access the parameter in the url, the request parameters are accessed.
 			const eventId = req.params.id;
-=======
-			// To access the parameter in the url, the request parameters are accessed.
-			const eventNumber = parseInt(req.params.id);
->>>>>>> events-backend
 
 			// In the table, userID is the partition key, while the metadata is the sort key.
 			// For this query command, the event id is referenced, and shows sort keys that start with "Attendees#"

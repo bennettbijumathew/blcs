@@ -8,7 +8,7 @@ import { fetchAuthSession } from "aws-amplify/auth";
 import "../../app/cognito-login/aws-login-config";
 
 function LoginPage() {
-    const router = useRouter();
+  const router = useRouter();
 
   useEffect(() => {
     async function redirect() {
@@ -16,9 +16,16 @@ function LoginPage() {
         const { tokens } = await fetchAuthSession();
         const token = tokens?.idToken?.toString();
         if (!token) throw new Error("No Token Found");
-
        
         await fetch("http://localhost:3000/session/getToken", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          credentials: "include"
+        });
+
+        await fetch("http://localhost:3000/session/getMoodleId", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,

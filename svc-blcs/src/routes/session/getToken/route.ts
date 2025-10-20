@@ -25,12 +25,16 @@ export default class SessionRouter {
         }));
 
         this.routes.post("/getToken", this.setToken);
+        this.routes.post("/getMoodleId", this.setMoodleId);
     }
 
     setToken = (req: express.Request, res: express.Response) => {
         try {
             const header = req.headers.authorization;
             if (!header) return res.status(400).json({ message: "No token provided" });
+
+            // Clears any existing moodleId cookie.
+            res.clearCookie("cognitoIdToken")
 
             const token = header.replace("Bearer ", "");
             res.cookie("cognitoIdToken", token, {
@@ -48,7 +52,7 @@ export default class SessionRouter {
         }
     };
 
-      setMoodleId = async (req: express.Request, res: express.Response) => {
+    setMoodleId = async (req: express.Request, res: express.Response) => {
         try {
             const header = req.headers.authorization;
                 
@@ -56,6 +60,9 @@ export default class SessionRouter {
             if (!header) { 
                 return res.status(400).json({ message: "No token provided" });
             }
+
+            // Clears any existing moodleId cookie.
+            res.clearCookie("moodleId")
 
             const token = header.replace("Bearer ", "");
 
@@ -72,7 +79,6 @@ export default class SessionRouter {
             // If the users' current group is guardian, the cookie is cleared and an error message is sent. 
             // Guardian's don't have access to Moodle.
             if (payload["cognito:groups"]?.includes("guardian") == true || payload["cognito:groups"]?.includes("admin") == true) {
-                res.clearCookie("moodleId")
                 return res.status(400).json({ message: "Incorrect User Group" });
             }
 

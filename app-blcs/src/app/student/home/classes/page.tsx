@@ -1,6 +1,7 @@
 // TODO: This command is used to remove issues in the build
 export const dynamic = "force-dynamic";
 
+import ClassTile from "@/components/common/class/class-tile";
 import Class from "@/interfaces/class";
 import { cookies } from "next/headers";
 import Image from "next/image";
@@ -62,9 +63,10 @@ export default async function HomeClassesView() {
 					?
 					(<div className="overflow-y-scroll h-100 md:h-40 lg:h-40 flex-grow">
 						{classes.map((item) => (
-							<a 
+							<ClassTile
 								key={item.id}
 								href="/student/classes"
+								classId={item.id}
 							>
 								<div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100 transition-colors">
 									<div className="content-center">
@@ -84,7 +86,7 @@ export default async function HomeClassesView() {
 										className="rounded-lg h-16 w-16 object-cover"
 									/>							
 								</div>
-							</a>
+							</ClassTile>
 						))}
 					</div>)
 					:

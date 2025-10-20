@@ -1,6 +1,7 @@
 // TODO: This command is used to remove issues in the build
 export const dynamic = "force-dynamic";
 
+import ClassTile from "@/components/common/class/class-tile";
 import SearchBar from "@/components/common/search/search-bar";
 import Class from "@/interfaces/class";
 import { cookies } from 'next/headers'
@@ -73,9 +74,10 @@ export default async function StudentClassList(props: StudentClassesProp) {
         ?
         <main className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
           {searchData().map((item) => (
-            <a
+            <ClassTile
               key={item.id}
               href="/student/classes"
+              classId={item.id}
             >
               <div>
                 <Image 
@@ -90,7 +92,7 @@ export default async function StudentClassList(props: StudentClassesProp) {
                     <h1 className="font-bold"> {item.fullname} </h1>
                 </div>
               </div>
-            </a>
+            </ClassTile>
           ))}
         </main>
         :

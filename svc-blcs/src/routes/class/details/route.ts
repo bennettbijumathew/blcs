@@ -23,6 +23,10 @@ export default class ClassDetailsRouter {
             const response = await fetch(moodleURL);
             
             const result = await response.json()
+            
+            if (result.users.length === 0) {
+                return [];
+            }
 
             // On getting the result, the result is sent as a sucessful response
             res.status(200).send(result.users);

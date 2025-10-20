@@ -13,6 +13,7 @@ import {
 
 // Teacher routes
 import { 
+  teacherClassAnnouncementRouter,
   teacherClassRouter,
   teacherEventRouter,
   teacherZoomRouter
@@ -87,6 +88,7 @@ app
   // Teacher routes
   .use("/teacher/", teacherEventRouter)
   .use("/teacher/", teacherClassRouter)
+  .use("/teacher/", teacherClassAnnouncementRouter)
   .use("/teacher/", teacherZoomRouter)
 
   // Admin routes

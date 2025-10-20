@@ -75,8 +75,6 @@ export default async function StudentClassList(props: StudentClassesProp) {
           {searchData().map((item) => (
             <a
               key={item.id}
-
-              // TODO: Need to fix this to class specific page
               href="/student/classes"
             >
               <div>

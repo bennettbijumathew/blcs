@@ -79,7 +79,7 @@ const involvementOptions = [
 const stayConnected = [
   {
     id: 1,
-    title: "Parent Portal",
+    title: "Parent/Guardian Login",
     href: "/guardian",
     description: "Access your child's progress reports and school information",
     imageUrl: "/phone.png",
@@ -157,7 +157,7 @@ export default function HomePage() {
                 href="/guardian"
                 className="rounded-lg bg-white px-8 py-4 text-base font-semibold text-emerald-700 shadow-md hover:shadow-lg transition-all border-2 border-emerald-200"
               >
-                Parent Portal →
+                Parent/Guardian Login →
               </a>
             </div>
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center">
@@ -396,7 +396,7 @@ export default function HomePage() {
               href="/guardian"
               className="rounded-lg bg-white px-8 py-4 text-base font-semibold text-emerald-700 hover:bg-gray-100 transition-all shadow-lg"
             >
-              Access Parent Portal
+              Access Parent/Guardian Login
             </a>
           </div>
         </div>

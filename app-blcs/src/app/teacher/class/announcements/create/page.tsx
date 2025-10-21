@@ -2,17 +2,46 @@ import PageHeader from "@/components/teacher/page/header";
 import { ChevronLeftIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import Form from 'next/form'
-
+import { cookies } from "next/headers";
+import dayjs from "dayjs";
+import { redirect } from "next/navigation";
 
 export default function CreateAnnoucementPage() {
-    const types = ["Important", "Tasks", "Assignments", "Notices"]
-    
-    async function postAnnouncement(formData: FormData) {
-        'use server'
-    
-        console.log(formData)
-    }
+    const types: string[] = ["Tasks", "Assignments", "Notices"];
 
+    async function postAnnouncement(formData: FormData) {
+        "use server"
+
+        // Gets the class details from the stored cookie.
+        const cookieStore = await cookies();
+        const classId = cookieStore.get('currentClassId')?.value || '';
+    
+        // Formatting the data into one that is used to create the announcement
+        const data = {
+            title: formData.get("title") || "",
+            content: formData.get("content") || "",
+            priority: formData.get("priority") == "on" ? "Important" : "",
+            date: dayjs().unix(), 
+            type: formData.get("type") || "",
+        };
+    
+        // Posts the new announcement with user's credentials and formatted data.
+        const response = await fetch(`http://localhost:3000/teacher/classes/${classId}/postAnnouncement`, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${cookieStore.get("cognitoIdToken")?.value}`,
+                ContentType: "application/json"
+            },
+            body: JSON.stringify(data),
+            credentials: "include"
+        });
+    
+        // If the announcement has been posted, head to the announcements list
+        if (await response.status == 201) {
+            redirect("/teacher/class/announcements");
+        }
+    }
+    
     return (
         <Form 
             className="flex flex-col flex-1 gap-y-3 sm:gap-y-4 lg:gap-y-5"
@@ -35,24 +64,24 @@ export default function CreateAnnoucementPage() {
                     <input
                         name="title"
                         type="text"
-                        //   value={editingContent.title}
-                        //   onChange={(e) => setEditingContent({ ...editingContent, title: e.target.value })}
+                        minLength={1}
+                        maxLength={80}
                         placeholder="Enter announcement title (e.g., Welcome to the Class!)"
                         className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                        required
                     />
                 </div>
-
 
                 {/* Content Section */}
                 <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Announcement Content</label>
                     <textarea
                         name="content"
-
-                    //   value={editingContent.aboutSection}
-                    //   onChange={(e) => setEditingContent({ ...editingContent, aboutSection: e.target.value })}
+                        minLength={1}
+                        maxLength={350}
                         placeholder="Enter content about the announcement"
                         className="w-full min-h-[150px] p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none"
+                        required
                     />
                 </div>
 
@@ -61,12 +90,11 @@ export default function CreateAnnoucementPage() {
                     <select 
                         className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                         name="type"
+                        required
                     >
-                        {
-                            types.map((item, index) => (
-                                <option key={index}> {item} </option>
-                            ))
-                        }
+                        {types.map((item, index) => (
+                            <option key={index}> {item} </option>
+                        ))}
                     </select>
                 </div>
 
@@ -82,10 +110,11 @@ export default function CreateAnnoucementPage() {
                         <p>Is it important?</p>
                     </div>
                 </div>
+
             </div>
 
             {/* Submit/Cancel Buttons */}
-            <div className="flex justify-center gap-4 mt-6">
+            <div className="flex justify-center gap-4">
                 <button
                     className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
                     type="submit"

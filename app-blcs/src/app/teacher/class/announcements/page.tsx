@@ -10,6 +10,7 @@ interface Announcement {
   title: string
   content: string
   authorId: string
+  authorName: string
   creationDate: string
   type: string
   priority: string
@@ -36,7 +37,8 @@ async function getAnnouncementsData(classId: string): Promise<Announcement[]> {
         pageId: announcementId,
         title: item.title ?? "Untitled",
         content: item.content ?? "",
-        authorId: item.authorId ?? "Unknown",
+        authorId: item.authorId,
+        authorName: item.authorName,
         creationDate: item.creationDate ?? new Date().toISOString(),
         type: item.type,
         priority: (item.priority as "normal" | "important") ?? "normal",

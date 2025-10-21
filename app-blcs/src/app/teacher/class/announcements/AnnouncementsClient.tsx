@@ -14,6 +14,7 @@ interface Announcement {
   title: string
   content: string
   authorId: string
+  authorName: string
   creationDate: string
   type: string
   priority: string
@@ -131,7 +132,7 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
                                     ? 
                                     "bg-emerald-700 text-white hover:bg-green-700"
                                     : 
-                                    "text-black border border-gray-300 hover:bg-gray-50"
+                                    "text-black border border-gray-300 hover:bg-gray-50 cursor-pointer"
                                 }`}
                             >
                                 {filter}
@@ -144,21 +145,21 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
                     <table className="w-full">
                         <thead className="bg-gray-100">
                             <tr>
-                                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
+                                <th className="text-left p-4 font-medium text-black border-b border-gray-300 w-40">
                                     Announcement Title
                                 </th>
 
-                                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
+                                <th className="text-left p-4 font-medium text-black border-b border-gray-300 w-20">
                                     <div className="flex items-center gap-2">
                                         Date
                                     </div>
                                 </th>
 
-                                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
+                                <th className="text-left p-4 font-medium text-black border-b border-gray-300 w-20">
                                     Type
                                 </th>
 
-                                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
+                                <th className="text-left p-4 font-medium text-black border-b border-gray-300 w-20">
                                     Posted by:
                                 </th>
                             </tr>
@@ -174,12 +175,12 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
                                         className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
                                         onClick={() => navigateToAnnouncement(announcement.pageId)}
                                     >
-                                        <td className="p-4 text-black font-semibold">
+                                        <td className="p-4 text-black">
                                             <div className="flex items-center gap-2">
                                                 <span>{announcement.title}</span>
                                                 
-                                                {announcement.priority === "important" && (
-                                                    <div className="content-center w-20 pl-2 pr-2 border border-red-400 rounded-sm bg-red-300">
+                                                {announcement.priority === "Important" && (
+                                                    <div className="content-center w-20 pl-2 pr-2 py-0.5 border border-red-400 rounded-sm bg-red-300">
                                                         <p className="text-center text-xs">Important</p>
                                                     </div>
                                                 )}
@@ -187,7 +188,7 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
                                         </td>
                                         <td className="p-4 text-black">{dayjs.unix(parseInt(announcement.creationDate)).format("dddd, MMMM D, YYYY") || 'No date'}</td>
                                         <td className="p-4 text-black">{announcement.type || 'N/A'}</td>
-                                        <td className="p-4 text-black">{announcement.authorId || 'Unknown'}</td>
+                                        <td className="p-4 text-black">{announcement.authorName}</td>
                                     </tr>
                                 ))
                                 : 
@@ -207,7 +208,7 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
                     <button
                         onClick={() => handlePageChange(currentPage - 1)}
                         disabled={currentPage === 0}
-                        className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <ChevronLeftIcon className="w-4 h-4" />
                     </button>
@@ -221,7 +222,7 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
                                 className={`px-4 py-2 rounded-md transition-colors ${
                                     currentPage === page
                                     ? "bg-emerald-700 text-white hover:bg-green-700"
-                                    : "text-black border border-gray-300 hover:bg-gray-50"
+                                    : "text-black border border-gray-300 hover:bg-gray-50 cursor-pointer"
                                 }`}
                             >
                                 {page + 1}
@@ -233,7 +234,7 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
                     <button
                         onClick={() => handlePageChange(currentPage + 1)}
                         disabled={currentPage + 1 >= getPageAmount(filteredAnnouncements.length, itemsPerPage) || getPageAmount(filteredAnnouncements.length, itemsPerPage) === 0}
-                        className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <ChevronRightIcon className="w-4 h-4" />
                     </button>

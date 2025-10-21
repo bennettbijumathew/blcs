@@ -1,7 +1,8 @@
 import HttpError from "http-errors";
 import express from "express";
 import { ddbDocClient } from "../../../../utils/dynamoClient.ts";
-import { QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { CognitoJwtVerifier } from "aws-jwt-verify";
 
 const { Router } = express;
 
@@ -16,6 +17,9 @@ export default class TeacherClassAnnouncementRouter {
 		
 		// Get a specific announcement from a specific class
 		this.routes.get("/classes/:classId/announcements/:announcementId", this.getSpecificAnnouncement);
+
+		// Adds a new announcement to the database
+		this.routes.post("/classes/:classId/postAnnouncement", this.postAnnouncement);
 	}
 
 	// Get all announcements for a specific class (e.g., /classes/1/announcements)
@@ -82,4 +86,64 @@ export default class TeacherClassAnnouncementRouter {
 				: res.status(500).send({ message: "Unknown error" });
 		}
 	};
+
+	postAnnouncement = async (req: express.Request, res: express.Response) => {
+		// try {
+			const classId = req.params.classId
+			const announcementId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15) + Date.now().toString(36)
+			const { title, date, type, content, priority } = JSON.parse(req.body)
+			const authHeader = req.headers.authorization;
+
+			// Returns an error for empty title or contents in the request body
+			if (title.trim() == "" || content.trim() == "") {
+				return res.status(401).json({ message: "Content / Title is not provided" });
+			}
+
+			// Returns an array for when no token is provided
+			if (!authHeader || !authHeader.startsWith("Bearer ")) {
+				return res.status(401).json({ message: "No Bearer token provided" });
+			}
+
+			// Verifys the given token and is then used to fetch the current user's name and id.
+			const token = authHeader.replace("Bearer ", "");
+
+			const verifier = CognitoJwtVerifier.create({
+				userPoolId: process.env.userPoolId ?? "",
+				tokenUse: "id",
+				clientId: process.env.userPoolClientId ?? "",
+			});
+
+			const payload = await verifier.verify(token);
+			
+			// Divides the content string into an array of strings, causing each line to be its own string.
+			const formattedContent = content.split('\\r\\n').map((paragraph: string) => paragraph.trim())
+
+			// Create a command to create new annonucement to the database with the acquired details
+			const command = new PutCommand({
+				TableName: "Classes",
+				Item: {
+					ID: `Class::${classId}`,
+					METADATA: `Announcement::${announcementId}`,
+					title: title,
+					priority: priority,
+					creationDate: date,
+					type: type,
+					content: formattedContent,
+					authorId: `Student::${payload["cognito:username"]}`,
+					authorName: `${payload["given_name"]} ${payload["family_name"]}`,
+				}
+			})
+
+			// Sends the new command into the client so that the database can be updated
+			await ddbDocClient.send(command)
+
+			// Sends a sucessful status for the new announcement addition
+			res.status(201).send({ message: "Announcents created successfully" });
+		// }
+		// catch (err) {
+			// HttpError.isHttpError(err)
+				// ? res.status(err.status).send({ message: err.message })
+				// : res.status(500).send({ message: "Unknown error" });
+		// }
+	}
 }

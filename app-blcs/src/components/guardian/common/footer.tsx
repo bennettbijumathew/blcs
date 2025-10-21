@@ -17,7 +17,7 @@ export default function Footer() {
 
                     <ul className="space-y-2">
                         <li>
-                            <a href="#" className="flex items-center hover:underline">
+                            <a href="https://www.facebook.com/share/g/1DFZWW8tx7/" className="flex items-center hover:underline">
                                 <Image src={Facebook} alt="Facebook" width={24} height={24} />
                                 <span className="ml-2">Facebook</span>
                             </a>

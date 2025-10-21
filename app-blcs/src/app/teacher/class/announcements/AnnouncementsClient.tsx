@@ -98,7 +98,7 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
     }
 
     return (        
-        <div className="flex-1 flex flex-col gap-y-3 sm:gap-x-4 lg:gap-x-5">
+        <div className="flex-1 flex flex-col gap-y-3 sm:gap-y-4 lg:gap-y-5">
             <PageHeader title={"Announcements"}>
                 <Link
                     href="/teacher/class/announcements/create"
@@ -145,21 +145,21 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
                     <table className="w-full">
                         <thead className="bg-gray-100">
                             <tr>
-                                <th className="text-left p-4 font-medium text-black border-b border-gray-300 w-40">
+                                <th className="text-left p-4 font-medium text-black border-b border-gray-300 w-2/6">
                                     Announcement Title
                                 </th>
 
-                                <th className="text-left p-4 font-medium text-black border-b border-gray-300 w-20">
+                                <th className="text-left p-4 font-medium text-black border-b border-gray-300 w-2/6">
                                     <div className="flex items-center gap-2">
                                         Date
                                     </div>
                                 </th>
 
-                                <th className="text-left p-4 font-medium text-black border-b border-gray-300 w-20">
+                                <th className="text-left p-4 font-medium text-black border-b border-gray-300 w-1/6">
                                     Type
                                 </th>
 
-                                <th className="text-left p-4 font-medium text-black border-b border-gray-300 w-20">
+                                <th className="text-left p-4 font-medium text-black border-b border-gray-300 w-1/6">
                                     Posted by:
                                 </th>
                             </tr>
@@ -186,7 +186,7 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
                                                 )}
                                             </div>
                                         </td>
-                                        <td className="p-4 text-black">{dayjs.unix(parseInt(announcement.creationDate)).format("dddd, MMMM D, YYYY") || 'No date'}</td>
+                                        <td className="p-4 text-black">{dayjs.unix(parseInt(announcement.creationDate)).format("dddd, MMMM D, YYYY, hh:mmA") || 'No date'}</td>
                                         <td className="p-4 text-black">{announcement.type || 'N/A'}</td>
                                         <td className="p-4 text-black">{announcement.authorName}</td>
                                     </tr>

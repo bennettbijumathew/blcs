@@ -4,17 +4,19 @@ import { cookies } from "next/headers"
 import { ChevronLeftIcon, PencilIcon, TrashIcon, UserIcon } from "@heroicons/react/24/outline"
 import PageHeader from "@/components/teacher/page/header"
 import Link from "next/link"
+import dayjs from "dayjs"
 
 interface DynamicAnnouncementData {
   ID: string
   METADATA: string
   id: string
   title: string
-  content: string | string[]
-  author: string
-  date: string
+  content: string[]
+  authorId: string
+  authorName: string
+  creationDate: string
   type?: string
-  priority?: "normal" | "important"
+  priority?: "" | "important"
 }
 
 interface PageProps {
@@ -86,7 +88,7 @@ export default async function AnnouncementPage({ params }: PageProps) {
             </PageHeader>
 
             {/* Content */}
-            <div className="flex-1 space-y-4 border border-gray-400 rounded-lg p-6">
+            <div className="flex-1 space-y-4 border border-gray-400 rounded-lg p-4">
                 {/* Post header */}
                 <div className="flex items-center gap-3 mb-6">
                     <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
@@ -94,49 +96,41 @@ export default async function AnnouncementPage({ params }: PageProps) {
                     </div>
 
                     <div>
-                        <h3 className="text-lg font-semibold text-black">{announcement.author || 'Unknown Author'}</h3>
-                        <p className="text-gray-500 text-sm">Posted {announcement.date || 'Unknown date'}</p>
+                        <h3 className="text-md font-semibold text-black">{announcement.authorName || 'Unknown Author'}</h3>
+                        <p className="text-gray-500 text-sm">Posted {dayjs.unix(parseInt(announcement.creationDate)).format("dddd, MMMM D, YYYY, hh:mmA") || 'Unknown date'}</p>
                         {announcement.type && (
                             <p className="text-gray-500 text-sm">Category: {announcement.type}</p>
                         )}
                     </div>
                 </div>
                 
-
                 {/* Announcement content */}
                 <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
                     <div className="text-gray-800 leading-relaxed space-y-4">
-                        {typeof announcement.content === 'string' ? (
-                            announcement.content.split('\n\n').map((paragraph: string, index: number) => (
-                                <p key={index}>{paragraph}</p>
-                            ))
-                        ) : Array.isArray(announcement.content) ? (
-                            announcement.content.map((paragraph: string, index: number) => (
-                                <p key={index}>{paragraph}</p>
-                            ))
-                        ) : (
-                            <p>No content available</p>
-                        )}
+                        {announcement.content.map((item, index) => (
+                            <p key={index}> {item} </p>
+                        ))}
                     </div>
                 </div>
             </div>
 
             {/* Edit/Delete Buttons */}
             <div className="flex justify-center gap-4">
-                <button
-                    // onClick={handleEdit}
+                <Link
+                    href={`${announcementId}/edit`}
                     className="flex items-center gap-2 px-6 py-2 bg-transparent text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
                 >
                     <PencilIcon className="h-4 w-4" />
                     Edit
-                </button>
-                <button
-                    // onClick={handleDelete}
+                </Link>
+
+                <Link
+                    href={`${announcementId}/delete`}
                     className="flex items-center gap-2 px-6 py-2 border border-red-300 text-red-600 rounded-md hover:bg-red-50 transition-colors"
                 >
                     <TrashIcon className="h-4 w-4" />
                     Delete
-                </button>
+                </Link>
             </div>
         </div>
     )

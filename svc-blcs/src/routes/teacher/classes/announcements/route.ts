@@ -116,7 +116,7 @@ export default class TeacherClassAnnouncementRouter {
 			const payload = await verifier.verify(token);
 			
 			// Divides the content string into an array of strings, causing each line to be its own string.
-			const formattedContent = content.split('\\r\\n').map((paragraph: string) => paragraph.trim())
+			const formattedContent = content.split('\r\n').map((paragraph: string) => paragraph.trim())
 
 			// Create a command to create new annonucement to the database with the acquired details
 			const command = new PutCommand({

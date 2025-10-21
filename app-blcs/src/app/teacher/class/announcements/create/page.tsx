@@ -6,41 +6,41 @@ import { cookies } from "next/headers";
 import dayjs from "dayjs";
 import { redirect } from "next/navigation";
 
+async function postAnnouncement(formData: FormData) {
+    "use server"
+
+    // Gets the class details from the stored cookie.
+    const cookieStore = await cookies();
+    const classId = cookieStore.get('currentClassId')?.value || '';
+
+    // Formatting the data into one that is used to create the announcement
+    const data = {
+        title: formData.get("title") || "",
+        content: formData.get("content") || "",
+        priority: formData.get("priority") == "on" ? "Important" : "",
+        date: dayjs().unix(), 
+        type: formData.get("type") || "",
+    };
+
+    // Posts the new announcement with user's credentials and formatted data.
+    const response = await fetch(`http://localhost:3000/teacher/classes/${classId}/postAnnouncement`, {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${cookieStore.get("cognitoIdToken")?.value}`,
+            ContentType: "application/json"
+        },
+        body: JSON.stringify(data),
+        credentials: "include"
+    });
+
+    // If the announcement has been posted, head to the announcements list
+    if (await response.status == 201) {
+        redirect("/teacher/class/announcements");
+    }
+}
+
 export default function CreateAnnoucementPage() {
     const types: string[] = ["Tasks", "Assignments", "Notices"];
-
-    async function postAnnouncement(formData: FormData) {
-        "use server"
-
-        // Gets the class details from the stored cookie.
-        const cookieStore = await cookies();
-        const classId = cookieStore.get('currentClassId')?.value || '';
-    
-        // Formatting the data into one that is used to create the announcement
-        const data = {
-            title: formData.get("title") || "",
-            content: formData.get("content") || "",
-            priority: formData.get("priority") == "on" ? "Important" : "",
-            date: dayjs().unix(), 
-            type: formData.get("type") || "",
-        };
-    
-        // Posts the new announcement with user's credentials and formatted data.
-        const response = await fetch(`http://localhost:3000/teacher/classes/${classId}/postAnnouncement`, {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${cookieStore.get("cognitoIdToken")?.value}`,
-                ContentType: "application/json"
-            },
-            body: JSON.stringify(data),
-            credentials: "include"
-        });
-    
-        // If the announcement has been posted, head to the announcements list
-        if (await response.status == 201) {
-            redirect("/teacher/class/announcements");
-        }
-    }
     
     return (
         <Form 
@@ -57,7 +57,7 @@ export default function CreateAnnoucementPage() {
                 </Link>
             </PageHeader>
 
-            <div className="flex-1 space-y-6 border border-gray-300 rounded-lg p-6 bg-white">
+            <div className="flex-1 space-y-6 border border-gray-400 rounded-lg p-6 bg-white">
                 {/* Title Section */}
                 <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Announcement Title</label>
@@ -107,7 +107,7 @@ export default function CreateAnnoucementPage() {
                             className="size-5"
                         />
                         
-                        <p>Is it important?</p>
+                        <p>Flag as Important</p>
                     </div>
                 </div>
 
@@ -116,7 +116,7 @@ export default function CreateAnnoucementPage() {
             {/* Submit/Cancel Buttons */}
             <div className="flex justify-center gap-4">
                 <button
-                    className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+                    className="flex items-center gap-2 px-6 py-2 bg-green-700 text-white rounded-md hover:bg-green-600 transition-colors cursor-pointer"
                     type="submit"
                 >   
                     <PlusIcon className="size-5" />

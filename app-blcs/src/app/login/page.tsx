@@ -40,7 +40,7 @@ function LoginPage() {
         }
       } catch (err) {
         console.error("Error fetching user session:", err);
-        router.replace("/login");
+        router.replace("/home");
       }
     }
 

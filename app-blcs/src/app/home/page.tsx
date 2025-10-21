@@ -76,33 +76,6 @@ const involvementOptions = [
   },
 ];
 
-const stayConnected = [
-  {
-    id: 1,
-    title: "Parent/Guardian Login",
-    href: "/guardian",
-    description: "Access your child's progress reports and school information",
-    imageUrl: "/phone.png",
-    icon: BookOpenIcon,
-  },
-  {
-    id: 2,
-    title: "Newsletter",
-    href: "#newsletter",
-    description: "Subscribe to receive our monthly newsletter",
-    imageUrl: "/mail.png",
-    icon: CalendarIcon,
-  },
-  {
-    id: 3,
-    title: "Contact Us",
-    href: "#contact",
-    description: "Get in touch with our team",
-    imageUrl: "/calender.png",
-    icon: HeartIcon,
-  },
-];
-
 const testimonials = [
   {
     content: "At blcsmelb.org, our children are not just learning Bangla; they're embracing Bangladeshi culture wholeheartedly. The platform offers a comprehensive learning experience, blending language lessons with cultural immersion seamlessly. With passionate teachers and a supportive community, our kids have not only grasped the language intricacies but also formed lasting bonds. blcsmelb.org isn't just a language school; it's a nurturing space fostering pride, friendships, and a deep understanding of Bangladeshi heritage. We highly recommend it to any parent wanting to enrich their child's cultural journey.",
@@ -157,7 +130,7 @@ export default function HomePage() {
                 href="/guardian"
                 className="rounded-lg bg-white px-8 py-4 text-base font-semibold text-emerald-700 shadow-md hover:shadow-lg transition-all border-2 border-emerald-200"
               >
-                Parent/Guardian Login →
+                User Login →
               </a>
             </div>
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center">
@@ -317,7 +290,7 @@ export default function HomePage() {
                     </svg>
                   ))}
                 </div>
-                <p className="text-gray-700 italic mb-6">"{testimonial.content}"</p>
+                <p className="text-gray-700 italic mb-6">{testimonial.content}</p>
                 <div className="border-t border-gray-200 pt-4">
                   <p className="font-semibold text-gray-900">{testimonial.author}</p>
                   <p className="text-sm text-gray-600">{testimonial.role}</p>
@@ -396,7 +369,7 @@ export default function HomePage() {
               href="/guardian"
               className="rounded-lg bg-white px-8 py-4 text-base font-semibold text-emerald-700 hover:bg-gray-100 transition-all shadow-lg"
             >
-              Access Parent/Guardian Login
+              Access User Login
             </a>
           </div>
         </div>

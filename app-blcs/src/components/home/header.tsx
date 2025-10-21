@@ -4,8 +4,8 @@ import Link from "next/link";
 import BLCSLogo from "../../../public/Logo.svg";
 
 const navLinks = [
-  { name: "Home", href: "/" },
-  { name: "Parent Portal", href: "/guardian" }
+  { name: "Home", href: "/home" },
+  { name: "Login Portal", href: "/login" }
 ];
 
 export default function PublicHeader() {

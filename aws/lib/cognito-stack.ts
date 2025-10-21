@@ -32,7 +32,7 @@ export class cognitoStack extends cdk.Stack {
       },
       oAuth: {
         callbackUrls: ["http://localhost:3000/login"],
-        logoutUrls: ["http://localhost:3000/login"],
+        logoutUrls: ["http://localhost:3000/home"],
         flows: {
           authorizationCodeGrant: true,
         },

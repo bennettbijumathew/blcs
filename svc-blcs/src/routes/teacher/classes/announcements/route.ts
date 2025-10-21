@@ -88,7 +88,7 @@ export default class TeacherClassAnnouncementRouter {
 	};
 
 	postAnnouncement = async (req: express.Request, res: express.Response) => {
-		// try {
+		try {
 			const classId = req.params.classId
 			const announcementId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15) + Date.now().toString(36)
 			const { title, date, type, content, priority } = JSON.parse(req.body)
@@ -139,11 +139,11 @@ export default class TeacherClassAnnouncementRouter {
 
 			// Sends a sucessful status for the new announcement addition
 			res.status(201).send({ message: "Announcents created successfully" });
-		// }
-		// catch (err) {
-			// HttpError.isHttpError(err)
-				// ? res.status(err.status).send({ message: err.message })
-				// : res.status(500).send({ message: "Unknown error" });
-		// }
+		}
+		catch (err) {
+			HttpError.isHttpError(err)
+				? res.status(err.status).send({ message: err.message })
+				: res.status(500).send({ message: "Unknown error" });
+		}
 	}
 }

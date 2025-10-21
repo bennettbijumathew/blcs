@@ -66,7 +66,7 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
         if (activeFilter === "All") {
             matchesFilter = true
         } else if (activeFilter === "Important") {
-            matchesFilter = announcement.priority === "important"
+            matchesFilter = announcement.priority === "Important"
         } else {
             // For Notices, Tasks, Assignments - filter by type
             matchesFilter = announcement.type === activeFilter

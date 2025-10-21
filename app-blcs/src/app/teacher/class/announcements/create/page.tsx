@@ -6,6 +6,8 @@ import { cookies } from "next/headers";
 import dayjs from "dayjs";
 import { redirect } from "next/navigation";
 
+const apiLink = process.env.EXPRESS_JS_API_LINK || "";
+
 async function postAnnouncement(formData: FormData) {
     "use server"
 
@@ -23,7 +25,7 @@ async function postAnnouncement(formData: FormData) {
     };
 
     // Posts the new announcement with user's credentials and formatted data.
-    const response = await fetch(`http://localhost:3000/teacher/classes/${classId}/postAnnouncement`, {
+    const response = await fetch(`${apiLink}/teacher/classes/${classId}/postAnnouncement`, {
         method: "POST",
         headers: {
             Authorization: `Bearer ${cookieStore.get("cognitoIdToken")?.value}`,

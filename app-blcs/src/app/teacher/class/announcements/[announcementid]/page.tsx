@@ -5,6 +5,7 @@ import { ChevronLeftIcon, PencilIcon, TrashIcon, UserIcon } from "@heroicons/rea
 import PageHeader from "@/components/teacher/page/header"
 import Link from "next/link"
 import dayjs from "dayjs"
+import { fetchAuthSession } from "@aws-amplify/auth"
 
 interface DynamicAnnouncementData {
   ID: string
@@ -21,7 +22,6 @@ interface DynamicAnnouncementData {
 
 interface PageProps {
     params: Promise<{ announcementid: string }>
-    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
 const apiLink = process.env.EXPRESS_JS_API_LINK || "";
@@ -31,7 +31,6 @@ async function getAnnouncementData(classId: string, announcementId: string): Pro
         const response = await fetch(`${apiLink}/teacher/classes/${classId}/announcements/${announcementId}`)
 
         if (!response.ok) {
-            console.error(`Failed to fetch announcement: ${response.status}`)
             return null
         }
         const data = await response.json()
@@ -42,19 +41,46 @@ async function getAnnouncementData(classId: string, announcementId: string): Pro
             content: data.content || ""
         }
     } catch (error) {
-        console.error("Error fetching announcement:", error)
+        return null
+    }
+}
+
+async function getUser() {
+    try {
+        const cookieStore = await cookies();
+
+        // Gets the user details from the Cognito Token stored in the cookies
+        const response = await fetch(`${apiLink}/session/getUserDetails`, {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${cookieStore.get("cognitoIdToken")?.value}`,
+                ContentType: "application/json"
+            },
+            credentials: "include"
+        })
+
+        const data = await response.json()
+
+        return {
+            username: `Teacher::${data.username}`,
+            firstName: data.firstName,
+            lastName: data.lastName
+        }
+    } 
+    catch (error) {
         return null
     }
 }
 
 export default async function AnnouncementPage({ params }: PageProps) {
-    const announcementId = (await params).announcementid
-    
     // Gets the class id from the cookies
     const cookieStore = await cookies()
     const classId = cookieStore.get('currentClassId')?.value || ''
     
+    // Gets the current announcement and user
+    const announcementId = (await params).announcementid
     const announcement = await getAnnouncementData(classId, announcementId)
+    const currentUser = await getUser()
 
     // Error state
     if (!announcement) {
@@ -115,23 +141,29 @@ export default async function AnnouncementPage({ params }: PageProps) {
             </div>
 
             {/* Edit/Delete Buttons */}
-            <div className="flex justify-center gap-4">
-                <Link
-                    href={`${announcementId}/edit`}
-                    className="flex items-center gap-2 px-6 py-2 bg-transparent text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
-                >
-                    <PencilIcon className="h-4 w-4" />
-                    Edit
-                </Link>
+            {
+                currentUser?.username == announcement.authorId
+                ?
+                <div className="flex justify-center gap-4">
+                    <Link
+                        href={`${announcementId}/edit`}
+                        className="flex items-center gap-2 px-6 py-2 bg-transparent text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                    >
+                        <PencilIcon className="h-4 w-4" />
+                        Edit
+                    </Link>
 
-                <Link
-                    href={`${announcementId}/delete`}
-                    className="flex items-center gap-2 px-6 py-2 border border-red-300 text-red-600 rounded-md hover:bg-red-50 transition-colors"
-                >
-                    <TrashIcon className="h-4 w-4" />
-                    Delete
-                </Link>
-            </div>
+                    <Link
+                        href={`${announcementId}/delete`}
+                        className="flex items-center gap-2 px-6 py-2 border border-red-300 text-red-600 rounded-md hover:bg-red-50 transition-colors"
+                    >
+                        <TrashIcon className="h-4 w-4" />
+                        Delete
+                    </Link>
+                </div>
+                :
+                null
+            }
         </div>
     )
 }

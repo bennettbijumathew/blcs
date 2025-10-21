@@ -1,7 +1,7 @@
 import HttpError from "http-errors";
 import express from "express";
 import { ddbDocClient } from "../../../../utils/dynamoClient.ts";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { DeleteCommand, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 
 const { Router } = express;
@@ -20,6 +20,9 @@ export default class TeacherClassAnnouncementRouter {
 
 		// Adds a new announcement to the database
 		this.routes.post("/classes/:classId/postAnnouncement", this.postAnnouncement);
+
+		// Delete an announcement from the database
+		this.routes.delete("/classes/:classId/deleteAnnouncement", this.deleteAnnouncement);
 	}
 
 	// Get all announcements for a specific class (e.g., /classes/1/announcements)
@@ -99,7 +102,7 @@ export default class TeacherClassAnnouncementRouter {
 				return res.status(401).json({ message: "Content / Title is not provided" });
 			}
 
-			// Returns an array for when no token is provided
+			// Returns error message for when no token is provided
 			if (!authHeader || !authHeader.startsWith("Bearer ")) {
 				return res.status(401).json({ message: "No Bearer token provided" });
 			}
@@ -129,7 +132,7 @@ export default class TeacherClassAnnouncementRouter {
 					creationDate: date,
 					type: type,
 					content: formattedContent,
-					authorId: `Student::${payload["cognito:username"]}`,
+					authorId: `Teacher::${payload["cognito:username"]}`,
 					authorName: `${payload["given_name"]} ${payload["family_name"]}`,
 				}
 			})
@@ -146,4 +149,58 @@ export default class TeacherClassAnnouncementRouter {
 				: res.status(500).send({ message: "Unknown error" });
 		}
 	}
+
+	deleteAnnouncement = async (req: express.Request, res: express.Response) => {
+		try {
+			const classId = req.params.classId
+			const { announcementId } = JSON.parse(req.body)
+			const authHeader = req.headers.authorization;
+			
+			// Returns an error message for when no token is provided
+			if (!authHeader || !authHeader.startsWith("Bearer ")) {
+				return res.status(401).json({ message: "No Bearer token provided" });
+			}
+
+			// Verifys the given token and is then used to fetch the current user's name and id.
+			const token = authHeader.replace("Bearer ", "");
+
+			const verifier = CognitoJwtVerifier.create({
+				userPoolId: process.env.userPoolId ?? "",
+				tokenUse: "id",
+				clientId: process.env.userPoolClientId ?? "",
+			});
+
+			const payload = await verifier.verify(token);
+
+			const command = new DeleteCommand({
+				TableName: "Classes",
+				Key: {
+					ID: `Class::${classId}`,
+					METADATA: `Announcement::${announcementId}`
+				},
+				ConditionExpression: 'authorId = :authorId AND authorName = :authorName', 
+				ExpressionAttributeValues: {
+					':authorId': `Teacher::${payload["cognito:username"]}`,
+					':authorName': `${payload["given_name"]} ${payload["family_name"]}`,
+				}
+			})
+
+			// Sends the new command into the client so that the database can be updated
+			await ddbDocClient.send(command)
+
+			// Sends a sucessful status for the deleted announcement
+			res.status(201).send({ message: "Announcement has been deleted" }); 
+		}
+
+		catch (err: any) {
+			if (err?.name == "ConditionalCheckFailedException") {
+				return res.status(403).send({ message: "Not authorized to delete this announcement" });
+			}
+
+			HttpError.isHttpError(err)
+				? res.status(err.status).send({ message: err.message })
+				: res.status(500).send({ message: "Unknown error" });
+		}
+	}
 }
+

@@ -26,6 +26,7 @@ export default class SessionRouter {
 
         this.routes.post("/getToken", this.setToken);
         this.routes.post("/getMoodleId", this.setMoodleId);
+        this.routes.get("/getUserDetails", this.getUserDetails);
     }
 
     setToken = (req: express.Request, res: express.Response) => {
@@ -106,4 +107,37 @@ export default class SessionRouter {
             return res.status(500).json({ message: "Internal server error" });
         }
     };
+
+    getUserDetails = async (req: express.Request, res: express.Response) => {
+        try {
+            const header = req.headers.authorization;
+                
+            // Returns an error message for a missing token. 
+            if (!header) { 
+                return res.status(400).json({ message: "No token provided" });
+            }
+
+            const token = header.replace("Bearer ", "");
+
+            // Using the working token, the token is verfied.
+            const verifier = CognitoJwtVerifier.create({
+                userPoolId: process.env.userPoolId ?? "",
+                tokenUse: "id",
+                clientId: process.env.userPoolClientId ?? "",
+            });
+
+            // On verification of the token, the user's id is grabbed from Cognito.
+            const payload = await verifier.verify(token);
+
+            return res.status(200).send({
+                username: payload["cognito:username"],
+                firstName: payload["given_name"],
+                lastName: payload["family_name"],
+            })
+        }
+        catch (err) {
+            console.error(err);
+            return res.status(500).json({ message: "Internal server error" });
+        }
+    }
 }

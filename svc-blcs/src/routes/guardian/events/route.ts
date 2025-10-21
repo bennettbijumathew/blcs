@@ -36,7 +36,7 @@ export default class GuardianEventRouter {
       const childEventIds = (childEventsResult.Items ?? []).map(item => item.ID);
 
       if (childEventIds.length === 0) {
-        return [];
+        return res.status(200).send([]);
       }
 
       const getGuardianViewableEvents = new ScanCommand({

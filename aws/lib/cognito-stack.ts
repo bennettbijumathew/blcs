@@ -37,6 +37,9 @@ export class cognitoStack extends cdk.Stack {
           authorizationCodeGrant: true,
         },
       },
+      accessTokenValidity: cdk.Duration.hours(7),
+      idTokenValidity: cdk.Duration.hours(7),
+      refreshTokenValidity: cdk.Duration.hours(7),
     });
     const clientId = client.userPoolClientId;
     const poolId = pool.userPoolId;

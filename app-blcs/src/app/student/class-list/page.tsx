@@ -5,6 +5,7 @@ import SearchBar from "@/components/common/search/search-bar";
 import Class from "@/interfaces/class";
 import Image from "next/image"
 import React from "react";
+import { cookies } from "next/headers";
 
 // Interfaces that are used throughout the code.
 interface StudentClassesProp {
@@ -17,7 +18,12 @@ const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
 async function getClassesData(studentId: string) {
   // This section of the code runs when there is no issues in running that piece of code.
   try {
-    const response = await fetch(`${apiLink}/student/${studentId}/classes`)
+    const response = await fetch(`${apiLink}/student/classes`, {
+      headers: {
+      Authorization: `Bearer ${studentId}`,
+    },
+    cache: "no-store",
+    });
     const data = await response.json()
     const classList: Class[] = []
 
@@ -41,7 +47,8 @@ async function getClassesData(studentId: string) {
 }   
 
 export default async function StudentClassList(props: StudentClassesProp) {
-  const studentId = "2";
+  const cookieStore = await cookies()
+  const studentId = cookieStore.get('cognitoIdToken')?.value || ''
   const classes: Class[] = await getClassesData(studentId)
   
   // Gets the query from the link. This is managed by NextJS

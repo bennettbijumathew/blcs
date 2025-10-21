@@ -78,7 +78,7 @@ const stayConnecteds = [
 export default function Home() {
   return (
     <div className="flex flex-col content-end justify-items-center min-h-screen">
-      <div className="bg-lime-100 my-12 w-screen">
+      <div className="bg-lime-100 my-12">
         <div className="px-6 py-24 sm:px-6 sm:py-12 lg:px-8">
           <div className="mx-auto max-w-2xl text-center py-4">
             <h2 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
@@ -128,8 +128,8 @@ export default function Home() {
       </div>
 
       {/* Stay Connected Section */}
-      <main className="flex flex-col gap-8 items-center sm:items-start">
-        <div className="bg-lime-100 my-12 w-screen">
+      <main className="flex flex-col content-end justify-items-center min-h-screen">
+        <div className="bg-lime-100 my-12">
           <h2 className="px-7 text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl text-center pt-10">
             Staying Connected
           </h2>

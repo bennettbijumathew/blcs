@@ -131,7 +131,7 @@ export default function HomePage() {
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-emerald-50 via-lime-50 to-emerald-100 w-screen overflow-hidden">
+      <section className="relative bg-gradient-to-br from-emerald-50 via-lime-50 to-emerald-100 overflow-hidden">
         <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
         <div className="relative px-6 py-24 sm:px-6 sm:py-32 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
@@ -159,12 +159,14 @@ export default function HomePage() {
               >
                 Parent Portal →
               </a>
+            </div>
+            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center">
               <a
-                href="#about"
-                className="text-base font-semibold text-gray-700 hover:text-emerald-700 transition-colors"
-              >
-                Learn more ↓
-              </a>
+                  href="#about"
+                  className="text-base font-semibold text-gray-700 hover:text-emerald-700 transition-colors"
+                >
+                  Learn more ↓
+                </a>
             </div>
           </div>
         </div>

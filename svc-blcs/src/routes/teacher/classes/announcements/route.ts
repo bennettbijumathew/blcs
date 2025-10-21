@@ -1,7 +1,7 @@
 import HttpError from "http-errors";
 import express from "express";
 import { ddbDocClient } from "../../../../utils/dynamoClient.ts";
-import { DeleteCommand, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { DeleteCommand, UpdateCommand, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 
 const { Router } = express;
@@ -23,6 +23,9 @@ export default class TeacherClassAnnouncementRouter {
 
 		// Delete an announcement from the database
 		this.routes.delete("/classes/:classId/deleteAnnouncement", this.deleteAnnouncement);
+
+		// Updates an announcement to the database
+		this.routes.put("/classes/:classId/updateAnnouncement", this.updateAnnouncement);
 	}
 
 	// Get all announcements for a specific class (e.g., /classes/1/announcements)
@@ -197,6 +200,55 @@ export default class TeacherClassAnnouncementRouter {
 				return res.status(403).send({ message: "Not authorized to delete this announcement" });
 			}
 
+			HttpError.isHttpError(err)
+				? res.status(err.status).send({ message: err.message })
+				: res.status(500).send({ message: "Unknown error" });
+		}
+	}
+
+	updateAnnouncement = async (req: express.Request, res: express.Response) => {
+		try {
+			const classId = req.params.classId
+			const { announcementId, title, date, content, priority } = JSON.parse(req.body)
+			const authHeader = req.headers.authorization;
+
+			// Returns an error for empty title or contents in the request body
+			if (title.trim() == "" || content.trim() == "") {
+				return res.status(401).json({ message: "Content / Title is not provided" });
+			}
+
+			// Returns error message for when no token is provided
+			if (!authHeader || !authHeader.startsWith("Bearer ")) {
+				return res.status(401).json({ message: "No Bearer token provided" });
+			}
+			
+			// Divides the content string into an array of strings, causing each line to be its own string.
+			const formattedContent = content.split('\r\n').map((paragraph: string) => paragraph.trim())
+
+			console.log(priority)
+
+			const command = new UpdateCommand({
+				TableName: "Classes",
+				Key: {
+					ID: `Class::${classId}`,
+					METADATA: `Announcement::${announcementId}`,
+				},
+				UpdateExpression: "set title = :title, priority = :priority, creationDate = :creationDate, content = :content",
+				ExpressionAttributeValues: {
+					":title": title,
+					":priority": priority,
+					":creationDate": date,
+					":content": formattedContent,
+				}
+			})
+
+			// Sends the new command into the client so that the database can be updated
+			await ddbDocClient.send(command)
+
+			// Sends a sucessful status for the new announcement addition
+			res.status(201).send({ message: "Announcement updated successfully" });
+		}
+		catch (err) {
 			HttpError.isHttpError(err)
 				? res.status(err.status).send({ message: err.message })
 				: res.status(500).send({ message: "Unknown error" });

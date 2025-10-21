@@ -107,6 +107,7 @@ export default function CreateAnnoucementPage() {
                             name="priority"
                             type="checkbox"
                             className="size-5"
+                            checked={true}
                         />
                         
                         <p>Flag as Important</p>

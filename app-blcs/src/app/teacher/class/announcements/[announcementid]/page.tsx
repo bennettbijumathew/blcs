@@ -116,18 +116,27 @@ export default async function AnnouncementPage({ params }: PageProps) {
             {/* Content */}
             <div className="flex-1 space-y-4 border border-gray-400 rounded-lg p-4">
                 {/* Post header */}
-                <div className="flex items-center gap-3 mb-6">
-                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
-                        <UserIcon className="w-6 h-6 text-gray-600" />
+                <div className="flex justify-between items-center gap-3 mb-4">
+                    <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-1 border-gray-300">
+                            <UserIcon className="w-6 h-6 text-gray-600" />
+                        </div>
+
+                        <div>
+                            <h3 className="text-md font-semibold text-black">{announcement.authorName || 'Unknown Author'}</h3>
+                            <p className="text-gray-500 text-sm">Posted {dayjs.unix(parseInt(announcement.creationDate)).format("dddd, MMMM D, YYYY, hh:mmA") || 'Unknown date'}</p>
+                            {announcement.type && (
+                                <p className="text-gray-500 text-sm">Category: {announcement.type}</p>
+                            )}
+                        </div>
                     </div>
 
-                    <div>
-                        <h3 className="text-md font-semibold text-black">{announcement.authorName || 'Unknown Author'}</h3>
-                        <p className="text-gray-500 text-sm">Posted {dayjs.unix(parseInt(announcement.creationDate)).format("dddd, MMMM D, YYYY, hh:mmA") || 'Unknown date'}</p>
-                        {announcement.type && (
-                            <p className="text-gray-500 text-sm">Category: {announcement.type}</p>
-                        )}
-                    </div>
+                    {
+                        announcement.priority &&    
+                        <div className="content-center px-4 py-1 border border-red-400 rounded-lg bg-red-300">
+                            <p className="text-center text-sm">Important</p>
+                        </div>
+                    }
                 </div>
                 
                 {/* Announcement content */}

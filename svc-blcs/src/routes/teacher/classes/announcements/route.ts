@@ -225,8 +225,6 @@ export default class TeacherClassAnnouncementRouter {
 			// Divides the content string into an array of strings, causing each line to be its own string.
 			const formattedContent = content.split('\r\n').map((paragraph: string) => paragraph.trim())
 
-			console.log(priority)
-
 			const command = new UpdateCommand({
 				TableName: "Classes",
 				Key: {

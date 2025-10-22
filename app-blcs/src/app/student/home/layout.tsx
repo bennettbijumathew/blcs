@@ -1,71 +1,56 @@
-'use client'
- 
-import { AcademicCapIcon, InboxIcon, UserCircleIcon, CalendarDaysIcon, FilmIcon, MapIcon } from "@heroicons/react/24/solid"
+import HomeViewButtons from "@/components/student/home/view-buttons"
 import dayjs, { Dayjs } from "dayjs"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { cookies } from "next/headers";
 
-// Interfaces that are used throughout the code.
-interface HomeView {
-	name: string
-	link: string
-	icon: React.ReactNode
-}
-
-interface Student {
-	name: string
-}
+const apiLink = process.env.EXPRESS_JS_API_LINK || "";
 
 // These variables are temporary data structures that are used throughout the website.
 const currentDate: Dayjs = dayjs()
 
-const currentStudent: Student = {
-	name: 'Cameron Wolley'
+async function getUser() {
+	try {
+		const cookieStore = await cookies();
+
+		// Gets the user details from the Cognito Token stored in the cookies
+		const response = await fetch(`${apiLink}/session/getUserDetails`, {
+			method: "GET",
+			headers: {
+				Authorization: `Bearer ${cookieStore.get("cognitoIdToken")?.value}`,
+				ContentType: "application/json"
+			},
+			credentials: "include"
+		})
+
+		const data = await response.json()
+
+		return {
+			username: `Teacher::${data.username}`,
+			firstName: data.firstName,
+			lastName: data.lastName
+		}
+	} 
+	catch (error) {
+		console.error(error)
+		return null
+	}
 }
 
-const views: HomeView[] = [
-	{
-		name: "Messages",
-		link: "/student/home/messages", 
-		icon: <InboxIcon className = "size-8 sm:size-9 lg:size-10"/>
-	},
-	{
-		name: "Classes",
-		link: "/student/home/classes", 
-		icon: <AcademicCapIcon className = "size-8 sm:size-9 lg:size-10"/>
-	},
-	{
-		name: "Timetable",
-		link: "/student/home/timetable", 
-		icon: <CalendarDaysIcon className = "size-8 sm:size-9 lg:size-10"/>
-	},
-	{
-		name: "Profile",
-		link: "/student/home/profile", 
-		icon: <UserCircleIcon className = "size-8 sm:size-9 lg:size-10"/>
-	},
-	{
-		name: "Events",
-		link: "/student/home/events", 
-		icon: <FilmIcon className = "size-8 sm:size-9 lg:size-10"/>
-	},
-	{
-		name: "BLCS Website",
-		link: "/student/home/school", 
-		icon: <MapIcon className = "size-8 sm:size-9 lg:size-10"/>
-	}
-]
-
 // For the student homepage, the layout is created with a place to store the page's current view such as events list. 
-export default function StudentHomeLayout({ children, }: { children: React.ReactNode }) {
-	const pathname = usePathname()
+export default async function StudentHomeLayout({ children, }: { children: React.ReactNode }) {
+	const user = await getUser()
 
 	return (
 		<div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
 			{/* This section is the welcome header */}
 			<section className="flex items-center justify-between min-h-fit sm:min-h-20 lg:min-h-22 p-4 border border-gray-400 rounded-lg">
 				<h1 className="text-lg text-left font-bold">
-					Welcome, {currentStudent.name}
+					{
+						user != null
+						?
+						`Welcome, ${user.firstName} ${user.lastName}`
+						:
+						null
+					}
 				</h1>
 
 				<p className="text-right">
@@ -84,22 +69,7 @@ export default function StudentHomeLayout({ children, }: { children: React.React
 
 					<div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-2 grid-rows-1 sm:grid-rows-3 lg:grid-rows-3 h-full gap-4">
 						{/* View Buttons - A new view is shown on the layout when the button is pressed */}
-						{views.map((item) => (
-							<Link
-								key={item.name}
-								href={item.link}
-								className="h-full font-semibold"
-							>
-								<div className={`
-									flex items-center justify-between h-full border border-gray-400 p-4 rounded-md hover:bg-gray-100 transition-colors
-									${item.link == pathname ? "bg-gray-100" : null }
-								`}>
-									{item.icon}
-
-									<p className="text-right select-none">{item.name}</p>
-								</div>
-							</Link>
-						))}
+						<HomeViewButtons/>
 					</div>
 				</section>
 						

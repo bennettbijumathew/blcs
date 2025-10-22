@@ -1,5 +1,5 @@
 import PageHeader from "@/components/teacher/page/header";
-import { ChevronLeftIcon } from "@heroicons/react/24/outline";
+import { ChevronLeftIcon, TrashIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import Form from 'next/form'
 import { cookies } from "next/headers";
@@ -120,6 +120,7 @@ export default async function CreateAnnoucementPage(props: PageProps) {
                             className="flex items-center gap-2 px-6 py-2 rounded-md border border-gray-300 hover:bg-gray-50 transition-colors cursor-pointer"
                             href="/teacher/class/announcements"
                         >   
+                            <XMarkIcon className="size-5"/>
                             Cancel
                         </Link>
 
@@ -127,6 +128,7 @@ export default async function CreateAnnoucementPage(props: PageProps) {
                             type="submit"
                             className="flex items-center gap-2 px-6 py-2 border border-red-300 bg-red-200 text-black rounded-md hover:bg-red-300 transition-colors cursor-pointer"
                         >
+                            <TrashIcon className="size-5"/>
                             Delete
                         </button>
                     </div>

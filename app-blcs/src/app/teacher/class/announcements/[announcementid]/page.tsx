@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic"
 
 import { cookies } from "next/headers"
-import { ChevronLeftIcon, PencilIcon, TrashIcon, UserIcon } from "@heroicons/react/24/outline"
+import { ChevronLeftIcon, PencilIcon, PencilSquareIcon, TrashIcon, UserIcon } from "@heroicons/react/24/outline"
 import PageHeader from "@/components/teacher/page/header"
 import Link from "next/link"
 import dayjs from "dayjs"
@@ -158,7 +158,7 @@ export default async function AnnouncementPage({ params }: PageProps) {
                         href={`${announcementId}/edit`}
                         className="flex items-center gap-2 px-6 py-2 bg-transparent text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
                     >
-                        <PencilIcon className="h-4 w-4" />
+                        <PencilSquareIcon className="size-5"/>
                         Edit
                     </Link>
 
@@ -166,7 +166,7 @@ export default async function AnnouncementPage({ params }: PageProps) {
                         href={`${announcementId}/delete`}
                         className="flex items-center gap-2 px-6 py-2 border border-red-300 text-red-600 rounded-md hover:bg-red-50 transition-colors"
                     >
-                        <TrashIcon className="h-4 w-4" />
+                        <TrashIcon className="size-5"/>
                         Delete
                     </Link>
                 </div>

@@ -8,6 +8,7 @@ import { FeedbackStack } from "../lib/guardian/feedback-dynamo-db-stack";
 import { BehaviorDynamoStack } from "../lib/guardian/student-behaviour-dynamo-db";
 import { TeacherSchoolActionsDynamoDbStack } from "../lib/teacher/teacher-schoolactions-dynamo-db-stack";
 import { TeacherResourcesStack } from "../lib/teacher/resources";
+import { AdminBacklogStack } from "../lib/admin/backlog";
 import { FckNatStack } from "../lib/moodle/fck-nat-stack";
 import { MoodleFargateStack } from "../lib/moodle/moodle-fargate-stack";
 import { MoodleEfsStack } from "../lib/moodle/moodle-efs-stack";
@@ -87,6 +88,17 @@ new TeacherResourcesStack(
     env: envConfig,
     tags: defaultTags,
     description: "Teacher resources S3 and DynamoDB stack",
+  }
+);
+
+new AdminBacklogStack(
+  app,
+  `${environment}-${stackId}-admin-backlog`,
+  {
+    stackName: `${environment}-${stackId}-admin-backlog`,
+    env: envConfig,
+    tags: defaultTags,
+    description: "Admin backlog S3 and DynamoDB stack",
   }
 );
 

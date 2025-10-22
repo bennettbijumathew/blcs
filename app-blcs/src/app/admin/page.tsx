@@ -1,32 +1,78 @@
 'use client'
 import AdminSidebar from "@/components/admin/sidebar";
 import Link from "next/link"; 
+import { useState, useEffect } from "react";
 import {
   AcademicCapIcon,
   UserGroupIcon,
   UsersIcon,
   BookOpenIcon,
-  EnvelopeIcon,
   DocumentTextIcon,
   ArchiveBoxIcon,
   CalendarDaysIcon
 } from "@heroicons/react/24/outline";
 
-const stats = [
-  { title: "Students", value: "300", icon: <AcademicCapIcon className="w-8 h-8" />, href: "/admin/students"},
-  { title: "Teachers", value: "4", icon: <UserGroupIcon className="w-8 h-8" />, href: "/admin/teachers" },
-  { title: "Parents", value: "521", icon: <UsersIcon className="w-8 h-8" />, href: "/admin/parents" },
-];
+interface AdminStats {
+  students: number;
+  teachers: number;
+  guardians: number;
+  total: number;
+}
 
 const quickActions = [
   { title: "Moodle", icon: <BookOpenIcon className="w-8 h-8" />, href: "/admin/moodle" },
-  { title: "Messages", icon: <EnvelopeIcon className="w-8 h-8" />, href: "/admin/messages" },
   { title: "Reports", icon: <DocumentTextIcon className="w-8 h-8" />, href: "/admin/reports" },
   { title: "Backlog", icon: <ArchiveBoxIcon className="w-8 h-8" />, href: "/admin/backlog" },
   { title: "Events", icon: <CalendarDaysIcon className="w-8 h-8" />, href: "/admin/events" },
 ];
 
 export default function AdminDashboard() {
+  const [stats, setStats] = useState<AdminStats>({ students: 0, teachers: 0, guardians: 0, total: 0 });
+  const [loading, setLoading] = useState(true);
+
+  const fetchStats = async () => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/api/admin/stats`);
+      
+      if (!response.ok) {
+        console.error('Failed to fetch stats:', response.status);
+        return;
+      }
+      
+      const data = await response.json();
+      setStats(data);
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchStats();
+  }, []);
+
+  const statsCards = [
+    {
+      title: "Students",
+      value: loading ? "..." : stats.students.toString(),
+      icon: <AcademicCapIcon className="w-8 h-8" />,
+      href: "/admin/students",
+    },
+    {
+      title: "Teachers",
+      value: loading ? "..." : stats.teachers.toString(),
+      icon: <UserGroupIcon className="w-8 h-8" />,
+      href: "/admin/teachers",
+    },
+    {
+      title: "Guardians",
+      value: loading ? "..." : stats.guardians.toString(),
+      icon: <UsersIcon className="w-8 h-8" />,
+      href: "/admin/guardians",
+    },
+  ];
+
   return (
     <div className="flex min-h-screen bg-gray-100">
       <AdminSidebar />
@@ -51,9 +97,9 @@ export default function AdminDashboard() {
 
         {/* Dashboard Content */}
         <div className="p-6">
-          {/* Stats Cards - new link used here rather than anchor tags. Could be better than a tags because it shouldn't refresh all elements on the main dashboard. Could be implemented on all pages? */}
+          {/* Stats Cards - Live data from Cognito */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            {stats.map((stat, index) => (
+            {statsCards.map((stat, index) => (
               <Link
                 key={index}
                 href={stat.href}

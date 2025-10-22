@@ -39,7 +39,6 @@ export default function ParentSidebar() {
   const oldStructureItems = [
     { name: "Dashboard", href: `/guardian/${extractedChildId}`, key: "dashboard" },
     { name: "Academic Progress", href: `/guardian/${extractedChildId}/academicprogress`, key: "academic" },
-    { name: "Assignments", href: `/guardian/${extractedChildId}/assignments`, key: "assignments" },
     { name: "Attendance", href: `/guardian/${extractedChildId}/attendance`, key: "attendance" },
     { name: "Behaviour", href: `/guardian/${extractedChildId}/behaviour`, key: "behaviour" },
     { name: "Teacher Communication", href: `/guardian/${extractedChildId}/communication`, key: "communication" },

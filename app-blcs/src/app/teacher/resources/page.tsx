@@ -70,7 +70,14 @@ export default function TeacherResourcesPage() {
     
     const fetchResources = async () => {
         try {
-            const response = await fetch('http://localhost:3002/api/resources');
+            const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? 'http://localhost:3000'}/api/resources`);
+            
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('Fetch failed:', response.status, errorText);
+                return;
+            }
+            
             const data = await response.json();
             const resources = data.map((item: { id: string; name: string; downloadLink: string; lastAdded: string }) => ({
                 ...item,
@@ -91,14 +98,18 @@ export default function TeacherResourcesPage() {
             const formData = new FormData();
             formData.append('file', selectedFile);
             
-            const response = await fetch('http://localhost:3002/api/resources/upload', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/api/resources/upload`, {
                 method: 'POST',
                 body: formData
             });
             
-            if (!response.ok) throw new Error('Upload failed');
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('Upload failed:', response.status, errorText);
+                throw new Error(`Upload failed: ${response.status}`);
+            }
             
-            await fetchResources(); // Refresh the list
+            await fetchResources();
             setShowUploadModal(false);
             setSelectedFile(null);
         } catch (error) {

@@ -1,4 +1,5 @@
 import PageHeader from "@/components/teacher/page/header";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -25,8 +26,6 @@ async function getStudentsInClass(classId: string) {
         const data = await response.json()
         const studentsList: Student[] = [] 
 
-        console.log(data)
-
         // Filters the data from the api call to the required information
         for (let i = 0; i < data.length; i++) { 
             studentsList.push({
@@ -49,10 +48,11 @@ async function getStudentsInClass(classId: string) {
 }
 
 export default async function TeacherClassResultsPage(props: ResultsProps) {    
-    // Ensures that a query is passed through so that the array can be filtered. 
-    const classId = "9";
+    // Gets the class id from the cookies
+    const cookieStore = await cookies()
+    const classId = cookieStore.get('currentClassId')?.value || ''
     const students: Student[] = await getStudentsInClass(classId); 
-    
+
     return (
         <>
             <div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">				
@@ -86,10 +86,8 @@ export default async function TeacherClassResultsPage(props: ResultsProps) {
                                             alt={`Picture of ${student.firstName}`}
                                             width={20}
                                             height={20}
-                                            // priority={true}
                                         />
                                     }
-                                    
                                     <div>
                                         <h1 className="font-semibold">{student.firstName} {student.lastName}</h1>
                                     </div>

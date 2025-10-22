@@ -1,4 +1,3 @@
-// TODO: This command is used to remove issues in the build
 export const dynamic = "force-dynamic";
 
 import DayTimetable from "@/components/common/timetable/day-timetable";
@@ -6,7 +5,7 @@ import dayjs from "dayjs";
 import Link from "next/link";
 import Event from "../../../../interfaces/event"
 
-const apiLink = "http://localhost:3000"
+const apiLink = process.env.EXPRESS_JS_API_LINK || "http://localhost:3000"
 
 // This function fetches the events data from the ExpressJS API Route.
 async function getEventData() {

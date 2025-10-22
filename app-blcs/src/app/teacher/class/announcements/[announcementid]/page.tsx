@@ -1,233 +1,179 @@
-"use client"
+export const dynamic = "force-dynamic"
 
-import { useState, useEffect, type JSX } from "react"
-import { ChevronLeftIcon, PencilIcon, TrashIcon, UserIcon } from "@heroicons/react/24/outline"
-import { useRouter } from "next/navigation"
-
-import {
-  getAnnouncementContent,
-  deleteAnnouncement,
-  updateAnnouncement,
-  markAnnouncementAsRead,
-  type AnnouncementContent,
-} from "../announcements-data"
+import { cookies } from "next/headers"
+import { ChevronLeftIcon, PencilSquareIcon, TrashIcon, UserIcon } from "@heroicons/react/24/outline"
 import PageHeader from "@/components/teacher/page/header"
+import Link from "next/link"
+import dayjs from "dayjs"
 
-interface AnnouncementParams {
-  announcementId: string
+interface DynamicAnnouncementData {
+  ID: string
+  METADATA: string
+  id: string
+  title: string
+  content: string[]
+  authorId: string
+  authorName: string
+  creationDate: string
+  type?: string
+  priority?: "" | "important"
 }
 
-interface AnnouncementPageProps {
-  params: Promise<AnnouncementParams>
+interface PageProps {
+    params: Promise<{ announcementid: string }>
 }
 
-export default function AnnouncementPage({ params }: AnnouncementPageProps): JSX.Element {
-  const router = useRouter()
-  const [announcementId, setAnnouncementId] = useState<string | null>(null)
-  const [announcementContent, setAnnouncementContent] = useState<AnnouncementContent | null>(null)
-  const [isEditing, setIsEditing] = useState(false)
-  const [editTitle, setEditTitle] = useState("")
-  const [editContent, setEditContent] = useState("")
-  const [editType, setEditType] = useState<"Important" | "Tasks" | "Assignments" | "Notices">("Notices")
-  const [editPriority, setEditPriority] = useState<"normal" | "important">("normal")
+const apiLink = process.env.EXPRESS_JS_API_LINK || "";
 
-  useEffect(() => {
-    const loadParams = async () => {
-      const resolvedParams = await params
-      const { announcementId: id } = resolvedParams
-      setAnnouncementId(id)
+async function getAnnouncementData(classId: string, announcementId: string): Promise<DynamicAnnouncementData | null> {
+    try {
+        const response = await fetch(`${apiLink}/teacher/classes/${classId}/announcements/${announcementId}`)
 
-      const content = getAnnouncementContent(id)
-      setAnnouncementContent(content)
-
-      if (content) {
-        setEditTitle(content.title)
-        setEditContent(content.content.join("\n\n"))
-        setEditType(content.type)
-        setEditPriority(content.priority)
-
-        // Mark as read when viewed
-        if (!content.read) {
-          markAnnouncementAsRead(id)
+        if (!response.ok) {
+            return null
         }
-      } else {
-        console.warn(`Announcement with ID "${id}" not found. Redirecting to announcements list.`)
-        router.replace("/teacher/class/announcements")
-      }
+        const data = await response.json()
+        
+        return {
+            ...data,
+            id: announcementId,
+            content: data.content || ""
+        }
+    } catch (error) {
+        console.error(error)
+        return null
     }
-
-    loadParams()
-  }, [params, router])
-
-  const handleBackToAnnouncements = () => {
-    router.push("/teacher/class/announcements")
-  }
-
-  const handleEditSave = () => {
-    if (!announcementId) return
-
-    const success = updateAnnouncement(announcementId, editTitle, editContent, editType, editPriority)
-    if (success) {
-      setIsEditing(false)
-      // Force a page refresh to show updated content
-      window.location.reload()
-    }
-  }
-
-  const handleEditCancel = () => {
-    if (announcementContent) {
-      setEditTitle(announcementContent.title)
-      setEditContent(announcementContent.content.join("\n\n"))
-      setEditType(announcementContent.type)
-      setEditPriority(announcementContent.priority)
-    }
-    setIsEditing(false)
-  }
-
-  const handleDeleteAnnouncement = () => {
-    if (!announcementId) return
-
-    if (confirm("Are you sure you want to delete this announcement? This action cannot be undone.")) {
-      const success = deleteAnnouncement(announcementId)
-      if (success) {
-        router.push("/teacher/class/announcements")
-      }
-    }
-  }
-
-  if (!announcementId || !announcementContent) {
-    return <div className="p-6 text-center text-gray-500">Loading announcement...</div>
-  }
-
-  return (
-    <div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">
-      <PageHeader title={isEditing ? "Edit Announcement" : announcementContent.title}>
-        <button
-          onClick={handleBackToAnnouncements}
-          className="flex items-center gap-2 border border-gray-300 text-gray-700 hover:bg-gray-50 bg-transparent px-4 py-2 rounded-md transition-colors"
-        >
-          <ChevronLeftIcon className="w-4 h-4" />
-          Back to Announcements
-        </button>
-      </PageHeader>
-
-      <div className="flex-1 border border-gray-400 rounded-lg p-6 bg-white">
-        {isEditing ? (
-          <div className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Title</label>
-              <input
-                type="text"
-                value={editTitle}
-                onChange={(e) => setEditTitle(e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
-                <select
-                  value={editType}
-                  onChange={(e) => setEditType(e.target.value as "Important" | "Tasks" | "Assignments" | "Notices")}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                >
-                  <option value="Notices">Notices</option>
-                  <option value="Important">Important</option>
-                  <option value="Tasks">Tasks</option>
-                  <option value="Assignments">Assignments</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
-                <select
-                  value={editPriority}
-                  onChange={(e) => setEditPriority(e.target.value as "normal" | "important")}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                >
-                  <option value="normal">Normal</option>
-                  <option value="important">Important</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Content</label>
-              <textarea
-                value={editContent}
-                onChange={(e) => setEditContent(e.target.value)}
-                className="w-full h-64 p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none"
-              />
-            </div>
-
-            <div className="flex gap-2">
-              <button
-                onClick={handleEditSave}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-md transition-colors"
-              >
-                Save Changes
-              </button>
-              <button
-                onClick={handleEditCancel}
-                className="border border-gray-300 text-gray-700 bg-transparent px-4 py-2 rounded-md hover:bg-gray-50 transition-colors"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {/* Post header */}
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
-                <UserIcon className="w-6 h-6 text-gray-600" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-black">{announcementContent.author}</h3>
-                <p className="text-gray-500 text-sm">Posted {announcementContent.datePosted}</p>
-              </div>
-              <div className="ml-auto flex items-center gap-2">
-                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                  {announcementContent.type}
-                </span>
-                {announcementContent.priority === "important" && (
-                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">
-                    Important
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Announcement content */}
-            <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
-              <div className="text-gray-800 leading-relaxed space-y-4">
-                {announcementContent.content.map((paragraph, index) => (
-                  <p key={index}>{paragraph}</p>
-                ))}
-              </div>
-            </div>
-
-            {/* Action buttons */}
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => setIsEditing(true)}
-                className="text-orange-600 hover:text-orange-700 hover:bg-orange-50 px-3 py-1 rounded transition-colors flex items-center gap-1"
-              >
-                <PencilIcon className="w-4 h-4" />
-                Edit
-              </button>
-              <button
-                onClick={handleDeleteAnnouncement}
-                className="text-red-600 hover:text-red-700 hover:bg-red-50 px-3 py-1 rounded transition-colors flex items-center gap-1"
-              >
-                <TrashIcon className="w-4 h-4" />
-                Delete
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  )
 }
 
+async function getUser() {
+    try {
+        const cookieStore = await cookies();
+
+        // Gets the user details from the Cognito Token stored in the cookies
+        const response = await fetch(`${apiLink}/session/getUserDetails`, {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${cookieStore.get("cognitoIdToken")?.value}`,
+                ContentType: "application/json"
+            },
+            credentials: "include"
+        })
+
+        const data = await response.json()
+
+        return {
+            username: `Teacher::${data.username}`,
+            firstName: data.firstName,
+            lastName: data.lastName
+        }
+    } 
+    catch (error) {
+        console.error(error)
+        return null
+    }
+}
+
+export default async function AnnouncementPage({ params }: PageProps) {
+    // Gets the class id from the cookies
+    const cookieStore = await cookies()
+    const classId = cookieStore.get('currentClassId')?.value || ''
+    
+    // Gets the current announcement and user
+    const announcementId = (await params).announcementid
+    const announcement = await getAnnouncementData(classId, announcementId)
+    const currentUser = await getUser()
+
+    // Error state
+    if (!announcement) {
+        return (
+            <div className="flex-1 border border-gray-400 rounded-lg p-6">
+                <div className="text-center">
+                    <div className="text-red-500 mb-4">Announcement not found</div>
+                    <div className="space-x-4">
+                        <Link
+                            href="/teacher/class/announcements"
+                            className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 transition-colors"
+                        >
+                            Back to Announcements
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
+    return (            
+        <div className="flex-1 flex flex-col gap-y-3 sm:gap-y-4 lg:gap-y-5">
+            <PageHeader title={announcement.title}>
+                <Link
+                    href="/teacher/class/announcements"
+                    className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2"
+                >
+                    <ChevronLeftIcon className="w-4 h-4" />
+                    Back to Announcements
+                </Link>
+            </PageHeader>
+
+            {/* Content */}
+            <div className="flex-1 space-y-4 border border-gray-400 rounded-lg p-4">
+                {/* Post header */}
+                <div className="flex justify-between items-center gap-3 mb-4">
+                    <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-1 border-gray-300">
+                            <UserIcon className="w-6 h-6 text-gray-600" />
+                        </div>
+
+                        <div>
+                            <h3 className="text-md font-semibold text-black">{announcement.authorName || 'Unknown Author'}</h3>
+                            <p className="text-gray-500 text-sm">Posted {dayjs.unix(parseInt(announcement.creationDate)).format("dddd, MMMM D, YYYY, hh:mmA") || 'Unknown date'}</p>
+                            {announcement.type && (
+                                <p className="text-gray-500 text-sm">Category: {announcement.type}</p>
+                            )}
+                        </div>
+                    </div>
+
+                    {
+                        announcement.priority &&    
+                        <div className="content-center px-4 py-1 border border-red-400 rounded-lg bg-red-300">
+                            <p className="text-center text-sm">Important</p>
+                        </div>
+                    }
+                </div>
+                
+                {/* Announcement content */}
+                <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    <div className="text-gray-800 leading-relaxed space-y-4">
+                        {announcement.content.map((item, index) => (
+                            <p key={index}> {item} </p>
+                        ))}
+                    </div>
+                </div>
+            </div>
+
+            {/* Edit/Delete Buttons */}
+            {
+                currentUser?.username == announcement.authorId
+                ?
+                <div className="flex justify-center gap-4">
+                    <Link
+                        href={`${announcementId}/edit`}
+                        className="flex items-center gap-2 px-6 py-2 bg-transparent text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                    >
+                        <PencilSquareIcon className="size-5"/>
+                        Edit
+                    </Link>
+
+                    <Link
+                        href={`${announcementId}/delete`}
+                        className="flex items-center gap-2 px-6 py-2 border border-red-300 text-red-600 rounded-md hover:bg-red-50 transition-colors"
+                    >
+                        <TrashIcon className="size-5"/>
+                        Delete
+                    </Link>
+                </div>
+                :
+                null
+            }
+        </div>
+    )
+}

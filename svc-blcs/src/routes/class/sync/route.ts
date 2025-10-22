@@ -1,7 +1,7 @@
 import HttpError from "http-errors";
 import express from "express";
 import { moodleAPILink } from "../../../utils/moodle.ts";
-import { PutCommand, ScanCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, ScanCommand, UpdateCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { ddbDocClient } from "../../../utils/dynamoClient.ts";
 
 const { Router } = express;
@@ -11,67 +11,52 @@ export default class ClassSyncRouter {
 
     constructor() {
         this.routes = Router();
-        this.routes.get("/sync", this.syncMoodleClassToDB);
+        this.routes.post("/sync/details", this.syncMoodleClasstoDB);
     }
 
-    // This path is called to sync the current set of classes from Moodle to DynamoDB. 
-    syncMoodleClassToDB = async (req: express.Request, res: express.Response) => {
-        try {
-            let moodleClasses = [];
-            let missingClasses = [];
-            let incorrectClasses = [];
+    syncMoodleClasstoDB = async (req: express.Request, res: express.Response) => {
+        try {            
+            const moodleClass = {
+                title: req.body.classTitle.trim(), 
+                ID: `Class::${req.body.classId}`.trim()
+            }
 
-            // Fetches a list of courses in Moodle using core_course_get_courses from the Web Service API
-            const moodleURL = `${moodleAPILink}&wsfunction=core_course_get_courses`;
-            const response = await fetch(moodleURL);
-            const result = await response.json();
-
-            // Filters a class's unused details that was received from Moodle API
-            for (const currentClass of result) {
-                moodleClasses.push({
-                    title: currentClass.fullname,
-                    ID: `Class::${currentClass.id}`
-                });
-            }   
-
-            // Fetches the current class list that is stored in Moodle
-            const dynamoDBCommand = new ScanCommand({
+            // Querys the database to see if there is a class with the same class details as the one requested to be synced.
+            const dynamoDBCommand = new QueryCommand({
                 TableName: "Classes",
                 ProjectionExpression: "ID, title",
-                FilterExpression: "METADATA = :sortKey",
+                KeyConditionExpression: "ID = :classId AND METADATA = :sortKey",
+                Limit: 1,
                 ExpressionAttributeValues: {
-                    ":sortKey": "Details"
+                    ":classId": `Class::${req.body.classId}`.trim(),
+                    ":sortKey": "Details",
                 }
-            });
- 
+            })
+            
             // Fetches the class list from DynamoDB and creates map of class Id and titles to create easier lookup. 
-            const dynamoDBClasses = (await ddbDocClient.send(dynamoDBCommand)).Items ?? [];
-            const dbClassMap = Object.fromEntries(dynamoDBClasses.map((item: any) => [item.ID, item.title]));
+            const result = await ddbDocClient.send(dynamoDBCommand);
 
-            // Loops through all of the Moodle classes
-            for (const currentClass of moodleClasses) {
-                // If the current course does not exist in DynamoDB, add that class as a missing class list.
-                if (dbClassMap[currentClass.ID] === undefined) {
-                    missingClasses.push(currentClass);
-                }   
-
-                // If the current course exists in DynamoDB but has a different title, the class is added into incorrect classes list.
-                else if (dbClassMap[currentClass.ID] !== currentClass.title) {
-                    incorrectClasses.push(currentClass);
-                }
+            // If the result is undefined, it means there was an error fetching data from the database.
+            if (result.Items === undefined) {
+                res.status(500).send({ message: "Sync not completed - Error fetching class from database" });
+                return;
             }
 
-            // This part corrects the titles of the classes that have differing names in Moodle and DynamoDB.
-            if (incorrectClasses.length > 0) {
-                this.correctClassTitles(incorrectClasses);
+            // If there is no classes found with the same details, it adds the missing class to the database.
+            if (result.Items.length === 0) {
+                this.addMissingClasses(moodleClass);
+
+                res.status(200).send({ message: "Sync completed - New class is added to the database" });
+            }
+            
+            // If there is an item, but the title is different, it corrects the class title in the database.
+            else if (result.Items[0].title !== moodleClass.title && result.Items[0].ID === moodleClass.ID) {
+                this.correctClassTitle(moodleClass);
+                
+                res.status(200).send({ message: "Sync completed - Changed the title of the class in the database" });
             }
 
-            // This part adds the missing classes from Moodle.
-            if (missingClasses.length > 0) {
-                this.addMissingClasses(missingClasses);
-            }
-
-            res.status(200).send({ message: "Sync completed" });
+            res.status(200).send({ message: "Sync was not needed" });
         }
 
         catch (err) {
@@ -82,43 +67,38 @@ export default class ClassSyncRouter {
     }
 
     // A function that used to correct class title in DynamoDB to match the Moodle's class title.
-    correctClassTitles = (classes: any) => {
-        // Through looping through a list of incorrect classes, the title of each class is updated to match Moodle's class title.
-        for (const currentClass of classes) {
-            const updateClassTitle = new UpdateCommand({
-                TableName: "Classes",
-                Key: {
-                    ID: currentClass.ID,
-                    METADATA: "Details"
-                },
-                UpdateExpression: "set title = :title",
-                ExpressionAttributeValues:{
-                    ":title": currentClass.title,
-                },
-    
-            })
-    
-            ddbDocClient.send(updateClassTitle);
-        }    
+    correctClassTitle = (incorrectClass: any) => {
+        const updateClassTitle = new UpdateCommand({
+            TableName: "Classes",
+            Key: {
+                ID: incorrectClass.ID,
+                METADATA: "Details"
+            },
+            UpdateExpression: "set title = :title",
+            ExpressionAttributeValues:{
+                ":title": incorrectClass.title,
+            },
+
+        })
+
+        ddbDocClient.send(updateClassTitle);
     }
 
-    addMissingClasses = (classes: any) => {
-        // Through looping through a list of missing classes in DynamoDB, the table is updated with the missing class.
-        for (let i = 0; i < classes.length; i++) {
-            const createMissingClass = new PutCommand({
-                TableName: "Classes",
-                Item: {
-                    ID: classes[i].ID,
-                    METADATA: "Details",
-                    title: classes[i].title,
-                    aboutInfo: [
-                        {"S": `Welcome to ${classes[i].title}`}, 
-                        {"S": "This is the description for the class."}
-                    ]
-                }
-            })
-    
-            ddbDocClient.send(createMissingClass);
-        }
+    // A function that used to add the missing classes in DynamoDB to match the Moodle's class list.
+    addMissingClasses = (missingClass: any) => {
+        const createMissingClass = new PutCommand({
+            TableName: "Classes",
+            Item: {
+                ID: missingClass.ID,
+                METADATA: "Details",
+                title: missingClass.title,
+                aboutInfo: [
+                    {"S": `Welcome to ${missingClass.title}`}, 
+                    {"S": "This is the description for the class."}
+                ]
+            }
+        })
+
+        ddbDocClient.send(createMissingClass);
     }
 }

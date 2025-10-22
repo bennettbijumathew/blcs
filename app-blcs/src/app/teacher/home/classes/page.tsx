@@ -1,7 +1,8 @@
-// TODO: This command is used to remove issues in the build
 export const dynamic = "force-dynamic";
 
+import ClassTile from "@/components/common/class/class-tile";
 import Class from "@/interfaces/class";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
   
@@ -37,7 +38,8 @@ async function getClassesData(teacherId: string) {
 // This is the class component for the school homepage.
 // This component will be placed in the homepage layout once the user accesses the page link.
 export default async function HomeClassesView() {
-	const teacherId = "2"
+	const cookieStore = await cookies()
+	const teacherId = cookieStore.get('moodleId')?.value || ''
 	const classes: Class[] = await getClassesData(teacherId)
 
 	return (
@@ -60,11 +62,10 @@ export default async function HomeClassesView() {
 				?
 					(<div className="overflow-y-scroll h-100 md:h-40 lg:h-40 flex-grow">
 						{classes.map((item) => (
-							<a 
+							<ClassTile 
 								key={item.id}
-
-								// TODO: Need to change this to a class link via [slug].tsx
-								href="/teacher/class"
+								href="/teacher/class" 
+								classId={item.id}
 							>
 								<div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100 transition-colors">
 									<div className="content-center">
@@ -84,7 +85,7 @@ export default async function HomeClassesView() {
 										className="rounded-lg h-16 w-16 object-cover"
 									/>							
 								</div>
-							</a>
+							</ClassTile>
 						))}
 					</div>)
 				:

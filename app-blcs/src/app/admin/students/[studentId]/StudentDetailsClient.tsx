@@ -33,11 +33,16 @@ interface Incident {
   reporter?: string;
 }
 
-interface Guardian {
+interface GuardianDetails {
   firstName?: string;
   lastName?: string;
   phoneNumber?: string;
   email?: string;
+}
+
+interface Guardian {
+  guardianId?: string;
+  guardianDetails?: GuardianDetails;
 }
 
 interface StudentDetailsClientProps {
@@ -101,7 +106,8 @@ export default function StudentDetailsClient({
     { name: "Suspensions", value: suspensions, color: "#dc2626" },
   ];
 
-  const primaryGuardian = studentData.guardians[0];
+  // Extract guardian details from the nested structure
+  const primaryGuardianDetails = studentData.guardians[0]?.guardianDetails;
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -168,11 +174,11 @@ export default function StudentDetailsClient({
                   <p className="font-bold text-xl">Emergency Contact Information</p>
                 </div>
                 <p className="text-sm p-1 mt-2">
-                  Name: {primaryGuardian?.firstName} {primaryGuardian?.lastName}
+                  Name: {primaryGuardianDetails?.firstName} {primaryGuardianDetails?.lastName}
                 </p>
                 <p className="text-sm p-1">Relationship: Guardian</p>
-                <p className="text-sm p-1">Phone: {primaryGuardian?.phoneNumber || "N/A"}</p>
-                <p className="text-sm p-1">Email: {primaryGuardian?.email || "N/A"}</p>
+                <p className="text-sm p-1">Phone: {primaryGuardianDetails?.phoneNumber || "N/A"}</p>
+                <p className="text-sm p-1">Email: {primaryGuardianDetails?.email || "N/A"}</p>
               </section>
 
               {/* Medical Info */}
@@ -290,19 +296,22 @@ export default function StudentDetailsClient({
                 </div>
                 <div className="space-y-3 mt-2">
                   {studentData.guardians.length > 0 ? (
-                    studentData.guardians.map((guardian, index) => (
-                      <div key={index} className="p-3 bg-gray-50 rounded-lg">
-                        <p className="text-sm">
-                          <span className="font-bold">Name:</span> {guardian.firstName} {guardian.lastName}
-                        </p>
-                        <p className="text-sm">
-                          <span className="font-bold">Phone:</span> {guardian.phoneNumber || "N/A"}
-                        </p>
-                        <p className="text-sm">
-                          <span className="font-bold">Email:</span> {guardian.email || "N/A"}
-                        </p>
-                      </div>
-                    ))
+                    studentData.guardians.map((guardian, index) => {
+                      const details = guardian.guardianDetails;
+                      return (
+                        <div key={index} className="p-3 bg-gray-50 rounded-lg">
+                          <p className="text-sm">
+                            <span className="font-bold">Name:</span> {details?.firstName} {details?.lastName}
+                          </p>
+                          <p className="text-sm">
+                            <span className="font-bold">Phone:</span> {details?.phoneNumber || "N/A"}
+                          </p>
+                          <p className="text-sm">
+                            <span className="font-bold">Email:</span> {details?.email || "N/A"}
+                          </p>
+                        </div>
+                      );
+                    })
                   ) : (
                     <p className="text-sm text-gray-500 p-3">No guardians recorded</p>
                   )}

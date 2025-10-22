@@ -5,6 +5,7 @@ import Timetable from '@/components/common/timetable/timetable'
 import Event from "../../../../interfaces/event"
 import dayjs from 'dayjs';
 import PageHeader from '@/components/teacher/page/header';
+import { cookies } from 'next/headers';
 
 const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
 
@@ -41,8 +42,12 @@ async function getEventData(classId: string) {
 }   
 
 export default async function TeacherClassSchedule() {
-  const classId = "4";
+  // Gets the class id from the cookies
+  const cookieStore = await cookies()
+  const classId = cookieStore.get('currentClassId')?.value || ''
   const events: Event[] = await getEventData(classId);
+
+  console.log(events)
 
   return (
     <div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">

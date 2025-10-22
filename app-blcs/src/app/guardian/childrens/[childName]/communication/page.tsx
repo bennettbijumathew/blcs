@@ -57,9 +57,7 @@ export default function ParentCommunicationPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
-      <NavHeader />
       <div className="flex flex-1 overflow-hidden lg:pl-4 pt-4">
-        <Sidebar />
         <div className="flex-1 overflow-hidden">
           <main className="overflow-y-auto px-4 py-6 lg:px-8">
             <div className="w-full lg:max-w-7xl lg:mx-auto">
@@ -126,7 +124,6 @@ export default function ParentCommunicationPage() {
           </main>
         </div>
       </div>
-      <Footer />
     </div>
   );
 }

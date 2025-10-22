@@ -83,10 +83,11 @@ export default class GuardianDashboardRouter {
             .sort((a, b) => Number(a.startDate ?? 0) - Number(b.startDate ?? 0))
             .map(e => ({
                 title: e.title,
+                calendarDate: new Date(Number(e.startDate) * 1000).toISOString(),
                 date: new Date(Number(e.startDate) * 1000).toLocaleDateString('en-AU', {
-                day: '2-digit',
-                month: 'short',
-                timeZone: 'Australia/Melbourne',
+                    day: '2-digit',
+                    month: 'short',
+                    timeZone: 'Australia/Melbourne',
                 }),
             }));
 

@@ -53,7 +53,7 @@ export default function ChildrenTable({ initialChildren, initialCurrentChildId }
               <td className="px-6 py-4">
                 <button
                   onClick={() => handleSwitch(child.ID)}
-                  className="text-emerald-600 hover:underline"
+                  className="text-emerald-600 hover:underline cursor-pointer"
                 >
                   Switch View
                 </button>

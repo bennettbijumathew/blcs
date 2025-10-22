@@ -26,6 +26,14 @@ function LoginPage() {
           credentials: "include"
         });
 
+        await fetch("http://localhost:3000/session/getMoodleId", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          credentials: "include"
+        });
+
         const groups = (tokens?.idToken?.payload["cognito:groups"] || []) as string[];
         if (groups.includes("student")) {
           router.replace("/student");

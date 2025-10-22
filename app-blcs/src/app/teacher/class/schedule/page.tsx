@@ -47,8 +47,6 @@ export default async function TeacherClassSchedule() {
   const classId = cookieStore.get('currentClassId')?.value || ''
   const events: Event[] = await getEventData(classId);
 
-  console.log(events)
-
   return (
     <div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">
       {/* Welcome Bar */}

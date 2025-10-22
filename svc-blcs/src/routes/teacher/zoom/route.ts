@@ -10,15 +10,17 @@ export default class TeacherZoomRouter {
 
   constructor() {
     this.routes = Router()
-    this.routes.get("/zoom", this.getZoomData)
-    this.routes.post("/zoom", this.postZoomEntry)
-    this.routes.put("/:zoomId", this.putZoomEntry)
-    this.routes.delete("/:zoomId", this.deleteZoomEntry)
+    this.routes.get("/classes/:classId/zoom", this.getZoomData)
+    this.routes.post("/classes/:classId/zoom", this.postZoomEntry)
+    this.routes.put("/classes/:classId/:zoomId", this.putZoomEntry)
+    this.routes.delete("/classes/:classId/:zoomId", this.deleteZoomEntry)
   }
 
-  // GET all zoom sessions and recordings for Class::1
+  // GET all zoom sessions and recordings for a class
   getZoomData = async (req: express.Request, res: express.Response) => {
     try {
+      const classId = req.params.classId
+
       const params = {
         TableName: "Classes",
         FilterExpression: "ID = :classId AND begins_with(#metadata, :zoom)",
@@ -26,7 +28,7 @@ export default class TeacherZoomRouter {
           "#metadata": "METADATA",
         },
         ExpressionAttributeValues: {
-          ":classId": "Class::1",
+          ":classId": `Class::${classId}`,
           ":zoom": "Zoom::",
         },
       }
@@ -47,6 +49,7 @@ export default class TeacherZoomRouter {
   // POST create new zoom session/recording for Class::1
   postZoomEntry = async (req: express.Request, res: express.Response) => {
     try {
+      const classId = req.params.classId
       const { title, startDate, endDate, zoomLink, recordingLink, description, recurruring } = req.body
 
       const scanParams = {
@@ -56,7 +59,7 @@ export default class TeacherZoomRouter {
           "#metadata": "METADATA",
         },
         ExpressionAttributeValues: {
-          ":classId": "Class::1",
+          ":classId": `Class::${classId}`,
           ":zoom": "Zoom::",
         },
       }
@@ -74,7 +77,7 @@ export default class TeacherZoomRouter {
         TableName: "Classes",
         Item: {
           ID: "Class::1",
-          METADATA: `Zoom::${newZoomId}`,
+          METADATA: `Class::${classId}`,
           title,
           startDate,
           endDate,
@@ -100,10 +103,10 @@ export default class TeacherZoomRouter {
     }
   }
 
-  // PUT update zoom session/recording for Class::1
+  // PUT update zoom session/recording for Class
   putZoomEntry = async (req: express.Request, res: express.Response) => {
     try {
-      const { zoomId } = req.params
+      const { zoomId, classId } = req.params
       const { title, startDate, endDate, zoomLink, recordingLink, description, recurruring } = req.body
 
       const updateExpression = []
@@ -144,7 +147,7 @@ export default class TeacherZoomRouter {
       const updateCommand = new UpdateCommand({
         TableName: "Classes",
         Key: {
-          ID: "Class::1",
+          ID: `Class::${classId}`,
           METADATA: `Zoom::${zoomId}`,
         },
         UpdateExpression: `SET ${updateExpression.join(", ")}`,
@@ -169,15 +172,15 @@ export default class TeacherZoomRouter {
     }
   }
 
-  // DELETE zoom session/recording for Class::1
+  // DELETE zoom session/recording for Class
   deleteZoomEntry = async (req: express.Request, res: express.Response) => {
     try {
-      const { zoomId } = req.params
+      const { zoomId, classId } = req.params
 
       const deleteCommand = new DeleteCommand({
         TableName: "Classes",
         Key: {
-          ID: "Class::1",
+          ID: `Class::${classId}`,
           METADATA: `Zoom::${zoomId}`,
         },
       })

@@ -1,5 +1,5 @@
 import PageHeader from "@/components/teacher/page/header";
-import { ChevronLeftIcon, PencilIcon, PencilSquareIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { ChevronLeftIcon, PencilSquareIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import Form from 'next/form'
 import { cookies } from "next/headers";
@@ -29,6 +29,7 @@ async function getAnnouncementData(classId: string, announcementId: string) {
             content: data.content || ""
         }
     } catch (error) {
+        console.error(error)
         return null
     }
 }

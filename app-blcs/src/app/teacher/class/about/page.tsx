@@ -12,7 +12,7 @@ async function getClassDetails(classId: string) {
 
   return {
     // This formats the data to be array of strings rather than an array of objects.
-    aboutInfo: data[0].aboutInfo.map((item: any) => item),
+    aboutInfo: data[0].aboutInfo.map((item: string) => item),
     ID: data[0].id,
     METADATA: data[0].METADATA,
     title: data[0].title,

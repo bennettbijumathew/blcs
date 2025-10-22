@@ -108,14 +108,13 @@ export default async function CreateAnnoucementPage(props: PageProps) {
             </PageHeader>
 
             <div className="flex-1 flex flex-col items-center justify-center space-y-6 border border-gray-400 rounded-lg p-6 bg-white">
-                <h1 className="text-2xl font-bold text-gray-800 mb-2">You are going to delete "{announcement.title}"</h1>
+                <h1 className="text-2xl font-bold text-gray-800 mb-2">You are going to delete &quot;{announcement.title}&quot;</h1>
                 <p>This announcement can not be recovered on deletion of this announcement.</p>
 
                 {
                     error == undefined
                     ?
                     <div className="flex justify-center gap-4">
-
                         <Link
                             className="flex items-center gap-2 px-6 py-2 rounded-md border border-gray-300 hover:bg-gray-50 transition-colors cursor-pointer"
                             href="/teacher/class/announcements"

@@ -1,9 +1,8 @@
 import PageHeader from "@/components/teacher/page/header";
-import { ChevronLeftIcon, PencilIcon, PencilSquareIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { ChevronLeftIcon, PencilSquareIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import Form from 'next/form'
 import { cookies } from "next/headers";
-import dayjs from "dayjs";
 import { redirect } from "next/navigation";
 
 interface PageProps {
@@ -20,7 +19,7 @@ async function getClassDetails(classId: string) {
 
   return {
     // This formats the data to be array of strings rather than an array of objects.
-    aboutInfo: data[0].aboutInfo.map((item: any) => item),
+    aboutInfo: data[0].aboutInfo.map((item: string) => item),
     ID: data[0].id,
     METADATA: data[0].METADATA,
     title: data[0].title,
@@ -55,6 +54,11 @@ async function editAboutInfo(formData: FormData) {
     if (await response.status == 201 || await response.status == 303) {
         redirect(`/teacher/class/about`);
     }
+
+    else {
+        const newError = await response.json()
+        redirect(`/teacher/class/about/edit?error=${encodeURIComponent(newError.message)}`);
+    }
 }
 
 export default async function EditClassAboutPage(props: PageProps) {    
@@ -64,6 +68,9 @@ export default async function EditClassAboutPage(props: PageProps) {
 
     // Gets the class details using the class ID
     const detail = await getClassDetails(classId)
+
+    // Read error from searchParams
+    const error = (await props.searchParams)?.error;
 
     // Formats the class's about info to match the <textarea> element. 
     const formatContent = (content: string[]) => {
@@ -118,25 +125,54 @@ export default async function EditClassAboutPage(props: PageProps) {
                         required
                     />
                 </div>
+
+               
+                {
+                    error != undefined
+                    ?
+                        <div className="w-full bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded">
+                            <strong className="block font-medium">Error</strong>
+                            <p className="text-sm mt-1">{error}</p>
+                        </div>
+                    :
+                    null
+                }
             </div>
+
 
             {/* Submit/Cancel Buttons */}
             <div className="flex justify-center gap-4">
-                <button
-                    className="flex items-center gap-2 px-6 py-2 bg-green-700 text-white rounded-md hover:bg-green-600 transition-colors cursor-pointer"
-                    type="submit"
-                >   
-                    <PencilSquareIcon className="size-5" />
-                    Edit
-                </button>
+                {
+                    error == undefined
+                    ?
+                    <>
+                        <button
+                            className="flex items-center gap-2 px-6 py-2 bg-green-700 text-white rounded-md hover:bg-green-600 transition-colors cursor-pointer"
+                            type="submit"
+                        >   
+                            <PencilSquareIcon className="size-5" />
+                            Edit
+                        </button>
 
-                <Link
-                    href="/teacher/class/"
-                    className="flex items-center gap-2 px-6 py-2 border border-red-300 text-red-600 rounded-md hover:bg-red-50 transition-colors"
-                >
-                    <XMarkIcon className="size-5" />
-                    Cancel
-                </Link>
+                        <Link
+                            href="/teacher/class/"
+                            className="flex items-center gap-2 px-6 py-2 border border-red-300 text-red-600 rounded-md hover:bg-red-50 transition-colors"
+                        >
+                            <XMarkIcon className="size-5" />
+                            Cancel
+                        </Link>
+                    </>
+                    :
+                    <>
+                        <Link
+                            href={`/teacher/class/about`}
+                            className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2"
+                        >
+                            <ChevronLeftIcon className="w-4 h-4" />
+                            Back to Class
+                        </Link>
+                    </>
+                }
             </div>
         </Form>
     )

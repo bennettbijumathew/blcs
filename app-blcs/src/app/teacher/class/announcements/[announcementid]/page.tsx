@@ -1,11 +1,10 @@
 export const dynamic = "force-dynamic"
 
 import { cookies } from "next/headers"
-import { ChevronLeftIcon, PencilIcon, PencilSquareIcon, TrashIcon, UserIcon } from "@heroicons/react/24/outline"
+import { ChevronLeftIcon, PencilSquareIcon, TrashIcon, UserIcon } from "@heroicons/react/24/outline"
 import PageHeader from "@/components/teacher/page/header"
 import Link from "next/link"
 import dayjs from "dayjs"
-import { fetchAuthSession } from "@aws-amplify/auth"
 
 interface DynamicAnnouncementData {
   ID: string
@@ -41,6 +40,7 @@ async function getAnnouncementData(classId: string, announcementId: string): Pro
             content: data.content || ""
         }
     } catch (error) {
+        console.error(error)
         return null
     }
 }
@@ -68,6 +68,7 @@ async function getUser() {
         }
     } 
     catch (error) {
+        console.error(error)
         return null
     }
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { MicrophoneIcon, ChevronLeftIcon, ChevronRightIcon, InformationCircleIcon, SpeakerWaveIcon, CameraIcon, ChatBubbleBottomCenterIcon, BookOpenIcon, TicketIcon, CalendarIcon } from "@heroicons/react/24/outline";
 
 const navLinks = [
-	{ name: "About", href: "/student/classes", icon: <InformationCircleIcon className="w-5 h-5"/>},
+	{ name: "About", href: "/student/classes/about", icon: <InformationCircleIcon className="w-5 h-5"/>},
 	{ name: "Announcements", href: "/student/classes/announcements", icon: <SpeakerWaveIcon className="w-5 h-5"/>},
 	{ name: "Zoom", href: "/student/classes/zoom", icon: <CameraIcon className="w-5 h-5"/>},
 	{ name: "Moodle", href: "/student/classes/moodle", icon: <MicrophoneIcon className="w-5 h-5"/>},

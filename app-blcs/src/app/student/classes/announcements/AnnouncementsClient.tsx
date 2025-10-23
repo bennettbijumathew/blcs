@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { MagnifyingGlassIcon, ChevronUpIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline"
 import { useRouter, useSearchParams } from "next/navigation"
 import QuickAccessSidebar from "@/components/student/quick-access/sidebar"
+import dayjs from "dayjs"
 
 interface Announcement {
     ID: string
@@ -28,15 +29,17 @@ const getPageAmount = (itemAmount: number, itemsPerPage: number) => {
 }
 
 const getPaginatedAnnouncements = (array: Announcement[], itemsPerPage: number, currentPage: number) => {
-    if (itemsPerPage >= array.length) {
-        return array
-    }
-    
-    if (currentPage >= getPageAmount(array.length, itemsPerPage) || currentPage < 0) {
-        return []
-    }
-    
+    if (itemsPerPage >= array.length) return array
+    if (currentPage >= getPageAmount(array.length, itemsPerPage) || currentPage < 0) return []
     return array.slice(currentPage * itemsPerPage, (currentPage * itemsPerPage) + itemsPerPage)
+}
+
+const formatDate = (dateValue: string): string => {
+    if (!dateValue) return 'No date'
+    const numericTimestamp = Number.parseInt(dateValue)
+    return !isNaN(numericTimestamp)
+        ? dayjs.unix(numericTimestamp).format("DD/MM/YYYY")
+        : "Invalid Date"
 }
 
 interface AnnouncementsClientProps {
@@ -62,7 +65,17 @@ export default function AnnouncementsClient({
 
     const itemsPerPage = 5
 
-    // Handle marking announcements as read
+    //  Load read announcements from localStorage
+    useEffect(() => {
+        const savedReads = JSON.parse(localStorage.getItem("readAnnouncements") || "[]")
+        setAnnouncements(prev =>
+            prev.map(ann =>
+                savedReads.includes(ann.id) ? { ...ann, read: true } : ann
+            )
+        )
+    }, [])
+
+    //  Handle marking an announcement as read via URL params
     useEffect(() => {
         const readIdParam = searchParams.get("readId")
         const readTimestampParam = searchParams.get("readTimestamp")
@@ -71,14 +84,22 @@ export default function AnnouncementsClient({
             const timestamp = parseInt(readTimestampParam, 10)
 
             setAnnouncements(prev => {
-                return prev.map(ann => {
-                    if (ann.id === readIdParam && !ann.read) {
+                const updated = prev.map(ann => {
+                    if (ann.id === readIdParam) {
                         return { ...ann, read: true, lastReadTimestamp: timestamp }
                     }
                     return ann
                 })
+
+                // Save to localStorage
+                const savedReads = JSON.parse(localStorage.getItem("readAnnouncements") || "[]")
+                if (!savedReads.includes(readIdParam)) {
+                    localStorage.setItem("readAnnouncements", JSON.stringify([...savedReads, readIdParam]))
+                }
+
+                return updated
             })
-            
+
             const newUrl = new URL(window.location.href)
             newUrl.searchParams.delete('readId')
             newUrl.searchParams.delete('readTimestamp')
@@ -86,24 +107,21 @@ export default function AnnouncementsClient({
         }
     }, [searchParams, router])
 
+    //  Filter logic
     const filteredAnnouncements: Announcement[] = announcements.filter((announcement: Announcement) => {
         const matchesSearch =
             announcement.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
             (announcement.author && announcement.author.toLowerCase().includes(searchTerm.toLowerCase()))
 
         let matchesFilter = false
-        if (activeFilter === "All") {
-            matchesFilter = true
-        } else if (activeFilter === "Important") {
-            matchesFilter = announcement.priority === "important"
-        } else {
-            // For Notices, Tasks, Assignments - filter by type
-            matchesFilter = announcement.type === activeFilter
-        }
+        if (activeFilter === "All") matchesFilter = true
+        else if (activeFilter === "Important") matchesFilter = announcement.priority === "important"
+        else matchesFilter = announcement.type === activeFilter
 
         return matchesSearch && matchesFilter
     })
 
+    //  Event handlers
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
         setSearchTerm(e.target.value)
         setCurrentPage(0)
@@ -120,14 +138,20 @@ export default function AnnouncementsClient({
         setCurrentPage(page)
     }
 
+    //  Persist mark all as read
     const markAllAsRead = (): void => {
-        setAnnouncements(prev => prev.map(ann => ({ ...ann, read: true })))
+        setAnnouncements(prev => {
+            const allIds = prev.map(a => a.id)
+            localStorage.setItem("readAnnouncements", JSON.stringify(allIds))
+            return prev.map(ann => ({ ...ann, read: true }))
+        })
     }
 
     const handleAnnouncementClick = (announcement: Announcement): void => {
         router.push(`/student/classes/announcements/${announcement.id}?classId=${classId}&readTimestamp=${Date.now()}&className=${encodeURIComponent(className)}&classCode=${encodeURIComponent(classCode)}`)
     }
 
+    //  Render
     return (
         <div className="flex flex-col sm:flex-row lg:flex-row m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
             <QuickAccessSidebar/>
@@ -224,7 +248,9 @@ export default function AnnouncementsClient({
                                                 )}
                                             </div>
                                         </td>
-                                        <td className="p-4 text-black">{announcement.date || 'No date'}</td>
+                                        <td className="p-4 text-black">
+                                            {formatDate(announcement.date)}
+                                        </td>
                                         <td className="p-4 text-black">{announcement.type || 'N/A'}</td>
                                         <td className="p-4 text-black">{announcement.author || 'Unknown'}</td>
                                     </tr>

@@ -22,7 +22,7 @@ interface RawAnnouncement {
   METADATA?: string
   title?: string
   content?: string
-  authorId?: string
+  authorName?: string
   creationDate?: string
   type?: string
   priority?: string
@@ -49,7 +49,7 @@ async function getAnnouncementsData(classId: string): Promise<Announcement[]> {
         id: announcementId,
         title: item.title ?? "Untitled",
         content: item.content ?? "",
-        author: item.authorId ?? "Unknown",
+        author: item.authorName ?? "Unknown",
         date: item.creationDate ?? new Date().toISOString(),
         type: item.type,
         priority: (item.priority as "normal" | "important") ?? "normal",

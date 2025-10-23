@@ -3,6 +3,8 @@
 import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline'
 import { useRouter, useSearchParams } from 'next/navigation'
 import QuickAccessSidebar from '@/components/student/quick-access/sidebar'
+import dayjs from "dayjs"
+
 
 interface DynamicAnnouncementData {
   ID: string
@@ -95,7 +97,12 @@ export default function AnnouncementDetailClient({
                         </div>
                         <div>
                             <h3 className="text-lg font-semibold text-black">{announcement.author || 'Unknown Author'}</h3>
-                            <p className="text-gray-500 text-sm">Posted {announcement.date || 'Unknown date'}</p>
+                            <p className="text-gray-500 text-sm">
+                            Posted on{" "}
+                            {announcement.date
+                                ? dayjs.unix(Number(announcement.date)).format("DD/MM/YYYY")
+                                : "Unknown date"}
+                            </p>
                             {announcement.type && (
                                 <p className="text-gray-500 text-xs">Category: {announcement.type}</p>
                             )}

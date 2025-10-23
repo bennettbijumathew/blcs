@@ -1,5 +1,5 @@
 'use client'
-import QuickAccessSidebar from "@/components/teacher/quick-access/sidebar";
+import QuickAccessSidebar from "@/components/student/quick-access/sidebar";
 
 export default function TeacherClassLayout({children,}: { children: React.ReactNode }) {  
   return (

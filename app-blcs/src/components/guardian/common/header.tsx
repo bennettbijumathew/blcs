@@ -8,6 +8,7 @@ const navLinks = [
   { name: "Events", href: "/guardian/events" },
   { name: "Childrens", href: "/guardian/childrens" },
   { name: "Feedback", href: "/guardian/feedback" },
+  { name: "Profile", href: "/guardian/profile" },
   { name: "Settings", href: "/guardian/settings" }
 ];
 

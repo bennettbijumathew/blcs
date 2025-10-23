@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MicrophoneIcon, ChevronLeftIcon, ChevronRightIcon, InformationCircleIcon, SpeakerWaveIcon, CameraIcon, ChatBubbleBottomCenterIcon, BookOpenIcon, TicketIcon, CalendarIcon } from "@heroicons/react/24/outline";
+import { MicrophoneIcon, ChevronLeftIcon, ChevronRightIcon, InformationCircleIcon, SpeakerWaveIcon, CameraIcon, BookOpenIcon, TicketIcon, CalendarIcon } from "@heroicons/react/24/outline";
 
 const navLinks = [
 	{ name: "About", href: "/student/classes/about", icon: <InformationCircleIcon className="w-5 h-5"/>},

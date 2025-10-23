@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
-import PageHeader from "@/components/teacher/page/header"
-import AssignmentTable from "@/components/teacher/assignments/assignment-table"
+import PageHeader from "@/components/student/page/header"
+import AssignmentTable from "@/components/student/assignments/assignment-table"
 import SearchBar from "@/components/common/search/search-bar"
 import dayjs from "dayjs"
 import Assignment from "@/interfaces/assignment";
@@ -42,7 +42,7 @@ async function getClassAssignments(classId: string) {
 	}
 }
 
-export default async function TeacherClassAssignments(props: AssignmentsProps) {
+export default async function StudentClassAssignments(props: AssignmentsProps) {
 	// Gets the class id from the cookies
 	const cookieStore = await cookies()
 	const classId = cookieStore.get('currentClassId')?.value || ''

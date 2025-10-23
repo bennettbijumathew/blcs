@@ -6,7 +6,6 @@ import {
   InformationCircleIcon, 
   SpeakerWaveIcon, 
   CameraIcon, 
-  ChatBubbleBottomCenterIcon, 
   BookOpenIcon, 
   CalendarIcon, 
   UserGroupIcon,

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import HomeHero from "../../../public/home-hero-img.jpg"
 import {
   Disclosure,
   DisclosureButton,
@@ -9,9 +10,6 @@ import {
   AcademicCapIcon, 
   UserGroupIcon, 
   SparklesIcon,
-  CalendarIcon,
-  BookOpenIcon,
-  HeartIcon
 } from "@heroicons/react/24/outline";
 
 const curriculumItems = [
@@ -105,6 +103,22 @@ export default function HomePage() {
     <div className="flex flex-col">
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-emerald-50 via-lime-50 to-emerald-100 overflow-hidden">
+        {/* Hero Image with Blurred Edges */}
+        <div className="absolute inset-0">
+          <div className="relative w-full h-full">
+            <Image
+              src={HomeHero}
+              alt="BLCS Community"
+              fill
+              className="object-cover"
+              priority
+            />
+            {/* Gradient overlay for blurred edges effect */}
+            <div className="absolute inset-0 bg-gradient-to-b from-emerald-50/65 via-lime-50/40 to-emerald-100/65"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-emerald-50/70 via-transparent to-emerald-50/70"></div>
+          </div>
+        </div>
+        
         <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
         <div className="relative px-6 py-24 sm:px-6 sm:py-32 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
@@ -116,7 +130,7 @@ export default function HomePage() {
               Preserve Heritage,
               <span className="text-emerald-700"> Empower Futures</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-xl leading-8 text-gray-700">
+            <p className="mx-auto mt-6 max-w-2xl text-xl leading-8 font-bold  text-gray-700">
               Melbourne's premier Bengali language and cultural school, nurturing the next generation's connection to their roots.
             </p>
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">

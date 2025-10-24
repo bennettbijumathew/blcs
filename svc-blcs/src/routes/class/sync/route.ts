@@ -15,7 +15,12 @@ export default class ClassSyncRouter {
     }
 
     syncMoodleClasstoDB = async (req: express.Request, res: express.Response) => {
-        // try {            
+        // try {     
+            if (req.body.classTitle === undefined || req.body.classId === undefined) {
+                res.status(400).send({ message: "Bad Request - Missing classTitle or classId in request body" });
+                return;
+            }
+
             const moodleClass = {
                 title: req.body.classTitle.trim(), 
                 ID: `Class::${req.body.classId}`.trim()

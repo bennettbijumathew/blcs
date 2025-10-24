@@ -47,29 +47,23 @@ const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? "";
 export default function ClassTile(props: TileProps) {
     const router = useRouter();
 
-    // Sets a cookie as the identifier for the current class and notifies the backend.
     const handleClassClick = async (e: React.MouseEvent<HTMLAnchorElement>, classId: string, href: string, title: string) => {
         e.preventDefault();
-
-        // set cookie (client-side). adjust options (Secure, SameSite) as needed.
+        
+        // Sets a cookie as the identifier for the current class and notifies the backend.
         Cookies.set('currentClassId', classId);  
 
-        // optional: notify backend that class was opened (fire-and-wait)
-        // try {
-            // if (apiLink) {
-                await fetch(`${apiLink}/class/sync/details`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        classId: classId,
-                        classTitle: title
-                    }),
-                });
-            // }
-        // } catch (err) {
-            // console.error("notify class open failed", err);
-        // }
-
+        if (apiLink) {
+            await fetch(`${apiLink}/class/sync/details`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    classId: classId,
+                    classTitle: title
+                }),
+            });
+        }
+        
         // navigate to destination
         router.push(href);
     }

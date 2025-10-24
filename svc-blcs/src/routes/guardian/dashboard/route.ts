@@ -1,7 +1,8 @@
 import HttpError from "http-errors";
 import express from "express";
 import { ddbDocClient } from "../../../utils/dynamoClient.ts";
-import { ScanCommand } from "@aws-sdk/lib-dynamodb";
+import { ScanCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { moodleAPILink } from "../../../utils/moodle.ts";
 
 const { Router } = express;
 
@@ -21,6 +22,9 @@ export default class GuardianDashboardRouter {
         this.routes = Router();
         
         this.routes.get("/dashboard/:studentId", this.getStudentDashboard);
+        this.routes.get("/dashboard/:studentId/classes", this.getStudentClasses);
+        this.routes.get("/dashboard/:classId/:studentId/progress", this.getStudentClassResults);
+        this.routes.get("/dashboard/:studentId/moodleId", this.getStudentMoodleId);
     }
 
     getStudentDashboard = async (req: express.Request, res: express.Response) => {
@@ -107,4 +111,59 @@ export default class GuardianDashboardRouter {
             return res.status(500).send({ message: "An unknown error occurred while processing the request." });
         }
     };
+
+    getStudentClasses = async (req: express.Request, res: express.Response) => {
+        try {
+            const studentID = req.params.studentId.toString();
+            const moodleURL = `${moodleAPILink}&wsfunction=core_enrol_get_users_courses&userid=${studentID}`;
+
+            const response = await fetch(moodleURL);
+            
+            const result = await response.json()
+
+            res.status(200).send(result);
+        } 
+        
+        catch (err) {
+            HttpError.isHttpError(err)
+                ? res.status(err.status).send({ message: err.message })
+                : res.status(500).send({ message: "Unknown error" });
+        }
+    };
+    
+    getStudentClassResults = async (req: express.Request, res: express.Response) => {
+        const classId = req.params.classId.toString();
+        const studentId = req.params.studentId.toString();
+
+        const moodleURL = `${moodleAPILink}&wsfunction=gradereport_user_get_grade_items&courseid=${classId}&userid=${studentId}`;
+        const response = await fetch(moodleURL);
+        const result = await response.json()
+        
+        res.status(200).send(result);
+    }
+
+    getStudentMoodleId = async (req: express.Request, res: express.Response) => {
+        const studentId = req.params.studentId.toString();
+
+        const command = new QueryCommand({
+            TableName: "Users",
+            KeyConditionExpression: `ID = :id AND METADATA = :metadata`,
+            ProjectionExpression: "moodleId",
+            Limit: 1,
+            ExpressionAttributeValues: {
+                ":id": `Student::${studentId}`,
+                ":metadata": "Details",
+            },
+        })
+        
+        const userData = await ddbDocClient.send(command);
+
+        if (userData.Items === undefined) {
+            res.status(404).send({ message: "Moodle ID not found for the specified user." });
+            return;
+        }
+
+        const moodleId = userData.Items[0].moodleId;
+        res.status(200).send(moodleId);
+    }
 }

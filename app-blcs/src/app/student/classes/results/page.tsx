@@ -1,7 +1,6 @@
 export const dynamic = "force-dynamic";
 
 import PageHeader from "@/components/student/page/header"
-    import AssignmentTable from "@/components/student/assignments/assignment-table"
 import SearchBar from "@/components/common/search/search-bar"
 import dayjs from "dayjs"
 import Assignment from "@/interfaces/assignment";
@@ -100,6 +99,10 @@ export default async function StudentClassAssignments(props: AssignmentsProps) {
             </PageHeader>
             
             <div className="flex-1 border border-gray-400 p-4 rounded-lg">                
+                <ResultsTable
+                    assignments={filteredUpcoming()}
+                    title="Upcoming Assignments"
+                />
                 <ResultsTable
                     assignments={filteredPrevious()}
                     title="Previous Assignments"

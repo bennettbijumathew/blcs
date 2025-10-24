@@ -35,8 +35,8 @@ export default class GuardianChangeChildRouter {
                 TableName: "Users",
                 KeyConditionExpression: "ID = :pkValue AND begins_with(METADATA, :studentPrefix)",
                 ExpressionAttributeValues: {
-                ":pkValue": `Guardian::${username}`,
-                ":studentPrefix": "Student::",
+                    ":pkValue": `Guardian::${username}`,
+                    ":studentPrefix": "Student::",
                 },
             });
 

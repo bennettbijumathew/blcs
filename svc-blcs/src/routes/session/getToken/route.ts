@@ -5,6 +5,8 @@ import cors from "cors";
 import cookieParser from "cookie-parser"
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 import { moodleAPILink } from "../../../utils/moodle.ts";
+import { ddbDocClient } from "../../../utils/dynamoClient.ts";
+import { PutCommand } from "@aws-sdk/lib-dynamodb";
 
 const { Router } = express;
 const websiteLink = process.env.WEBSITE_LINK || "";
@@ -98,6 +100,38 @@ export default class SessionRouter {
             });
 
             console.log("User's Moodle Id saved as cookie");
+
+
+            // This part saves the teacher's Moodle Id into DynamoDB for future reference.
+            if (payload["cognito:groups"]?.includes("teacher") == true) {
+                const addMoodleIdCommand = new PutCommand({
+                    TableName: "Users",
+                    Item: {
+                        ID: `Teacher::${payload["cognito:username"]}`,
+                        METADATA: "Details",
+                        moodleId: result[0].id
+                    },
+                    ConditionExpression: "attribute_not_exists(moodleId)"
+                });
+
+                const addMoodleIdResult = await ddbDocClient.send(addMoodleIdCommand);
+                console.log("Teacher's Moodle Id saved to DynamoDB");
+            }
+
+            // This part saves the student's Moodle Id into DynamoDB for future reference.ZQ
+            if (payload["cognito:groups"]?.includes("student") == true) {
+                const addMoodleIdCommand = new PutCommand({
+                    TableName: "Users",
+                    Item: {
+                        ID: `Student::${payload["cognito:username"]}`,
+                        METADATA: "Details",
+                        moodleId: result[0].id
+                    }
+                });
+
+                await ddbDocClient.send(addMoodleIdCommand);
+                console.log("Student's Moodle Id saved to DynamoDB");
+            }
 
             // Returns an okay status for the response
             return res.json({ ok: true });

@@ -66,6 +66,7 @@ export default async function HomeClassesView() {
 								key={item.id}
 								href="/teacher/class" 
 								classId={item.id}
+								title={item.fullname} 
 							>
 								<div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100 transition-colors">
 									<div className="content-center">

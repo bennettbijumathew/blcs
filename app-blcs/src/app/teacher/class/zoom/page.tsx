@@ -789,6 +789,9 @@
 import dayjs from "dayjs"
 import PageHeader from "@/components/teacher/page/header"
 import { CalendarIcon, VideoCameraIcon } from "@heroicons/react/24/outline"
+import { cookies } from "next/headers"
+
+const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
 
 interface ZoomItem {
   ID: string
@@ -802,9 +805,9 @@ interface ZoomItem {
   recurruring: string
 }
 
-async function getZoomData() {
+async function getZoomData(classId: string) {
   try {
-    const res = await fetch(`http://localhost:3000/teacher/zoom/`, {
+    const res = await fetch(`${apiLink}/teacher/classes/${classId}/zoom/`, {
       cache: "no-store",
     })
 
@@ -833,7 +836,10 @@ export default async function TeacherZoomPage({
 }: {
   searchParams: Promise<{ tab?: string }>
 }) {
-  const zoomData = await getZoomData()
+  // Gets the class id from the cookies
+  const cookieStore = await cookies()
+  const classId = cookieStore.get('currentClassId')?.value || ''
+  const zoomData = await getZoomData(classId)
   const params = await searchParams
   const activeTab = params.tab || "sessions"
 

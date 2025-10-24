@@ -13,7 +13,7 @@ const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
 async function getClassesData(studentId: string) {
 	// This section of the code runs when there is no issues in running that piece of code.
 	try {
-		const response = await fetch(`${apiLink}/student/${studentId}/classes`, {cache: 'force-cache'})
+		const response = await fetch(`${apiLink}/student/${studentId}/classes`)
 		const data = await response.json()
 		const classList: Class[] = []
 
@@ -67,6 +67,7 @@ export default async function HomeClassesView() {
 								key={item.id}
 								href="/student/classes"
 								classId={item.id}
+								title={item.fullname}
 							>
 								<div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100 transition-colors">
 									<div className="content-center">

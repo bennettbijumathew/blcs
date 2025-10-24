@@ -54,6 +54,15 @@ import {
   sessionRouter
 } from "./routes/session/index.ts"
 
+// Resources routes
+import resourcesRouter from "./routes/resources.ts"
+
+// Backlog routes
+import backlogRouter from "./routes/admin/backlog.ts"
+
+// Admin stats routes
+import adminStatsRouter from "./routes/admin/admin-stats.ts"
+
 const app = express();
 
 app.use(cors({
@@ -110,5 +119,14 @@ app
 
   // Session routes
   .use("/session/", sessionRouter)
+
+  // Resources routes
+  .use("/api/resources", resourcesRouter)
+
+  // Backlog routes
+  .use("/api/backlog", backlogRouter)
+
+  // Admin stats routes
+  .use("/api/admin", adminStatsRouter)
 
 export default app;

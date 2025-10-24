@@ -15,7 +15,7 @@ export default class ClassSyncRouter {
     }
 
     syncMoodleClasstoDB = async (req: express.Request, res: express.Response) => {
-        try {            
+        // try {            
             const moodleClass = {
                 title: req.body.classTitle.trim(), 
                 ID: `Class::${req.body.classId}`.trim()
@@ -38,6 +38,7 @@ export default class ClassSyncRouter {
 
             // If the result is undefined, it means there was an error fetching data from the database.
             if (result.Items === undefined) {
+                console.log("Sync not completed - Error fetching class from database")
                 res.status(500).send({ message: "Sync not completed - Error fetching class from database" });
                 return;
             }
@@ -46,6 +47,7 @@ export default class ClassSyncRouter {
             if (result.Items.length === 0) {
                 this.addMissingClasses(moodleClass);
 
+                console.log("Sync completed - New class is added to the database")
                 res.status(200).send({ message: "Sync completed - New class is added to the database" });
             }
             
@@ -53,17 +55,18 @@ export default class ClassSyncRouter {
             else if (result.Items[0].title !== moodleClass.title && result.Items[0].ID === moodleClass.ID) {
                 this.correctClassTitle(moodleClass);
                 
+                console.log("Sync completed - Changed the title of the class in the database")
                 res.status(200).send({ message: "Sync completed - Changed the title of the class in the database" });
             }
 
             res.status(200).send({ message: "Sync was not needed" });
-        }
+        // }
 
-        catch (err) {
-            HttpError.isHttpError(err)
-                ? console.error(`Error ${err.status}: ${err.message}`)
-                : console.error("Unknown error");
-        }
+        // catch (err) {
+        //     HttpError.isHttpError(err)
+        //         ? console.error(`Error ${err.status}: ${err.message}`)
+        //         : console.error("Unknown error");
+        // }
     }
 
     // A function that used to correct class title in DynamoDB to match the Moodle's class title.
@@ -82,6 +85,7 @@ export default class ClassSyncRouter {
         })
 
         ddbDocClient.send(updateClassTitle);
+        console.log(`Changed incorrect title for: ${incorrectClass.title}`);
     }
 
     // A function that used to add the missing classes in DynamoDB to match the Moodle's class list.
@@ -93,12 +97,13 @@ export default class ClassSyncRouter {
                 METADATA: "Details",
                 title: missingClass.title,
                 aboutInfo: [
-                    {"S": `Welcome to ${missingClass.title}`}, 
-                    {"S": "This is the description for the class."}
+                    `Welcome to ${missingClass.title}`, 
+                    "This is the description for the class."
                 ]
             }
         })
 
         ddbDocClient.send(createMissingClass);
+        console.log(`Added missing class: ${missingClass.title}`);
     }
 }

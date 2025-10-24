@@ -76,7 +76,8 @@ export default async function TeacherClassList(props: TeacherClassesProp) {
             <ClassTile
               classId={item.id}
               key={item.id}
-              href="/teacher/class" 
+              href="/teacher/class"
+              title={item.fullname} 
             >
               <div>
                 <Image 

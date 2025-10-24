@@ -1,4 +1,4 @@
-import { HomeIcon, MicrophoneIcon, UserIcon, ChatBubbleLeftEllipsisIcon, AcademicCapIcon, CalendarDaysIcon, HomeModernIcon, XMarkIcon, ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
+import { HomeIcon, MicrophoneIcon, UserIcon, AcademicCapIcon, CalendarDaysIcon, HomeModernIcon, XMarkIcon, ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
 import { signOut } from "aws-amplify/auth"
 import { useRouter } from "next/navigation"
 
@@ -9,7 +9,7 @@ const navLinks = [
 	{ name: "Timetable", href: "/student/timetable", icon: <CalendarDaysIcon className="size-5"/>},
 	{ name: "School Home Page", href: "https://blcsmelb.org/", icon: <HomeModernIcon className="size-5"/>},
 	{ name: "Events", href: "/student/events", icon: <MicrophoneIcon className="size-5"/>},
-	{ name: "Messages", href: "/student/messages", icon: <ChatBubbleLeftEllipsisIcon className="size-5"/>},
+	{ name: "Moodle", href: "/student/classes/moodle", icon: <MicrophoneIcon className="w-5 h-5"/>},
 	{ name: "My Profile", href: "/student/profile", icon: <UserIcon className="size-5"/>},
 ]
 

@@ -28,6 +28,14 @@ export default class ClassDetailsRouter {
                 return [];
             }
 
+            if (result.message !== undefined) {
+                return res.status(400).send({ error: "Couldn't find students in current class" });
+            }
+
+            if (result.length < 0) {
+                return res.status(400).send({ error: "There is no students in the class" });
+            }
+
             // On getting the result, the result is sent as a sucessful response
             res.status(200).send(result.users);
         } 

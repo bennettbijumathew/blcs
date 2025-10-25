@@ -102,9 +102,11 @@ export default class GuardianDashboardRouter {
         }
     };
 
+    // This function gets the Moodle ID of a student from DynamoDB. The ID is ideally set at the start of their login process to the website.
     getStudentMoodleId = async (req: express.Request, res: express.Response) => {
         const studentId = req.params.studentId.toString();
 
+        // Query DynamoDB to get the Moodle ID for the student's Moodle ID
         const command = new QueryCommand({
             TableName: "Users",
             KeyConditionExpression: `ID = :id AND METADATA = :metadata`,
@@ -116,12 +118,15 @@ export default class GuardianDashboardRouter {
             },
         })
         
+        // Send the command to DynamoDB
         const userData = await ddbDocClient.send(command);
 
-        if (userData.Items === undefined || userData.Items.length === 0) {
-            return res.status(404).send({ error: "Could not find the Child's Moodle Account. Has your child logged into Moodle?" });            
+        // Returns an error message if there is no Moodle ID in the database. This may occur due to a student not logging into Moodle yet.
+        if (userData.Items === undefined || userData.Items.length === 0 || userData.Items[0].moodleId === undefined) {
+            return res.status(404).send({ error: "Your child does not exist in Moodle" });            
         }
 
+        // Sends the Moodle ID back to the requester.
         const moodleId = userData.Items[0].moodleId;
         return res.status(200).send(moodleId);
     }

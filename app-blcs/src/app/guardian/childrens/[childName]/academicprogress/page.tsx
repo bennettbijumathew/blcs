@@ -81,10 +81,12 @@ async function getResults(classId: string, userId: string) {
 }
 
 export default async function AcademicProgress(props: PageProps) {
-  const childName = decodeURIComponent((await props.params).childName);
+  // Removes identifer prefix and decodes the child name from the URL parameter
+  const childName = decodeURIComponent((await props.params).childName).replace("Student::", "");
   const studentMoodleId = await getStudentId(childName);
   const classes = await getClassesData(await studentMoodleId);
-
+  
+  // Handles if the student is not registered to Moodle
   if (studentMoodleId === null || studentMoodleId.error !== undefined) {
     return (
       <div className="flex-1">      
@@ -94,20 +96,29 @@ export default async function AcademicProgress(props: PageProps) {
           <ExclamationTriangleIcon className="h-8 w-8 text-gray-800" />
 
           <div> 
-            <h2 className="font-semibold"> Your child has not been registered to Moodle </h2>
-            <p>{studentMoodleId.error}</p>
+            <h2 className="font-semibold"> {studentMoodleId.error} </h2>
+            <p> Has your child logged into Moodle? </p>
           </div>
         </div>
       </div>  
     )
   }
 
-  if (classes.length === 0 || !classes) {
+  // Handles if the student has no classes in Moodle
+  if (classes.length <= 0 || classes == null || classes.error !== undefined) {
     return (
       <div className="flex-1">      
         <h1 className="text-2xl font-bold text-gray-800 mb-4">Academic Progress</h1>
-        <p> No classes found for this children, Contact the adminstrators to add classes for your child </p>
-      </div>
+
+        <div className="bg-red-200 p-6 rounded-lg shadow flex items-center gap-x-4">
+          <ExclamationTriangleIcon className="h-8 w-8 text-gray-800" />
+
+          <div> 
+            <h2 className="font-semibold"> {classes.error} </h2>
+            <p> Your child has no allocated Classes from Moodle </p>
+          </div>
+        </div>
+      </div>  
     )
   }
 
@@ -115,7 +126,7 @@ export default async function AcademicProgress(props: PageProps) {
     <div className="flex-1">     
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Academic Progress</h1> 
 
-
+      {/* This gets the classes and results for each of the classes */}
       {classes.map(async (classItem: Class) => {
         const results = await getResults(classItem.id.toString(), studentMoodleId);
 

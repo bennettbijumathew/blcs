@@ -24,13 +24,21 @@ export default class StudentClassRouter {
             
             const result = await response.json()
 
+            if (result.message !== undefined) {
+                res.status(400).send({ error: "Couldn't find classes related to the given user" });
+            }
+
+            if (result.length < 0) {
+                res.status(400).send({ error: "The user has no classes in Moodle" });
+            }
+
             res.status(200).send(result);
         } 
         
         catch (err) {
             HttpError.isHttpError(err)
-                ? res.status(err.status).send({ message: err.message })
-                : res.status(500).send({ message: "Unknown error" });
+                ? res.status(err.status).send({ error: err.message })
+                : res.status(500).send({ error: "Unknown error" });
         }
     };
 }

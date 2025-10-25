@@ -1,6 +1,7 @@
 import ResultsTable from "@/components/guardian/child/academicprogress/results-table";
 import Assignment from "@/interfaces/assignment";
 import Class from "@/interfaces/class";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 
 const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
 
@@ -84,17 +85,40 @@ export default async function AcademicProgress(props: PageProps) {
   const studentMoodleId = await getStudentId(childName);
   const classes = await getClassesData(await studentMoodleId);
 
-  for (let i = 0; i < classes.length; i++) {
-    console.log(await getResults(classes[i].id.toString(), await studentMoodleId));
+  if (studentMoodleId === null || studentMoodleId.error !== undefined) {
+    return (
+      <div className="flex-1">      
+        <h1 className="text-2xl font-bold text-gray-800 mb-4">Academic Progress</h1>
+
+        <div className="bg-red-200 p-6 rounded-lg shadow flex items-center gap-x-4">
+          <ExclamationTriangleIcon className="h-8 w-8 text-gray-800" />
+
+          <div> 
+            <h2 className="font-semibold"> Your child has not been registered to Moodle </h2>
+            <p>{studentMoodleId.error}</p>
+          </div>
+        </div>
+      </div>  
+    )
+  }
+
+  if (classes.length === 0 || !classes) {
+    return (
+      <div className="flex-1">      
+        <h1 className="text-2xl font-bold text-gray-800 mb-4">Academic Progress</h1>
+        <p> No classes found for this children, Contact the adminstrators to add classes for your child </p>
+      </div>
+    )
   }
 
   return (
     <div className="flex-1">     
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Academic Progress</h1> 
+
+
       {classes.map(async (classItem: Class) => {
         const results = await getResults(classItem.id.toString(), studentMoodleId);
 
-        if (results.length === 0 || results == undefined) {}
         return (
           <ResultsTable assignments={results} title={classItem.fullname} key={classItem.id} />
         )

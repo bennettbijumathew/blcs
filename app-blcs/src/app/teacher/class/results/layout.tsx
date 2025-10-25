@@ -80,7 +80,7 @@ export default async function TeacherClassResultsPage(props: ResultsProps) {
                                             className="bg-gray-300 rounded-full size-12 mr-3"
                                         />
                                         :
-                                        <Image 
+                                        <img 
                                             src={student.image} 
                                             className="rounded-full size-12 mr-3"
                                             alt={`Picture of ${student.firstName}`}

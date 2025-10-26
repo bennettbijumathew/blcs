@@ -14,6 +14,7 @@ import {
 // Teacher routes
 import { 
   teacherClassAnnouncementRouter,
+  teacherClassStudentsRouter,
   teacherClassRouter,
   teacherEventRouter,
   teacherZoomRouter
@@ -83,10 +84,6 @@ app
   .use("/guardian/", guardianBehaviourRouter)
   .use("/guardian/", guardianDashboardRouter)
 
-  // Teacher routes
-  .use("/teacher/", teacherEventRouter)
-  .use("/teacher/", teacherClassRouter)
-
   // Student routes
   .use("/student/", studentEventRouter)
   .use("/student/", studentClassRouter)
@@ -96,6 +93,7 @@ app
 
   // Teacher routes
   .use("/teacher/", teacherEventRouter)
+  .use("/teacher/", teacherClassStudentsRouter)
   .use("/teacher/", teacherClassRouter)
   .use("/teacher/", teacherClassAnnouncementRouter)
   .use("/teacher/", teacherZoomRouter)

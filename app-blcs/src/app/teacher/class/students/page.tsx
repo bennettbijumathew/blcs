@@ -1,10 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
 import { MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/24/outline"
 import PageHeader from "@/components/teacher/page/header"
-
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import Cookies from "js-cookie"
 import Link from "next/link"
 
@@ -88,9 +87,6 @@ export default function StudentsPage() {
 								<th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
 									Student Email
 								</th>
-								<th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-									Actions
-								</th>
 							</tr>
 						</thead>
 
@@ -117,17 +113,6 @@ export default function StudentsPage() {
 										</td>
 
 										<td className="px-6 py-4 whitespace-nowrap text-md font-medium text-gray-900">{student.email}</td>
-										
-										<td className="px-6 py-4 whitespace-nowrap text-md font-medium">
-											<button
-												// onClick={() => setShowIncidentForm(student)}
-												className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-											>
-												<PlusIcon className="w-4 h-4 mr-1" />
-												Report
-											</button>
-										</td>
-
 									</tr>
 								))
 								:

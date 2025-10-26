@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
+import { MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/24/outline"
 import PageHeader from "@/components/teacher/page/header"
 
 import Cookies from "js-cookie"
@@ -22,10 +22,12 @@ interface Student {
 
 const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || "";
 
+// This is the main page that the user will see on entering the page
 export default function StudentsPage() {
 	const router = useRouter()
 	const [students, setStudents] = useState<Student[]>([])
 	const [searchTerm, setSearchTerm] = useState("")
+	const [error, setError] = useState("")
 
 	useEffect(() => {
 		async function getStudentsInClass() {
@@ -35,17 +37,22 @@ export default function StudentsPage() {
 				const response = await fetch(`${apiLink}/class/${classId}/students`)
 				const data = await response.json() as Student[]
 
+				if (data.length <= 0) {
+					setError("Could not find any students in the classes")
+				}
+
 				setStudents(data)
 			}
 			
 			// This section of the code runs when there is an issue with the code.
 			catch (error) {
 				console.error(error);
+				setError("Could not find any students in the classes")
 				setStudents([]);
 			}
 		}
 
-			getStudentsInClass()
+		getStudentsInClass()
 	}, [])
 
 
@@ -76,39 +83,63 @@ export default function StudentsPage() {
 						<thead className="bg-gray-50">
 							<tr>
 								<th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-									Student Picture
-								</th>
-								<th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
 									Student Full Name
 								</th>
 								<th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
 									Student Email
 								</th>
+								<th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+									Actions
+								</th>
 							</tr>
 						</thead>
 
 						<tbody className="bg-white divide-y divide-gray-200">
-							{filteredStudents.map((student, index) => (
-								<tr key={index} className="hover:bg-gray-50">
-									<td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-										<img
-											src={student.profileimageurlsmall}
-											alt={`${student.firstname} ${student.lastname}`}
-											className="w-10 h-10 rounded-full object-cover"
-										/>
+							{
+								error == "" 
+								?
+								filteredStudents.map((student, index) => (
+									<tr key={index} className="hover:bg-gray-50">
+										<td className="flex items-center gap-x-6 px-6 py-4 whitespace-nowrap text-md font-medium text-gray-900">
+											<img
+												src={student.profileimageurlsmall}
+												alt={`${student.firstname} ${student.lastname}`}
+												className="w-10 h-10 rounded-full object-cover"
+											/>
+
+											<Link
+												href={`/teacher/class/students/${student.id}`}
+												onClick={() => router.push(`/teacher/class/students/${student.id}`)}
+												className="text-emerald-600 hover:text-emerald-800 font-medium"
+											>
+												{student.firstname} {student.lastname}
+											</Link>
+										</td>
+
+										<td className="px-6 py-4 whitespace-nowrap text-md font-medium text-gray-900">{student.email}</td>
+										
+										<td className="px-6 py-4 whitespace-nowrap text-md font-medium">
+											<button
+												// onClick={() => setShowIncidentForm(student)}
+												className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+											>
+												<PlusIcon className="w-4 h-4 mr-1" />
+												Report
+											</button>
+										</td>
+
+									</tr>
+								))
+								:
+								<tr>
+									<td 
+										colSpan={4} 
+										className="p-4 text-center text-gray-500"
+									>
+										<p> {error} </p>
 									</td>
-									<td className="px-6 py-4 whitespace-nowrap">
-										<Link
-											href={`/teacher/class/students/${student.id}`}
-											onClick={() => router.push(`/teacher/class/students/${student.id}`)}
-											className="text-emerald-600 hover:text-emerald-800 font-medium"
-										>
-											{student.firstname} {student.lastname}
-										</Link>
-									</td>
-									<td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{student.email}</td>
 								</tr>
-							))}
+							}
 						</tbody>
 					</table>
 				</div>

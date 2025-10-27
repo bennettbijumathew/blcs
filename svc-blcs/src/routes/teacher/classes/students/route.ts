@@ -13,12 +13,13 @@ export default class TeacherClassStudentsRouter {
     constructor() {
         this.routes = Router();
 
-        this.routes.get("/classes/:studentUsername/details", this.getStudentDetails);
+        this.routes.get("/classes/:studentUsername/details", this.getStudentNameAndBehaviour);
+        this.routes.get("/classes/:guardianUsername/parentDetails", this.getParentOfStudent);
         this.routes.post("/classes/postBehaviour", this.postStudentIncident);
     }
 
-    // This function gets the students behaviour stored from DynamoDB
-    getStudentDetails = async (req: express.Request, res: express.Response) => {    
+    // This function gets the students name and behaviour stored from DynamoDB
+    getStudentNameAndBehaviour = async (req: express.Request, res: express.Response) => {    
         try {
             // This references the cognito username
             const studentUsername = req.params.studentUsername;
@@ -39,6 +40,38 @@ export default class TeacherClassStudentsRouter {
             }
             
             res.status(200).send(dbResult.Items);
+        }
+        catch (err) {
+            HttpError.isHttpError(err)
+                ? res.status(err.status).send({ error: err.message })
+                : res.status(500).send({ error: "Unknown error" });
+        }
+    }
+
+    // This function gets all of the student's details such as name, parent details, behaviours
+    getParentOfStudent = async (req: express.Request, res: express.Response) => {    
+        try {
+            // This references the cognito username
+            const guardianUsername = req.params.guardianUsername;
+
+            // Gets all records for the user with the sort key beginning with the "Incident::" string 
+            const getBehaviourCommand = new QueryCommand({
+                TableName: "Users",
+                KeyConditionExpression: "ID = :pkValue AND METADATA = :skValue",
+                ExpressionAttributeValues: {
+                    ":pkValue": guardianUsername,
+                    ":skValue": `Details`
+                },
+                ProjectionExpression: "phoneNumber, lastName, firstName, email"
+            })
+
+            const dbResult = await ddbDocClient.send(getBehaviourCommand)
+
+            if (dbResult.Items === undefined || dbResult == undefined) {
+                return res.status(400).send({ error: "Could not find parent of the given user" });
+            }
+            
+            res.status(200).send(dbResult.Items[0]);
         }
         catch (err) {
             HttpError.isHttpError(err)
@@ -101,4 +134,5 @@ export default class TeacherClassStudentsRouter {
                 : res.status(500).send({ error: "Unknown error" });
         }
     }
+
 }

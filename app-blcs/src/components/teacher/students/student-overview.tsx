@@ -3,7 +3,6 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 interface OverviewProps {
-    studentName: string
     numOfDetentions: number
     numOfIncidents: number
     numOfSuspensions: number
@@ -18,19 +17,6 @@ export default function StudentOverview(props: OverviewProps) {
 
     return (
         <>
-            <div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
-				<h2 className="font-bold text-lg"> 
-                    {/* Ensures that formatting of the user's name is correct */}
-                    {
-                        props.studentName.at(-1)?.toLowerCase() == "s"
-                        ?
-                        `Overview of ${props.studentName}' Behaviour`
-                        :
-                        `Overview of ${props.studentName}'s Behaviour`
-                    }
-				</h2>
-            </div>
-
             <div className="grid grid-cols-3 gap-2 mb-10 text-center">
                 <div className="bg-orange-100 p-2 rounded">
                     <div className="text-lg font-bold text-orange-800">{props.numOfDetentions}</div>

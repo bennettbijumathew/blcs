@@ -104,8 +104,7 @@ export default function StudentsPage() {
 											/>
 
 											<Link
-												href={`/teacher/class/students/${student.id}`}
-												onClick={() => router.push(`/teacher/class/students/${student.id}`)}
+												href={`/teacher/class/students/${student.username}`}
 												className="text-emerald-600 hover:text-emerald-800 font-medium"
 											>
 												{student.firstname} {student.lastname}

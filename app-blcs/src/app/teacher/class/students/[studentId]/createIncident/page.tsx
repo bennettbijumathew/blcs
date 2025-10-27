@@ -144,15 +144,6 @@ export default async function BehaviorIncidentForm(props: IncidentFormProps) {
             </PageHeader>
 
             <div className="flex-1 flex gap-x-3 sm:gap-x-4 lg:gap-x-5"> 
-                <div className="flex-1 border border-gray-400 rounded-lg p-4">
-					<StudentOverview 
-						studentName={student.name} 
-						numOfDetentions={student.detentions} 
-						numOfIncidents={student.incidents} 
-						numOfSuspensions={student.suspensions}
-					/>
-                </div>
-
                 <Form
                     action={addNewIncident}
                     className="space-y-4 items-center flex-1 border border-gray-400 rounded-lg p-4"
@@ -213,8 +204,28 @@ export default async function BehaviorIncidentForm(props: IncidentFormProps) {
                             Cancel
                         </Link>
                     </div>
-
                 </Form>
+
+                <div className="flex-1 border border-gray-400 rounded-lg p-4">
+                    <div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
+                        <h2 className="font-bold text-lg"> 
+                            {/* Ensures that formatting of the user's name is correct */}
+                            {
+                                student.name.at(-1)?.toLowerCase() == "s"
+                                ?
+                                `Overview of ${student.name}' Behaviour`
+                                :
+                                `Overview of ${student.name}'s Behaviour`
+                            }
+                        </h2>
+                    </div>
+
+					<StudentOverview 
+						numOfDetentions={student.detentions} 
+						numOfIncidents={student.incidents} 
+						numOfSuspensions={student.suspensions}
+					/>
+                </div>
             </div>
 
             {/* Message that shows when an error exists in the search parameters */}

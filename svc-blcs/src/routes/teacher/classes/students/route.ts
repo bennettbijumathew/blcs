@@ -14,13 +14,18 @@ export default class TeacherClassStudentsRouter {
         this.routes = Router();
 
         this.routes.get("/classes/:studentUsername/details", this.getStudentDetails);
-        this.routes.get("/classes/:guardianUsername/parentDetails", this.getParentOfStudent);
+        this.routes.get("/classes/:studentUsername/incidents", this.getStudentIncidents);
         this.routes.post("/classes/postBehaviour", this.postStudentIncident);
     }
 
     // This function gets the students name and behaviour stored from DynamoDB
     getStudentDetails = async (req: express.Request, res: express.Response) => {    
         try {
+            let userDetails = null
+            let userIncidents = []
+            let userConditions = []
+            let userGuardians = []
+
             // This references the cognito username
             const studentUsername = req.params.studentUsername;
 
@@ -38,11 +43,6 @@ export default class TeacherClassStudentsRouter {
             if (dbResult.Items === undefined || dbResult == undefined) {
                 return res.status(400).send({ error: "Could not find any incidents of the given user" });
             }
-            
-            let userDetails = null
-            let userIncidents = []
-            let userConditions = []
-            let userGuardians = []
             
             // Loops through every row that is received from the database fetch.
             for (const row of dbResult.Items) {
@@ -85,10 +85,12 @@ export default class TeacherClassStudentsRouter {
                 }
             }
 
+            // If the user details are not filled in, that means that the rest of the data is not properly avaliable.
             if (userDetails == null) {
                 return res.status(400).send({ error: "Could not find any details of the given user" });
             }
             
+            // Sends the data in a formatted manner.
             res.status(200).send({
                 details: userDetails, 
                 incidents: userIncidents, 
@@ -103,36 +105,69 @@ export default class TeacherClassStudentsRouter {
         }
     }
 
-    
-    // This function gets all of the student's details such as name, parent details, behaviours
-    getParentOfStudent = async (req: express.Request, res: express.Response) => {    
+    // This function gets all of the student's incidents and name
+    getStudentIncidents = async (req: express.Request, res: express.Response) => {    
         try {
+            let userDetails = null; 
+            let userIncidents = [];
+
             // This references the cognito username
-            const guardianUsername = req.params.guardianUsername;
-            
-            // Gets all records for the user with the sort key beginning with the "Incident::" string 
+            const studentUsername = req.params.studentUsername;
+
+            // Gets all records that related to the given users' name and behaviours 
             const getBehaviourCommand = new QueryCommand({
                 TableName: "Users",
-                KeyConditionExpression: "ID = :pkValue AND METADATA = :skValue",
+                ProjectionExpression: "incidentMessage, incidentDate, incidentType, firstName, lastName, reporter, reporterName",
+                KeyConditionExpression: "ID = :pkValue",
                 ExpressionAttributeValues: {
-                    ":pkValue": guardianUsername,
-                    ":skValue": `Details`
-                },
-                ProjectionExpression: "phoneNumber, lastName, firstName, email"
+                    ":pkValue": `Student::${studentUsername}`,
+                }
             })
-            
+
             const dbResult = await ddbDocClient.send(getBehaviourCommand)
-            
+
+            // If there are no items from DynamoDB, return an error message
             if (dbResult.Items === undefined || dbResult == undefined) {
-                return res.status(400).send({ error: "Could not find parent of the given user" });
+                return res.status(400).send({ error: "Could not find any incidents of the given user" });
             }
-            
-            res.status(200).send(dbResult.Items[0]);
+
+            // Loops through each row that is received from DynamoDB
+            for (const row of dbResult.Items) {
+                // If firstname and lastname exist, set user details as those names
+                if (row.firstName != undefined && row.lastName != undefined) {
+                    userDetails = {
+                        username: `Student::${studentUsername}`,
+                        firstName: row.firstName,
+                        lastName: row.lastName,
+                    }
+                }
+
+                // Adds a new incident if the incident fields exist. 
+                else if (row.incidentMessage != undefined && row.incidentType != undefined && row.incidentType != undefined && row.reporter != undefined) {
+                    userIncidents.push({
+                        date: row.incidentDate,
+                        message: row.incidentMessage,
+                        type: row.incidentType,
+                        reporter: row.reporterName === undefined ? "" : row.reporterName
+                    })
+                }
+            }
+
+            // If the user details are not filled in, that means that the rest of the data is not properly avaliable.
+            if (userDetails == null) {
+                return res.status(400).send({ error: "Could not find any details of the given user" });
+            }
+
+            // Sends an object of details and incidents to the website.
+            res.status(200).send({
+                details: userDetails,
+                incidents: userIncidents
+            })
         }
         catch (err) {
             HttpError.isHttpError(err)
-            ? res.status(err.status).send({ error: err.message })
-            : res.status(500).send({ error: "Unknown error" });
+                ? res.status(err.status).send({ error: err.message })
+                : res.status(500).send({ error: "Unknown error" });
         }
     }
     

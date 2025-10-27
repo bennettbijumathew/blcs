@@ -1,5 +1,5 @@
 
-import { CheckIcon, ChevronLeftIcon, ExclamationTriangleIcon, XMarkIcon } from "@heroicons/react/24/outline"
+import { CheckIcon, ChevronLeftIcon, XMarkIcon } from "@heroicons/react/24/outline"
 import PageHeader from "@/components/teacher/page/header"
 import Link from "next/link"
 import StudentOverview from "@/components/teacher/students/student-overview"
@@ -7,6 +7,19 @@ import { cookies } from "next/headers";
 import Form from "next/form";
 import dayjs from "dayjs";
 import { redirect } from "next/navigation";
+
+interface Detail {
+  username: string,
+  firstName: string,
+  lastName: string,
+}
+
+interface Incident {
+  date: number,
+  message: string,
+  type: string,
+  reporter: string
+}
 
 interface IncidentFormProps {
     params: Promise<{ studentId: string }>,
@@ -55,66 +68,31 @@ const addNewIncident = async (formData: FormData) => {
 async function getStudentDetail(username: string) {
     // This section of the code runs when there is no issues in running that piece of code.
     try {
-        const response = await fetch(`${apiLink}/teacher/classes/${username}/details`)
+        const response = await fetch(`${apiLink}/teacher/classes/${username}/incidents`)
         const data = await response.json()
 
-		let newName = ""
-		let newUsername = ""
-		
-		let userDentetions = 0
-		let userIncidents = 0
-		let userSuspensions = 0
+        const details = data.details as Detail
+        const incidents = data.incidents as Incident[]
 
-        if (data.error != undefined) {
-            redirect(`/teacher/class/students/${username}/createIncident?error=${encodeURIComponent(data.error)}`);
-        }
-
-        // In this section, the data received from is the api is varied so this helps to set variables for each data received
-        for (let i = 0; i < data.length; i++) {
-            if (data[i].METADATA == "Details") {
-				newName = `${data[i].firstName} ${data[i].lastName}`
-				newUsername = data[i].ID
-            }
-
-            if (data[i].METADATA.includes("Incident::") && data[i].incidentType == "Detention") {
-				userDentetions += 1
-            }
-            else if (data[i].METADATA.includes("Incident::") && data[i].incidentType == "Incident") {
-				userIncidents += 1
-            }
-            else if (data[i].METADATA.includes("Incident::") && data[i].incidentType == "Suspension") {
-				userSuspensions += 1
-            }
-        }
-
-        if (newName == "" || newUsername == "") {
-            return null
-        }
-
-		return {
-			name: newName,
-			username: newUsername,
-			detentions: userDentetions,
-			incidents: userIncidents,
-			suspensions: userSuspensions
-		}
+        return {details, incidents} 
     }
     // This section of the code runs when there is an issue with the code.
     catch (error) {
-        redirect(`/teacher/class/students/${username}/createIncident?error=${encodeURIComponent("Couldn't fetch student's detail")}`);
+        redirect(`/teacher/class/students/${username}/incidents?error=${encodeURIComponent("Couldn't fetch student's detail")}`);
     }
 }
+
 
 export default async function BehaviorIncidentForm(props: IncidentFormProps) {
     // Gets the cognito username from the previous page
     const cognitoUsername = (await props.params).studentId
-    const student = await getStudentDetail(cognitoUsername)
+    const {details, incidents}  = await getStudentDetail(cognitoUsername)
 
     // Read error from searchParams
     const error = (await props.searchParams)?.error;
 
 	// Shows an error message for an unfound student.
-	if (student === null) {
+	if (details == undefined || incidents == undefined) {
 		return (
 			<div className="flex-1 flex flex-col items-center justify-center space-y-6 border border-gray-400 rounded-lg p-6 bg-white">
 				<h1 className="text-2xl font-bold text-gray-800 mb-2">Student Not Found</h1>
@@ -132,7 +110,7 @@ export default async function BehaviorIncidentForm(props: IncidentFormProps) {
 
     return (
         <div className="flex flex-col flex-1 gap-y-3 sm:gap-y-4 lg:gap-y-5">
-            <PageHeader title={`Add new incident for ${student.name}`}>
+            <PageHeader title={`Add new incident for ${details.firstName} ${details.lastName}`}>
                 <Link
                     href={`/teacher/class/students/${cognitoUsername}`}
                     className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2"
@@ -156,12 +134,12 @@ export default async function BehaviorIncidentForm(props: IncidentFormProps) {
 
 					<div>
 						<label className="block text-sm font-medium text-gray-700 mb-2">Student:</label>
-						<p className="w-full px-3 p-2 border bg-gray-100 border-gray-300 rounded-md hover:cursor-not-allowed"> {student.name} </p>
+						<p className="w-full px-3 p-2 border bg-gray-100 border-gray-300 rounded-md hover:cursor-not-allowed"> {details.firstName} {details.lastName} </p>
 						<input 
 							name="username"
 							aria-disabled
 							className="hidden"
-							defaultValue={student.username}
+							defaultValue={details.username}
 						/>
 					</div>
 
@@ -211,19 +189,19 @@ export default async function BehaviorIncidentForm(props: IncidentFormProps) {
                         <h2 className="font-bold text-lg"> 
                             {/* Ensures that formatting of the user's name is correct */}
                             {
-                                student.name.at(-1)?.toLowerCase() == "s"
+                                details.lastName.at(-1)?.toLowerCase() == "s"
                                 ?
-                                `Overview of ${student.name}' Behaviour`
+                                `Overview of ${details.firstName} ${details.lastName}' Behaviour`
                                 :
-                                `Overview of ${student.name}'s Behaviour`
+                                `Overview of ${details.firstName} ${details.lastName}'s Behaviour`
                             }
                         </h2>
                     </div>
 
 					<StudentOverview 
-						numOfDetentions={student.detentions} 
-						numOfIncidents={student.incidents} 
-						numOfSuspensions={student.suspensions}
+                        numOfDetentions={incidents.filter((item) => item.type == "Detention").length} 
+                        numOfIncidents={incidents.filter((item) => item.type == "Incident").length} 
+                        numOfSuspensions={incidents.filter((item) => item.type == "Suspension").length} 
 					/>
                 </div>
             </div>

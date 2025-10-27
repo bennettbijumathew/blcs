@@ -45,10 +45,6 @@ async function getStudentDetail(username: string) {
     const response = await fetch(`${apiLink}/teacher/classes/${username}/details`)
     const data = await response.json()
 
-    if (data.error != undefined) {
-      redirect(`/teacher/class/students/${username}/incidents?error=${encodeURIComponent(data.error)}`);
-    }
-
     const details = data.details as Detail
     const incidents = data.incidents as Incident[]
     const conditions = data.conditions as Condition[]
@@ -58,7 +54,7 @@ async function getStudentDetail(username: string) {
   }
   // This section of the code runs when there is an issue with the code.
   catch (error) {
-    redirect(`/teacher/class/students/${username}/incidents?error=${encodeURIComponent("Couldn't fetch student's detail")}`);
+    redirect(`/teacher/class/students/${username}?error=${encodeURIComponent("Couldn't fetch student's detail")}`);
   }
 }
 
@@ -68,7 +64,7 @@ export default async function StudentIncidentsPage(props: IncidentPageProps) {
   const { details, incidents, conditions, guardians } = await getStudentDetail(cognitoUsername)
 
   // Shows an error message for an unfound student.
-  if (details.username == "" || details.firstName == "" || details.lastName == "" || details.moodleId == "") {
+  if (details === undefined || incidents == undefined || conditions == undefined || guardians == undefined) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center space-y-6 border border-gray-400 rounded-lg p-6 bg-white">
         <h1 className="text-2xl font-bold text-gray-800 mb-2"> Student Not Found </h1>
@@ -90,10 +86,10 @@ export default async function StudentIncidentsPage(props: IncidentPageProps) {
 
   return (
     <div className="flex flex-col flex-1 gap-y-3 sm:gap-y-4 lg:gap-y-5">
-      <PageHeader title={`${details.firstName} - Profile`}>
+      <PageHeader title={`${details.firstName} ${details.lastName} - Profile`}>
           <div className="flex flex-row gap-x-4"> 
               <Link
-                  href={`/teacher/class/students/${cognitoUsername}`}
+                  href={`/teacher/class/students/`}
                   className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2"
               >
                   <ChevronLeftIcon className="w-4 h-4" />

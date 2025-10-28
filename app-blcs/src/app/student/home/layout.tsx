@@ -25,14 +25,14 @@ const currentStudent: Student = {
 
 const views: HomeView[] = [
 	{
-		name: "Messages",
-		link: "/student/home/messages", 
-		icon: <InboxIcon className = "size-8 sm:size-9 lg:size-10"/>
-	},
-	{
 		name: "Classes",
 		link: "/student/home/classes", 
 		icon: <AcademicCapIcon className = "size-8 sm:size-9 lg:size-10"/>
+	},
+	{
+		name: "Announcements",
+		link: "/student/classes/announcements", 
+		icon: <InboxIcon className = "size-8 sm:size-9 lg:size-10"/>
 	},
 	{
 		name: "Timetable",

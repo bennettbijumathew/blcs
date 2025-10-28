@@ -47,7 +47,7 @@ export default class TeacherZoomRouter {
   // POST create new zoom session/recording for Class::1
   postZoomEntry = async (req: express.Request, res: express.Response) => {
     try {
-      const { title, startDate, endDate, zoomLink, recordingLink, description, recurruring } = req.body
+      const { title, startDate, endDate, zoomLink, recordingLink, description, recurring } = req.body
 
       const scanParams = {
         TableName: "Classes",
@@ -79,7 +79,7 @@ export default class TeacherZoomRouter {
           startDate,
           endDate,
           description,
-          recurruring,
+          recurring,
           ...(zoomLink && { zoomLink }),
           ...(recordingLink && { recordingLink }),
         },
@@ -104,7 +104,7 @@ export default class TeacherZoomRouter {
   putZoomEntry = async (req: express.Request, res: express.Response) => {
     try {
       const { zoomId } = req.params
-      const { title, startDate, endDate, zoomLink, recordingLink, description, recurruring } = req.body
+      const { title, startDate, endDate, zoomLink, recordingLink, description, recurring } = req.body
 
       const updateExpression = []
       const expressionAttributeValues: any = {}
@@ -136,9 +136,9 @@ export default class TeacherZoomRouter {
         expressionAttributeNames["#description"] = "description"
         expressionAttributeValues[":description"] = description
       }
-      if (recurruring) {
-        updateExpression.push("recurruring = :recurruring")
-        expressionAttributeValues[":recurruring"] = recurruring
+      if (recurring) {
+        updateExpression.push("recurring = :recurring")
+        expressionAttributeValues[":recurring"] = recurring
       }
 
       const updateCommand = new UpdateCommand({

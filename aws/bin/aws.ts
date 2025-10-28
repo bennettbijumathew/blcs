@@ -8,7 +8,13 @@ import { FeedbackStack } from "../lib/guardian/feedback-dynamo-db-stack";
 import { BehaviorDynamoStack } from "../lib/guardian/student-behaviour-dynamo-db";
 import { TeacherSchoolActionsDynamoDbStack } from "../lib/teacher/teacher-schoolactions-dynamo-db-stack";
 import { TeacherResourcesStack } from "../lib/teacher/resources";
+import { AttendanceStack } from "../lib/teacher/attendance-stack";
 import { AdminBacklogStack } from "../lib/admin/backlog";
+
+import { ZoomSessionsStack } from "../lib/zoom-sessions/zoom-sessions-stack";
+import { ClassesStack } from "../lib/core/classes-stack";
+import { EventsStack } from "../lib/core/events-stack";
+import { UsersStack } from "../lib/core/users-stack";
 import { FckNatStack } from "../lib/moodle/fck-nat-stack";
 import { MoodleFargateStack } from "../lib/moodle/moodle-fargate-stack";
 import { MoodleEfsStack } from "../lib/moodle/moodle-efs-stack";
@@ -91,6 +97,17 @@ new TeacherResourcesStack(
   }
 );
 
+new AttendanceStack(
+  app,
+  `${environment}-${stackId}-attendance`,
+  {
+    stackName: `${environment}-${stackId}-attendance`,
+    env: envConfig,
+    tags: defaultTags,
+    description: "Attendance DynamoDB stack for teacher attendance tracking",
+  }
+);
+
 new AdminBacklogStack(
   app,
   `${environment}-${stackId}-admin-backlog`,
@@ -99,6 +116,52 @@ new AdminBacklogStack(
     env: envConfig,
     tags: defaultTags,
     description: "Admin backlog S3 and DynamoDB stack",
+  }
+);
+
+
+
+new ZoomSessionsStack(
+  app,
+  `${environment}-${stackId}-zoom-sessions`,
+  {
+    stackName: `${environment}-${stackId}-zoom-sessions`,
+    env: envConfig,
+    tags: defaultTags,
+    description: "Zoom sessions DynamoDB stack",
+  }
+);
+
+new ClassesStack(
+  app,
+  `${environment}-${stackId}-classes`,
+  {
+    stackName: `${environment}-${stackId}-classes`,
+    env: envConfig,
+    tags: defaultTags,
+    description: "Classes DynamoDB stack for zoom sessions and class data",
+  }
+);
+
+new EventsStack(
+  app,
+  `${environment}-${stackId}-events`,
+  {
+    stackName: `${environment}-${stackId}-events`,
+    env: envConfig,
+    tags: defaultTags,
+    description: "Events DynamoDB stack for events and consent management",
+  }
+);
+
+new UsersStack(
+  app,
+  `${environment}-${stackId}-users`,
+  {
+    stackName: `${environment}-${stackId}-users`,
+    env: envConfig,
+    tags: defaultTags,
+    description: "Users DynamoDB stack for user management",
   }
 );
 
@@ -176,3 +239,5 @@ new IamUserStack(app, `${environment}-${stackId}-iam-user`, {
   tags: defaultTags,
   description: "IAM User for blcs-AWS-Role",
 });
+
+

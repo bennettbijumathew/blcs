@@ -62,15 +62,23 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
       try {
         setLoading(true);
 
+        const formData = new FormData(e.target as HTMLFormElement);
+        const viewers = [];
+        if (formData.get('viewerGuardian')) viewers.push('Guardian');
+        if (formData.get('viewerTeacher')) viewers.push('Teacher');
+
         const eventDataToSend = {
           eventId,
           eventName,
           eventLocation,
           eventDesc,
-          eventDate: eventDate?.toISOString(),
-          eventTime: eventTime?.toISOString(),
+          eventDate: eventDate?.toISOString() || new Date().toISOString(),
+          eventTime: eventTime?.toISOString() || eventDate?.toISOString() || new Date().toISOString(),
+          viewers,
           attendees
         };
+
+        console.log("Sending event data:", eventDataToSend);
 
         const url = isEditMode 
           ? `${API_BASE_URL}/admin/events/${eventId}`
@@ -88,6 +96,8 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
 
         if (!response.ok) {
           const errorData = await response.json();
+          console.error("API Error Response:", errorData);
+          console.error("Response Status:", response.status);
           throw new Error(errorData.message || "Failed to save event");
         }
 
@@ -280,26 +290,52 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
                 />
             </div>
 
-            <div className="relative max-w-sm">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Event Start Time
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Start Time *
                 </label>
-                <div className="absolute inset-y-11 left-0 flex items-center pl-3.5 pointer-events-none z-10">
-                    <svg className="w-4 h-4 text-black dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M20 4a2 2 0 0 0-2-2h-2V1a1 1 0 0 0-2 0v1h-3V1a1 1 0 0 0-2 0v1H6V1a1 1 0 0 0-2 0v1H2a2 2 0 0 0-2 2v2h20V4ZM0 18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8H0v10Zm5-8h10a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2Z"/>
-                    </svg>
-                </div>
-                <DatePicker
-                id="default-time-picker" 
-                selected={eventTime}
-                onChange={(time) => setEventTime(time)}
-                showTimeSelect
-                showTimeSelectOnly
-                timeIntervals={15}
-                dateFormat="h:mm aa"
-                className="bg-gray-50 border border-gray-300 bg-gray-100 text-black text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-2.5 placeholder-gray-500" 
-                placeholderText="Select Time"
+                <input
+                  type="time"
+                  value={eventTime ? eventTime.toTimeString().slice(0, 5) : ''}
+                  onChange={(e) => {
+                    if (e.target.value && eventDate) {
+                      const [hours, minutes] = e.target.value.split(':');
+                      const newTime = new Date(eventDate);
+                      newTime.setHours(parseInt(hours), parseInt(minutes));
+                      setEventTime(newTime);
+                    }
+                  }}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
                 />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  View Permissions *
+                </label>
+                <div className="flex gap-4">
+                  <label className="flex items-center">
+                    <input
+                      type="checkbox"
+                      name="viewerGuardian"
+                      defaultChecked
+                      className="mr-2"
+                    />
+                    Guardian
+                  </label>
+                  <label className="flex items-center">
+                    <input
+                      type="checkbox"
+                      name="viewerTeacher"
+                      defaultChecked
+                      className="mr-2"
+                    />
+                    Teacher
+                  </label>
+                </div>
+              </div>
             </div>
 
             <div className="p-4 border border-gray-300 rounded-lg">

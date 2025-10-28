@@ -8,7 +8,8 @@ import {
   guardianCommunicationRouter,
   guardianAttendanceRouter,
   guardianBehaviourRouter,
-  guardianDashboardRouter
+  guardianDashboardRouter,
+  guardianEventRouter
 } from "./routes/guardian/index.ts"
 
 // Teacher routes
@@ -16,7 +17,8 @@ import {
   teacherClassAnnouncementRouter,
   teacherClassRouter,
   teacherEventRouter,
-  teacherZoomRouter
+  teacherZoomRouter,
+  teacherAttendanceRouter
 } from "./routes/teacher/index.ts"
 
 // Student routes
@@ -63,6 +65,15 @@ import backlogRouter from "./routes/admin/backlog.ts"
 // Admin stats routes
 import adminStatsRouter from "./routes/admin/admin-stats.ts"
 
+// Teacher events routes
+import teacherEventsRouter from "./routes/teacher-events.ts"
+
+// Event consents routes
+import eventConsentsRouter from "./routes/event-consents.ts"
+
+// Zoom sessions routes
+import zoomSessionsRouter from "./routes/zoom-sessions.ts"
+
 const app = express();
 
 app.use(cors({
@@ -82,10 +93,13 @@ app
   .use("/guardian/", guardianAttendanceRouter)
   .use("/guardian/", guardianBehaviourRouter)
   .use("/guardian/", guardianDashboardRouter)
+  .use("/guardian/", guardianEventRouter)
 
   // Teacher routes
-  .use("/teacher/", teacherEventRouter)
   .use("/teacher/", teacherClassRouter)
+  .use("/teacher/", teacherClassAnnouncementRouter)
+  .use("/teacher/", teacherZoomRouter)
+  .use("/teacher/", teacherAttendanceRouter)
 
   // Student routes
   .use("/student/", studentEventRouter)
@@ -93,12 +107,6 @@ app
   .use("/student/", studentDetailRouter)
   .use("/student/", studentClassAnnouncementRouter)
   .use("/student/", studentZoomRouter)
-
-  // Teacher routes
-  .use("/teacher/", teacherEventRouter)
-  .use("/teacher/", teacherClassRouter)
-  .use("/teacher/", teacherClassAnnouncementRouter)
-  .use("/teacher/", teacherZoomRouter)
 
   // Admin routes
   .use("/admin/", studentCreateRouter)
@@ -128,5 +136,14 @@ app
 
   // Admin stats routes
   .use("/api/admin", adminStatsRouter)
+
+  // Teacher events routes
+  .use("/teacher/events", teacherEventsRouter)
+
+  // Event consents routes
+  .use("/teacher/events", eventConsentsRouter)
+
+  // Zoom sessions routes
+  .use("/teacher/zoom", zoomSessionsRouter)
 
 export default app;

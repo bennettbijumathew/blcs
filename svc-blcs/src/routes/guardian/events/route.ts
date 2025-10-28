@@ -74,29 +74,81 @@ export default class GuardianEventRouter {
   updateConsent = async (req: express.Request, res: express.Response) => {
     try {
       const { eventId } = req.params
-      const { consent, guardianId } = req.body
+      const { consentGiven, guardianId } = req.body
 
-      if (!consent || (consent !== "Yes" && consent !== "No")) {
-        return res.status(400).send({ message: "Invalid consent value. Must be 'Yes' or 'No'" })
+      if (typeof consentGiven !== "boolean") {
+        return res.status(400).send({ message: "Invalid consent value. Must be boolean" })
       }
 
-      const command = new UpdateCommand({
+      // First, check if an Attendees entry already exists for this guardian and event
+      const queryCommand = new QueryCommand({
         TableName: "Events",
-        Key: {
-          eventId: eventId,
-          metadata: `Guardian#${guardianId}#Consent`,
-        },
-        UpdateExpression: "SET consent = :consent, consentLocked = :locked, updatedAt = :updatedAt",
+        KeyConditionExpression: "ID = :eventId AND begins_with(METADATA, :attendeesPrefix)",
+        FilterExpression: "consentGiverId = :guardianId",
         ExpressionAttributeValues: {
-          ":consent": consent,
-          ":locked": true, // Lock consent after first selection
-          ":updatedAt": new Date().toISOString(),
-        },
-        ReturnValues: "ALL_NEW",
+          ":eventId": eventId,
+          ":attendeesPrefix": "Attendees::",
+          ":guardianId": guardianId
+        }
       })
 
-      const result = await ddbDocClient.send(command)
-      res.status(200).send({ message: "Consent updated successfully", item: result.Attributes })
+      const queryResult = await ddbDocClient.send(queryCommand)
+      
+      if (queryResult.Items && queryResult.Items.length > 0) {
+        // Update existing entry
+        const existingItem = queryResult.Items[0]
+        const updateCommand = new UpdateCommand({
+          TableName: "Events",
+          Key: {
+            ID: eventId,
+            METADATA: existingItem.METADATA
+          },
+          UpdateExpression: "SET consentGiven = :consentGiven, updatedAt = :updatedAt",
+          ExpressionAttributeValues: {
+            ":consentGiven": consentGiven,
+            ":updatedAt": new Date().toISOString()
+          },
+          ReturnValues: "ALL_NEW"
+        })
+        
+        const result = await ddbDocClient.send(updateCommand)
+        res.status(200).send({ message: "Consent updated successfully", item: result.Attributes })
+      } else {
+        // Create new Attendees entry
+        // Find the next available Attendees number
+        const allAttendeesQuery = new QueryCommand({
+          TableName: "Events",
+          KeyConditionExpression: "ID = :eventId AND begins_with(METADATA, :attendeesPrefix)",
+          ExpressionAttributeValues: {
+            ":eventId": eventId,
+            ":attendeesPrefix": "Attendees::"
+          }
+        })
+        
+        const allAttendeesResult = await ddbDocClient.send(allAttendeesQuery)
+        const nextAttendeeNumber = (allAttendeesResult.Items?.length || 0) + 1
+        
+        const putCommand = new UpdateCommand({
+          TableName: "Events",
+          Key: {
+            ID: eventId,
+            METADATA: `Attendees::${nextAttendeeNumber}`
+          },
+          UpdateExpression: "SET consentGiven = :consentGiven, consentGiverId = :guardianId, eventRole = :role, userId = :userId, createdAt = :createdAt, updatedAt = :updatedAt",
+          ExpressionAttributeValues: {
+            ":consentGiven": consentGiven,
+            ":guardianId": guardianId,
+            ":role": "Participant",
+            ":userId": guardianId,
+            ":createdAt": new Date().toISOString(),
+            ":updatedAt": new Date().toISOString()
+          },
+          ReturnValues: "ALL_NEW"
+        })
+        
+        const result = await ddbDocClient.send(putCommand)
+        res.status(201).send({ message: "Consent created successfully", item: result.Attributes })
+      }
     } catch (err) {
       HttpError.isHttpError(err)
         ? res.status(err.status).send({ message: err.message })

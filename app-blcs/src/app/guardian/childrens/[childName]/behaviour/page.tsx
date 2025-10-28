@@ -38,9 +38,15 @@ const fetcher = async (url: string) => {
 
 function BehaviorContent() {
   const [studentId, setStudentId] = useState<string | null>(null);
+  const [studentFirstName, setStudentFirstName] = useState<string | null>(null);
+  const [studentLastName, setStudentLastName] = useState<string | null>(null);
 
   useEffect(() => {
     const selectedChildId = Cookies.get("selectedChildId") ?? null;
+    const selectedChildFirstName = Cookies.get("selectedChildFirstName") ?? null;
+    const selectedChildLastName = Cookies.get("selectedChildLastName") ?? null;
+    setStudentFirstName(selectedChildFirstName);
+    setStudentLastName(selectedChildLastName);
     setStudentId(selectedChildId);
   }, []);
 
@@ -186,7 +192,7 @@ function BehaviorContent() {
                                 Behavior Summary
                               </h3>
                               <p className="text-sm text-gray-600 mt-1">
-                                Overview of {studentId}&apos;s behavior
+                                Overview of {studentFirstName} {studentLastName}&apos;s behavior
                                 record this academic year
                               </p>
                             </div>
@@ -403,7 +409,7 @@ function BehaviorContent() {
                             No Incidents Recorded
                           </h3>
                           <p className="text-gray-500">
-                            {studentId} has maintained excellent
+                            {studentFirstName} {studentLastName} has maintained excellent
                             behavior!
                           </p>
                         </div>

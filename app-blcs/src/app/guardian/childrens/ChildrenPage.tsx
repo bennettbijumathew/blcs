@@ -20,9 +20,11 @@ export default function ChildrenTable({ initialChildren, initialCurrentChildId }
   const [currentChild, setCurrentChild] = useState(initialCurrentChildId);
   const router = useRouter();
 
-  const handleSwitch = (childId: string) => {
+  const handleSwitch = (childId: string, childFirstName: string, childLastName: string) => {
     setCurrentChild(childId);
-    Cookies.set("selectedChildId", childId, { path: '/' }); 
+    Cookies.set("selectedChildId", childId, { path: '/' });
+    Cookies.set("selectedChildFirstName", childFirstName, { path: '/' });
+    Cookies.set("selectedChildLastName", childLastName, { path: '/' });
     const childIdSlug = encodeURIComponent(childId.toLowerCase());
     router.push(`/guardian/childrens/${childIdSlug}/dashboard`);
   };
@@ -52,7 +54,7 @@ export default function ChildrenTable({ initialChildren, initialCurrentChildId }
               </td>
               <td className="px-6 py-4">
                 <button
-                  onClick={() => handleSwitch(child.ID)}
+                  onClick={() => handleSwitch(child.ID, child.firstName, child.lastName)}
                   className="text-emerald-600 hover:underline cursor-pointer"
                 >
                   Switch View

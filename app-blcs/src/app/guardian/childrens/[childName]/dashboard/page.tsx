@@ -18,6 +18,7 @@ import moment from "moment"
 import "react-big-calendar/lib/css/react-big-calendar.css"
 import { ArrowPathIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline"
 import AttendanceClient from "./Attendance"
+import AcademicProgressClient from "./AcademicProgress"
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
@@ -213,7 +214,8 @@ const GuardianDashboardPage: NextPage = () => {
 
           {/* Academic Progress */}
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-6">
-            <div className="bg-white p-6 rounded-lg shadow">
+            <AcademicProgressClient studentId={studentId}/>
+            {/* <div className="bg-white p-6 rounded-lg shadow">
               <h2 className="text-lg font-semibold mb-4">Academic Progress</h2>
               {Object.entries(academicProgress).map(([subject, value]) => (
                 <div key={subject} className="mb-4">
@@ -226,7 +228,7 @@ const GuardianDashboardPage: NextPage = () => {
                   </div>
                 </div>
               ))}
-            </div>
+            </div> */}
 
             {/* Attendance */}
             <div className="bg-white p-6 rounded-lg shadow col-span-1 lg:col-span-2">

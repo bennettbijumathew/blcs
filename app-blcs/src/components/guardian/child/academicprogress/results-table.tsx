@@ -54,12 +54,9 @@ export default function ResultsTable (props: ResultsTableProps) {
                                         `}
                                     >
                                         <td className="px-4 py-3 text-sm">
-                                            <Link 
-                                                href={assignment.link != null ? assignment.link : ""}
-                                                className="text-blue-600 hover:underline cursor-pointer"
-                                            >
+                                            <p>
                                                 {assignment.title}
-                                            </Link>
+                                            </p>
                                         </td>
 
                                         {

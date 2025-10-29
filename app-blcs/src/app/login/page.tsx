@@ -41,18 +41,27 @@ function LoginPage() {
             router.replace("/login/moodle-auth");
           }
 
-          router.replace("/student");
-        } else if (groups.includes("admin")) {
+          else {
+            router.replace("/student");
+          }
+        } 
+        else if (groups.includes("admin")) {
+          router.replace("/login/moodle-auth");
+          router.replace("/admin");
+        } 
+        else if (groups.includes("teacher")) {
           if (moodleResult.ok == undefined) {
             router.replace("/login/moodle-auth");
           }
-
-          router.replace("/admin");
-        } else if (groups.includes("teacher")) {
-          router.replace("/teacher");
-        } else if (groups.includes("guardian")) {
+          
+          else {
+            router.replace("/teacher");
+          }
+        } 
+        else if (groups.includes("guardian")) {
           router.replace("/guardian");
-        } else {
+        } 
+        else {
           router.replace("/");
         }
       } catch (err) {

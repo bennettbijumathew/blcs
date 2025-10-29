@@ -23,8 +23,10 @@ interface DynamoDBEvent {
   METADATA: string;
   title?: string;
   startDate?: string;
+  endDate?: string;
   location?: string;
   description?: string;
+  viewers?: string[];
 }
 
 const pageLink = "/teacher/events/";
@@ -62,7 +64,7 @@ export default function TeacherEventsClient() {
         eventId: item.ID?.replace('Event::', '') || `unknown-${index}`,
         name: item.title || "Untitled Event",
         date: item.startDate || new Date().toISOString(),
-        time: item.startDate || new Date().toISOString(),
+        time: item.endDate || item.startDate || new Date().toISOString(),
         location: item.location || "TBD",
         desc: item.description || "",
       }));
@@ -145,8 +147,8 @@ export default function TeacherEventsClient() {
 
       <section className="flex flex-col justify-between flex-1">
         <main className="mb-3 sm:mb-4 lg:mb-5">
-          {/* Search + Create */}
-          <div className="flex flex-row justify-between mb-3 sm:mb-4 lg:mb-5">
+          {/* Search */}
+          <div className="flex flex-row justify-start mb-3 sm:mb-4 lg:mb-5">
             <div className="relative flex-1 max-w-md">
               <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 size-4" />
               <input
@@ -156,12 +158,6 @@ export default function TeacherEventsClient() {
                 onChange={(e) => handleSearch(e.target.value)}
               />
             </div>
-
-            <Link href="/teacher/events/create">
-              <button className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-md transition cursor-pointer">
-                Create New Event
-              </button>
-            </Link>
           </div>
 
           {/* Events Table */}
@@ -206,20 +202,12 @@ export default function TeacherEventsClient() {
                           {eventTime ? eventTime.format("h:mmA") : "N/A"}
                         </td>
                         <td className="p-4">
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => router.push(`${pageLink}details/${event.eventId}`)}
-                              className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm cursor-pointer"
-                            >
-                              View
-                            </button>
-                            <button
-                              onClick={() => router.push(`${pageLink}${event.eventId}`)}
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-sm cursor-pointer"
-                            >
-                              Edit
-                            </button>
-                          </div>
+                          <button
+                            onClick={() => router.push(`${pageLink}details/${event.eventId}`)}
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm cursor-pointer"
+                          >
+                            View Details
+                          </button>
                         </td>
                       </tr>
                     );

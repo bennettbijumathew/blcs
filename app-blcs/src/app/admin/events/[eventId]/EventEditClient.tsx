@@ -66,6 +66,10 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
         const viewers = [];
         if (formData.get('viewerGuardian')) viewers.push('Guardian');
         if (formData.get('viewerTeacher')) viewers.push('Teacher');
+        
+        console.log("Form data - Guardian:", formData.get('viewerGuardian'));
+        console.log("Form data - Teacher:", formData.get('viewerTeacher'));
+        console.log("Viewers array:", viewers);
 
         const eventDataToSend = {
           eventId,
@@ -320,7 +324,6 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
                     <input
                       type="checkbox"
                       name="viewerGuardian"
-                      defaultChecked
                       className="mr-2"
                     />
                     Guardian
@@ -329,7 +332,6 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
                     <input
                       type="checkbox"
                       name="viewerTeacher"
-                      defaultChecked
                       className="mr-2"
                     />
                     Teacher

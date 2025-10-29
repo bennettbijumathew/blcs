@@ -23,17 +23,19 @@ export default class GuardianEventRouter {
       // This command gets all details of events that is created for guardians
 			const command = new ScanCommand({
 				TableName: "Events",
-				FilterExpression: "contains(viewers, :viewerType)",
+				FilterExpression: "METADATA = :metadata AND contains(viewers, :viewerType)",
 				ExpressionAttributeValues: {
+					":metadata": "Details",
 					":viewerType": "Guardian"
 				}
 			})
 
-
       const result = await ddbDocClient.send(command)
+      console.log("Guardian events query result:", result.Items)
 
       res.status(200).send(result.Items)
     } catch (err) {
+      console.error("Error in guardian getAllEvents:", err)
       HttpError.isHttpError(err)
         ? res.status(err.status).send({ message: err.message })
         : res.status(500).send({ message: "Unknown error" })

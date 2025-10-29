@@ -106,6 +106,9 @@ export default class AdminEventRouter {
   createEvent = async (req: express.Request, res: express.Response) => {
     try {
       const { eventId, eventName, eventLocation, eventDesc, eventDate, eventTime, viewers, attendees } = req.body;
+      
+      console.log("Received event data:", req.body);
+      console.log("Viewers field:", viewers);
 
       if (!eventId || !eventName || !eventLocation || !eventDate) {
         return res.status(400).send({ message: "Missing required fields" });
@@ -122,6 +125,8 @@ export default class AdminEventRouter {
         viewers: viewers || [],
         createdAt: new Date().toISOString(),
       };
+      
+      console.log("Event item to save:", eventItem);
 
       await ddbDocClient.send(new PutCommand({ TableName: "Events", Item: eventItem }));
 

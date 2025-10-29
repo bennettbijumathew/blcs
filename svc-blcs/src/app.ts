@@ -96,6 +96,7 @@ app
   .use("/guardian/", guardianEventRouter)
 
   // Teacher routes
+  .use("/teacher/", teacherEventRouter)
   .use("/teacher/", teacherClassRouter)
   .use("/teacher/", teacherClassAnnouncementRouter)
   .use("/teacher/", teacherZoomRouter)

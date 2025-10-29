@@ -67,6 +67,12 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
         if (formData.get('viewerGuardian')) viewers.push('Guardian');
         if (formData.get('viewerTeacher')) viewers.push('Teacher');
         
+        // Validate that at least one viewer type is selected
+        if (viewers.length === 0) {
+          setError("Please select at least one viewer type (Guardian or Teacher)");
+          return;
+        }
+        
         console.log("Form data - Guardian:", formData.get('viewerGuardian'));
         console.log("Form data - Teacher:", formData.get('viewerTeacher'));
         console.log("Viewers array:", viewers);
@@ -319,7 +325,7 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   View Permissions *
                 </label>
-                <div className="flex gap-4">
+                <div className="flex gap-4 mb-1">
                   <label className="flex items-center">
                     <input
                       type="checkbox"
@@ -337,6 +343,7 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
                     Teacher
                   </label>
                 </div>
+                <p className="text-xs text-gray-500">Select at least one viewer type. You can select both.</p>
               </div>
             </div>
 

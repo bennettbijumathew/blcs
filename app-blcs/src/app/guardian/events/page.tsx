@@ -39,7 +39,7 @@ export default function GuardianEventsPage() {
 
   const fetchEventsAndConsents = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/guardian/events`);
       
       if (!response.ok) {
         console.error(`Failed to fetch events: ${response.status}`);

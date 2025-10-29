@@ -23,17 +23,34 @@ export default class GuardianEventRouter {
       // This command gets all details of events that is created for guardians
 			const command = new ScanCommand({
 				TableName: "Events",
-				FilterExpression: "METADATA = :metadata AND contains(viewers, :viewerType)",
+				FilterExpression: "METADATA = :metadata",
 				ExpressionAttributeValues: {
-					":metadata": "Details",
-					":viewerType": "Guardian"
+					":metadata": "Details"
 				}
 			})
 
       const result = await ddbDocClient.send(command)
-      console.log("Guardian events query result:", result.Items)
 
-      res.status(200).send(result.Items)
+      // Filter events that have viewers array containing "Guardian"
+      const guardianEvents = result.Items?.filter(item => {
+        const viewers = item.viewers
+        if (!viewers || !Array.isArray(viewers)) {
+          return false
+        }
+        
+        // Handle both DynamoDB format [{"S": "Guardian"}] and simple format ["Guardian"]
+        return viewers.some(viewer => {
+          if (typeof viewer === 'string') {
+            return viewer === "Guardian"
+          }
+          if (viewer && typeof viewer === 'object' && viewer.S) {
+            return viewer.S === "Guardian"
+          }
+          return false
+        })
+      }) || []
+
+      res.status(200).send(guardianEvents)
     } catch (err) {
       console.error("Error in guardian getAllEvents:", err)
       HttpError.isHttpError(err)

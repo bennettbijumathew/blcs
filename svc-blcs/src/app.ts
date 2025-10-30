@@ -9,13 +9,14 @@ import {
   guardianAttendanceRouter,
   guardianBehaviourRouter,
   guardianDashboardRouter,
-  guardianEventRouter
+  guardianEventRouter,
 } from "./routes/guardian/index.ts"
 
 // Teacher routes
 import { 
   teacherClassRouter,
   teacherEventRouter,
+  teacherProfileRouter,
   teacherZoomRouter
 } from "./routes/teacher/index.ts"
 
@@ -25,7 +26,8 @@ import {
   studentEventRouter,
   studentDetailRouter,
   studentClassAnnouncementRouter,
-  studentZoomRouter
+  studentZoomRouter,
+  studentProfileRouter
 } from "./routes/student/index.ts"
 
 // Admin routes
@@ -78,6 +80,7 @@ app
   // Teacher routes
   .use("/teacher/", teacherEventRouter)
   .use("/teacher/", teacherClassRouter)
+  .use("/teacher/", teacherProfileRouter)
 
   // Student routes
   .use("/student/", studentEventRouter)
@@ -85,6 +88,7 @@ app
   .use("/student/", studentDetailRouter)
   .use("/student/", studentClassAnnouncementRouter)
   .use("/student/", studentZoomRouter)
+  .use("/student/", studentProfileRouter)
 
   // Teacher routes
   .use("/teacher/", teacherEventRouter)

@@ -1,7 +1,7 @@
 'use client'
 
 import PageHeader from "@/components/teacher/page/header"
-import { AcademicCapIcon, InboxIcon, ArchiveBoxIcon, CalendarDaysIcon, FilmIcon, MapIcon, StarIcon } from "@heroicons/react/24/solid"
+import { AcademicCapIcon, ArchiveBoxIcon, CalendarDaysIcon, FilmIcon, MapIcon, StarIcon, BookOpenIcon } from "@heroicons/react/24/solid"
 import dayjs, { Dayjs } from "dayjs"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -26,11 +26,6 @@ const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 const views: HomeView[] = [
 	{
-		name: "Messages",
-		link: "/teacher/home/messages", 
-		icon: <InboxIcon className = "size-8 sm:size-9 lg:size-10"/>
-	},
-	{
 		name: "Classes",
 		link: "/teacher/home/classes", 
 		icon: <AcademicCapIcon className = "size-8 sm:size-9 lg:size-10"/>
@@ -54,6 +49,11 @@ const views: HomeView[] = [
 		name: "BLCS Website",
 		link: "/teacher/home/school", 
 		icon: <MapIcon className = "size-8 sm:size-9 lg:size-10"/>
+	},
+	{
+		name: "Moodle",
+		link: "/teacher/home/moodle",
+		icon: <BookOpenIcon className = "size-8 sm:size-9 lg:size-10"/>
 	},
 ]
 

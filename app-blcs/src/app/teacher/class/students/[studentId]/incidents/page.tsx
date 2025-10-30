@@ -93,7 +93,7 @@ export default async function StudentIncidentsPage(props: IncidentPageProps) {
                     </Link>
 
                     <Link
-                        href={`/teacher/class/students/${details.username}/createIncident`}
+                        href={`/teacher/class/students/${cognitoUsername}/createIncident`}
                         className="px-4 py-2 text-black border bg-red-200 hover:bg-red-300 border-red-300 rounded-md transition-colors flex items-center gap-2"
                     >
                         <PlusIcon className="w-4 h-4" />

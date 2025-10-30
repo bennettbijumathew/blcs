@@ -23,7 +23,6 @@ const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || "";
 
 // This is the main page that the user will see on entering the page
 export default function StudentsPage() {
-	const router = useRouter()
 	const [students, setStudents] = useState<Student[]>([])
 	const [searchTerm, setSearchTerm] = useState("")
 	const [error, setError] = useState("")
@@ -131,7 +130,7 @@ export default function StudentsPage() {
 											/>
 				
 											<Link
-												href={`/teacher/class/students/${student.username}`}
+												href={`/teacher/class/students/${student.idnumber}`}
 												className="text-emerald-600 hover:text-emerald-800 font-medium"
 											>
 												{student.firstname} {student.lastname}

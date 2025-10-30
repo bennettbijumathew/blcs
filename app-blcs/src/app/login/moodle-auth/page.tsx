@@ -1,9 +1,19 @@
-import RoleGuard from "@/components/rbac/role-guard"
-import Link from "next/link"
+"use client"
 
-const moodleLink = process.env.MOODLE_LINK ?? ""
+import RoleGuard from "@/components/rbac/role-guard"
+import { signOut } from "@aws-amplify/auth"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+
+const moodleLink = process.env.NEXT_PUBLIC_MOODLE_LINK ?? ""
 
 export default function LoginMoodleAuth() {
+    const router = useRouter()
+    const handleSignOut = async () => {
+        router.replace("/")
+        await signOut()
+    }
+
     return (
         <RoleGuard allowedGroups={["teacher", "student"]}>
             <main className="flex flex-1 items-center justify-center min-h-screen min-w-screen bg-zinc-500">
@@ -15,10 +25,18 @@ export default function LoginMoodleAuth() {
                     <div className="flex flex-row mt-6 gap-x-4">
                         <Link 
                             href={"/"}
-                            className="bg-sky-900 hover:bg-sky-950 cursor-pointer px-6 py-2 min-w-40 text-center font-bold text-white"
+                            className="bg-sky-900 hover:bg-sky-950 cursor-pointer px-6 py-2 min-w-40 text-center text-white"
                         >
                             Go to the Home
                         </Link>
+
+                        <button 
+                            className="bg-sky-900 hover:bg-sky-950 cursor-pointer px-6 py-2 min-w-40 text-center text-white"
+                            onClick={() => handleSignOut()}
+                        >
+                            Log Out
+                        </button>
+
 
                         <Link 
                             href={moodleLink}

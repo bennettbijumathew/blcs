@@ -44,7 +44,7 @@ const addNewIncident = async (formData: FormData) => {
     const response = await fetch(`${apiLink}/teacher/classes/postBehaviour`, {
         method: "POST",
         headers: {
-            Authorization: `${cookieStore.get("cognitoIdToken")?.value}`,
+            Authorization: `Bearer ${cookieStore.get("cognitoIdToken")?.value}`,
             "Content-Type": "application/json"
         },
         body: JSON.stringify(newIncident),
@@ -53,13 +53,13 @@ const addNewIncident = async (formData: FormData) => {
 
     // If the announcement has been posted, head to the students list
     if (await response.status == 201) {
-        const username = formData.get("username")?.toString().replace("Student::", "")
+        const username = formData.get("username")?.toString()
         redirect(`/teacher/class/students/${username}`)
     }	
 
     // Redirects the user to the same page with an error message
     else {
-        const username = formData.get("username")?.toString().replace("Student::", "")
+        const username = formData.get("username")?.toString()
         const newError = await response.json()
         redirect(`/teacher/class/students/${username}/createIncident?error=${encodeURIComponent(newError.error)}`);
     }
@@ -139,7 +139,7 @@ export default async function BehaviorIncidentForm(props: IncidentFormProps) {
 							name="username"
 							aria-disabled
 							className="hidden"
-							defaultValue={details.username}
+							defaultValue={cognitoUsername}
 						/>
 					</div>
 

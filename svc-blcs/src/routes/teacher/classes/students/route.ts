@@ -4,6 +4,8 @@ import { CognitoJwtVerifier } from "aws-jwt-verify";
 import HttpError from "http-errors";
 import express from "express";
 import 'dotenv/config'
+import { GetUserCommand, ListUsersCommand } from '@aws-sdk/client-cognito-identity-provider';
+import { cognitoClient } from '../../../../utils/cognitoClient.ts';
 
 const { Router } = express;
 
@@ -27,7 +29,22 @@ export default class TeacherClassStudentsRouter {
             let userGuardians = []
 
             // This references the cognito username
-            const studentUsername = req.params.studentUsername;
+            const studentSubId = req.params.studentUsername;
+
+            // This gets the username through the sub id
+            const getUserInfo = new ListUsersCommand({
+                UserPoolId: process.env.userPoolId,
+                Filter: `sub = "${studentSubId}"`,
+                Limit: 1
+            })
+
+            const userInfoResult = await cognitoClient.send(getUserInfo)
+
+            if (userInfoResult.Users === undefined || userInfoResult == undefined) {
+                return res.status(400).send({ error: "Could not find the user" });
+            }
+
+            const studentUsername = userInfoResult.Users[0].Username
 
             // Gets all records for the user with the sort key beginning with the "Incident::" string 
             const getBehaviourCommand = new QueryCommand({
@@ -112,7 +129,22 @@ export default class TeacherClassStudentsRouter {
             let userIncidents = [];
 
             // This references the cognito username
-            const studentUsername = req.params.studentUsername;
+            const studentSubId = req.params.studentUsername;
+
+            // This gets the username through the sub id
+            const getUserInfo = new ListUsersCommand({
+                UserPoolId: process.env.userPoolId,
+                Filter: `sub = "${studentSubId}"`,
+                Limit: 1
+            })
+
+            const userInfoResult = await cognitoClient.send(getUserInfo)
+
+            if (userInfoResult.Users === undefined || userInfoResult == undefined) {
+                return res.status(400).send({ error: "Could not find the user" });
+            }
+
+            const studentUsername = userInfoResult.Users[0].Username
 
             // Gets all records that related to the given users' name and behaviours 
             const getBehaviourCommand = new QueryCommand({
@@ -179,10 +211,10 @@ export default class TeacherClassStudentsRouter {
             const authHeader = req.headers.authorization;
             
             // Returns an error for empty title or contents in the request body
-            if (id.trim() == "" || message.trim() == "" || type.trim() == "" || !id.includes("Student::")) {
+            if (id.trim() == "" || message.trim() == "" || type.trim() == "") {
                 return res.status(401).json({ error: "Correct content is not provided" });
             }
-            
+                        
             // Returns error message for when no token is provided
             if (!authHeader || !authHeader.startsWith("Bearer ")) {
                 return res.status(401).json({ error: "User details are not provided, log out and retry." });
@@ -199,11 +231,26 @@ export default class TeacherClassStudentsRouter {
             
             const payload = await verifier.verify(token);
             
+            // This gets the username through the sub id
+            const getUserInfo = new ListUsersCommand({
+                UserPoolId: process.env.userPoolId,
+                Filter: `sub = "${id}"`,
+                Limit: 1
+            })
+
+            const userInfoResult = await cognitoClient.send(getUserInfo)
+
+            if (userInfoResult.Users === undefined || userInfoResult == undefined) {
+                return res.status(400).send({ error: "Could not find the user" });
+            }
+
+            const studentUsername = userInfoResult.Users[0].Username
+
             // Create a command to create new annonucement to the database with the acquired details
             const command = new PutCommand({
                 TableName: "Users",
                 Item: {
-                    ID: id,
+                    ID: `Student::${studentUsername}`,
                     METADATA: `Incident::${incidentID}`,
                     incidentDate: date, 
                     incidentMessage: message,

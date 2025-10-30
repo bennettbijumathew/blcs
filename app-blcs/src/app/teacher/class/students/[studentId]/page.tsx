@@ -45,6 +45,7 @@ async function getStudentDetail(username: string) {
     const response = await fetch(`${apiLink}/teacher/classes/${username}/details`)
     const data = await response.json()
 
+    console.log(data)
     const details = data.details as Detail
     const incidents = data.incidents as Incident[]
     const conditions = data.conditions as Condition[]
@@ -62,9 +63,9 @@ export default async function StudentIncidentsPage(props: IncidentPageProps) {
   // Gets the cognito username from the previous page
   const cognitoUsername = (await props.params).studentId
   const { details, incidents, conditions, guardians } = await getStudentDetail(cognitoUsername)
-
+  
   // Shows an error message for an unfound student.
-  if (details === undefined || incidents == undefined || conditions == undefined || guardians == undefined) {
+  if (details === undefined) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center space-y-6 border border-gray-400 rounded-lg p-6 bg-white">
         <h1 className="text-2xl font-bold text-gray-800 mb-2"> Student Not Found </h1>
@@ -97,7 +98,7 @@ export default async function StudentIncidentsPage(props: IncidentPageProps) {
               </Link>
 
               <Link
-                  href={`/teacher/class/students/${details.username}/createIncident`}
+                  href={`/teacher/class/students/${cognitoUsername}/createIncident`}
                   className="px-4 py-2 text-black border bg-red-200 hover:bg-red-300 border-red-300 rounded-md transition-colors flex items-center gap-2"
               >
                   <PlusIcon className="w-4 h-4" />

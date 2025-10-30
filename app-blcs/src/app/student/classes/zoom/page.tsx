@@ -53,7 +53,7 @@ export default async function StudentZoomPage({
   }
 
   return (
-    <div className="flex flex-col sm:flex-row lg:flex-row m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
+    // <div className="flex flex-col sm:flex-row lg:flex-row m-3 sm:m-4 lg:m-5 gap-x-3 sm:gap-x-4 lg:gap-x-5">
       <div className="flex-1">
         <section className="flex flex-col sm:flex-row lg:flex-row space-between h-fit sm:h-20 lg:h-24 p-4 border border-gray-400 rounded-lg mb-3 sm:mb-4 lg:mb-5">
           <div className="flex-1 content-center text-left">
@@ -190,6 +190,6 @@ export default async function StudentZoomPage({
           </div>
         </div>
       </div>
-    </div>
+    // </div>
   )
 }

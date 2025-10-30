@@ -21,5 +21,5 @@ export {
     guardianAttendanceRouter,
     guardianBehaviourRouter,
     guardianDashboardRouter,
-    guardianEventRouter
+    guardianEventRouter,
 }

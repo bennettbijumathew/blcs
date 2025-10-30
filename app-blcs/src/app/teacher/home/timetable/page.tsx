@@ -20,8 +20,8 @@ async function getEventData() {
 			events.push({
 				id: data[i].eventId,
 				title: data[i].title,
-				start: dayjs.unix(data[i].startDate).toISOString(),
-				end: dayjs.unix(data[i].endDate).toISOString(),
+                start: data[i].startDate,
+                end: data[i].endDate == undefined ? undefined : data[i].endDate,
 				extendedProps: {
 					type: 'event',
 				},

@@ -17,12 +17,12 @@ async function getEventData() {
         const events: Event[] = []
         
         // On getting the data from the API route, the data is filtered into the Event interface.
-        for (let i = 0; i < data.length; i++) {            
+        for (let i = 0; i < data.length; i++) {      
             events.push({
                 id: data[i].eventId,
                 title: data[i].title,
-                start: dayjs.unix(data[i].startDate).toISOString(),
-                end: data[i].endDate == undefined ? undefined : dayjs.unix(data[i].endDate).toISOString(),
+                start: data[i].startDate,
+                end: data[i].endDate == undefined ? undefined : data[i].endDate,
                 extendedProps: {
                     type: 'event',
                 },

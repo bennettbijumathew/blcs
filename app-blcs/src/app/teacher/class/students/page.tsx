@@ -54,6 +54,30 @@ export default function StudentsPage() {
 		getStudentsInClass()
 	}, [])
 
+	if (students === undefined) {
+		return (
+			<div className="flex flex-1 flex-col gap-3 sm:gap-4 lg:gap-5">
+				<PageHeader title="Students">
+					<div className="relative max-w-md">
+						<MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+						
+						<input
+							type="text"
+							placeholder="Search students..."
+							value={searchTerm}
+							onChange={(e) => setSearchTerm(e.target.value)}
+							className="pl-10 w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+						/>
+					</div>
+				</PageHeader>
+
+				<div className="h-full flex rounded-lg border border-gray-400 flex-col items-center justify-center">
+					<h1 className="text-2xl font-bold text-gray-800 mb-4">Student Not Found</h1>
+					<p className="text-gray-600 mb-6">Ask your administrator to update the students for this class</p>
+				</div>
+			</div>
+		)
+	}
 
 	const filteredStudents = students.filter((student) =>
 		student.firstname.toLowerCase().includes(searchTerm.toLowerCase()) ||

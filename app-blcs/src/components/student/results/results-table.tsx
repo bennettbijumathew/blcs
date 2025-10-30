@@ -6,7 +6,6 @@ import Assignment from "@/interfaces/assignment";
 
 interface ResultsTableProps {
     assignments: Assignment[]
-    title: string
 }
 
 export default function ResultsTable (props: ResultsTableProps) {
@@ -78,8 +77,8 @@ export default function ResultsTable (props: ResultsTableProps) {
     }
 
     return (
-        <div className="mb-6">
-            <div className="border border-gray-300 rounded overflow-hidden">
+        <div className="mb-6 ">
+            <div className="border border-gray-300 rounded-md overflow-hidden">
                 <table className="w-full">
                     <thead>
                         <tr className="bg-gray-100 border-b border-gray-300">

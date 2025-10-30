@@ -59,6 +59,7 @@ async function getAnnouncementData(classId: string, announcementId: string) {
             content: data.content || ""
         }
     } catch (error) {
+        console.error(error);
         return null
     }
 }

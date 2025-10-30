@@ -5,6 +5,8 @@ import cors from "cors";
 import cookieParser from "cookie-parser"
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 import { moodleAPILink } from "../../../utils/moodle.ts";
+import { ddbDocClient } from "../../../utils/dynamoClient.ts";
+import { PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 
 const { Router } = express;
 const websiteLink = process.env.WEBSITE_LINK || "";
@@ -89,6 +91,10 @@ export default class SessionRouter {
             const response = await fetch(moodleURL);
             const result = await response.json()
 
+            if (result.length == 0) {
+                return res.status(400).json({ message: "Could not get the Moodle ID of the user" });
+            }
+
             // Grabbing the moodle id, and putting it into a cookie called "moodleId"
             res.cookie("moodleId", result[0].id, {
                 httpOnly: true,
@@ -98,6 +104,41 @@ export default class SessionRouter {
             });
 
             console.log("User's Moodle Id saved as cookie");
+
+            let username = ""
+
+            // This part saves the teacher's Moodle Id into DynamoDB for future reference.
+            if (payload["cognito:groups"]?.includes("teacher") == true) {
+                username = `Teacher::${payload["cognito:username"]}`
+            }
+            else if (payload["cognito:groups"]?.includes("student") == true) {
+                username = `Student::${payload["cognito:username"]}`
+            }
+
+            try {
+                const addMoodleIdCommand = new UpdateCommand({
+                    TableName: "Users",
+                    Key: { 
+                        ID: username, 
+                        METADATA: "Details" 
+                    },
+                    UpdateExpression: "SET moodleId = :m",
+                    ConditionExpression: "attribute_not_exists(moodleId) AND ID = :username", 
+                    ExpressionAttributeValues: { 
+                        ":m": result[0].id, 
+                        ":username": username
+                    },
+                });
+
+                await ddbDocClient.send(addMoodleIdCommand);
+            }
+            catch (err: any) {
+                if (err?.name === "ConditionalCheckFailedException") {
+                    console.log("Teacher already has a moodleId — skipping update");
+                } 
+            }
+
+            console.log("Teacher's Moodle Id saved to DynamoDB");
 
             // Returns an okay status for the response
             return res.json({ ok: true });

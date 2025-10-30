@@ -31,7 +31,6 @@ async function getClassesData(studentId: string) {
 	
 	// This section of the code runs when there is an issue with the code.
 	catch (error) {
-		console.error(error);
 		return [];
 	}
 }   
@@ -93,7 +92,8 @@ export default async function HomeClassesView() {
 					:
 					<div className="flex-1 p-4 items-center justify-center align-middle flex flex-col">
 						<h1 className="font-bold text-lg">Classes not found</h1>
-						<p>Try to restart the page.</p>
+						<p>You don't have any classes in Moodle</p>
+						<p>Ask your administrator to enrol you into some classes</p>
 					</div>
 				}
 		</>

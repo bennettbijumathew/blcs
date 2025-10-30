@@ -1,244 +1,129 @@
-"use client"
+import ResultsTable from "@/components/guardian/child/academicprogress/results-table";
+import Assignment from "@/interfaces/assignment";
+import Class from "@/interfaces/class";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 
-import { useState } from "react"
-import type React from "react"
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  type ChartOptions,
-  type TooltipItem,
-} from "chart.js"
-import { Line } from "react-chartjs-2"
-import ChartDataLabels, { type Context } from "chartjs-plugin-datalabels"
+const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
 
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, ChartDataLabels)
-
-// Define header color constant at the top level
-const HEADER_COLOR = "#065f46" // emerald-900 to match header
-
-interface Assessment {
-  name: string
-  grade: number
-  status: boolean
+interface PageProps {
+  params: Promise<{ childName: string }>;
 }
 
-interface SubjectData {
-  name: string
-  grades: { term: number; grade: number }[]
-  teacher: string
-  assessments: Assessment[]
+async function getStudentId(username: string) { 
+  const response = fetch(`${apiLink}/guardian/dashboard/${username}/moodleId`)
+  const data = await (await response).json()
+  return data
 }
 
-const AcademicProgress: React.FC = () => {
-  const [subjects] = useState<SubjectData[]>([
-    {
-      name: "English",
-      grades: [
-        { term: 1, grade: 71 },
-        { term: 2, grade: 62 },
-        { term: 3, grade: 90 },
-        { term: 4, grade: 83 },
-      ],
-      teacher: "Ms Stacy Rutherford",
-      assessments: [
-        { name: "Comparative Essay", grade: 75, status: true },
-        { name: "Assignment 1: Research Report", grade: 85, status: true },
-        { name: "Assignment 2: Article Analysis", grade: 100, status: true },
-      ],
-    },
-    {
-      name: "Mathematics",
-      grades: [
-        { term: 1, grade: 80 },
-        { term: 2, grade: 85 },
-        { term: 3, grade: 92 },
-        { term: 4, grade: 88 },
-      ],
-      teacher: "Mr John Smith",
-      assessments: [
-        { name: "Algebra Test", grade: 88, status: true },
-        { name: "Geometry Project", grade: 92, status: true },
-        { name: "Final Exam", grade: 90, status: true },
-      ],
-    },
-  ])
+// This function fetches the classes data from Moodle through the ExpressJS API Route.
+async function getClassesData(studentId: string) {
+  // This section of the code runs when there is no issues in running that piece of code.
+  try {
+    const response = await fetch(`${apiLink}/student/${studentId}/classes`)
+    const data = await response.json()
+    
+    return data;
+  } 
+  
+  // This section of the code runs when there is an issue with the code.
+  catch (error) {
+    console.error(error);
+    return [];
+  }
+}
 
-  const [selectedSubject, setSelectedSubject] = useState<SubjectData | null>(subjects[0])
 
-  const handleSubjectChange = (subjectName: string) => {
-    const selected = subjects.find((s) => s.name === subjectName)
-    if (selected) {
-      setSelectedSubject(selected)
+// This function gets the results of a student in a class from the ExpressJS API Route.
+async function getResults(classId: string, userId: string) {
+    // This section of the code runs when there is no issues in running that piece of code.
+    try {
+        const response = await fetch(`${apiLink}/class/${classId}/${userId}/results`)
+        const data = await response.json()
+        const studentGrades: Assignment[] = [] 
+        
+        // Checks if there are no grade items and returns an empty array
+        if (data.gradeitems == null) {
+            return []
+        }
+
+        // Formats the grade items into the student's grades array
+        for (let i = 0; i < data.gradeitems.length; i++) {
+            if (data.gradeitems[i].itemmodule == "assign") {
+                studentGrades.push({
+                    id: data.gradeitems[i].cmid,
+                    title: data.gradeitems[i].itemname,    
+                    gradedDate: data.gradeitems[i].gradedategraded,
+                    submitDate: data.gradeitems[i].gradedatesubmitted,
+                    mark: data.gradeitems[i].percentageformatted,
+                })
+            }
+        }
+                
+        // Returns the formatted student grades.
+        return studentGrades
     }
+
+    // This section of the code runs when there is an issue with the code.
+    catch (error) {
+        console.error(error);
+        return [];
+    }
+}
+
+export default async function AcademicProgress(props: PageProps) {
+  // Removes identifer prefix and decodes the child name from the URL parameter
+  const childName = decodeURIComponent((await props.params).childName).replace("Student::", "");
+  const studentMoodleId = await getStudentId(childName);
+  const classes = await getClassesData(await studentMoodleId);
+  
+  // Handles if the student is not registered to Moodle
+  if (studentMoodleId === null || studentMoodleId.error !== undefined) {
+    return (
+      <div className="flex-1">      
+        <h1 className="text-2xl font-bold text-gray-800 mb-4">Academic Progress</h1>
+
+        <div className="bg-red-200 p-6 rounded-lg shadow flex items-center gap-x-4">
+          <ExclamationTriangleIcon className="h-8 w-8 text-gray-800" />
+
+          <div> 
+            <h2 className="font-semibold"> {studentMoodleId.error} </h2>
+            <p> Has your child logged into Moodle? </p>
+          </div>
+        </div>
+      </div>  
+    )
   }
 
-  const chartData = {
-    labels: ["Term 1", "Term 2", "Term 3", "Term 4"],
-    datasets: [
-      {
-        label: `${selectedSubject?.name} - Average Grade`,
-        data: selectedSubject?.grades.map((g) => g.grade) || [],
-        fill: true,
-        backgroundColor: (ctx: Context) => {
-          const gradient = ctx.chart.ctx.createLinearGradient(0, 0, 0, 250)
-          gradient.addColorStop(0, "rgba(5, 150, 105, 0.3)") // emerald-600
-          gradient.addColorStop(1, "rgba(5, 150, 105, 0.05)")
-          return gradient
-        },
-        borderColor: "#059669", // emerald-600
-        borderWidth: 4,
-        tension: 0.4,
-        pointBackgroundColor: "#ffffff",
-        pointBorderColor: "#059669",
-        pointBorderWidth: 4,
-        pointRadius: 7,
-        pointHoverRadius: 9,
-      },
-    ],
-  }
+  // Handles if the student has no classes in Moodle
+  if (classes.length <= 0 || classes == null || classes.error !== undefined) {
+    return (
+      <div className="flex-1">      
+        <h1 className="text-2xl font-bold text-gray-800 mb-4">Academic Progress</h1>
 
-  const chartOptions: ChartOptions<"line"> = {
-    responsive: true,
-    maintainAspectRatio: false,
-    animation: {
-      duration: 1200,
-      easing: "easeOutQuart",
-    },
-    plugins: {
-      legend: {
-        display: false,
-      },
-      tooltip: {
-        enabled: true,
-        backgroundColor: "#064e3b", // emerald-900
-        titleColor: "#ffffff",
-        bodyColor: "#e0f2f1",
-        borderColor: "#34d399", // emerald-400
-        borderWidth: 1,
-        padding: 12,
-        callbacks: {
-          title: (tooltipItems: TooltipItem<"line">[]) =>
-            `${selectedSubject?.name} — Term ${tooltipItems[0].dataIndex + 1}`,
-          label: (tooltipItem: TooltipItem<"line">) => `Grade: ${tooltipItem.parsed.y}%`,
-        },
-      },
-      datalabels: {
-        anchor: "end",
-        align: "top",
-        color: "#10b981", // emerald-500
-        font: {
-          weight: "bold",
-          size: 13,
-        },
-        formatter: (value: number) => `${value}%`,
-      },
-    },
-    layout: {
-      padding: { top: 10, left: 10, right: 10, bottom: 10 },
-    },
-    scales: {
-      y: {
-        beginAtZero: true,
-        max: 100,
-        ticks: {
-          stepSize: 20,
-          color: "#a7f3d0", // emerald-200
-          font: { size: 12, weight: "bold" },
-        },
-        grid: {
-          color: "rgba(16,185,129,0.1)", // subtle grid lines
-        },
-      },
-      x: {
-        ticks: {
-          color: "#a7f3d0",
-          font: { size: 12, weight: "bold" },
-          padding: 10,
-        },
-        grid: { display: false },
-        offset: true,
-      },
-    },
+        <div className="bg-red-200 p-6 rounded-lg shadow flex items-center gap-x-4">
+          <ExclamationTriangleIcon className="h-8 w-8 text-gray-800" />
+
+          <div> 
+            <h2 className="font-semibold"> {classes.error} </h2>
+            <p> Your child has no allocated Classes from Moodle </p>
+          </div>
+        </div>
+      </div>  
+    )
   }
 
   return (
-    <div className="flex-1 overflow-hidden">
-      <main className="overflow-y-auto pt-4">
-        <div className="w-full lg:max-w-7xl lg:mx-auto">
-          <h1 className="text-2xl font-bold text-gray-800 mb-6">Academic Progress</h1>
+    <div className="flex-1">     
+      <h1 className="text-2xl font-bold text-gray-800 mb-4">Academic Progress</h1> 
 
-          {/* Subject Selector */}
-          <div className="mb-8">
-            <select
-              value={selectedSubject?.name || ""}
-              onChange={(e) => handleSubjectChange(e.target.value)}
-              className="w-full p-3 rounded-lg focus:ring-2 focus:ring-emerald-900 focus:border-emerald-900 font-bold"
-              style={{
-                backgroundColor: HEADER_COLOR,
-                color: "#fff",
-                border: `1px solid ${HEADER_COLOR}`,
-              }}
-            >
-              {subjects.map((subject) => (
-                <option key={subject.name} value={subject.name} className="bg-white text-emerald-900 font-medium">
-                  {subject.name}
-                </option>
-              ))}
-            </select>
-          </div>
+      {/* This gets the classes and results for each of the classes */}
+      {classes.map(async (classItem: Class) => {
+        const results = await getResults(classItem.id.toString(), studentMoodleId);
 
-          <div className="p-6 rounded-lg shadow mb-8" style={{ backgroundColor: HEADER_COLOR }}>
-            <h2 className="text-lg font-semibold text-white mb-4">Average Grade</h2>
-            <div className="h-64">
-              <Line data={chartData} options={chartOptions} />
-            </div>
-          </div>
-
-          {/* Assessments List */}
-          <div className="bg-white p-6 rounded-lg shadow">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-lg font-semibold text-emerald-900">Previous Assessments</h2>
-              <div>
-                <span className="text-gray-600 mr-2">Teacher:</span>
-                <span className="font-medium text-emerald-900">{selectedSubject?.teacher}</span>
-              </div>
-            </div>
-
-            <ul className="space-y-4">
-              {selectedSubject?.assessments.map((assessment) => (
-                <li key={assessment.name} className="border-b border-gray-100 pb-4 last:border-0">
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center">
-                      <span className="font-medium text-gray-800">{assessment.name}</span>
-                    </div>
-                    <div className="flex items-center">
-                      <span
-                        className={`px-3 py-1 rounded-full text-sm font-medium ${
-                          assessment.grade >= 90
-                            ? "bg-green-100 text-green-800"
-                            : assessment.grade >= 70
-                              ? "bg-yellow-100 text-yellow-800"
-                              : "bg-red-100 text-red-800"
-                        }`}
-                      >
-                        {assessment.grade}%
-                      </span>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </main>
+        return (
+          <ResultsTable assignments={results} title={classItem.fullname} key={classItem.id} />
+        )
+      })}
     </div>
   )
 }
-
-export default AcademicProgress

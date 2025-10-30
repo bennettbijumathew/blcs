@@ -25,7 +25,7 @@ function LoginPage() {
           credentials: "include"
         });
 
-        await fetch("http://localhost:3000/session/getMoodleId", {
+        const moodleResponse = await fetch("http://localhost:3000/session/getMoodleId", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -33,16 +33,35 @@ function LoginPage() {
           credentials: "include"
         });
 
+        const moodleResult = await moodleResponse.json()
+
         const groups = (tokens?.idToken?.payload["cognito:groups"] || []) as string[];
         if (groups.includes("student")) {
-          router.replace("/student");
-        } else if (groups.includes("admin")) {
+          if (moodleResult.ok == undefined) {
+            router.replace("/login/moodle-auth");
+          }
+
+          else {
+            router.replace("/student");
+          }
+        } 
+        else if (groups.includes("admin")) {
+          router.replace("/login/moodle-auth");
           router.replace("/admin");
-        } else if (groups.includes("teacher")) {
-          router.replace("/teacher");
-        } else if (groups.includes("guardian")) {
+        } 
+        else if (groups.includes("teacher")) {
+          if (moodleResult.ok == undefined) {
+            router.replace("/login/moodle-auth");
+          }
+          
+          else {
+            router.replace("/teacher");
+          }
+        } 
+        else if (groups.includes("guardian")) {
           router.replace("/guardian");
-        } else {
+        } 
+        else {
           router.replace("/");
         }
       } catch (err) {

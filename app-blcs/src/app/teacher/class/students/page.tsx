@@ -34,10 +34,12 @@ export default function StudentsPage() {
 			try {
 				const classId = Cookies.get('currentClassId') || ''
 				const response = await fetch(`${apiLink}/class/${classId}/students`)
-				const data = await response.json() as Student[]
-
-				if (data.length <= 0) {
-					setError("Could not find any students in the classes")
+				const data = await response.json()
+				
+				if (data.length <= 0 || data.message != undefined) {
+					setError("There are no students in the class")
+					setStudents([])
+					return
 				}
 
 				setStudents(data)
@@ -48,13 +50,14 @@ export default function StudentsPage() {
 				console.error(error);
 				setError("Could not find any students in the classes")
 				setStudents([]);
+				return
 			}
 		}
 
 		getStudentsInClass()
 	}, [])
 
-	if (students === undefined) {
+	if (students === undefined || students === null) {
 		return (
 			<div className="flex flex-1 flex-col gap-3 sm:gap-4 lg:gap-5">
 				<PageHeader title="Students">
@@ -72,7 +75,7 @@ export default function StudentsPage() {
 				</PageHeader>
 
 				<div className="h-full flex rounded-lg border border-gray-400 flex-col items-center justify-center">
-					<h1 className="text-2xl font-bold text-gray-800 mb-4">Student Not Found</h1>
+					<h1 className="text-2xl font-bold text-gray-800 mb-4">Students Not Found</h1>
 					<p className="text-gray-600 mb-6">Ask your administrator to update the students for this class</p>
 				</div>
 			</div>
@@ -126,7 +129,7 @@ export default function StudentsPage() {
 												alt={`${student.firstname} ${student.lastname}`}
 												className="w-10 h-10 rounded-full object-cover"
 											/>
-
+				
 											<Link
 												href={`/teacher/class/students/${student.username}`}
 												className="text-emerald-600 hover:text-emerald-800 font-medium"

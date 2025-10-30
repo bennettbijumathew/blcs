@@ -34,6 +34,7 @@ async function getStudentsInClass(classId: string) {
                 lastName: data[i].lastname,
                 image: data[i].profileimageurlsmall
             })
+
         }
 
         // Sends the array back for the page to use 
@@ -66,34 +67,43 @@ export default async function TeacherClassResultsPage(props: ResultsProps) {
                             </h1>
                         </div>
 
-                        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
-                            {students.map((student, key) => (
-                                <Link 
-                                    className="flex items-center flex-row rounded-md border border-gray-300 p-3 min-h-20 cursor-pointer hover:bg-gray-100" 
-                                    href={`${pageLink}/${student.id}`}
-                                    key={key}
-                                >
-                                    {
-                                        student.image == ""
-                                        ?
-                                        <div
-                                            className="bg-gray-300 rounded-full size-12 mr-3"
-                                        />
-                                        :
-                                        <img 
-                                            src={student.image} 
-                                            className="rounded-full size-12 mr-3"
-                                            alt={`Picture of ${student.firstName}`}
-                                            width={20}
-                                            height={20}
-                                        />
-                                    }
-                                    <div>
-                                        <h1 className="font-semibold">{student.firstName} {student.lastName}</h1>
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
+                        {
+                            students.length > 0
+                            ?
+                            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
+                                {students.map((student, key) => (
+                                    <Link 
+                                        className="flex items-center flex-row rounded-md border border-gray-300 p-3 min-h-20 cursor-pointer hover:bg-gray-100" 
+                                        href={`${pageLink}/${student.id}`}
+                                        key={key}
+                                    >
+                                        {
+                                            student.image == ""
+                                            ?
+                                            <div
+                                                className="bg-gray-300 rounded-full size-12 mr-3"
+                                            />
+                                            :
+                                            <img 
+                                                src={student.image} 
+                                                className="rounded-full size-12 mr-3"
+                                                alt={`Picture of ${student.firstName}`}
+                                                width={20}
+                                                height={20}
+                                            />
+                                        }
+                                        <div>
+                                            <h1 className="font-semibold">{student.firstName} {student.lastName}</h1>
+                                        </div>
+                                    </Link>
+                                ))}
+                            </div>
+                            :
+                            <div className="h-full flex flex-col items-center">
+                                <h1 className="text-2xl font-bold text-gray-800">There are no students in the class</h1>
+                                <p className="text-gray-600 mb-6">Contact your administrator, to see if there are any students in the class</p>
+                            </div>
+                        }
                     </div>
 
                     <div className="flex-3 border border-gray-400 rounded-lg p-4">

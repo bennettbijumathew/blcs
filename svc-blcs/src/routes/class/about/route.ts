@@ -81,7 +81,6 @@ export default class ClassAboutRouter {
 
             // Divides the about info string into an array of strings, causing each line to be its own string.
             const formmattedAboutInfo = aboutInfo.split('\r\n').map((paragraph: string) => paragraph.trim())
-            console.log(formmattedAboutInfo)
 
             // Updates the class to have the new about info
             const command = new UpdateCommand({

@@ -25,10 +25,6 @@ export default class ClassDetailsRouter {
             
             const result = await response.json()
             
-            if (result.users.length === 0) {
-                return [];
-            }
-
             if (result.message !== undefined) {
                 return res.status(400).send({ error: "Couldn't find students in current class" });
             }

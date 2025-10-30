@@ -1,160 +1,180 @@
 import HttpError from "http-errors";
 import express from "express";
 import { ddbDocClient } from "../../../utils/dynamoClient.ts";
-import { ScanCommand, BatchGetCommand } from "@aws-sdk/lib-dynamodb";
+import {
+  ScanCommand,
+  BatchGetCommand,
+  UpdateCommand,
+  DeleteCommand,
+} from "@aws-sdk/lib-dynamodb";
 
 const { Router } = express;
 
 export default class AdminStudentsRouter {
-	readonly routes: express.Router;
+  readonly routes: express.Router;
 
-	constructor() {
-		this.routes = Router();
-		
-		// Get all students for admin view
-		this.routes.get("/students", this.getAllStudents);
-		
-		// Get specific student by ID (singular route)
-		this.routes.get("/student/:studentId", this.getSpecificStudent);
-	}
+  constructor() {
+    this.routes = Router();
 
-	// Get all students
-	getAllStudents = async (req: express.Request, res: express.Response) => {
-		try {
-			const command = new ScanCommand({
-				TableName: "Users", 
-				FilterExpression: "begins_with(ID, :prefix)",
-				ExpressionAttributeValues: {
-					":prefix": "Student::"
-				}
-			});
+    // Get all students
+    this.routes.get("/students", this.getAllStudents);
+    
+    // Get specific student
+    this.routes.get("/student/:studentId", this.getSpecificStudent);
 
-			const result = await ddbDocClient.send(command);
-			
-			if (!result.Items || result.Items.length === 0) {
-				return res.status(200).send([]);
-			}
+    // Update student
+    this.routes.put("/student/:studentId", this.updateStudent);
+    
+    // Remove guardian from student
+    this.routes.delete(
+      "/student/:studentId/guardian/:guardianId",
+      this.removeGuardianFromStudent
+    );
+  }
 
-			res.status(200).send(result.Items);
-		} 
-		catch (err) {
-			HttpError.isHttpError(err)
-				? res.status(err.status).send({ message: err.message })
-				: res.status(500).send({ message: "Unknown error" });
-		}
-	};
+  //Get all students
+  getAllStudents = async (_req: express.Request, res: express.Response) => {
+    try {
+      const command = new ScanCommand({
+        TableName: "Users",
+        FilterExpression: "begins_with(ID, :prefix)",
+        ExpressionAttributeValues: { ":prefix": "Student::" },
+      });
 
-	// Get a specific student entry with all related data
-	getSpecificStudent = async (req: express.Request, res: express.Response) => {
-		try {
-			const studentId = req.params.studentId;
-			
-			// Add "Student::" prefix if not provided
-			const fullStudentId = studentId.startsWith("Student::") 
-				? studentId 
-				: `Student::${studentId}`;
+      const result = await ddbDocClient.send(command);
+      res.status(200).send(result.Items || []);
+    } catch (err) {
+      console.error("Error fetching students:", err);
+      res.status(500).send({ message: "Unknown error" });
+    }
+  };
 
-			// Get all items for this student (all METADATA entries)
-			const command = new ScanCommand({
-				TableName: "Users", 
-				FilterExpression: "ID = :id",
-				ExpressionAttributeValues: {
-					":id": fullStudentId,
-				}
-			});
+  //Get a specific student with details, conditions, incidents, guardians
+  getSpecificStudent = async (req: express.Request, res: express.Response) => {
+    try {
+      const studentId = req.params.studentId.startsWith("Student::")
+        ? req.params.studentId
+        : `Student::${req.params.studentId}`;
 
-			const result = await ddbDocClient.send(command);
-			
-			if (!result.Items || result.Items.length === 0) {
-				return res.status(404).send({ message: "Student not found" });
-			}
+      const scan = new ScanCommand({
+        TableName: "Users",
+        FilterExpression: "ID = :id",
+        ExpressionAttributeValues: { ":id": studentId },
+      });
 
-			// Organize data by METADATA type
-			const studentData: any = {
-				id: fullStudentId,
-				details: null,
-				conditions: [],
-				incidents: [],
-				guardians: [],
-				other: []
-			};
+      const result = await ddbDocClient.send(scan);
+      if (!result.Items || result.Items.length === 0)
+        return res.status(404).send({ message: "Student not found" });
 
-			const guardianIds: string[] = [];
+      const studentData: any = {
+        id: studentId,
+        details: null,
+        conditions: [],
+        incidents: [],
+        guardians: [],
+        other: [],
+      };
 
-			result.Items.forEach(item => {
-				const metadata = item.METADATA || "";
-				
-				if (metadata === "Details") {
-					studentData.details = item;
-				} else if (metadata.startsWith("Condition::")) {
-					studentData.conditions.push(item);
-				} else if (metadata.startsWith("Incident::")) {
-					studentData.incidents.push(item);
-				} else if (metadata.startsWith("Guardian::")) {
-					studentData.guardians.push(item);
-					// Extract guardian ID from the METADATA field
-					// METADATA format is "Guardian::2" so extract "Guardian::2"
-					const guardianId = metadata; 
-					guardianIds.push(guardianId);
-				} else {
-					studentData.other.push(item);
-				}
-			});
+      const guardianIds: string[] = [];
 
-			// Fetch guardian details if there are any guardian IDs
-			if (guardianIds.length > 0) {
-				const guardianDetails = await this.fetchGuardianDetails(guardianIds);
-				
-				// Attach guardian details to the guardians array
-				studentData.guardians = studentData.guardians.map((guardianLink: any) => ({
-					...guardianLink,
-					guardianDetails: guardianDetails[guardianLink.METADATA] || null
-				}));
-			}
+      result.Items.forEach((item) => {
+        const meta = item.METADATA || "";
+        if (meta === "Details") studentData.details = item;
+        else if (meta.startsWith("Condition::")) studentData.conditions.push(item);
+        else if (meta.startsWith("Incident::")) studentData.incidents.push(item);
+        else if (meta.startsWith("Guardian::")) {
+          studentData.guardians.push(item);
+          guardianIds.push(meta);
+        } else studentData.other.push(item);
+      });
 
-			res.status(200).send(studentData);
-		} 
-		catch (err) {
-			HttpError.isHttpError(err)
-				? res.status(err.status).send({ message: err.message })
-				: res.status(500).send({ message: "Unknown error" });
-		}
-	};
+      if (guardianIds.length > 0) {
+        const guardianDetails = await this.fetchGuardianDetails(guardianIds);
+        studentData.guardians = studentData.guardians.map((g: any) => ({
+          ...g,
+          guardianDetails: guardianDetails[g.METADATA] || null,
+        }));
+      }
 
-	// Helper method to fetch guardian details
-	private fetchGuardianDetails = async (guardianIds: string[]): Promise<Record<string, any>> => {
-		const guardianDetails: Record<string, any> = {};
+      res.status(200).send(studentData);
+    } catch (err) {
+      console.error("Error fetching student:", err);
+      res.status(500).send({ message: "Unknown error" });
+    }
+  };
 
-		// Process guardians in batches
-		const batchSize = 100;
-		for (let i = 0; i < guardianIds.length; i += batchSize) {
-			const batchIds = guardianIds.slice(i, i + batchSize);
-			
-			// Create keys for batch get
-			// guardianIds are already in format "Guardian::X" so use them directly
-			const keys = batchIds.map(id => ({
-				ID: id,
-				METADATA: "Details"
-			}));
+  //Update student details
+  updateStudent = async (req: express.Request, res: express.Response) => {
+    try {
+      const studentId = req.params.studentId.startsWith("Student::")
+        ? req.params.studentId
+        : `Student::${req.params.studentId}`;
 
-			const batchCommand = new BatchGetCommand({
-				RequestItems: {
-					"Users": {
-						Keys: keys
-					}
-				}
-			});
+      const { firstName, lastName, birthDate, gender } = req.body;
 
-			const batchResult = await ddbDocClient.send(batchCommand);
-			
-			if (batchResult.Responses && batchResult.Responses["Users"]) {
-				batchResult.Responses["Users"].forEach(item => {
-					// Store by the guardian ID so we can match it back
-					guardianDetails[item.ID] = item;
-				});
-			}
-		}
+      const update = new UpdateCommand({
+        TableName: "Users",
+        Key: { ID: studentId, METADATA: "Details" },
+        UpdateExpression:
+          "SET firstName = :fn, lastName = :ln, birthDate = :bd, gender = :g",
+        ExpressionAttributeValues: {
+          ":fn": firstName ?? null,
+          ":ln": lastName ?? null,
+          ":bd": birthDate ?? null,
+          ":g": gender ?? null,
+        },
+        ReturnValues: "ALL_NEW",
+      });
 
-		return guardianDetails;
-	};
+      const result = await ddbDocClient.send(update);
+      res.status(200).send(result.Attributes);
+    } catch (err) {
+      console.error("Error updating student:", err);
+      res.status(500).send({ message: "Unknown error" });
+    }
+  };
+
+  //Remove guardian link 
+  removeGuardianFromStudent = async (req: express.Request, res: express.Response) => {
+    try {
+      const studentId = req.params.studentId.startsWith("Student::")
+        ? req.params.studentId
+        : `Student::${req.params.studentId}`;
+
+      let { guardianId } = req.params;
+      if (!guardianId.startsWith("Guardian::"))
+        guardianId = `Guardian::${guardianId}`;
+
+      const del = new DeleteCommand({
+        TableName: "Users",
+        Key: { ID: studentId, METADATA: guardianId },
+      });
+
+      await ddbDocClient.send(del);
+      res.status(200).send({ message: "Guardian unlinked" });
+    } catch (err) {
+      console.error("Error removing guardian:", err);
+      res.status(500).send({ message: "Unknown error" });
+    }
+  };
+
+  // Helper fetch guardian details 
+  private fetchGuardianDetails = async (
+    guardianIds: string[]
+  ): Promise<Record<string, any>> => {
+    const details: Record<string, any> = {};
+    const batchSize = 100;
+    for (let i = 0; i < guardianIds.length; i += batchSize) {
+      const keys = guardianIds.slice(i, i + batchSize).map((id) => ({
+        ID: id,
+        METADATA: "Details",
+      }));
+      const command = new BatchGetCommand({
+        RequestItems: { Users: { Keys: keys } },
+      });
+      const res = await ddbDocClient.send(command);
+      res.Responses?.Users?.forEach((item) => (details[item.ID] = item));
+    }
+    return details;
+  };
 }

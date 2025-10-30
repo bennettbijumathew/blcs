@@ -1,6 +1,6 @@
 'use client'
  
-import { AcademicCapIcon, InboxIcon, UserCircleIcon, CalendarDaysIcon, FilmIcon, MapIcon } from "@heroicons/react/24/solid"
+import { AcademicCapIcon, BookOpenIcon, UserCircleIcon, CalendarDaysIcon, FilmIcon, MapIcon } from "@heroicons/react/24/solid"
 import dayjs, { Dayjs } from "dayjs"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -25,9 +25,9 @@ const currentStudent: Student = {
 
 const views: HomeView[] = [
 	{
-		name: "Messages",
-		link: "/student/home/messages", 
-		icon: <InboxIcon className = "size-8 sm:size-9 lg:size-10"/>
+		name: "Moodle",
+		link: "/student/home/moodle", 
+		icon: <BookOpenIcon className = "size-8 sm:size-9 lg:size-10"/>
 	},
 	{
 		name: "Classes",

@@ -1,11 +1,9 @@
-'use client'
-
+import SchoolActions from "@/components/teacher/home/school-actions"
 import PageHeader from "@/components/teacher/page/header"
-import { AcademicCapIcon, InboxIcon, ArchiveBoxIcon, CalendarDaysIcon, FilmIcon, MapIcon, StarIcon } from "@heroicons/react/24/solid"
+import { AcademicCapIcon, InboxIcon, ArchiveBoxIcon, CalendarDaysIcon, FilmIcon, MapIcon } from "@heroicons/react/24/solid"
 import dayjs, { Dayjs } from "dayjs"
+import { cookies } from "next/headers"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import useSWR from "swr"
 
 // Interfaces that are used throughout the code.
 interface HomeView {
@@ -14,15 +12,35 @@ interface HomeView {
 	icon: React.ReactNode
 }
 
-interface Teacher {
-	name: string
-	pendingAcknowledgement: number
-}
-
-// These variables are temporary data structures that are used throughout the website.
+const apiLink = process.env.EXPRESS_JS_API_LINK || "";
 const currentDate: Dayjs = dayjs()
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+async function getUser() {
+	try {
+		const cookieStore = await cookies();
+
+		// Gets the user details from the Cognito Token stored in the cookies
+		const response = await fetch(`${apiLink}/session/getUserDetails`, {
+			method: "GET",
+			headers: {
+				Authorization: `Bearer ${cookieStore.get("cognitoIdToken")?.value}`,
+				ContentType: "application/json"
+			},
+			credentials: "include"
+		})
+
+		const data = await response.json()
+
+		return {
+			username: `Teacher::${data.username}`,
+			firstName: data.firstName,
+			lastName: data.lastName
+		}
+	} 
+	catch (error) {
+		return null
+	}
+}
 
 const views: HomeView[] = [
 	{
@@ -58,25 +76,19 @@ const views: HomeView[] = [
 ]
 
 // For the teacher homepage, the layout is created with a place to store the page's current view such as events list. 
-export default function TeacherHomeLayout({children}: {children: React.ReactNode}) {
-	const pathname = usePathname()
-	interface Action {
-		acknowledgedByCurrentTeacher: boolean;
-	}
-	
-	const { data: actions = [] } = useSWR('/api/schoolactions?teacherId=teacher1', fetcher)
-	
-	const pendingCount = actions.filter((action: Action) => !action.acknowledgedByCurrentTeacher).length
-	
-	const currentTeacher: Teacher = {
-		name: 'Sarah Jones', 
-		pendingAcknowledgement: pendingCount
-	}
+export default async function TeacherHomeLayout({children}: {children: React.ReactNode}) {
+	const user = await getUser()
 	
 	return (
 		<div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
 			{/* This section is the welcome header */}
-			<PageHeader title={`Welcome ${currentTeacher.name}`}>
+			<PageHeader title={					
+				user != null
+				?
+				`Welcome, ${user.firstName} ${user.lastName}`
+				:
+				`Welcome`
+			}>
 				<p className="text-right">
 					{currentDate.format('dddd, MMMM D, YYYY')}
 				</p>
@@ -101,8 +113,7 @@ export default function TeacherHomeLayout({children}: {children: React.ReactNode
 							>
 								<div className={`
 									flex items-center justify-between h-full border border-gray-400 p-4 rounded-md hover:bg-gray-100 transition-colors
-									${item.link == pathname ? "bg-gray-100" : null }
-								`}>
+									`}>
 									{item.icon}
 
 									<p className="text-right select-none">{item.name}</p>
@@ -112,25 +123,7 @@ export default function TeacherHomeLayout({children}: {children: React.ReactNode
 					</div>
 
 					<div className="h-fit flex justify-between p-4 border border-gray-400 rounded-lg">
-						<div className="flex h-fit items-center gap-x-4">
-							<div className="bg-gray-950 text-white p-2 rounded-full">
-								<StarIcon className="size-5"/>
-							</div>
-
-							<div> 
-								<h2 className="font-semibold"> School Actions </h2>
-								<p> Pending Acknowledgements ({currentTeacher.pendingAcknowledgement}) </p>
-							</div>
-
-						</div>
-
-						<Link 
-							// TODO: Need to connect this
-							href="/teacher/schoolactions" 
-							className="flex border border-gray-300 pl-4 pr-4 rounded-sm hover:bg-gray-100 transition-colors"
-						>
-							<p className="text-sm text-center self-center select-none"> View More </p>
-						</Link>
+						<SchoolActions/>
 					</div>
 				</section>
 						

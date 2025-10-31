@@ -23,7 +23,6 @@ export default class SessionRouter {
                 "http://localhost:3001",
                 "https://vnncacowuakelx5vehzumlfhki0jrelc.lambda-url.ap-southeast-2.on.aws"
             ],
-            origin: websiteLink,
             credentials: true,
             methods: ["POST", "GET"],
             allowedHeaders: ["Content-Type", "Authorization"]

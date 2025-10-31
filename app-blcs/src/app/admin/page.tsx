@@ -7,6 +7,7 @@ import {
   UserGroupIcon,
   UsersIcon,
   BookOpenIcon,
+  ClipboardDocumentIcon,
   ArchiveBoxIcon,
   CalendarDaysIcon
 } from "@heroicons/react/24/outline";
@@ -20,6 +21,7 @@ interface AdminStats {
 
 const quickActions = [
   { title: "Moodle", icon: <BookOpenIcon className="w-8 h-8" />, href: "/admin/moodle" },
+  { title: "Feedback", icon: <ClipboardDocumentIcon className="w-8 h-8" />, href: "/admin/feedback" },
   { title: "Backlog", icon: <ArchiveBoxIcon className="w-8 h-8" />, href: "/admin/backlog" },
   { title: "Events", icon: <CalendarDaysIcon className="w-8 h-8" />, href: "/admin/events" },
 ];

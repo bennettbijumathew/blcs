@@ -25,8 +25,8 @@ export default class GuardianAttendanceRouter {
 				TableName: "Attendance",
 				FilterExpression: "begins_with(METADATA, :student) AND studentId = :studentId",
 				ExpressionAttributeValues: {
-					":student": "Student::",
-					":studentId": studentId
+					":attendance": "Attendance::",
+					":studentId": studentId,
 				}
 			};
 

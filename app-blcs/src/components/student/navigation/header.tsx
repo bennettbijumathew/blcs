@@ -1,10 +1,11 @@
 import Image from "next/image";
 import BLCSLogo from "../../../../public/Logo.svg";
-import { HomeIcon, Bars3Icon } from "@heroicons/react/24/outline";
+import { HomeIcon, Bars3Icon, UserIcon } from "@heroicons/react/24/outline";
 
 // List of links that are used for this component
 const navLinks = [
-    { name: "Home", href: "/student/home/", icon: <HomeIcon className="h-6 w-6" />},
+    { name: "Home", href: "/student/home/moodle", icon: <HomeIcon className="h-6 w-6" />},
+    { name: "Profile", href: "/student/profile", icon: <UserIcon className="size-6"/>},
 ]
 
 // Interface for props that are received from the parent component.

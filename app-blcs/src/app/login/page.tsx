@@ -26,7 +26,6 @@ function LoginPage() {
         });
 
         const moodleResponse = await fetch("http://localhost:3000/session/getMoodleId", {
-        // await fetch("http://localhost:3000/session/getMoodleId", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,

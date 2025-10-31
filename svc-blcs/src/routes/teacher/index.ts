@@ -1,6 +1,7 @@
 import TeacherEventRouter from '../teacher/events/route.ts';
 import TeacherClassRouter from './class/route.ts';
 import TeacherZoomRouter from '../teacher/zoom/route.ts';
+import TeacherProfileRouter from '../teacher/profile/route.ts';
 import TeacherClassAnnouncementRouter from './classes/announcements/route.ts';
 import TeacherClassStudentsRouter from './classes/students/route.ts';
 import TeacherAttendanceRouter from './attendance/route.ts';
@@ -10,6 +11,7 @@ const teacherClassRouter = new TeacherClassRouter().routes
 const teacherClassAnnouncementRouter = new TeacherClassAnnouncementRouter().routes
 const teacherClassStudentsRouter = new TeacherClassStudentsRouter().routes
 const teacherZoomRouter = new TeacherZoomRouter().routes
+const teacherProfileRouter = new TeacherProfileRouter().routes
 const teacherAttendanceRouter = new TeacherAttendanceRouter().routes
 
 export {
@@ -18,5 +20,6 @@ export {
     teacherClassAnnouncementRouter,
     teacherClassStudentsRouter,
     teacherZoomRouter,
+    teacherProfileRouter,
     teacherAttendanceRouter,
 }

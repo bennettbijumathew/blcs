@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import AdminSidebar from "@/components/admin/sidebar";
 import { 
   ArrowDownTrayIcon, 
@@ -28,7 +29,7 @@ interface FeedbackClientProps {
 }
 
 // Star rating component
-const StarRating = ({ rating, maxRating = 5 }: { rating: number; maxRating?: number }) => {
+const StarRating = ({ rating, maxRating = 10 }: { rating: number; maxRating?: number }) => {
   return (
     <div className="flex items-center space-x-1">
       {[...Array(maxRating)].map((_, index) => (
@@ -104,6 +105,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange }: {
 };
 
 export default function FeedbackClient({ feedbackData }: FeedbackClientProps) {
+  const router = useRouter();
   const [currentPage, setCurrentPage] = useState(1);
   
   const rowsPerPage = 5;
@@ -116,8 +118,18 @@ export default function FeedbackClient({ feedbackData }: FeedbackClientProps) {
   const newFeedback = feedbackData.filter(item => item.status === "New").length;
 
   const handleExport = () => {
-    // Export feedback data as CSV or JSON
-    const dataStr = JSON.stringify(feedbackData, null, 2);
+    const cleanedData = feedbackData.map(item => ({
+      id: item.id,
+      rating: item.rating,
+      status: item.status,
+      date: item.date,
+      guardianId: item.guardianId,
+      studentId: item.studentId,
+      comment: item.comment,
+      createdAt: item.createdAt
+    }));
+
+    const dataStr = JSON.stringify(cleanedData, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(dataBlob);
     const link = document.createElement('a');
@@ -129,6 +141,10 @@ export default function FeedbackClient({ feedbackData }: FeedbackClientProps) {
 
   const handleRefresh = () => {
     window.location.reload();
+  };
+
+  const handleRowClick = (feedbackId: string) => {
+    router.push(`/admin/feedback/${feedbackId}`);
   };
 
   return (
@@ -217,7 +233,11 @@ export default function FeedbackClient({ feedbackData }: FeedbackClientProps) {
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
                       {currentFeedback.map((feedback) => (
-                        <tr key={feedback.id} className="hover:bg-gray-50 transition-colors">
+                        <tr 
+                          key={feedback.id} 
+                          onClick={() => handleRowClick(feedback.id)}
+                          className="hover:bg-gray-50 transition-colors cursor-pointer"
+                        >
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {feedback.id}
                           </td>

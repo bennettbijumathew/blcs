@@ -1,7 +1,7 @@
 import HttpError from "http-errors";
 import express from "express";
 import { ddbDocClient } from "../../../utils/dynamoClient.ts";
-import { ScanCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { ScanCommand, GetCommand } from "@aws-sdk/lib-dynamodb";
 
 const { Router } = express;
 
@@ -14,7 +14,7 @@ export default class AdminFeedbackRouter {
 		// Get all feedback for admin view
 		this.routes.get("/feedback", this.getAllFeedback);
 		
-		// Get specific feedback by ID (optional for future use?)
+		// Get specific feedback by ID
 		this.routes.get("/feedback/:feedbackId", this.getSpecificFeedback);
 	}
 
@@ -44,26 +44,77 @@ export default class AdminFeedbackRouter {
 	getSpecificFeedback = async (req: express.Request, res: express.Response) => {
 		try {
 			const feedbackId = req.params.feedbackId;
-			const command = new QueryCommand({
+			
+			// Try using GetCommand first (requires exact key match)
+			const command = new GetCommand({
 				TableName: "Feedback",
-				KeyConditionExpression: "ID = :id",
-				ExpressionAttributeValues: {
-					":id": feedbackId,
+				Key: {
+					id: feedbackId,
 				}
 			});
 
 			const result = await ddbDocClient.send(command);
 			
-			if (!result.Items || result.Items.length === 0) {
-				return res.status(404).send({ message: "Feedback not found" });
+			let feedbackItem = null;
+			
+			if (!result.Item) {
+				// If GetCommand fails fall back to Scan with filter
+				const scanCommand = new ScanCommand({
+					TableName: "Feedback",
+					FilterExpression: "id = :id",
+					ExpressionAttributeValues: {
+						":id": feedbackId,
+					}
+				});
+				
+				const scanResult = await ddbDocClient.send(scanCommand);
+				
+				if (!scanResult.Items || scanResult.Items.length === 0) {
+					return res.status(404).send({ message: "Feedback not found" });
+				}
+				
+				feedbackItem = scanResult.Items[0];
+			} else {
+				feedbackItem = result.Item;
 			}
 
-			res.status(200).send(result.Items[0]);
+			// Update status from "New" to "Reviewed" when viewed
+			if (feedbackItem.status === "New" || !feedbackItem.status) {
+				const { UpdateCommand } = await import("@aws-sdk/lib-dynamodb");
+				
+				const updateCommand = new UpdateCommand({
+					TableName: "Feedback",
+					Key: {
+						id: feedbackId,
+					},
+					UpdateExpression: "SET #status = :status, #viewedAt = :viewedAt",
+					ExpressionAttributeNames: {
+						"#status": "status",
+						"#viewedAt": "viewedAt"
+					},
+					ExpressionAttributeValues: {
+						":status": "Reviewed",
+						":viewedAt": new Date().toISOString()
+					},
+					ReturnValues: "ALL_NEW"
+				});
+
+				try {
+					const updateResult = await ddbDocClient.send(updateCommand);
+					feedbackItem = updateResult.Attributes || feedbackItem;
+				} catch (updateErr) {
+					console.error("Failed to update status, continuing with original item:", updateErr);
+					// Continue even if update fails - return the original item
+				}
+			}
+
+			res.status(200).send(feedbackItem);
 		} 
 		catch (err) {
+			console.error("Error fetching specific feedback:", err);
 			HttpError.isHttpError(err)
 				? res.status(err.status).send({ message: err.message })
-				: res.status(500).send({ message: "Unknown error" });
+				: res.status(500).send({ message: "Unknown error", error: err instanceof Error ? err.message : String(err) });
 		}
 	};
 }

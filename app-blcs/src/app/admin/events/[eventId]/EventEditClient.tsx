@@ -293,7 +293,7 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
                 id="default-datepicker" 
                 selected={eventDate}
                 onChange={(date) => setEventDate(date)}
-                className="bg-gray-50 border border-gray-300 bg-gray-100 text-black text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-2.5 placeholder-gray-500" 
+                className="bg-gray-50 border border-gray-300 hover:bg-gray-100 text-black text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-2.5 placeholder-gray-500" 
                 placeholderText="Select Date"
                 required
                 />

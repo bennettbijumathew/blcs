@@ -28,7 +28,8 @@ async function getAnnouncementData(classId: string, announcementId: string): Pro
         return {
             ...data,
             id: announcementId,
-            content: data.content || ""
+            content: data.content || "",
+            author: data.authorName || data.authorId || "Unknown"
         }
     } catch (error) {
         console.error("Error fetching announcement:", error)

@@ -2,6 +2,9 @@
 
 import { ChevronLeftIcon, UserIcon } from '@heroicons/react/24/outline'
 import { useRouter, useSearchParams } from 'next/navigation'
+import QuickAccessSidebar from '@/components/student/quick-access/sidebar'
+import dayjs from "dayjs"
+
 
 interface DynamicAnnouncementData {
   ID: string
@@ -79,21 +82,26 @@ export default function AnnouncementDetailClient({
                 </button>
             </div>
 
-            {/* Content */}
-            <div className="space-y-4">
-                {/* Post header */}
-                <div className="flex items-center gap-3 mb-6">
-                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
-                        <UserIcon className="w-6 h-6 text-gray-600" />
+                {/* Content */}
+                <div className="space-y-4">
+                    {/* Post header */}
+                    <div className="flex items-center gap-3 mb-6">
+                        <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center border-2 border-gray-300">
+                            <UserIcon className="w-6 h-6 text-gray-600" />
+                        </div>
+                        <div>
+                            <h3 className="text-lg font-semibold text-black">{announcement.author || 'Unknown Author'}</h3>
+                            <p className="text-gray-500 text-sm">
+                            Posted on{" "}
+                            {announcement.date
+                                ? dayjs.unix(Number(announcement.date)).format("DD/MM/YYYY")
+                                : "Unknown date"}
+                            </p>
+                            {announcement.type && (
+                                <p className="text-gray-500 text-xs">Category: {announcement.type}</p>
+                            )}
+                        </div>
                     </div>
-                    <div>
-                        <h3 className="text-lg font-semibold text-black">{announcement.author || 'Unknown Author'}</h3>
-                        <p className="text-gray-500 text-sm">Posted {announcement.date || 'Unknown date'}</p>
-                        {announcement.type && (
-                            <p className="text-gray-500 text-xs">Category: {announcement.type}</p>
-                        )}
-                    </div>
-                </div>
 
                 {/* Announcement content */}
                 <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">

@@ -1,6 +1,6 @@
 import SchoolActions from "@/components/teacher/home/school-actions"
 import PageHeader from "@/components/teacher/page/header"
-import { AcademicCapIcon, InboxIcon, ArchiveBoxIcon, CalendarDaysIcon, FilmIcon, MapIcon } from "@heroicons/react/24/solid"
+import { AcademicCapIcon, ArchiveBoxIcon, BookOpenIcon, CalendarDaysIcon, FilmIcon, MapIcon } from "@heroicons/react/24/solid"
 import dayjs, { Dayjs } from "dayjs"
 import { cookies } from "next/headers"
 import Link from "next/link"
@@ -67,6 +67,11 @@ const views: HomeView[] = [
 		name: "BLCS Website",
 		link: "/teacher/home/school", 
 		icon: <MapIcon className = "size-8 sm:size-9 lg:size-10"/>
+	},
+	{
+		name: "Moodle",
+		link: "/teacher/home/moodle",
+		icon: <BookOpenIcon className = "size-8 sm:size-9 lg:size-10"/>
 	},
 ]
 

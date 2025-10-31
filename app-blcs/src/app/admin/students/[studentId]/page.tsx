@@ -2,45 +2,9 @@ export const dynamic = "force-dynamic";
 
 import StudentDetailsClient from "./StudentDetailsClient";
 
-//types
-interface StudentDetails {
-  firstName?: string;
-  lastName?: string;
-  gender?: string;
-  birthDate?: number;
-  email?: string;
-  phoneNumber?: string;
-}
-
-interface Condition {
-  conditions?: string;
-  planOfAction?: string;
-}
-
-interface Incident {
-  incidentType?: string;
-  description?: string;
-  date?: string;
-}
-
-interface GuardianRelation {
-  guardianId: string;
-  relationshipType?: string;
-  firstName?: string;
-  lastName?: string;
-}
-
-interface OtherData {
-  [key: string]: unknown;
-}
-
-interface StudentData {
+interface GuardianOption {
   id: string;
-  details: StudentDetails;
-  conditions: Condition[];
-  incidents: Incident[];
-  guardians: GuardianRelation[];
-  other: OtherData[];
+  name: string;
 }
 
 interface PageProps {
@@ -49,37 +13,38 @@ interface PageProps {
 
 const apiLink = "http://localhost:3000";
 
-async function getStudentData(studentId: string): Promise<StudentData | null> {
+// fetch student
+async function getStudentData(studentId: string) {
+  const res = await fetch(`${apiLink}/admin/student/${studentId}`, { cache: "no-store" });
+  if (!res.ok) return null;
+  return await res.json();
+}
+
+// fetch all guardians for dropdown
+async function getAllGuardiansForDropdown(): Promise<GuardianOption[]> {
   try {
-    const response = await fetch(`${apiLink}/admin/student/${studentId}`, {
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      console.error(`Failed to fetch student: ${response.status}`);
-      return null;
-    }
-
-    const data: StudentData = await response.json();
-    console.log("Received student data:", data);
-
-    return data;
-  } catch (error) {
-    console.error("Error fetching student:", error);
-    return null;
+    const res = await fetch(`${apiLink}/admin/student/guardians`, { cache: "no-store" });
+    if (!res.ok) return [];
+    const items = await res.json();
+    return items.map((g: any) => ({ id: g.id, name: g.name || g.id }));
+  } catch {
+    return [];
   }
 }
 
 export default async function StudentDetailsPage({ params }: PageProps) {
-  // Await params to get the actual values
   const { studentId } = await params;
-  
-  const studentData = await getStudentData(studentId);
+  const [studentData, guardiansOptions] = await Promise.all([
+    getStudentData(studentId),
+    getAllGuardiansForDropdown(),
+  ]);
 
   return (
     <StudentDetailsClient
       studentData={studentData}
       studentId={studentId}
+      apiBase={apiLink}
+      guardiansOptions={guardiansOptions}
     />
   );
 }

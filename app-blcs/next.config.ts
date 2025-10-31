@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const moodleLink = process.env.NEXT_PUBLIC_MOODLE_LINK ?? ""
+
 const nextConfig: NextConfig = {
   output: "standalone",
   // these links are provided to handle image links from moodle
@@ -10,7 +12,7 @@ const nextConfig: NextConfig = {
         hostname: 'secure.gravatar.com',
         pathname: '/avatar/**', // this matches any path after /avatar/
       },      
-      new URL('https://bennett-test.moodlecloud.com/**')
+      new URL(moodleLink)
     ],
   },
   eslint: {
@@ -19,16 +21,6 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  /* config options here */
-  async redirects() {
-    return [
-      {
-        source: "/",
-        destination: "/home",
-        permanent: true
-      }
-    ]
-  }
 };
 
 export default nextConfig;

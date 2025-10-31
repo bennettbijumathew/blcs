@@ -34,7 +34,7 @@ function LoginPage() {
         });
 
         const moodleResult = await moodleResponse.json()
-
+        
         const groups = (tokens?.idToken?.payload["cognito:groups"] || []) as string[];
         if (groups.includes("student")) {
           if (moodleResult.ok == undefined) {

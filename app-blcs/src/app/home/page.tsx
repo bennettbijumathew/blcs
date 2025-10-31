@@ -141,7 +141,7 @@ export default function HomePage() {
                 Enroll Your Child
               </a>
               <a
-                href="/guardian"
+                href="/login"
                 className="rounded-lg bg-white px-8 py-4 text-base font-semibold text-emerald-700 shadow-md hover:shadow-lg transition-all border-2 border-emerald-200"
               >
                 User Login →
@@ -380,7 +380,7 @@ export default function HomePage() {
               Contact Us to Enroll
             </a>
             <a
-              href="/guardian"
+              href="/login"
               className="rounded-lg bg-white px-8 py-4 text-base font-semibold text-emerald-700 hover:bg-gray-100 transition-all shadow-lg"
             >
               Access User Login

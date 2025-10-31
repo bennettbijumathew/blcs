@@ -2,6 +2,7 @@ import Image from "next/image";
 import BLCSLogo from "../../../../public/Logo.svg";
 import { Bars3Icon, HomeIcon, UserIcon } from "@heroicons/react/24/outline";
 
+
 // Interface for props that are received from the parent component.
 // The props take the navigation's open state and the function to toggle the navigation's open state.
 interface NavHeaderProps {

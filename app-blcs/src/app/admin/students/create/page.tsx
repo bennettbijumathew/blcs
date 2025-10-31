@@ -1,11 +1,47 @@
+"use client";
 import AdminSidebar from "@/components/admin/sidebar";
 import Link from "next/link";
 import Conditions from "@/components/admin/conditions";
 import Guardians from "@/components/admin/connectGuardians";
 import dayjs from "dayjs";
+import PasswordVisibility from "@/components/admin/passwordVisibility";
+import { useState } from "react";
 
 
 export default function StudentCreate() {
+  const [error, setError] = useState<string>("");
+  const [success, setSuccess] = useState<string>("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    const formData = new FormData(e.currentTarget);
+    
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/admin/students/create`, {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || `Error: ${response.status}`);
+      }
+
+      setSuccess("Student created successfully!");
+      // Reset form
+      e.currentTarget.reset();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create student");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-gray-100">
       <AdminSidebar />
@@ -26,7 +62,19 @@ export default function StudentCreate() {
 
         {/* Create Form */}
         <div className="p-6">
-          <form action="http://localhost:3000/admin/students/create" method="POST" className="max-w-4xl space-y-8">
+          {/* Error/Success Messages */}
+          {error && (
+            <div className="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-md">
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className="mb-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded-md">
+              {success}
+            </div>
+          )}
+          
+          <form onSubmit={handleSubmit} className="max-w-4xl space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 bg-white rounded-lg border border-gray-300 p-6">
               {/* Left Column */}
               <div className="space-y-6">
@@ -73,18 +121,7 @@ export default function StudentCreate() {
                 </div>
 
                 {/* Temp Password */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Temporary Password
-                  </label>
-                  <input
-                    name="tempPassword"
-                    type="password"
-                    required
-                    placeholder="Temp Password"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
+                <PasswordVisibility />
               </div>
 
               {/* Right Column */}
@@ -114,9 +151,10 @@ export default function StudentCreate() {
             <div className="flex space-x-4 mt-8 pt-6 border-t border-gray-200">
               <button
                 type="submit"
-                className="bg-green-700 hover:bg-green-800 text-white px-6 py-2 rounded-md font-medium transition-colors"
+                disabled={loading}
+                className="bg-green-700 hover:bg-green-800 disabled:opacity-50 text-white px-6 py-2 rounded-md font-medium transition-colors"
               >
-                Create Student
+                {loading ? "Creating..." : "Create Student"}
               </button>
               <Link
                 href="/admin/students"

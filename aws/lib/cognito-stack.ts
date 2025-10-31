@@ -37,6 +37,7 @@ export class cognitoStack extends cdk.Stack {
           authorizationCodeGrant: true,
         },
       },
+      // if things break remove the 3 values below
       accessTokenValidity: cdk.Duration.hours(7),
       idTokenValidity: cdk.Duration.hours(7),
       refreshTokenValidity: cdk.Duration.hours(7),

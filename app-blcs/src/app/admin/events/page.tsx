@@ -9,6 +9,7 @@ interface Event {
   name: string;
   location: string;
   desc: string;
+  viewPermissions: string[];
 }
 
 interface DynamoDBEvent {
@@ -49,6 +50,7 @@ async function getEventsData(): Promise<Event[]> {
       time: item.startDate || new Date().toISOString(),
       location: item.location || "TBD",
       desc: item.description || "",
+      viewPermissions: item.viewers || [],
     }));
 
     if (process.env.NODE_ENV === "development") {

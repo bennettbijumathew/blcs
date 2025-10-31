@@ -105,7 +105,10 @@ export default class AdminEventRouter {
   // Create a new event
   createEvent = async (req: express.Request, res: express.Response) => {
     try {
-      const { eventId, eventName, eventLocation, eventDesc, eventDate, eventTime, attendees } = req.body;
+      const { eventId, eventName, eventLocation, eventDesc, eventDate, eventTime, viewers, attendees } = req.body;
+      
+      console.log("Received event data:", req.body);
+      console.log("Viewers field:", viewers);
 
       if (!eventId || !eventName || !eventLocation || !eventDate) {
         return res.status(400).send({ message: "Missing required fields" });
@@ -119,8 +122,11 @@ export default class AdminEventRouter {
         description: eventDesc,
         startDate: eventDate,
         endDate: eventTime,
+        viewers: viewers || [],
         createdAt: new Date().toISOString(),
       };
+      
+      console.log("Event item to save:", eventItem);
 
       await ddbDocClient.send(new PutCommand({ TableName: "Events", Item: eventItem }));
 
@@ -148,7 +154,7 @@ export default class AdminEventRouter {
   updateEvent = async (req: express.Request, res: express.Response) => {
     try {
       const eventId = req.params.eventId;
-      const { eventName, eventLocation, eventDesc, eventDate, eventTime, attendees } = req.body;
+      const { eventName, eventLocation, eventDesc, eventDate, eventTime, viewers, attendees } = req.body;
 
       // Fetch existing event
       const scanCommand = new ScanCommand({
@@ -172,6 +178,7 @@ export default class AdminEventRouter {
         description: eventDesc || existingEvent.Items[0].description,
         startDate: eventDate || existingEvent.Items[0].startDate,
         endDate: eventTime || existingEvent.Items[0].endDate,
+        viewers: viewers !== undefined ? viewers : existingEvent.Items[0].viewers,
       };
 
       await ddbDocClient.send(new PutCommand({ TableName: "Events", Item: updatedEvent }));

@@ -1,3 +1,7 @@
+ 
+ 
+ 
+
 import express from 'express';
 import cors from "cors";
 
@@ -12,7 +16,6 @@ import {
   guardianEventRouter,
 } from "./routes/guardian/index.ts"
 
-// Teacher routes
 import { 
   teacherClassRouter,
   teacherEventRouter,
@@ -20,7 +23,6 @@ import {
   teacherZoomRouter
 } from "./routes/teacher/index.ts"
 
-// Student routes
 import {
   studentClassRouter,
   studentEventRouter,
@@ -30,7 +32,6 @@ import {
   studentProfileRouter
 } from "./routes/student/index.ts"
 
-// Admin routes
 import {
     studentCreateRouter,
     guardianCreateRouter,
@@ -39,7 +40,9 @@ import {
     adminEventRouter,
     adminStudentsRouter,
     adminTeachersRouter,
-    adminGuardiansRouter
+    adminGuardiansRouter,
+    adminStatsRouter,
+    adminBacklogRouter
 } from "./routes/admin/index.ts"
 
 // Class routes
@@ -56,19 +59,25 @@ import {
   sessionRouter
 } from "./routes/session/index.ts"
 
+import adminTimetableRouter from "./routes/admin-timetable.ts"
+
 const app = express();
-
-app.use(cors({
-  origin: "http://localhost:3001",
-  credentials: true,
-}));
-
 app
+  .use((req, res, next) => {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+    if (req.method === 'OPTIONS') {
+      res.sendStatus(200);
+    } else {
+      next();
+    }
+  })
   .use(express.json())
   .use(express.text())
   .use(express.urlencoded({ extended: false }))
 
-  // Guardian routes
+  // Routes that are used by the guardian pages
   .use("/guardian/", guardianFeedbackRouter)
   .use("/guardian/", guardianChangeChildRouter)
   .use("/guardian/", guardianCommunicationRouter)
@@ -79,12 +88,10 @@ app
 
   // Teacher routes
   .use("/teacher/", teacherEventRouter)
-  .use("/teacher/", teacherClassRouter)
   .use("/teacher/", teacherProfileRouter)
 
-  // Student routes
+  // Routes that are used by the student pages
   .use("/student/", studentEventRouter)
-  .use("/student/", studentClassRouter)
   .use("/student/", studentDetailRouter)
   .use("/student/", studentClassAnnouncementRouter)
   .use("/student/", studentZoomRouter)
@@ -104,6 +111,8 @@ app
   .use("/admin/", adminStudentsRouter)
   .use("/admin/", adminTeachersRouter)
   .use("/admin/", adminGuardiansRouter)
+  .use("/admin/", adminStatsRouter)
+  .use("/admin/backlog", adminBacklogRouter)
 
   // Class routes
   .use("/class/", classAboutRouter)
@@ -114,5 +123,8 @@ app
 
   // Session routes
   .use("/session/", sessionRouter)
+
+  // Admin timetable routes
+  .use("/admin/timetable", adminTimetableRouter)
 
 export default app;

@@ -6,21 +6,19 @@ import {
   InformationCircleIcon, 
   SpeakerWaveIcon, 
   CameraIcon, 
-  ChatBubbleBottomCenterIcon, 
   BookOpenIcon, 
   CalendarIcon, 
   UserGroupIcon,
   UsersIcon,
   PencilSquareIcon
 } from "@heroicons/react/24/outline";
-
+import { usePathname } from "next/navigation";
 
 const navLinks = [
-  { name: "About", href: "/teacher/class", icon: <InformationCircleIcon className="w-5 h-5"/>},
+  { name: "About", href: "/teacher/class/about", icon: <InformationCircleIcon className="w-5 h-5"/>},
   { name: "Announcements", href: "/teacher/class/announcements", icon: <SpeakerWaveIcon className="w-5 h-5"/>},
   { name: "Zoom", href: "/teacher/class/zoom", icon: <CameraIcon className="w-5 h-5"/>},
   { name: "Moodle", href: "/teacher/class/moodle", icon: <MicrophoneIcon className="w-5 h-5"/>},
-  { name: "Discussion", href: "/teacher/class/discussions", icon: <ChatBubbleBottomCenterIcon className="w-5 h-5"/>},
   { name: "Assignments", href: "/teacher/class/assignments", icon: <BookOpenIcon className="w-5 h-5"/>},
   { name: "Results", href: "/teacher/class/results", icon: <PencilSquareIcon className="w-5 h-5"/>},
   { name: "Schedule", href: "/teacher/class/schedule", icon: <CalendarIcon className="w-5 h-5"/>},
@@ -30,6 +28,7 @@ const navLinks = [
 
 export default function QuickAccessSidebar() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const pathname = usePathname()
     
     return (
         <div className="flex flex-1 sm:flex-none lg:flex-none h-auto mb-4 sm:mb-0 lg:mb-0 sm:overflow-hidden lg:overflow-hidden relative">
@@ -75,6 +74,7 @@ export default function QuickAccessSidebar() {
                                 <div className={`
                                     flex items-center border border-gray-400 p-3 rounded-md hover:bg-gray-50 transition-colors 
                                     ${ !isSidebarOpen ? 'justify-center' : ''}
+                                    ${ link.href === pathname ? 'bg-gray-100' : '' }
                                 `}>
                                     <div className={`
                                         flex-shrink-0

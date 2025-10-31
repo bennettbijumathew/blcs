@@ -1,8 +1,9 @@
-// TODO: This command is used to remove issues in the build
 export const dynamic = "force-dynamic";
 
+import ClassTile from "@/components/common/class/class-tile";
 import SearchBar from "@/components/common/search/search-bar";
 import Class from "@/interfaces/class";
+import { cookies } from "next/headers";
 import Image from "next/image"
 import React from "react";
 
@@ -41,7 +42,8 @@ async function getClassesData(teacherId: string) {
 }   
 
 export default async function TeacherClassList(props: TeacherClassesProp) {
-  const teacherId = "2";
+  const cookieStore = await cookies()
+  const teacherId = cookieStore.get('moodleId')?.value || ''
   const classes: Class[] = await getClassesData(teacherId)
   
   // Gets the query from the link. This is managed by NextJS
@@ -71,11 +73,11 @@ export default async function TeacherClassList(props: TeacherClassesProp) {
         ?
         <main className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
           {searchData().map((item) => (
-            <a
+            <ClassTile
+              classId={item.id}
               key={item.id}
-
-              // TODO: Need to fix this to class specific page
               href="/teacher/class"
+              title={item.fullname} 
             >
               <div>
                 <Image 
@@ -90,7 +92,7 @@ export default async function TeacherClassList(props: TeacherClassesProp) {
                     <h1 className="font-bold"> {item.fullname} </h1>
                 </div>
               </div>
-            </a>
+            </ClassTile>
           ))}
         </main>
         :

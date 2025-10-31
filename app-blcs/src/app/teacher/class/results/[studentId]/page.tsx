@@ -1,6 +1,7 @@
 import SearchBar from "@/components/teacher/page/search-bar"
 import ResultsTable from "@/components/teacher/results/results-table"
 import Assigmnent from "@/interfaces/assignment";
+import { cookies } from "next/headers";
 
 // Interfaces that are used throughout the code.
 interface StudentResultsProps {
@@ -17,6 +18,12 @@ async function getStudentAssignmentGrades(classId: string, userId: string) {
         const data = await response.json()
         const studentGrades: Assigmnent[] = [] 
         
+        // Checks if there are no grade items and returns an empty array
+        if (data.gradeitems == null) {
+            return []
+        }
+
+        // Formats the grade items into the student's grades array
         for (let i = 0; i < data.gradeitems.length; i++) {
             if (data.gradeitems[i].itemmodule == "assign") {
                 studentGrades.push({
@@ -30,6 +37,7 @@ async function getStudentAssignmentGrades(classId: string, userId: string) {
             }
         }
                 
+        // Returns the formatted student grades.
         return studentGrades
     }
 
@@ -58,17 +66,21 @@ async function getStudentName(classId: string, userId: string) {
 }
 
 export default async function TeacherStudentResultsPage(props: StudentResultsProps) {
-    const classId= "9";
+    // Using the classId stored in the cookies, and the studentId from the URL params to get the student's grades.
+    const cookieStore = await cookies()
+    const classId = cookieStore.get('currentClassId')?.value || ''
     const studentId = (await props.params).studentId.toString()
     
+    // Variable used for getting the search query from the search bar.
+    const query: string = (await props.searchParams).query?.toString() || '';
+    
+    // This is used as variables to showcase the student's assignments and name. 
     const studentGrades = await getStudentAssignmentGrades(classId, studentId)
     const studentName = await getStudentName(classId, studentId)
 
-    const query: string = (await props.searchParams).query?.toString() || '';
     
+    // Filters the grades based on the search query.
     const filteredGrades = () => {
-        console.log(query)
-
         if (!query) {
             return studentGrades;
         }
@@ -87,13 +99,14 @@ export default async function TeacherStudentResultsPage(props: StudentResultsPro
                 </div>
 
                 <div className="h-full flex flex-col items-center justify-center">
-                    <h1 className="text-2xl font-bold text-gray-800 mb-4">Student Not Found</h1>
+                    <h1 className="text-2xl font-bold text-gray-800">Student Not Found</h1>
                     <p className="text-gray-600 mb-6">The student you&apos;re looking for doesn&apos;t exist or may have been removed.</p>
                 </div>
             </>
         )
     }
 
+    // Shows a table of results.
     return (
         <>
             <div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">

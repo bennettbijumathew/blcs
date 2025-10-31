@@ -4,9 +4,6 @@ export const dynamic = "force-dynamic"
 
 import { useEffect, useState } from "react";
 import { UserIcon } from "@heroicons/react/24/outline";
-import Sidebar from "@/components/guardian/common/sidebar";
-import NavHeader from "@/components/guardian/common/header";
-import Footer from "@/components/guardian/common/footer";
 
 interface Teacher {
   firstName: string
@@ -37,22 +34,7 @@ export default function ParentCommunicationPage() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex flex-col min-h-screen bg-gray-50">
-        <NavHeader />
-        <div className="flex flex-1 overflow-hidden lg:pl-4 pt-4">
-          <Sidebar />
-          <div className="flex-1 overflow-hidden">
-            <main className="overflow-y-auto px-4 py-6 lg:px-8">
-              <div className="w-full lg:max-w-7xl lg:mx-auto">
-                <div className="text-center py-8">Loading...</div>
-              </div>
-            </main>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
+    return <div className="text-center py-8">Loading...</div>;
   }
 
   return (
@@ -67,15 +49,15 @@ export default function ParentCommunicationPage() {
                 Teacher Communication
               </h1>
 
-              <div className="bg-white rounded-lg shadow-sm border">
-                <div className="p-6 border-b border-gray-200">
-                  <h2 className="text-lg font-semibold text-gray-900">
-                    Available Teachers
-                  </h2>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Contact your child&apos;s teachers directly
-                  </p>
-                </div>
+          <div className="bg-white rounded-lg shadow-sm border">
+            <div className="p-6 border-b border-gray-200">
+              <h2 className="text-lg font-semibold text-gray-900">
+                Available Teachers
+              </h2>
+              <p className="text-sm text-gray-600 mt-1">
+                Contact your child&apos;s teachers directly
+              </p>
+            </div>
 
                 <div className="p-6">
                   {teachers.length > 0 ? (

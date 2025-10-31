@@ -171,10 +171,13 @@
 //     )
 // }
 
-// Frontend to Backend connection 
+"use client"
+
 import Link from "next/link"
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import dayjs from "dayjs"
+import { useState, useEffect } from "react"
+import Cookies from "js-cookie"
 
 interface Event {
   ID: string
@@ -186,28 +189,86 @@ interface Event {
   location: string
   viewers: string[]
   METADATA: string
+  consentStatus?: "Pending" | "Approved" | "Declined"
 }
 
-async function getEvents(): Promise<Event[]> {
-  try {
-    const response = await fetch("http://localhost:3000/student/events", {
-      cache: "no-store",
-    })
 
-    if (!response.ok) {
-      throw new Error("Failed to fetch events")
+
+export default function StudentEventsPage() {
+  const [events, setEvents] = useState<Event[]>([])
+  const [studentId, setStudentId] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    // Get student ID from URL or cookies
+    const pathSegments = window.location.pathname.split('/')
+    if (pathSegments[1] === 'student' && pathSegments[2] === 'events') {
+      // For /student/events, get from cookies or session
+      const cookieStudentId = Cookies.get('selectedChildId') || Cookies.get('studentId')
+      setStudentId(cookieStudentId || 'Student::5') // fallback for testing
+    } else {
+      // For other URL patterns
+      const currentStudentId = pathSegments[2]
+      setStudentId(currentStudentId)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!studentId) return
+
+    const fetchEventsWithConsent = async () => {
+      try {
+        const response = await fetch("http://localhost:3000/teacher/events", {
+          cache: "no-store",
+        })
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch events")
+        }
+
+        const data = await response.json()
+        
+        // Filter Details entries for events
+        const detailsOnly = data.filter((item: any) => item.METADATA === 'Details')
+        
+        // Filter Attendees entries for consents (all consent records)
+        const attendeesOnly = data.filter((item: any) => 
+          item.METADATA?.startsWith('Attendees::')
+        )
+        
+        // Show all events with their consent status
+        const eventsWithConsent = detailsOnly.map((event: any) => {
+          const eventId = event.ID?.replace('Event::', '')
+          const consent = attendeesOnly.find((attendee: any) => 
+            attendee.ID?.replace('Event::', '') === eventId
+          )
+          
+          return {
+            ...event,
+            consentStatus: consent?.consentGiven === true ? "Approved" : 
+                          consent?.consentGiven === false ? "Declined" : "Pending"
+          }
+        })
+        
+        setEvents(eventsWithConsent || [])
+      } catch (error) {
+        console.error("Error fetching events:", error)
+        setEvents([])
+      } finally {
+        setLoading(false)
+      }
     }
 
-    const events = await response.json()
-    return events || []
-  } catch (error) {
-    console.error("Error fetching events:", error)
-    return []
-  }
-}
+    fetchEventsWithConsent()
+  }, [studentId])
 
-export default async function StudentEventsPage() {
-  const events = await getEvents()
+  if (loading) {
+    return (
+      <div className="flex flex-col flex-1 m-3 sm:m-4 lg:m-5">
+        <div className="text-center">Loading events...</div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col flex-1 m-3 sm:m-4 lg:m-5">
@@ -238,6 +299,7 @@ export default async function StudentEventsPage() {
                   <th className="text-left p-2 px-4 w-80">Event Name</th>
                   <th className="text-left p-2 px-4 w-60">Date</th>
                   <th className="text-left p-2 px-4 w-60">Location</th>
+                  <th className="text-left p-2 px-4 w-60">Guardian Consent</th>
                 </tr>
               </thead>
 
@@ -268,11 +330,21 @@ export default async function StudentEventsPage() {
                       </td>
 
                       <td className="p-4 text-left">{event.location || "No Location"}</td>
+                      
+                      <td className="p-4 text-left">
+                        <span className={`px-2 py-1 rounded text-sm ${
+                          event.consentStatus === "Approved" ? "bg-green-100 text-green-800" :
+                          event.consentStatus === "Declined" ? "bg-red-100 text-red-800" :
+                          "bg-yellow-100 text-yellow-800"
+                        }`}>
+                          {event.consentStatus || "Pending"}
+                        </span>
+                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={3} className="p-4 text-center text-gray-500">
+                    <td colSpan={4} className="p-4 text-center text-gray-500">
                       No events found.
                     </td>
                   </tr>

@@ -8,7 +8,8 @@
 	},
 	"license": "MIT",
 	"author": {
-		"email": "73777352+joonopohr@users.noreply.github.com"
+		"email": "73777352+joonopohr@users.noreply.github.com",
+		"name": "Joono Chakma, Bennett Biju Mathew, Akaash Chaand, Joshua Jasin, Ronan Matty"
 	},
 	"main": "lib/index.js",
 	"files": [
@@ -19,24 +20,25 @@
 	],
 	"type": "module",
 	"scripts": {
-		"build": "tsup && sh ./prepare-build.sh",
+		"build": "rm -rf lib && mkdir lib && esbuild src/lambda.ts --bundle --platform=node --target=node18 --outfile=lib/index.js --external:aws-sdk",
 		"format": "prettier .",
 		"lint": "eslint . --max-warnings 0",
 		"lint:fix": "eslint . --fix",
 		"prepare": "husky",
 		"test": "vitest",
-		"tsc": "tsc",
-		"postbuild": "cd lib/ && zip -r svc.zip ."
+		"tsc": "tsc"
 	},
 	"lint-staged": {
 		"*": "prettier --ignore-unknown --write"
 	},
 	"devDependencies": {
 		"@eslint/js": "9.22.0",
-		"@release-it/conventional-changelog": "^8.0.1",
+		"@release-it/conventional-changelog": "^10.0.1",
 		"@types/aws-lambda": "^8.10.150",
+		"@types/cookie-parser": "^1.4.9",
 		"@types/cors": "^2.8.19",
 		"@types/express": "^5.0.3",
+		"@types/multer": "^1.4.12",
 		"@types/node": "^22.13.10",
 		"@types/react": "^19.1.12",
 		"@vitest/coverage-v8": "3.0.9",
@@ -45,7 +47,7 @@
 		"husky": "9.1.7",
 		"lint-staged": "15.5.0",
 		"prettier": "3.5.3",
-		"release-it": "^19.0.4",
+		"release-it": "^19.0.5",
 		"ts-node": "^10.9.2",
 		"tsup": "^8.5.0",
 		"tsx": "^4.20.6",
@@ -63,7 +65,10 @@
 		"@aws-sdk/client-cognito-identity-provider": "^3.901.0",
 		"@aws-sdk/client-dynamodb": "^3.883.0",
 		"@aws-sdk/client-rds-data": "^3.879.0",
+		"@aws-sdk/client-s3": "^3.883.0",
 		"@aws-sdk/lib-dynamodb": "^3.883.0",
+		"@aws-sdk/s3-request-presigner": "^3.883.0",
+		"multer": "^1.4.5-lts.1",
 		"@codegenie/serverless-express": "^4.17.0",
 		"aws-jwt-verify": "^5.1.0",
 		"aws-lambda": "^1.0.7",

@@ -5,6 +5,8 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import { SsmParameterReader } from './constructs/ssm';
 
 export class BlcsSvcStack extends cdk.Stack {
+  public readonly functionUrl: string;
+  
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
     
@@ -16,18 +18,9 @@ export class BlcsSvcStack extends cdk.Stack {
     // Define the Lambda function resource
     const myFunction = new lambda.Function(this, "blcs-svc", {
       runtime: lambda.Runtime.NODEJS_22_X,
-      handler: "run.sh",
-      code: lambda.AssetCode.fromAsset("../svc-blcs/dist/index.zip"),
-      layers: [
-        lambda.LayerVersion.fromLayerVersionArn(
-          this,
-          "lambda-adapter",
-          `arn:aws:lambda:${cdk.Aws.REGION}:753240598075:layer:LambdaAdapterLayerX86:25`
-        ),
-      ],
+      handler: "index.handler",
+      code: lambda.Code.fromAsset("../svc-blcs/lib"),
       environment: {
-        PORT: "8000",
-        AWS_LAMBDA_EXEC_WRAPPER: "/opt/bootstrap",
         COGNITO_CLIENT_ID: cognitoClientId,
       },
       memorySize: 256,
@@ -55,7 +48,18 @@ export class BlcsSvcStack extends cdk.Stack {
                   "dynamodb:Query",
                   "dynamodb:UpdateItem"
                 ],
-                resources: ["arn:aws:dynamodb:ap-southeast-2:730335304134:table/Feedback"]
+                resources: [
+                  "arn:aws:dynamodb:ap-southeast-2:730335304134:table/Feedback",
+                  "arn:aws:dynamodb:ap-southeast-2:730335304134:table/Events",
+                  "arn:aws:dynamodb:ap-southeast-2:730335304134:table/SchoolActions",
+                  "arn:aws:dynamodb:ap-southeast-2:730335304134:table/TeacherAcknowledgments",
+                  "arn:aws:dynamodb:ap-southeast-2:730335304134:table/Timetable",
+                  "arn:aws:dynamodb:ap-southeast-2:730335304134:table/Users",
+                  "arn:aws:dynamodb:ap-southeast-2:730335304134:table/Classes",
+                  "arn:aws:dynamodb:ap-southeast-2:730335304134:table/StudentBehaviour",
+                  "arn:aws:dynamodb:ap-southeast-2:730335304134:table/TeacherResources",
+                  "arn:aws:dynamodb:ap-southeast-2:730335304134:table/Attendance"
+                ]
               })
             ]
           })
@@ -68,6 +72,9 @@ export class BlcsSvcStack extends cdk.Stack {
       authType: lambda.FunctionUrlAuthType.NONE,
     });
 
+    // Store the function URL for use by other stacks
+    this.functionUrl = myFunctionUrl.url;
+    
     // Define a CloudFormation output for your URL
     new cdk.CfnOutput(this, "svcUrl", {
       value: myFunctionUrl.url,

@@ -1,8 +1,10 @@
 // TODO: This command is used to remove issues in the build
 export const dynamic = "force-dynamic";
 
+import ClassTile from "@/components/common/class/class-tile";
 import SearchBar from "@/components/common/search/search-bar";
 import Class from "@/interfaces/class";
+import { cookies } from 'next/headers'
 import Image from "next/image"
 import React from "react";
 
@@ -17,7 +19,7 @@ const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
 async function getClassesData(studentId: string) {
   // This section of the code runs when there is no issues in running that piece of code.
   try {
-    const response = await fetch(`${apiLink}/student/${studentId}/classes`)
+    const response = await fetch(`${apiLink}/student/${studentId}/classes`, {cache: "force-cache"})
     const data = await response.json()
     const classList: Class[] = []
 
@@ -30,7 +32,7 @@ async function getClassesData(studentId: string) {
       })
     }
     
-    return data;
+    return classList;
   } 
   
   // This section of the code runs when there is an issue with the code.
@@ -41,7 +43,8 @@ async function getClassesData(studentId: string) {
 }   
 
 export default async function StudentClassList(props: StudentClassesProp) {
-  const studentId = "2";
+  const cookieStore = await cookies()
+  const studentId = cookieStore.get('moodleId')?.value || ''
   const classes: Class[] = await getClassesData(studentId)
   
   // Gets the query from the link. This is managed by NextJS
@@ -71,11 +74,11 @@ export default async function StudentClassList(props: StudentClassesProp) {
         ?
         <main className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
           {searchData().map((item) => (
-            <a
+            <ClassTile
               key={item.id}
-
-              // TODO: Need to fix this to class specific page
               href="/student/classes"
+              classId={item.id}
+              title={item.fullname}
             >
               <div>
                 <Image 
@@ -90,13 +93,13 @@ export default async function StudentClassList(props: StudentClassesProp) {
                     <h1 className="font-bold"> {item.fullname} </h1>
                 </div>
               </div>
-            </a>
+            </ClassTile>
           ))}
         </main>
         :
         <div className="border rounded-lg border-gray-400 flex-1 text-center flex flex-col justify-center align-middle">
           <h1 className="font-bold text-2xl">Classes not found</h1>
-          <p>To find a class, try a different query or restart the page.</p>
+          <p>To find a class, try a different query or check Moodle.</p>
         </div>
       }
     </div>

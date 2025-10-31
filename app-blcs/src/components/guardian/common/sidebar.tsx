@@ -10,6 +10,8 @@ export default function ParentSidebar() {
   const pathname = usePathname();
   const userPathname = usePathname();
   const selectedChildId = Cookies.get("selectedChildId");
+  const selectedChildFirstName = Cookies.get("selectedChildFirstName") ?? null;
+  const selectedChildLastName = Cookies.get("selectedChildLastName") ?? null;
 
   // Extract childId from the current pathname (announcements-backend implementation)
   const extractedChildId = useMemo(() => {
@@ -40,7 +42,6 @@ export default function ParentSidebar() {
   const oldStructureItems = [
     { name: "Dashboard", href: `/guardian/${extractedChildId}`, key: "dashboard" },
     { name: "Academic Progress", href: `/guardian/${extractedChildId}/academicprogress`, key: "academic" },
-    { name: "Assignments", href: `/guardian/${extractedChildId}/assignments`, key: "assignments" },
     { name: "Attendance", href: `/guardian/${extractedChildId}/attendance`, key: "attendance" },
     { name: "Behaviour", href: `/guardian/${extractedChildId}/behaviour`, key: "behaviour" },
     { name: "Teacher Communication", href: `/guardian/${extractedChildId}/communication`, key: "communication" },
@@ -69,9 +70,9 @@ export default function ParentSidebar() {
     <aside className="sm:flex sm:flex-col sm:self-start bg-white w-full sm:w-64 rounded-lg shadow border-r border-gray-200 lg:pt-5">
       <div className="p-4 flex flex-col items-center">
         <Image src="/student-avatar.png" alt="Child Avatar" width={80} height={80} className="rounded-full" />
-        <h2 className="mt-2 text-lg font-semibold">Cameron Wolley</h2> 
-        <p className="text-sm text-gray-600">Year 4 | Age 9</p>
-        <p className="text-sm text-gray-600">Intermediate Level</p>
+        <h2 className="mt-2 text-lg font-semibold">{selectedChildFirstName} {selectedChildLastName}</h2>
+        {/*<p className="text-sm text-gray-600">Year 4 | Age 9</p>*/}
+        {/*<p className="text-sm text-gray-600">Intermediate Level</p>*/}
       </div>
       <nav className="mt-6">
         {navigationItems.map((item) => (

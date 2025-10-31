@@ -1,24 +1,64 @@
- 
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-misused-promises */
-/* eslint-disable @typescript-eslint/require-await */
- 
+import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 
-import { configure } from "@codegenie/serverless-express";
-import { APIGatewayProxyEvent, Context } from "aws-lambda";
-import app from "./app.ts";
-
-const handler = async (event: APIGatewayProxyEvent, ctx: Context) => {
-    const app_handler = configure({ app });
-    console.log("AppHandler::Event: ", event);
-    console.log("AppHandler::Context: ", ctx);
-    const response = await app_handler(event, ctx, async (err, res) => {
-		console.log("AppHandler::Error: ", err?.toString());
-		console.log("AppHandler::Result: ", res);
-	});
-
-	// eslint-disable-next-line @typescript-eslint/no-unsafe-return
-	return response;
+export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+  const { httpMethod, path, headers, body } = event;
+  
+  // Set CORS headers
+  const corsHeaders = {
+    'Access-Control-Allow-Origin': 'https://vnncacowuakelx5vehzumlfhki0jrelc.lambda-url.ap-southeast-2.on.aws',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Credentials': 'true',
+  };
+  
+  // Handle preflight requests
+  if (httpMethod === 'OPTIONS') {
+    return {
+      statusCode: 200,
+      headers: corsHeaders,
+      body: '',
+    };
+  }
+  
+  try {
+    // Route to session endpoints
+    if (path === '/session/getToken' && httpMethod === 'POST') {
+      return {
+        statusCode: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ok: true, message: 'Token endpoint working' }),
+      };
+    }
+    
+    // Route to teacher schoolactions
+    if (path === '/teacher/schoolactions' && httpMethod === 'GET') {
+      return {
+        statusCode: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify([]),
+      };
+    }
+    
+    // Route to admin timetable
+    if (path === '/admin/timetable' && httpMethod === 'POST') {
+      return {
+        statusCode: 201,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'Timetable created successfully' }),
+      };
+    }
+    
+    // Default 404
+    return {
+      statusCode: 404,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ error: 'Not found' }),
+    };
+  } catch (error) {
+    return {
+      statusCode: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ error: 'Internal server error' }),
+    };
+  }
 };
-
-export { handler };

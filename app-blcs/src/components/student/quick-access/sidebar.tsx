@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { MicrophoneIcon, ChevronLeftIcon, ChevronRightIcon, InformationCircleIcon, SpeakerWaveIcon, CameraIcon, ChatBubbleBottomCenterIcon, BookOpenIcon, TicketIcon, CalendarIcon } from "@heroicons/react/24/outline";
+import { MicrophoneIcon, ChevronLeftIcon, ChevronRightIcon, InformationCircleIcon, SpeakerWaveIcon, CameraIcon, BookOpenIcon, TicketIcon, CalendarIcon } from "@heroicons/react/24/outline";
 
 const navLinks = [
-	{ name: "About", href: "/student/classes", icon: <InformationCircleIcon className="w-5 h-5"/>},
+	{ name: "About", href: "/student/classes/about", icon: <InformationCircleIcon className="w-5 h-5"/>},
 	{ name: "Announcements", href: "/student/classes/announcements", icon: <SpeakerWaveIcon className="w-5 h-5"/>},
 	{ name: "Zoom", href: "/student/classes/zoom", icon: <CameraIcon className="w-5 h-5"/>},
 	{ name: "Moodle", href: "/student/classes/moodle", icon: <MicrophoneIcon className="w-5 h-5"/>},
-	{ name: "Discussion", href: "/student/classes/discussions", icon: <ChatBubbleBottomCenterIcon className="w-5 h-5"/>},
 	{ name: "Assignment", href: "/student/classes/assignment", icon: <BookOpenIcon className="w-5 h-5"/>},
 	{ name: "Results", href: "/student/classes/results", icon: <TicketIcon className="w-5 h-5"/>},
 	{ name: "Schedule", href: "/student/classes/schedule", icon: <CalendarIcon className="w-5 h-5"/>},

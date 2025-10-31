@@ -1,5 +1,6 @@
 import AdminSidebar from "@/components/admin/sidebar";
 import Link from "next/link";
+import PasswordVisibility from "@/components/admin/passwordVisibility";
 
 export default function TeacherCreate() {
   return (
@@ -73,18 +74,7 @@ export default function TeacherCreate() {
                 </div>
 
                 {/* Temporary Password */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Temporary Password
-                  </label>
-                  <input
-                    name="tempPassword"
-                    type="password"
-                    required
-                    placeholder="Temporary Password"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
+                <PasswordVisibility />
               </div>
 
               {/* Right Column */}

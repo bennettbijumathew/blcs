@@ -46,7 +46,6 @@ export default class ClassResultRouter {
             const response = await fetch(moodleURL);
             const result = await response.json();
 
-            console.log(result)
             // On receiving the result from the Moodle API, it sends the assignments from a single course
             res.status(200).send(result.courses[0].assignments);
         }

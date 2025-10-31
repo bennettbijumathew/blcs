@@ -1,4 +1,3 @@
-// TODO: This command is used to remove issues in the build
 export const dynamic = "force-dynamic";
 
 import PageHeader from "@/components/teacher/page/header"
@@ -6,6 +5,7 @@ import AssignmentTable from "@/components/teacher/assignments/assignment-table"
 import SearchBar from "@/components/common/search/search-bar"
 import dayjs from "dayjs"
 import Assignment from "@/interfaces/assignment";
+import { cookies } from "next/headers";
 
 const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
 
@@ -43,9 +43,14 @@ async function getClassAssignments(classId: string) {
 }
 
 export default async function TeacherClassAssignments(props: AssignmentsProps) {
-	// TODO: Change this to fetch proper details
-	const classId = "9"
+	// Gets the class id from the cookies
+	const cookieStore = await cookies()
+	const classId = cookieStore.get('currentClassId')?.value || ''
+
+	// Gets the search query from the URL search parameters
     const query: string = (await props.searchParams).query?.toString() || '';
+
+	// Fetches the class assignments
 	const assignments = await getClassAssignments(classId); 
 
 	const filteredUpcoming = () => {

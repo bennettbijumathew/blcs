@@ -13,15 +13,11 @@ import {
   Tooltip,
   Legend,
 } from "chart.js"
-import { Calendar, momentLocalizer } from "react-big-calendar"
-import moment from "moment"
-import "react-big-calendar/lib/css/react-big-calendar.css"
 import { ArrowPathIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline"
 import AttendanceClient from "./Attendance"
+import DayTimetable from "@/components/common/timetable/event-timetable";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
-
-const localizer = momentLocalizer(moment)
 
 interface AttendanceItem {
   status: "Present" | "Late" | "Not Present"
@@ -30,6 +26,7 @@ interface AttendanceItem {
 interface UpcomingEvent {
   title: string
   date: string
+  calendarDate: string
 }
 
 interface DashboardData {
@@ -37,15 +34,10 @@ interface DashboardData {
   upcomingEvents: UpcomingEvent[]
 }
 
-interface EventItem {
-  title: string
-  start: Date
-  end: Date
-  resource?: { color: string }
-}
-
 const GuardianDashboardPage: NextPage = () => {
   const [studentId, setStudentId] = useState<string | null>(null)
+  const [studentFirstName, setStudentFirstName] = useState<string | null>(null)
+  const [studentLastName, setStudentLastName] = useState<string | null>(null)
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -57,15 +49,13 @@ const GuardianDashboardPage: NextPage = () => {
     cultural: 78,
   })
 
-  const [recentLearning] = useState([
-    { topic: "Comprehension", progress: 80 },
-    { topic: "Vocabulary", progress: 65 },
-    { topic: "Math Basics", progress: 75 },
-  ])
-
   useEffect(() => {
     const selectedChildId = Cookies.get("selectedChildId") ?? null;
+    const selectedChildFirstName = Cookies.get("selectedChildFirstName") ?? null;
+    const selectedChildLastName = Cookies.get("selectedChildLastName") ?? null;
     setStudentId(selectedChildId)
+    setStudentFirstName(selectedChildFirstName)
+    setStudentLastName(selectedChildLastName)
   }, [])
 
   useEffect(() => {
@@ -104,50 +94,11 @@ const GuardianDashboardPage: NextPage = () => {
   }, [studentId])
 
   const upcomingEvents = dashboardData?.upcomingEvents || []
+  const events = upcomingEvents.map(evt => ({
+    title: evt.title,
+    calendarDate: evt.calendarDate,
 
-  const getCurrentWeekDates = () => {
-    const today = new Date()
-    const day = today.getDay()
-    const sunday = new Date(today)
-    sunday.setDate(today.getDate() - day)
-    return Array.from({ length: 7 }, (_, i) => new Date(sunday.getTime() + i * 86400000))
-  }
-
-  const weekDates = getCurrentWeekDates()
-
-  const events: EventItem[] = [
-    { title: "Math", start: new Date(weekDates[1].setHours(8, 0)), end: new Date(weekDates[1].setHours(10, 0)), resource: { color: "#10b981" } },
-    { title: "English", start: new Date(weekDates[2].setHours(9, 0)), end: new Date(weekDates[2].setHours(11, 0)), resource: { color: "#6366f1" } },
-    { title: "Science", start: new Date(weekDates[3].setHours(10, 0)), end: new Date(weekDates[3].setHours(12, 0)), resource: { color: "#ef4444" } },
-    { title: "Art", start: new Date(weekDates[4].setHours(11, 0)), end: new Date(weekDates[4].setHours(13, 0)), resource: { color: "#f59e0b" } },
-    { title: "Social Studies", start: new Date(weekDates[5].setHours(13, 0)), end: new Date(weekDates[5].setHours(15, 0)), resource: { color: "#3b82f6" } },
-  ]
-
-  const downloadReport = () => {
-    if (!studentId || !dashboardData) return
-
-    const content = `
-    Academic Progress:
-    - Reading: ${academicProgress.reading}%
-    - Writing: ${academicProgress.writing}%
-    - Speaking: ${academicProgress.speaking}%
-    - Cultural: ${academicProgress.cultural}%
-
-    Attendance: (See Dashboard)
-
-    Upcoming Events:
-    ${upcomingEvents.map(evt => `- ${evt.title} on ${evt.date}`).join("\n")}
-    `
-
-    const blob = new Blob([content], { type: "text/plain" })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement("a")
-    link.href = url
-    link.download = `${studentId}_Report.txt`
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
+  }))
 
   const LoadingOverlay = () => (
     <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10 rounded-lg">
@@ -193,17 +144,10 @@ const GuardianDashboardPage: NextPage = () => {
       <main className={`overflow-y-auto pt-4 ${loading || error ? "opacity-50 pointer-events-none" : ""}`}>
         <div className="w-full lg:max-w-7xl lg:mx-auto">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
-            <h1 className="text-2xl font-bold text-gray-800 mb-4 md:mb-0">{studentId}&apos;s Dashboard</h1>
+            <h1 className="text-2xl font-bold text-gray-800 mb-4 md:mb-0">{studentFirstName} {studentLastName}&apos;s Dashboard</h1>
             <div className="flex space-x-3">
-              <button
-                onClick={downloadReport}
-                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-400"
-                disabled={loading || !!error || !dashboardData}
-              >
-                Download Report
-              </button>
               <Link
-                href="/guardian/communication"
+                href={`/guardian/childrens/${studentFirstName}-${studentLastName}/communication`}
                 className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 flex items-center justify-center"
               >
                 Message Teacher
@@ -212,7 +156,7 @@ const GuardianDashboardPage: NextPage = () => {
           </div>
 
           {/* Academic Progress */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
             <div className="bg-white p-6 rounded-lg shadow">
               <h2 className="text-lg font-semibold mb-4">Academic Progress</h2>
               {Object.entries(academicProgress).map(([subject, value]) => (
@@ -232,7 +176,7 @@ const GuardianDashboardPage: NextPage = () => {
             <div className="bg-white p-6 rounded-lg shadow col-span-1 lg:col-span-2">
               <AttendanceClient
                 attendanceRecords={dashboardData?.attendance || []}
-                studentName={studentId}
+                studentName={`${studentFirstName} ${studentLastName}`}
               />
             </div>
 
@@ -252,56 +196,13 @@ const GuardianDashboardPage: NextPage = () => {
                 )}
               </ul>
             </div>
-
-            {/* Recent Learning */}
-            <div className="bg-white p-6 rounded-lg shadow xl:col-span-2">
-              <h2 className="text-lg font-semibold mb-4">Recent Learning</h2>
-              {recentLearning.map((item) => (
-                <div key={item.topic} className="mb-4">
-                  <div className="flex justify-between">
-                    <span>{item.topic}</span>
-                    <span>{item.progress}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-3">
-                    <div className="bg-blue-500 h-3 rounded-full" style={{ width: `${item.progress}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
 
           {/* Timetable */}
           <div className="mb-6">
             <h2 className="text-lg font-semibold mb-4 text-center">Timetable</h2>
-            <div className="bg-white p-6 rounded-lg shadow w-full" style={{ height: 450 }}>
-              <Calendar
-                localizer={localizer}
-                events={events}
-                startAccessor="start"
-                endAccessor="end"
-                defaultDate={new Date()}
-                defaultView="week"
-                views={["week"]}
-                toolbar={false}
-                step={60}
-                showMultiDayTimes={false}
-                min={new Date(new Date().setHours(7, 0, 0, 0))}
-                max={new Date(new Date().setHours(18, 0, 0, 0))}
-                scrollToTime={new Date()}
-                formats={{
-                  weekdayFormat: (date, culture, loc) => loc!.format(date, "ddd dd", culture),
-                  timeGutterFormat: (date, culture, loc) => loc!.format(date, "h:mm a", culture),
-                }}
-                style={{ height: "100%" }}
-                eventPropGetter={(event) => ({
-                  style: {
-                    backgroundColor: event.resource?.color || "#3b82f6",
-                    borderRadius: "8px",
-                    color: "white",
-                    fontWeight: "bold",
-                  },
-                })}
-              />
+            <div className="bg-white p-6 rounded-lg shadow w-full">
+                 <DayTimetable events={events} />
             </div>
           </div>
         </div>

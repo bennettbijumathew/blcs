@@ -20,7 +20,7 @@ interface SchoolAction {
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 export default function TeacherSchoolActionsPage() {
-  const { data: actions = [], error } = useSWR<SchoolAction[]>('/api/schoolactions', fetcher);
+  const { data: actions = [], error } = useSWR<SchoolAction[]>(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions`, fetcher);
   const [filter, setFilter] = useState<'all' | 'pending' | 'acknowledged'>('all');
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [formData, setFormData] = useState({
@@ -31,14 +31,14 @@ export default function TeacherSchoolActionsPage() {
 
   const handleAcknowledge = async (actionId: string) => {
     try {
-      await fetch('/api/schoolactions', {
+      await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions/${actionId}/acknowledge`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ actionId, teacherId: 'teacher1' }),
+        body: JSON.stringify({ teacherId: 'teacher1' }),
       });
-      mutate('/api/schoolactions');
+      mutate(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions`);
     } catch (error) {
       console.error('Error acknowledging action:', error);
     }
@@ -47,7 +47,7 @@ export default function TeacherSchoolActionsPage() {
   const handleCreateAction = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await fetch('/api/schoolactions', {
+      await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -56,7 +56,7 @@ export default function TeacherSchoolActionsPage() {
       });
       setFormData({ title: '', description: '', priority: 'medium' });
       setShowCreateForm(false);
-      mutate('/api/schoolactions');
+      mutate(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions`);
     } catch (error) {
       console.error('Error creating action:', error);
     }

@@ -5,7 +5,6 @@ import Link from "next/link";
 // List of links that are used for this component
 const navLinks = [
   { name: "Home", href: "/guardian" },
-  { name: "Events", href: "/guardian/events" },
   { name: "Childrens", href: "/guardian/childrens" },
   { name: "Feedback", href: "/guardian/feedback" },
   { name: "Profile", href: "/guardian/profile" },

@@ -1,60 +1,79 @@
 'use client'
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import AdminSidebar from "@/components/admin/sidebar";
 import { ArrowDownTrayIcon, DocumentTextIcon } from "@heroicons/react/24/outline";
+import dayjs, { Dayjs } from "dayjs";
 
-// Sample files data (this would come from backend later)
-const initialFiles = [
-  { id: 1, name: "Annual_Report_2024.pdf", uploadDate: "2024-03-15", size: "2.3 MB" },
-  { id: 2, name: "Resume_John_Doe.pdf", uploadDate: "2024-03-14", size: "1.1 MB" },
-  { id: 3, name: "Project_Proposal_Website.pdf", uploadDate: "2024-03-13", size: "856 KB" },
-  { id: 4, name: "Invoice_1023_March.pdf", uploadDate: "2024-03-12", size: "245 KB" },
-  { id: 5, name: "Meeting_Minutes_2025-05-01.pdf", uploadDate: "2024-03-11", size: "432 KB" },
-  { id: 6, name: "User_Manual_V2.1.pdf", uploadDate: "2024-03-10", size: "3.2 MB" },
-  { id: 7, name: "Class_10_Biology_Notes.pdf", uploadDate: "2024-03-09", size: "1.8 MB" },
-  { id: 8, name: "Moodle_Integration_Guide.pdf", uploadDate: "2024-03-08", size: "967 KB" },
-  { id: 9, name: "Travel_Itinerary_Italy_Trip.pdf", uploadDate: "2024-03-07", size: "621 KB" },
-  { id: 10, name: "Financial_Statement_Q1_2025.pdf", uploadDate: "2024-03-06", size: "1.4 MB" },
-  { id: 11, name: "Zoom_Training_Schedule.pdf", uploadDate: "2024-03-05", size: "298 KB" },
-  { id: 12, name: "Bengali_Grammar_Worksheet.pdf", uploadDate: "2024-03-04", size: "712 KB" }
-];
+interface BacklogItem {
+  id: string;
+  name: string;
+  downloadLink: string;
+  lastAdded: Dayjs;
+}
 
 export default function Backlog() {
-  const [files, setFiles] = useState(initialFiles);
+  const [files, setFiles] = useState<BacklogItem[]>([]);
   const [dragOver, setDragOver] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Handle file upload
-  const handleFileUpload = (uploadedFiles: FileList | null) => {
-    if (!uploadedFiles) return;
-
-    const newFiles = Array.from(uploadedFiles).map((file, index) => ({
-      id: files.length + index + 1,
-      name: file.name,
-      uploadDate: new Date().toISOString().split('T')[0],
-      size: formatFileSize(file.size),
-      file: file // Store the actual file object for download
-    }));
-
-    setFiles(prev => [...newFiles, ...prev]);
+  const fetchBacklogItems = async () => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/admin/backlog`);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Fetch failed:', response.status, errorText);
+        return;
+      }
+      
+      const data = await response.json();
+      const backlogItems = data.map((item: { id: string; name: string; downloadLink: string; lastAdded: string }) => ({
+        ...item,
+        lastAdded: dayjs(item.lastAdded)
+      }));
+      setFiles(backlogItems);
+    } catch (error) {
+      console.error('Failed to fetch backlog items:', error);
+    }
   };
 
-  // Format file size
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+  // Handle file upload
+  const handleFileUpload = async (uploadedFiles: FileList | null) => {
+    if (!uploadedFiles) return;
+
+    setUploading(true);
+    try {
+      for (const file of Array.from(uploadedFiles)) {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/admin/backlog/upload`, {
+          method: 'POST',
+          body: formData
+        });
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Upload failed:', response.status, errorText);
+          throw new Error(`Upload failed: ${response.status}`);
+        }
+      }
+      
+      await fetchBacklogItems(); // Refresh the list
+    } catch (error) {
+      console.error('Upload failed:', error);
+    } finally {
+      setUploading(false);
+    }
   };
 
   // Handle file download
-  const handleDownload = (file: typeof initialFiles[0]) => {
-    // In a real app, this would download from the server. Future back end linking requirred.
-    // For now it'll create a dummy download
+  const handleDownload = (file: BacklogItem) => {
     const element = document.createElement('a');
-    element.href = '#'; // this would be the file URL from server later.
+    element.href = file.downloadLink;
     element.download = file.name;
+    element.target = '_blank';
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);
@@ -84,11 +103,15 @@ export default function Backlog() {
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     handleFileUpload(e.target.files);
-    // Resett input value to allow same file to be selected again
+    // Reset input value to allow same file to be selected again
     if (e.target) {
       e.target.value = '';
     }
   };
+
+  useEffect(() => {
+    fetchBacklogItems();
+  }, []);
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -113,9 +136,10 @@ export default function Backlog() {
           <div className="mb-8">
             <button
               onClick={handleUploadClick}
-              className="bg-green-700 hover:bg-green-800 text-white px-6 py-2 rounded-md font-medium transition-colors"
+              disabled={uploading}
+              className="bg-green-700 hover:bg-green-800 text-white px-6 py-2 rounded-md font-medium transition-colors disabled:opacity-50"
             >
-              Upload Files
+              {uploading ? 'Uploading...' : 'Upload Files'}
             </button>
             
             {/* Hidden file input */}
@@ -171,7 +195,7 @@ export default function Backlog() {
                         <div>
                           <p className="text-sm font-medium text-gray-900">{file.name}</p>
                           <p className="text-xs text-gray-500">
-                            Uploaded: {file.uploadDate} • {file.size}
+                            Uploaded: {file.lastAdded.format('YYYY-MM-DD')}
                           </p>
                         </div>
                       </div>

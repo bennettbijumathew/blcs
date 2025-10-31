@@ -43,8 +43,7 @@ export default class ClassSyncRouter {
         // If the result is undefined, it means there was an error fetching data from the database.
         if (result.Items === undefined) {
             console.log("Sync not completed - Error fetching class from database")
-            res.status(500).send({ message: "Sync not completed - Error fetching class from database" });
-            return;
+            return res.status(500).send({ message: "Sync not completed - Error fetching class from database" });
         }
 
         // If there is no classes found with the same details, it adds the missing class to the database.
@@ -52,7 +51,7 @@ export default class ClassSyncRouter {
             this.addMissingClasses(moodleClass);
 
             console.log("Sync completed - New class is added to the database")
-            res.status(200).send({ message: "Sync completed - New class is added to the database" });
+            return res.status(200).send({ message: "Sync completed - New class is added to the database" });
         }
         
         // If there is an item, but the title is different, it corrects the class title in the database.
@@ -60,10 +59,10 @@ export default class ClassSyncRouter {
             this.correctClassTitle(moodleClass);
             
             console.log("Sync completed - Changed the title of the class in the database")
-            res.status(200).send({ message: "Sync completed - Changed the title of the class in the database" });
+            return res.status(200).send({ message: "Sync completed - Changed the title of the class in the database" });
         }
 
-        res.status(200).send({ message: "Sync was not needed" });
+        return res.status(200).send({ message: "Sync was not needed" });
     }
 
     // A function that used to correct class title in DynamoDB to match the Moodle's class title.

@@ -1,12 +1,13 @@
 import Image from "next/image";
 import MoodleLogo from "../../../../../public/moodle-logo.png"
 
+const moodleLink = process.env.NEXT_PUBLIC_MOODLE_LINK ?? ""
+
 // This is the school website component for the school homepage.
 // This component will be placed in the homepage layout once the user accesses the page link.
 export default function HomeSchoolView() {
 	return (
 		<>
-			
 			<div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
 				<h1 className="font-bold text-lg"> 
 					Moodle Website
@@ -23,7 +24,7 @@ export default function HomeSchoolView() {
 				<h1 className="font-semibold text-lg w-50 text-center mb-8"> Moodle </h1>
 
 				<p> You are about to leave the website </p>
-				<a href="https://blcsmelb.org/">
+				<a href={moodleLink} target="_blank">
 					<div className="p-1 px-2 mt-2 border border-gray-500 rounded-lg hover:bg-gray-100 select-none">
 						<p> Go to Moodle </p>
 					</div>

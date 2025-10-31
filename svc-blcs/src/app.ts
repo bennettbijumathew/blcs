@@ -65,9 +65,11 @@ import {
 import adminTimetableRouter from "./routes/admin-timetable.ts"
 
 const app = express();
+const websiteLink = process.env.WEBSITE_LINK
+
 app
   .use(cors({
-    origin: "http://localhost:3001",
+    origin: websiteLink,
     credentials: true,
   }))
 

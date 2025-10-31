@@ -17,10 +17,13 @@ import {
 } from "./routes/guardian/index.ts"
 
 import { 
-  teacherClassRouter,
   teacherEventRouter,
+  teacherClassRouter,
+  teacherClassAnnouncementRouter,
+  teacherClassStudentsRouter,
+  teacherZoomRouter,
   teacherProfileRouter,
-  teacherZoomRouter
+  teacherAttendanceRouter,
 } from "./routes/teacher/index.ts"
 
 import {
@@ -81,11 +84,8 @@ app
   .use("/guardian/", guardianDashboardRouter)
   .use("/guardian/", guardianEventRouter)
 
-  // Teacher routes
-  .use("/teacher/", teacherEventRouter)
-  .use("/teacher/", teacherProfileRouter)
-
   // Routes that are used by the student pages
+  .use("/student/", studentClassRouter)
   .use("/student/", studentEventRouter)
   .use("/student/", studentDetailRouter)
   .use("/student/", studentClassAnnouncementRouter)
@@ -93,9 +93,13 @@ app
   .use("/student/", studentProfileRouter)
 
   // Teacher routes
+  .use("/teacher/", teacherProfileRouter)
   .use("/teacher/", teacherEventRouter)
   .use("/teacher/", teacherClassRouter)
   .use("/teacher/", teacherZoomRouter)
+  .use("/teacher/", teacherClassAnnouncementRouter)
+  .use("/teacher/", teacherClassStudentsRouter)
+  .use("/teacher/", teacherAttendanceRouter)
 
   // Admin routes
   .use("/admin/", studentCreateRouter)

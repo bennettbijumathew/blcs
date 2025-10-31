@@ -3,6 +3,7 @@ import Link from "next/link";
 import Conditions from "@/components/admin/conditions";
 import Guardians from "@/components/admin/connectGuardians";
 import dayjs from "dayjs";
+import PasswordVisibility from "@/components/admin/passwordVisibility";
 
 
 export default function StudentCreate() {
@@ -73,18 +74,7 @@ export default function StudentCreate() {
                 </div>
 
                 {/* Temp Password */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Temporary Password
-                  </label>
-                  <input
-                    name="tempPassword"
-                    type="password"
-                    required
-                    placeholder="Temp Password"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
+                <PasswordVisibility />
               </div>
 
               {/* Right Column */}

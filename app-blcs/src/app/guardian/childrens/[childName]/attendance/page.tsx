@@ -18,11 +18,17 @@ const apiLink = "http://localhost:3000";
 
 export default function AttendancePage() {
   const [studentId, setStudentId] = useState<string | null>(null);
+  const [studentFirstName, setStudentFirstName] = useState<string | null>(null);
+  const [studentLastName, setStudentLastName] = useState<string | null>(null);
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
 
   useEffect(() => {
     const selectedChildId = Cookies.get("selectedChildId") ?? null;
+    const selectedChildFirstName = Cookies.get("selectedChildFirstName") ?? null;
+    const selectedChildLastName = Cookies.get("selectedChildLastName") ?? null;
     setStudentId(selectedChildId);
+    setStudentFirstName(selectedChildFirstName);
+    setStudentLastName(selectedChildLastName);
   }, []);
 
   useEffect(() => {
@@ -45,7 +51,7 @@ export default function AttendancePage() {
     <AttendanceClient 
       attendanceRecords={attendanceRecords} 
       studentId={studentId} 
-      studentName={`Child ${studentId}`} 
+      studentName={`${studentFirstName} ${studentLastName}`} 
     />
   ) : (
     <div className="p-4">Loading...</div>

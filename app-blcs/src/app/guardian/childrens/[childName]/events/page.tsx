@@ -5,6 +5,10 @@ import Link from "next/link";
 import { MagnifyingGlassIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import dayjs from "dayjs";
 
+// Frontend to Backend connection 
+import ConsentButton from "@/components/guardian/common/consent-button"
+// import { cookies } from "next/headers" // Commented out - not used in client component
+
 interface Event {
   eventId: string;
   name: string;
@@ -21,6 +25,18 @@ interface DynamoDBEvent {
   location?: string;
   description?: string;
 }
+
+// Commented out incomplete server function
+// async function getEvents(selectedChildId: string): Promise<Event[]> {
+//   try {
+//     const response = await fetch(`http://localhost:3000/guardian/events/child-specific/${selectedChildId}`, {
+//       cache: "no-store",
+//     })
+//     // Missing implementation
+//   } catch (error) {
+//     return [];
+//   }
+// }
 
 interface Consent {
   eventId: string;
@@ -165,6 +181,20 @@ export default function GuardianEventsPage() {
     currentPage
   );
 
+  // Commented out server component version
+  // export default async function GuardianEventsPage() {
+  //   const cookieStore = await cookies()
+  //   const selectedChildId = cookieStore.get("selectedChildId")?.value
+  // 
+  //   if (!selectedChildId) {
+  //     return (
+  //       <div className="p-6 text-center text-gray-600">
+  //         No child selected. Please choose a child first.
+  //       </div>
+  //     )
+  //   }
+  //   const events = await getEvents(selectedChildId)
+
   return (
     <div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
       <h1 className="text-2xl font-bold">Events - Guardian Consent</h1>
@@ -215,6 +245,48 @@ export default function GuardianEventsPage() {
                         </td>
                         <td className="p-4 flex flex-col gap-1">
                           {eventDate.format("dddd, MMMM D, YYYY")}
+                          <span
+                            className={`inline-block px-1 py-1 rounded text-white text-sm text-center w-[80px] ${
+                              eventDate.isAfter(dayjs(), "day")
+                                ? "bg-green-600"
+                                : "bg-red-600"
+                            }`}
+                          >
+                            {eventDate.isAfter(dayjs(), "day")
+                              ? "Upcoming"
+                              : "Previous"}
+                          </span>
+                        </td>
+                        <td className="p-4">
+                          <span className={`px-2 py-1 rounded text-sm ${
+                            consentStatus === "Approved" ? "bg-green-100 text-green-800" :
+                            consentStatus === "Declined" ? "bg-red-100 text-red-800" :
+                            "bg-yellow-100 text-yellow-800"
+                          }`}>
+                            {consentStatus}
+                          </span>
+                        </td>
+                        <td className="p-4">
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => updateConsent(event.eventId, "Approved")}
+                              className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 rounded text-sm"
+                              disabled={consentStatus === "Approved"}
+                            >
+                              Approve
+                            </button>
+                            <button
+                              onClick={() => updateConsent(event.eventId, "Declined")}
+                              className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-sm"
+                              disabled={consentStatus === "Declined"}
+                            >
+                              Decline
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  }), MMMM D, YYYY")}
                           <span
                             className={`inline-block px-1 py-1 rounded text-white text-sm text-center w-[80px] ${
                               eventDate.isAfter(dayjs(), "day")

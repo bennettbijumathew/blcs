@@ -6,6 +6,7 @@ import Class from "@/interfaces/class";
 import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
+
   
 const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
 
@@ -13,7 +14,7 @@ const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
 async function getClassesData(studentId: string) {
 	// This section of the code runs when there is no issues in running that piece of code.
 	try {
-		const response = await fetch(`${apiLink}/student/${studentId}/classes`)
+		const response = await fetch(`${apiLink}/student/${studentId}/classes`, {cache: "force-cache"})
 		const data = await response.json()
 		const classList: Class[] = []
 
@@ -26,7 +27,7 @@ async function getClassesData(studentId: string) {
 			})
 		}
 		
-		return data;
+		return classList;
 	} 
 	
 	// This section of the code runs when there is an issue with the code.
@@ -38,8 +39,8 @@ async function getClassesData(studentId: string) {
 // This is the class component for the school homepage.
 // This component will be placed in the homepage layout once the user accesses the page link.
 export default async function HomeClassesView() {
-	const cookieStore = await cookies()
-	const studentId = cookieStore.get('moodleId')?.value || ''
+  	const cookieStore = await cookies()
+  	const studentId = cookieStore.get('moodleId')?.value || ''
 	const classes: Class[] = await getClassesData(studentId)
 
 	return (

@@ -10,7 +10,7 @@ export default class GuardianEventRouter {
 
   constructor() {
     this.routes = Router()
-    this.routes.get("/events", this.getAllEvents)
+    this.routes.get("/events/child-specific/:childId", this.getAllEvents)
     this.routes.get("/events/:eventId", this.getSingleEvent)
     this.routes.put("/events/:eventId/consent", this.updateConsent)
     this.routes.put("/events/:eventId/reset", this.resetConsent)
@@ -20,37 +20,71 @@ export default class GuardianEventRouter {
   // Get all of the events from the table
   getAllEvents = async (req: express.Request, res: express.Response) => {
     try {
-      // This command gets all details of events that is created for guardians
-			const command = new ScanCommand({
-				TableName: "Events",
-				FilterExpression: "METADATA = :metadata",
-				ExpressionAttributeValues: {
-					":metadata": "Details"
-				}
-			})
+      // // This command gets all details of events that is created for guardians
+			// const command = new ScanCommand({
+			// 	TableName: "Events",
+			// 	FilterExpression: "METADATA = :metadata",
+			// 	ExpressionAttributeValues: {
+			// 		":metadata": "Details"
+			// 	}
+			// })
 
-      const result = await ddbDocClient.send(command)
+      // const result = await ddbDocClient.send(command)
 
-      // Filter events that have viewers array containing "Guardian"
-      const guardianEvents = result.Items?.filter(item => {
-        const viewers = item.viewers
-        if (!viewers || !Array.isArray(viewers)) {
-          return false
-        }
+      // // Filter events that have viewers array containing "Guardian"
+      // const guardianEvents = result.Items?.filter(item => {
+      //   const viewers = item.viewers
+      //   if (!viewers || !Array.isArray(viewers)) {
+      //     return false
+      //   }
         
-        // Handle both DynamoDB format [{"S": "Guardian"}] and simple format ["Guardian"]
-        return viewers.some(viewer => {
-          if (typeof viewer === 'string') {
-            return viewer === "Guardian"
-          }
-          if (viewer && typeof viewer === 'object' && viewer.S) {
-            return viewer.S === "Guardian"
-          }
-          return false
-        })
-      }) || []
+      //   // Handle both DynamoDB format [{"S": "Guardian"}] and simple format ["Guardian"]
+      //   return viewers.some(viewer => {
+      //     if (typeof viewer === 'string') {
+      //       return viewer === "Guardian"
+      //     }
+      //     if (viewer && typeof viewer === 'object' && viewer.S) {
+      //       return viewer.S === "Guardian"
+      //     }
+      //     return false
+      //   })
+      // }) || []
 
-      res.status(200).send(guardianEvents)
+      // res.status(200).send(guardianEvents)
+      // const { childId } = req.params;
+
+      const getChildEvents = new ScanCommand({
+        TableName: "Events",
+        FilterExpression: "begins_with(METADATA, :attendeesPrefix) AND userId = :studentKey",
+        ExpressionAttributeValues: {
+          ":attendeesPrefix": "Attendees::",
+           ":studentKey": childId,
+        },
+        ProjectionExpression: "ID"
+      });
+
+      const childEventsResult = await ddbDocClient.send(getChildEvents);
+      const childEventIds = (childEventsResult.Items ?? []).map(item => item.ID);
+
+      if (childEventIds.length === 0) {
+        return res.status(200).send([]);
+      }
+
+      const getGuardianViewableEvents = new ScanCommand({
+        TableName: "Events",
+        FilterExpression: "METADATA = :details AND contains(viewers, :viewerType)",
+        ExpressionAttributeValues: {
+          ":details": "Details",
+          ":viewerType": "Guardian",
+        },
+      });
+
+      const guardianEventsResult = await ddbDocClient.send(getGuardianViewableEvents);
+      const guardianEvents = guardianEventsResult.Items ?? [];
+
+      const filteredEvents = guardianEvents.filter(event => childEventIds.includes(event.ID));
+
+      res.status(200).send(filteredEvents);
     } catch (err) {
       console.error("Error in guardian getAllEvents:", err)
       HttpError.isHttpError(err)

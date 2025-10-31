@@ -11,13 +11,13 @@ export default class StudentClassRouter {
         this.routes = Router();
 
         // With the :id, it takes a parameter such as the string 's4'
-        this.routes.get("/:id/classes", this.getStudentClasses);
+        this.routes.get("/:studentId/classes", this.getStudentClasses);
     }
 
     // Grabs the student's classes from Moodle
     getStudentClasses = async (req: express.Request, res: express.Response) => {
         try {
-            const studentID = req.params.id.toString();
+            const studentID = req.params.studentId.toString();
             const moodleURL = `${moodleAPILink}&wsfunction=core_enrol_get_users_courses&userid=${studentID}`;
 
             const response = await fetch(moodleURL);

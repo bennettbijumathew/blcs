@@ -1,4 +1,3 @@
-
 import express from "express";
 import 'dotenv/config'
 import cors from "cors";
@@ -24,6 +23,7 @@ export default class SessionRouter {
                 "http://localhost:3001",
                 "https://vnncacowuakelx5vehzumlfhki0jrelc.lambda-url.ap-southeast-2.on.aws"
             ],
+            origin: websiteLink,
             credentials: true,
             methods: ["POST", "GET"],
             allowedHeaders: ["Content-Type", "Authorization"]
@@ -103,6 +103,7 @@ export default class SessionRouter {
                 httpOnly: true,
                 secure: process.env.NODE_ENV === "production",
                 sameSite: "lax",
+                maxAge: 60 * 60 * 1000,
                 path: "/"
             });
 

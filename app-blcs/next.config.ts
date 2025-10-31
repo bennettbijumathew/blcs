@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/",
-        destination: "/login", // cognito link to login
+        destination: "/home",
         permanent: false
       }
     ]

@@ -32,11 +32,15 @@ export class cognitoStack extends cdk.Stack {
       },
       oAuth: {
         callbackUrls: ["http://localhost:3000/login"],
-        logoutUrls: ["http://localhost:3000/login"],
+        logoutUrls: ["http://localhost:3000/home"],
         flows: {
           authorizationCodeGrant: true,
         },
       },
+      // if things break remove the 3 values below
+      accessTokenValidity: cdk.Duration.hours(7),
+      idTokenValidity: cdk.Duration.hours(7),
+      refreshTokenValidity: cdk.Duration.hours(7),
     });
     const clientId = client.userPoolClientId;
     const poolId = pool.userPoolId;

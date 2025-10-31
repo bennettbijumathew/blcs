@@ -7,7 +7,6 @@ import Class from "@/interfaces/class";
 import { cookies } from 'next/headers'
 import Image from "next/image"
 import React from "react";
-import { cookies } from "next/headers";
 
 // Interfaces that are used throughout the code.
 interface StudentClassesProp {

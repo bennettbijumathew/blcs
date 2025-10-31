@@ -286,48 +286,6 @@ export default function GuardianEventsPage() {
                         </td>
                       </tr>
                     );
-                  }), MMMM D, YYYY")}
-                          <span
-                            className={`inline-block px-1 py-1 rounded text-white text-sm text-center w-[80px] ${
-                              eventDate.isAfter(dayjs(), "day")
-                                ? "bg-green-600"
-                                : "bg-red-600"
-                            }`}
-                          >
-                            {eventDate.isAfter(dayjs(), "day")
-                              ? "Upcoming"
-                              : "Previous"}
-                          </span>
-                        </td>
-                        <td className="p-4">
-                          <span className={`px-2 py-1 rounded text-sm ${
-                            consentStatus === "Approved" ? "bg-green-100 text-green-800" :
-                            consentStatus === "Declined" ? "bg-red-100 text-red-800" :
-                            "bg-yellow-100 text-yellow-800"
-                          }`}>
-                            {consentStatus}
-                          </span>
-                        </td>
-                        <td className="p-4">
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => updateConsent(event.eventId, "Approved")}
-                              className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 rounded text-sm"
-                              disabled={consentStatus === "Approved"}
-                            >
-                              Approve
-                            </button>
-                            <button
-                              onClick={() => updateConsent(event.eventId, "Declined")}
-                              className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-sm"
-                              disabled={consentStatus === "Declined"}
-                            >
-                              Decline
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
                   })
                 ) : (
                   <tr>

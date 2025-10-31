@@ -32,7 +32,9 @@ import {
     adminEventRouter,
     adminStudentsRouter,
     adminTeachersRouter,
-    adminGuardiansRouter
+    adminGuardiansRouter,
+    adminStatsRouter,
+    adminBacklogRouter
 } from "./routes/admin/index.ts"
 
 // Class routes
@@ -48,6 +50,8 @@ import {
 import {
   sessionRouter
 } from "./routes/session/index.ts"
+
+import adminTimetableRouter from "./routes/admin-timetable.ts"
 
 const app = express();
 app
@@ -91,6 +95,8 @@ app
   .use("/admin/", adminStudentsRouter)
   .use("/admin/", adminTeachersRouter)
   .use("/admin/", adminGuardiansRouter)
+  .use("/admin/", adminStatsRouter)
+  .use("/admin/backlog", adminBacklogRouter)
 
   // Class routes
   .use("/class/", classAboutRouter)
@@ -101,5 +107,8 @@ app
 
   // Session routes
   .use("/session/", sessionRouter)
+
+  // Admin timetable routes
+  .use("/admin/timetable", adminTimetableRouter)
 
 export default app;

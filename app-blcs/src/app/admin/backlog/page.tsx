@@ -19,7 +19,7 @@ export default function Backlog() {
 
   const fetchBacklogItems = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/api/backlog`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/admin/backlog`);
       
       if (!response.ok) {
         const errorText = await response.text();
@@ -48,7 +48,7 @@ export default function Backlog() {
         const formData = new FormData();
         formData.append('file', file);
         
-        const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/api/backlog/upload`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/admin/backlog/upload`, {
           method: 'POST',
           body: formData
         });

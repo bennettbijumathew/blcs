@@ -30,7 +30,10 @@ export default function AdminDashboard() {
 
   const fetchStats = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/api/admin/stats`);
+      const url = `${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/admin/stats`;
+      console.log('Fetching stats from:', url);
+      
+      const response = await fetch(url);
       
       if (!response.ok) {
         console.error('Failed to fetch stats:', response.status);
@@ -38,6 +41,7 @@ export default function AdminDashboard() {
       }
       
       const data = await response.json();
+      console.log('Received stats data:', data);
       setStats(data);
     } catch (error) {
       console.error('Error fetching stats:', error);

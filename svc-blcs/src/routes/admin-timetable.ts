@@ -1,5 +1,5 @@
 import express from 'express';
-import { DynamoDBClient, PutItemCommand } from '@aws-sdk/client-dynamodb';
+import { DynamoDBClient, PutItemCommand, ScanCommand } from '@aws-sdk/client-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 
 const router = express.Router();
@@ -35,6 +35,33 @@ router.post('/', async (req, res) => {
   } catch (error) {
     console.error('Error creating timetable:', error);
     res.status(500).json({ error: 'Failed to create timetable' });
+  }
+});
+
+// GET /admin/timetable
+router.get('/', async (req, res) => {
+  try {
+    const result = await client.send(
+      new ScanCommand({
+        TableName: 'Timetable',
+      })
+    );
+
+    const timetables = result.Items?.map(item => ({
+      id: item.id?.S,
+      classId: item.classId?.S,
+      className: item.className?.S,
+      startTime: item.startTime?.S,
+      endTime: item.endTime?.S,
+      date: item.date?.S,
+      recurring: item.recurring?.S,
+      createdAt: item.createdAt?.S
+    })) || [];
+
+    res.json(timetables);
+  } catch (error) {
+    console.error('Error fetching timetables:', error);
+    res.status(500).json({ error: 'Failed to fetch timetables' });
   }
 });
 

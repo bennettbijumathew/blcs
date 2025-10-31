@@ -74,10 +74,6 @@ export default function ProfileClient({ data }: { data: any }) {
 
             <div>
               <div className="pb-2 pt-2">
-                <h1 className="font-semibold">Allergens</h1>
-                <p>{dynamo.allergens ?? "—"}</p>
-              </div>
-              <div className="pb-2 pt-2">
                 <h1 className="font-semibold">Conditions</h1>
                 <p>{dynamo.conditions ?? "—"}</p>
               </div>

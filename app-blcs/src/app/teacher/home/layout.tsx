@@ -1,6 +1,6 @@
 import SchoolActions from "@/components/teacher/home/school-actions"
 import PageHeader from "@/components/teacher/page/header"
-import { AcademicCapIcon, ArchiveBoxIcon, CalendarDaysIcon, FilmIcon, MapIcon } from "@heroicons/react/24/solid"
+import { AcademicCapIcon, ArchiveBoxIcon, BookOpenIcon, CalendarDaysIcon, FilmIcon, MapIcon } from "@heroicons/react/24/solid"
 import dayjs, { Dayjs } from "dayjs"
 import { cookies } from "next/headers"
 import Link from "next/link"

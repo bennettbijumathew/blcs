@@ -63,16 +63,11 @@ import adminTimetableRouter from "./routes/admin-timetable.ts"
 
 const app = express();
 app
-  .use((req, res, next) => {
-    res.header('Access-Control-Allow-Origin', '*');
-    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
-    if (req.method === 'OPTIONS') {
-      res.sendStatus(200);
-    } else {
-      next();
-    }
-  })
+  .use(cors({
+    origin: "http://localhost:3001",
+    credentials: true,
+  }))
+
   .use(express.json())
   .use(express.text())
   .use(express.urlencoded({ extended: false }))

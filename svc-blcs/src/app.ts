@@ -98,8 +98,8 @@ app
   .use("/teacher/", teacherProfileRouter)
   .use("/teacher/", teacherEventRouter)
   .use("/teacher/", teacherClassRouter)
-  .use("/teacher/", teacherZoomRouter)
   .use("/teacher/", teacherClassAnnouncementRouter)
+  .use("/teacher/", teacherZoomRouter)
   .use("/teacher/", teacherClassStudentsRouter)
   .use("/teacher/", teacherAttendanceRouter)
 

@@ -44,11 +44,6 @@ async function getUser() {
 
 const views: HomeView[] = [
 	{
-		name: "Messages",
-		link: "/teacher/home/messages", 
-		icon: <InboxIcon className = "size-8 sm:size-9 lg:size-10"/>
-	},
-	{
 		name: "Classes",
 		link: "/teacher/home/classes", 
 		icon: <AcademicCapIcon className = "size-8 sm:size-9 lg:size-10"/>

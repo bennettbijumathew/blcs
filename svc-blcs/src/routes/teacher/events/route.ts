@@ -21,16 +21,36 @@ export default class TeacherEventRouter {
       // This command gets all details of events that is created for teachers
       const command = new ScanCommand({
         TableName: "Events",
-        FilterExpression: "contains(viewers, :viewerType)",
+        FilterExpression: "METADATA = :metadata",
         ExpressionAttributeValues: {
-          ":viewerType": "Teacher",
+          ":metadata": "Details",
         },
       })
 
       const result = await ddbDocClient.send(command)
 
-      res.status(200).send(result.Items)
+      // Filter events that have viewers array containing "Teacher"
+      const teacherEvents = result.Items?.filter(item => {
+        const viewers = item.viewers
+        if (!viewers || !Array.isArray(viewers)) {
+          return false
+        }
+        
+        // Handle both DynamoDB format [{"S": "Teacher"}] and simple format ["Teacher"]
+        return viewers.some(viewer => {
+          if (typeof viewer === 'string') {
+            return viewer === "Teacher"
+          }
+          if (viewer && typeof viewer === 'object' && viewer.S) {
+            return viewer.S === "Teacher"
+          }
+          return false
+        })
+      }) || []
+
+      res.status(200).send(teacherEvents)
     } catch (err) {
+      console.error("Error in teacher getAllEvents:", err)
       HttpError.isHttpError(err)
         ? res.status(err.status).send({ message: err.message })
         : res.status(500).send({ message: "Unknown error" })

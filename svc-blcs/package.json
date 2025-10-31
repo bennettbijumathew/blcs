@@ -20,14 +20,13 @@
 	],
 	"type": "module",
 	"scripts": {
-		"build": "esbuild src/app.ts --bundle --platform=node --outfile=lib/index.js && sh ./prepare-build.sh",
+		"build": "rm -rf lib && mkdir lib && esbuild src/lambda.ts --bundle --platform=node --target=node18 --outfile=lib/index.js --external:aws-sdk",
 		"format": "prettier .",
 		"lint": "eslint . --max-warnings 0",
 		"lint:fix": "eslint . --fix",
 		"prepare": "husky",
 		"test": "vitest",
-		"tsc": "tsc",
-		"postbuild": "cd lib/ && zip -r svc.zip ."
+		"tsc": "tsc"
 	},
 	"lint-staged": {
 		"*": "prettier --ignore-unknown --write"

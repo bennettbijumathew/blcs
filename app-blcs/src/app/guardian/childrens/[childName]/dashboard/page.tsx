@@ -124,31 +124,7 @@ const GuardianDashboardPage: NextPage = () => {
     { title: "Social Studies", start: new Date(weekDates[5].setHours(13, 0)), end: new Date(weekDates[5].setHours(15, 0)), resource: { color: "#3b82f6" } },
   ]
 
-  const downloadReport = () => {
-    if (!studentId || !dashboardData) return
 
-    const content = `
-    Academic Progress:
-    - Reading: ${academicProgress.reading}%
-    - Writing: ${academicProgress.writing}%
-    - Speaking: ${academicProgress.speaking}%
-    - Cultural: ${academicProgress.cultural}%
-
-    Attendance: (See Dashboard)
-
-    Upcoming Events:
-    ${upcomingEvents.map(evt => `- ${evt.title} on ${evt.date}`).join("\n")}
-    `
-
-    const blob = new Blob([content], { type: "text/plain" })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement("a")
-    link.href = url
-    link.download = `${studentId}_Report.txt`
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
 
   const LoadingOverlay = () => (
     <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10 rounded-lg">
@@ -193,23 +169,8 @@ const GuardianDashboardPage: NextPage = () => {
 
       <main className={`overflow-y-auto pt-4 ${loading || error ? "opacity-50 pointer-events-none" : ""}`}>
         <div className="w-full lg:max-w-7xl lg:mx-auto">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
-            <h1 className="text-2xl font-bold text-gray-800 mb-4 md:mb-0">{studentId}&apos;s Dashboard</h1>
-            <div className="flex space-x-3">
-              <button
-                onClick={downloadReport}
-                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-400"
-                disabled={loading || !!error || !dashboardData}
-              >
-                Download Report
-              </button>
-              <Link
-                href="/guardian/communication"
-                className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 flex items-center justify-center"
-              >
-                Message Teacher
-              </Link>
-            </div>
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold text-gray-800">{studentId}&apos;s Dashboard</h1>
           </div>
 
           {/* Academic Progress */}

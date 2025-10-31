@@ -40,15 +40,15 @@ export default async function StudentZoomPage({
   const sessions = zoomData.filter((item: ZoomSession) => item.zoomLink)
   const recordings = zoomData.filter((item: ZoomSession) => item.recordingLink)
 
-  const formatDate = (timestamp: string) => {
-    if (!timestamp) return "N/A"
-    return dayjs.unix(Number.parseInt(timestamp)).format("dddd, D MMMM YYYY")
+  const formatDate = (dateString: string) => {
+    if (!dateString) return "N/A"
+    return dayjs(dateString).format("dddd, D MMMM YYYY")
   }
 
-  const formatDuration = (startTimestamp: string, endTimestamp: string) => {
-    if (!startTimestamp || !endTimestamp) return "N/A"
-    const start = dayjs.unix(Number.parseInt(startTimestamp))
-    const end = dayjs.unix(Number.parseInt(endTimestamp))
+  const formatDuration = (startDate: string, endDate: string) => {
+    if (!startDate || !endDate) return "N/A"
+    const start = dayjs(startDate)
+    const end = dayjs(endDate)
     return `${start.format("h:mma")} - ${end.format("h:mma")}`
   }
 

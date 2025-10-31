@@ -3,10 +3,15 @@ import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import { cookies } from "next/headers";
 import Link from "next/link";
 
-const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
+const apiLink = process.env.EXPRESS_JS_API_LINK ?? "http://localhost:3000"
 
 async function getClassDetails(classId: string) {
   const response = await fetch(`${apiLink}/class/${classId}/about`, {"cache": "no-store"})
+  
+  if (!response.ok) {
+    console.error('API Error:', response.status, response.statusText);
+    throw new Error(`Failed to fetch class details: ${response.status}`);
+  }
 
   const data = await response.json()
 

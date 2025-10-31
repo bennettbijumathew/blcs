@@ -20,14 +20,13 @@ export default class GuardianAttendanceRouter {
 		try {
 			const studentId = req.params.studentId;
 
-			// Scan the table and filter for attendance records with matching studentId
+			// Scan the Attendance table for records with matching studentId
 			const params = {
-				TableName: "Classes",
-				FilterExpression: "contains(METADATA, :attendance) AND studentId = :studentId",
+				TableName: "Attendance",
+				FilterExpression: "begins_with(METADATA, :student) AND studentId = :studentId",
 				ExpressionAttributeValues: {
-					":attendance": "Attendance::",
-					":studentId": `Student::${studentId}`, // announcements-backend format
-					// Alternative format: ":studentId": studentId, // HEAD format
+					":student": "Student::",
+					":studentId": studentId
 				}
 			};
 

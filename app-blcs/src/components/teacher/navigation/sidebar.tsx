@@ -1,5 +1,5 @@
 import { signOut } from "@aws-amplify/auth";
-import { HomeIcon, MicrophoneIcon, ChatBubbleLeftEllipsisIcon, AcademicCapIcon, CalendarDaysIcon, HomeModernIcon, XMarkIcon, ArchiveBoxIcon, ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
+import { HomeIcon, MicrophoneIcon, AcademicCapIcon, CalendarDaysIcon, HomeModernIcon, XMarkIcon, ArchiveBoxIcon, ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
 import { useRouter } from "next/navigation";
 
 // List of links that are used for this component
@@ -9,7 +9,6 @@ const navLinks = [
 	{ name: "Timetable", href: "/teacher/timetable", icon: <CalendarDaysIcon className="w-5 h-5"/>},
 	{ name: "School Home Page", href: "https://blcsmelb.org/", icon: <HomeModernIcon className="w-5 h-5"/>},
 	{ name: "Events", href: "/teacher/events", icon: <MicrophoneIcon className="w-5 h-5"/>},
-	{ name: "Messages", href: "/teacher/messages", icon: <ChatBubbleLeftEllipsisIcon className="w-5 h-5"/>},
 	{ name: "Resources", href: "/teacher/resources", icon: <ArchiveBoxIcon className="w-5 h-5"/>},
 ]
 

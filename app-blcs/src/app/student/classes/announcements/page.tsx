@@ -21,8 +21,9 @@ interface RawAnnouncement {
   ID: string
   METADATA?: string
   title?: string
-  content?: string
+  content?: string | string[]
   authorId?: string
+  authorName?: string
   creationDate?: string
   type?: string
   priority?: string
@@ -30,9 +31,9 @@ interface RawAnnouncement {
 
 const apiLink = "http://localhost:3000"
 
-async function getAnnouncementsData(classId: string): Promise<Announcement[]> {
+async function getAllAnnouncementsData(): Promise<Announcement[]> {
   try {
-    const response = await fetch(`${apiLink}/student/classes/${classId}/announcements`)
+    const response = await fetch(`${apiLink}/student/classes/announcements`)
     if (!response.ok) {
       console.error(`Failed to fetch announcements: ${response.status}`)
       return []
@@ -48,11 +49,11 @@ async function getAnnouncementsData(classId: string): Promise<Announcement[]> {
         METADATA: item.METADATA ?? "",
         id: announcementId,
         title: item.title ?? "Untitled",
-        content: item.content ?? "",
-        author: item.authorId ?? "Unknown",
+        content: Array.isArray(item.content) ? item.content.join('\n') : (item.content ?? ""),
+        author: item.authorName ?? item.authorId ?? "Unknown",
         date: item.creationDate ?? new Date().toISOString(),
         type: item.type,
-        priority: (item.priority as "normal" | "important") ?? "normal",
+        priority: item.priority === "Important" ? "important" : "normal",
         read: false,
       }
     })
@@ -68,22 +69,15 @@ interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
-export default async function AnnouncementsPage({ searchParams }: PageProps) {
-  // Await searchParams
-  const resolvedSearchParams = await searchParams
-  
-  const classId = (resolvedSearchParams.classId as string) || "1"
-  const className = (resolvedSearchParams.className as string) || "Unknown Class"
-  const classCode = (resolvedSearchParams.classCode as string) || ""
-
-  const announcements = await getAnnouncementsData(classId)
+export default async function AnnouncementsPage() {
+  const announcements = await getAllAnnouncementsData()
 
   return (
     <AnnouncementsClient
       initialAnnouncements={announcements}
-      classId={classId}
-      className={className}
-      classCode={classCode}
+      classId="all"
+      className="All Classes"
+      classCode=""
     />
   )
 }

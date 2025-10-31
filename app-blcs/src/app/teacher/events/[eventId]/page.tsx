@@ -1,245 +1,277 @@
-// // Front end code with dummy data
-// "use client";
-
-// import { useSearchParams } from "next/navigation";
-// import Link from "next/link";
-// import { Suspense } from "react";
-// import PageHeader from "@/components/teacher/page/header";
-// import { ChevronLeftIcon } from "@heroicons/react/24/outline";
-// import dayjs, { Dayjs } from "dayjs";
-
-// const pageLink = "/teacher/events"
-
-// interface Participant {
-// 	name: string
-// 	consentGiven: boolean
-// };
-
-// interface Event {
-// 	id: string
-// 	name: string
-// 	date: Dayjs
-// 	particpants: Participant[]
-// };
-
-// const currentEvent: Event = {
-// 	id: "LSN5",
-// 	date: dayjs().subtract(6, 'days').hour(11).minute(45),
-// 	name: 'Team Building Workshop',
-// 	particpants: [
-// 		{ name: "Ian Thomas", consentGiven: false },
-// 		{ name: "Jade Patel", consentGiven: true },
-// 		{ name: "George Miller", consentGiven: true },
-// 		{ name: "Hannah Davis", consentGiven: true },
-// 		{ name: "Ethan Brown", consentGiven: false },
-// 		{ name: "Fiona Green", consentGiven: true },
-// 		{ name: "Charlie Lee", consentGiven: true },
-// 		{ name: "Dana White", consentGiven: true },
-// 	]
-
-// }
-
-// export default function EventPage() {
-// 	const searchParams = useSearchParams();
-// 	const eventName = searchParams.get("name") || "Untitled Event";
-
-// 	return (
-// 		<Suspense 
-// 			fallback={ <div> Loading Event... </div> }
-// 		>
-// 			<div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
-// 				<PageHeader title={eventName} color={'bg-green-100'}>
-// 					<Link 
-// 						className="flex justify-between rounded-md items-center min-w-50 sm:min-w-40 lg:min-w-40 p-2 pr-2.5 border bg-white border-gray-300 hover:bg-gray-100 transition-colors cursor-pointer"
-// 						href={pageLink}
-// 					>
-// 						<ChevronLeftIcon className="size-4"/>
-// 						<p className="text-sm sm:text-base"> Go to Events </p>
-// 					</Link>
-
-// 				</PageHeader>
-
-// 				<section className="flex flex-1 flex-row gap-3 sm:gap-4 lg:gap-5">
-// 					<div className="flex-3 text-left p-4 border border-gray-400 rounded-lg">
-// 						<div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
-// 							<h1 className="font-bold text-lg">
-// 								Event Page
-// 							</h1>
-// 						</div>
-
-// 						<h1 className="font-bold">Event Description</h1>
-// 						<p>
-// 							Get ready to move and groove at our Dance Club, organized by our
-// 							awesome Dance Club teacher! Whether you&apos;ve got two left feet or
-// 							you&apos;re born to perform, this is your chance to shine.
-// 						</p>
-
-// 						<h1 className="font-bold pt-4">What&apos;s Happening:</h1>
-// 						<p>
-// 							A fun and energetic dance practice session where you can learn new
-// 							moves, improve your skills, and vibe with fellow dancers!
-// 						</p>
-
-// 						<h1 className="font-bold pt-4">Day:</h1>
-// 						<p>Tuesday, 22 April 2025</p>
-						
-// 						<h1 className="font-bold pt-4">Time:</h1>
-// 						<p>10:00 AM</p>
-
-// 						<h1 className="font-bold pt-4">Location:</h1>
-// 						<p>Melbourne Central</p>
-// 					</div>
-
-// 					<div className="flex flex-col flex-2 text-left p-4 border border-gray-400 rounded-lg">
-// 					<div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
-// 						<h1 className="font-bold text-lg">
-// 							Particpants List
-// 						</h1>
-// 					</div>
-						
-// 						<div className="overflow-y-scroll h-100 md:h-40 lg:h-40 flex-grow">
-// 							{currentEvent.particpants.map((person) => (
-// 								<div 
-// 									className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100 transition-colors"
-// 									key={person.name}
-// 								>
-// 									<div className="content-center">
-// 										<h2 className="text-sm font-bold">{person.name}</h2>
-// 										<p className={`text-sm ${person.consentGiven ? 'text-green-900' : 'text-red-800'}`}>
-// 											Consent Given: {person.consentGiven ? 'Yes' : 'No'}
-// 										</p>
-// 									</div>
-
-// 									<div className={`h-14 w-14 rounded-sm bg-gray-400`}> </div>
-// 								</div>
-// 							))}
-// 						</div>
-// 					</div>
-// 				</section>
-// 			</div>
-// 		</Suspense>
-//   );
-// }
-
-// Backend to Frontend connection 
+"use client";
+import { useState, useEffect } from "react";
+import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import dayjs from "dayjs";
 
-interface Event {
+interface EventData {
   ID: string;
   title: string;
-  startDate: string;
-  endDate: string;
   description: string;
   location: string;
-  viewers: string[];
-  consent?: string;
+  startDate: string;
+  endDate: string;
 }
 
-async function getEvent(eventId: string): Promise<Event | null> {
-  try {
-    const response = await fetch(`http://localhost:3000/teacher/events/${eventId}`, {
-      cache: "no-store",
-    });
+export default function EditEventPage() {
+  const router = useRouter();
+  const params = useParams();
+  const eventId = params.eventId as string;
+  
+  const [loading, setLoading] = useState(false);
+  const [fetchLoading, setFetchLoading] = useState(true);
+  const [formData, setFormData] = useState({
+    title: "",
+    description: "",
+    location: "",
+    startDate: "",
+    startTime: "",
+    endDate: "",
+    endTime: "",
+  });
 
-    if (!response.ok) {
-      return null;
+  useEffect(() => {
+    fetchEvent();
+  }, [eventId]);
+
+  const fetchEvent = async () => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events/${eventId}`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch event');
+      }
+
+      const event: EventData = await response.json();
+      
+      // Parse dates - handle both Unix timestamps and ISO strings
+      const parseDate = (dateValue: string) => {
+        if (!dateValue) return new Date();
+        // If it's a Unix timestamp (all digits), convert to milliseconds
+        if (/^\d+$/.test(dateValue)) {
+          return new Date(parseInt(dateValue) * 1000);
+        }
+        // Otherwise treat as ISO string
+        return new Date(dateValue);
+      };
+      
+      const startDateTime = parseDate(event.startDate);
+      const endDateTime = parseDate(event.endDate);
+      
+      setFormData({
+        title: event.title || "",
+        description: event.description || "",
+        location: event.location || "",
+        startDate: startDateTime.toISOString().split('T')[0],
+        startTime: startDateTime.toTimeString().slice(0, 5),
+        endDate: endDateTime.toISOString().split('T')[0],
+        endTime: endDateTime.toTimeString().slice(0, 5),
+      });
+    } catch (error) {
+      console.error('Error fetching event:', error);
+      alert('Failed to load event data');
+    } finally {
+      setFetchLoading(false);
     }
-
-    const event = await response.json();
-    return event;
-  } catch (error) {
-    console.error("Error fetching event:", error);
-    return null;
-  }
-}
-
-export default async function TeacherEventDetailPage({
-  params,
-}: {
-  // In the App Router, params can be a promise. Accept either shape.
-  params: { eventId: string } | Promise<{ eventId: string }>;
-}) {
-  // Await params before using
-  const { eventId } = (await params) as { eventId: string };
-
-  const event = await getEvent(eventId);
-
-  if (!event) {
-    notFound();
-  }
-
-  const formatDate = (timestamp: string) => {
-    const numericTimestamp = Number.parseInt(timestamp);
-    return !isNaN(numericTimestamp)
-      ? dayjs.unix(numericTimestamp).format("dddd, DD MMMM YYYY")
-      : "Invalid Date";
   };
 
-  // Compute consent display similarly to the list view
-  const consentValue = event?.consent;
-  const isYes = typeof consentValue === "string" && consentValue.toLowerCase() === "yes";
-  const isNo = typeof consentValue === "string" && consentValue.toLowerCase() === "no";
-  const consentText = isYes ? "Yes" : isNo ? "No" : "Pending";
-  const badgeClasses =
-    isYes
-      ? "bg-green-200 text-green-900"
-      : isNo
-      ? "bg-red-200 text-red-900"
-      : "bg-yellow-200 text-black";
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      console.log('Updating event with ID:', eventId);
+      console.log('Update data:', {
+        ...formData,
+        startDate: `${formData.startDate}T${formData.startTime}`,
+        endDate: `${formData.endDate}T${formData.endTime}`,
+      });
+      
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events/${eventId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: formData.title,
+          description: formData.description,
+          location: formData.location,
+          startDate: `${formData.startDate}T${formData.startTime}`,
+          endDate: `${formData.endDate}T${formData.endTime}`,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Update failed:', response.status, errorText);
+        throw new Error(`Failed to update event: ${response.status} ${errorText}`);
+      }
+
+      router.push('/teacher/events');
+    } catch (error) {
+      console.error('Error updating event:', error);
+      alert('Failed to update event. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (fetchLoading) {
+    return (
+      <div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
+        <div className="text-center">Loading event data...</div>
+      </div>
+    );
+  }
 
   return (
-    <>
-      <section className="flex h-fit sm:h-20 lg:h-24 mb-0 sm:mb-0 lg:mb-0 m-3 sm:m-4 lg:m-5 p-4 border border-gray-400 rounded-lg bg-green-100">
-        <div className="flex-1 content-center text-left">
-          <h1 className="font-bold text-lg">{event?.title || "Untitled Event"}</h1>
-        </div>
-      </section>
-
-<section className="flex h-fit sm:h-200 mb-0 m-3 sm:mb-0 sm:m-4 lg:mb-0 lg:m-5 p-4 border border-gray-400 rounded-lg">
-  <div className="flex-1 text-left">
-    {event?.description && (
-      <>
-        <h2 className="font-semibold text-gray-700 mb-1">Event Description</h2>
-        <p>{event.description}</p>
-      </>
-    )}
-
-    {event?.startDate && (
-      <>
-        <h2 className="font-semibold text-gray-700 mt-4 mb-1">Start Date</h2>
-        <p>{formatDate(event.startDate)}</p>
-      </>
-    )}
-
-    {event?.endDate && (
-      <>
-        <h2 className="font-semibold text-gray-700 mt-4 mb-1">End Date</h2>
-        <p>{formatDate(event.endDate)}</p>
-      </>
-    )}
-
-    {event?.location && (
-      <>
-        <h2 className="font-semibold text-gray-700 mt-4 mb-1">Location</h2>
-        <p>{event.location}</p>
-      </>
-    )}
-  </div>
-</section>
-
-
-      <div className="flex justify-between m-3 sm:m-4 lg:m-5">
-        <div className="bg-white text-black py-2 px-4 rounded-xl border border-gray-400">
-          <Link href="/teacher/events">Return to Events</Link>
-        </div>
-
-        <div className={`py-2 px-4 rounded-xl border border-gray-400 ${badgeClasses}`}>
-          Consent Status: {consentText}
-        </div>
+    <div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Edit Event</h1>
+        <Link href="/teacher/events">
+          <button className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md transition">
+            Back to Events
+          </button>
+        </Link>
       </div>
-    </>
+
+      <div className="bg-white rounded-lg border border-gray-300 p-6">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+              Event Title *
+            </label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              required
+              value={formData.title}
+              onChange={handleInputChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              placeholder="Enter event title"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+              Description
+            </label>
+            <textarea
+              id="description"
+              name="description"
+              rows={4}
+              value={formData.description}
+              onChange={handleInputChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              placeholder="Enter event description"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-2">
+              Location
+            </label>
+            <input
+              type="text"
+              id="location"
+              name="location"
+              value={formData.location}
+              onChange={handleInputChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              placeholder="Enter event location"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label htmlFor="startDate" className="block text-sm font-medium text-gray-700 mb-2">
+                Start Date *
+              </label>
+              <input
+                type="date"
+                id="startDate"
+                name="startDate"
+                required
+                value={formData.startDate}
+                onChange={handleInputChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="startTime" className="block text-sm font-medium text-gray-700 mb-2">
+                Start Time *
+              </label>
+              <input
+                type="time"
+                id="startTime"
+                name="startTime"
+                required
+                value={formData.startTime}
+                onChange={handleInputChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label htmlFor="endDate" className="block text-sm font-medium text-gray-700 mb-2">
+                End Date
+              </label>
+              <input
+                type="date"
+                id="endDate"
+                name="endDate"
+                value={formData.endDate}
+                onChange={handleInputChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="endTime" className="block text-sm font-medium text-gray-700 mb-2">
+                End Time
+              </label>
+              <input
+                type="time"
+                id="endTime"
+                name="endTime"
+                value={formData.endTime}
+                onChange={handleInputChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-4">
+            <button
+              type="submit"
+              disabled={loading}
+              className="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2 rounded-md transition disabled:opacity-50"
+            >
+              {loading ? 'Updating...' : 'Update Event'}
+            </button>
+            
+            <Link href="/teacher/events">
+              <button
+                type="button"
+                className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md transition"
+              >
+                Cancel
+              </button>
+            </Link>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 }
-

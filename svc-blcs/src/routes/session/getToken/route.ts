@@ -20,9 +20,12 @@ export default class SessionRouter {
         this.routes.use(cookieParser());
 
         this.routes.use(cors({
-            origin: websiteLink,
+            origin: [
+                "http://localhost:3001",
+                "https://vnncacowuakelx5vehzumlfhki0jrelc.lambda-url.ap-southeast-2.on.aws"
+            ],
             credentials: true,
-            methods: ["POST"],
+            methods: ["POST", "GET"],
             allowedHeaders: ["Content-Type", "Authorization"]
         }));
 

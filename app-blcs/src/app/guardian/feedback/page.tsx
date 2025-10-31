@@ -73,19 +73,27 @@ const FeedbackPage = () => {
     payload.rating = rating;
 
     try {
-      const res = await fetch("/api/guardian/feedback", {
+      console.log('Submitting payload:', payload);
+      const res = await fetch("http://localhost:3000/guardian/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error("Failed to submit feedback");
+      
+      console.log('Response status:', res.status);
+      const responseText = await res.text();
+      console.log('Response:', responseText);
+      
+      if (!res.ok) {
+        throw new Error(`Failed to submit feedback: ${res.status} - ${responseText}`);
+      }
 
       setSubmitted(true);
       setRating(0);
       form.reset();
     } catch (err) {
-      console.error(err);
-      alert("Failed to submit feedback. Please try again.");
+      console.error('Submission error:', err);
+      alert(`Failed to submit feedback: ${err instanceof Error ? err.message : 'Unknown error'}`);
     }
   };
 
@@ -290,7 +298,7 @@ const FeedbackPage = () => {
               We appreciate your time and effort in helping us improve.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4 sm:gap-8 max-w-sm mx-auto">
-              <Link href="/children" className="w-full sm:w-auto">
+              <Link href="/guardian/childrens" className="w-full sm:w-auto">
                 <span className="block w-full text-center bg-emerald-600 text-white px-6 py-2 rounded hover:bg-emerald-700">
                   Return to Childrens Page
                 </span>

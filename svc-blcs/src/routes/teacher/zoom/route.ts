@@ -34,7 +34,7 @@ export default class TeacherZoomRouter {
       }
 
       const result = await ddbDocClient.send(new ScanCommand(params))
-      res.json(result.Items || [])
+      res.json(result.Items ?? [])
     } catch (err: unknown) {
       if (HttpError.isHttpError(err)) {
         return res.status(err.status).send({ message: err.message })
@@ -50,7 +50,15 @@ export default class TeacherZoomRouter {
   postZoomEntry = async (req: express.Request, res: express.Response) => {
     try {
       const classId = req.params.classId
-      const { title, startDate, endDate, zoomLink, recordingLink, description, recurruring } = req.body
+      const { title, startDate, endDate, zoomLink, recordingLink, description, recurring } = req.body as {
+        title: string
+        startDate: string
+        endDate: string
+        zoomLink?: string
+        recordingLink?: string
+        description: string
+        recurring: boolean
+      }
 
       const scanParams = {
         TableName: "Classes",
@@ -67,22 +75,23 @@ export default class TeacherZoomRouter {
       const existingItems = await ddbDocClient.send(new ScanCommand(scanParams))
       const maxId =
         existingItems.Items?.reduce((max, item) => {
-          const id = Number.parseInt(item.METADATA.split("::")[1])
+          const id = Number.parseInt((item.METADATA as string).split("::")[1])
           return id > max ? id : max
-        }, 0) || 0
+        }, 0) ?? 0
 
       const newZoomId = maxId + 1
 
       const putCommand = new PutCommand({
         TableName: "Classes",
         Item: {
-          ID: "Class::1",
-          METADATA: `Class::${classId}`,
+          ID: `Class::${classId}`,
+          // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+          METADATA: `Zoom::${newZoomId}`,
           title,
           startDate,
           endDate,
           description,
-          recurruring,
+          recurring, 
           ...(zoomLink && { zoomLink }),
           ...(recordingLink && { recordingLink }),
         },
@@ -107,11 +116,27 @@ export default class TeacherZoomRouter {
   putZoomEntry = async (req: express.Request, res: express.Response) => {
     try {
       const { zoomId, classId } = req.params
-      const { title, startDate, endDate, zoomLink, recordingLink, description, recurruring } = req.body
+      const {
+        title,
+        startDate,
+        endDate,
+        zoomLink,
+        recordingLink,
+        description,
+        recurring,
+      } = req.body as {
+        title?: string
+        startDate?: string
+        endDate?: string
+        zoomLink?: string
+        recordingLink?: string
+        description?: string
+        recurring?: boolean
+      }
 
-      const updateExpression = []
-      const expressionAttributeValues: any = {}
-      const expressionAttributeNames: any = {}
+      const updateExpression: string[] = []
+      const expressionAttributeValues: Record<string, unknown> = {}
+      const expressionAttributeNames: Record<string, string> = {}
 
       if (title) {
         updateExpression.push("#title = :title")
@@ -139,9 +164,9 @@ export default class TeacherZoomRouter {
         expressionAttributeNames["#description"] = "description"
         expressionAttributeValues[":description"] = description
       }
-      if (recurruring) {
-        updateExpression.push("recurruring = :recurruring")
-        expressionAttributeValues[":recurruring"] = recurruring
+      if (recurring !== undefined) {
+        updateExpression.push("recurring = :recurring")
+        expressionAttributeValues[":recurring"] = recurring
       }
 
       const updateCommand = new UpdateCommand({

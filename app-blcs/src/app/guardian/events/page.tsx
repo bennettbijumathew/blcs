@@ -1,203 +1,184 @@
-// // Frontend Code with Dummy Data
-// "use client";
-// import Link from "next/link";
-// import { useState } from "react";
+"use client";
 
-// // Create slugs for URLs
-// const slugify = (text: string) =>
-//   text
-//     .toLowerCase()
-//     .replace(/\s+/g, "-")
-//     .replace(/[^\w-]+/g, "");
-
-// const events = [
-//   {
-//     name: "Dance Practice",
-//     date: "Wednesday, 9 April 2025",
-//     consent: "Yes",
-//   },
-//   {
-//     name: "Chess Club",
-//     date: "Wednesday, 9 April 2025",
-//     consent: "No",
-//   },
-//   {
-//     name: "Cultural Dress Day",
-//     date: "Friday, 18 April 2025",
-//     consent: "Yes",
-//   },
-//   {
-//     name: "Parent-Teacher Meeting",
-//     date: "Saturday, 19 April 2025",
-//     consent: "No",
-//   },
-//   {
-//     name: "Art Workshop",
-//     date: "Monday, 21 April 2025",
-//     consent: "Yes",
-//   },
-//   {
-//     name: "Language Recital",
-//     date: "Thursday, 24 April 2025",
-//     consent: "Yes",
-//   },
-//   {
-//     name: "Excursion to Cultural Centre",
-//     date: "Tuesday, 29 April 2025",
-//     consent: "Yes",
-//   },
-// ];
-
-// export default function EventList() {
-//   const [searchTerm, setSearchTerm] = useState("");
-
-//   const filteredEvents = events.filter((event) =>
-//     event.name.toLowerCase().includes(searchTerm.toLowerCase())
-//   );
-
-//   return (
-//     <div className="w-max min-h-screen p-6">
-//       <div className="flex sm:items-center">
-//         <div className="sm:flex-auto">
-//           <div className="mt-2 flex items-center justify-between gap-4">
-//             <div>
-//               <h1 className="text-2xl font-semibold text-gray-900">Events</h1>
-//               <p className="text-md text-gray-700">
-//                 Announcements of news and events from our community.
-//               </p>
-//             </div>
-
-//             <input
-//               id="event"
-//               name="events"
-//               type="text"
-//               placeholder="Search for events"
-//               value={searchTerm}
-//               onChange={(e) => setSearchTerm(e.target.value)}
-//               className="block rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 
-//                   -outline-offset-1 outline-gray-300 placeholder:text-gray-400 
-//                   focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
-//             />
-//           </div>
-//         </div>
-//       </div>
-
-//       <div className="mt-8 flow-root">
-//         <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-//           <div className="inline-block min-w-screen py-2 align-middle sm:px-6 lg:px-8">
-//             <div className="overflow-hidden shadow-sm ring-1 ring-black/5 sm:rounded-lg">
-//               <table className="min-w-full divide-y divide-gray-300">
-//                 <thead className="bg-gray-50">
-//                   <tr>
-//                     <th className="py-3.5 pr-3 pl-4 text-left text-sm font-semibold text-gray-900 sm:pl-6">
-//                       Name
-//                     </th>
-//                     <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-//                       Date
-//                     </th>
-//                     <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-//                       Consent Given
-//                     </th>
-//                     <th className="py-3.5 pr-4 pl-3 text-right text-sm font-semibold text-gray-900 sm:pr-6">
-//                       Action
-//                     </th>
-//                   </tr>
-//                 </thead>
-//                 <tbody className="divide-y divide-gray-200 bg-white">
-//                   {filteredEvents.map((event) => (
-//                     <tr key={event.name}>
-//                       <td className="whitespace-nowrap py-4 pr-3 pl-4 text-sm font-medium text-gray-900 sm:pl-6">
-//                         {event.name}
-//                       </td>
-//                       <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-//                         {event.date}
-//                       </td>
-//                       <td
-//                         className={` text-center whitespace-nowrap px-3 py-4 text-sm  text-gray-900  ${
-//                           event.consent.toLowerCase() === "yes"
-//                             ? "bg-green-200"
-//                             : "bg-red-200"
-//                         }`}
-//                       >
-//                         {event.consent}
-//                       </td>
-//                       <td className="whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm sm:pr-6">
-//                         <Link
-//                           href={`/guardian/events/${slugify(event.name)}`}
-//                           className="text-indigo-600 hover:text-indigo-900"
-//                         >
-//                           View Details
-//                         </Link>
-//                       </td>
-//                     </tr>
-//                   ))}
-//                 </tbody>
-//               </table>
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-// Frontend to Backend connection 
-import Link from "next/link"
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
-import ConsentButton from "@/components/guardian/common/consent-button"
-import dayjs from "dayjs"
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { MagnifyingGlassIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import dayjs from "dayjs";
 
 interface Event {
-  ID: string
-  title: string
-  name?: string
-  startDate: string
-  endDate: string
-  description: string
-  location: string
-  viewers: string[]
-  metadata: string
+  eventId: string;
+  name: string;
+  date: string;
+  location: string;
+  desc: string;
 }
 
-async function getEvents(): Promise<Event[]> {
-  try {
-    const response = await fetch("http://localhost:3000/guardian/events", {
-      cache: "no-store",
-    })
+interface DynamoDBEvent {
+  ID: string;
+  METADATA: string;
+  title?: string;
+  startDate?: string;
+  location?: string;
+  description?: string;
+}
 
-    if (!response.ok) {
-      throw new Error("Failed to fetch events")
+interface Consent {
+  eventId: string;
+  status: "Pending" | "Approved" | "Declined";
+}
+
+export default function GuardianEventsPage() {
+  const [eventsData, setEventsData] = useState<Event[]>([]);
+  const [filteredEvents, setFilteredEvents] = useState<Event[]>([]);
+  const [consents, setConsents] = useState<Consent[]>([]);
+  const [currentPage, setCurrentPage] = useState<number>(0);
+  const [loading, setLoading] = useState(true);
+  const itemsInTable = 8;
+
+
+
+  const fetchEventsAndConsents = async () => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/guardian/events`);
+      
+      if (!response.ok) {
+        console.error(`Failed to fetch events: ${response.status}`);
+        return;
+      }
+
+      const data = await response.json();
+      
+      // Filter Details entries for events
+      const detailsOnly = data.filter((item: any) => item.METADATA === 'Details');
+      const transformedData: Event[] = detailsOnly.map((item: any, index: number) => ({
+        eventId: item.ID?.replace('Event::', '') || `unknown-${index}`,
+        name: item.title || "Untitled Event",
+        date: item.startDate || new Date().toISOString(),
+        location: item.location || "TBD",
+        desc: item.description || "",
+      }));
+      
+      // Filter Attendees entries for consents
+      const attendeesOnly = data.filter((item: any) => item.METADATA?.startsWith('Attendees::'));
+      const consentData: Consent[] = attendeesOnly.map((item: any) => ({
+        eventId: item.ID?.replace('Event::', '') || '',
+        status: item.consentGiven === true ? "Approved" : item.consentGiven === false ? "Declined" : "Pending"
+      }));
+      
+      setEventsData(transformedData);
+      setFilteredEvents(transformedData);
+      setConsents(consentData);
+    } catch (error) {
+      console.error("Error fetching events:", error);
+    } finally {
+      setLoading(false);
     }
+  };
 
-    const events = await response.json()
-    return events || []
-  } catch (error) {
-    console.error("Error fetching events:", error)
-    return []
+  useEffect(() => {
+    fetchEventsAndConsents();
+  }, []);
+
+  const updateConsent = async (eventId: string, status: "Approved" | "Declined") => {
+    // Update local state immediately for UI responsiveness
+    setConsents(prev => {
+      const existing = prev.find(c => c.eventId === eventId);
+      if (existing) {
+        return prev.map(c => c.eventId === eventId ? { ...c, status } : c);
+      }
+      return [...prev, { eventId, status }];
+    });
+    
+    // Save to events table via API (creates/updates Attendees entry)
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/guardian/events/Event::${eventId}/consent`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          consentGiven: status === "Approved",
+          guardianId: "Guardian::2" // This should be the actual guardian ID from session
+        })
+      });
+      
+      if (!response.ok) {
+        console.error("Failed to save consent to database:", response.status);
+      }
+    } catch (error) {
+      console.error("Error saving consent to database:", error);
+    }
+  };
+
+  const getConsentStatus = (eventId: string) => {
+    return consents.find(c => c.eventId === eventId)?.status || "Pending";
+  };
+
+  const getPageAmount = (itemAmount: number, itemsPerPage: number) =>
+    Math.ceil(itemAmount / itemsPerPage);
+
+  const getPaginatedEvents = (
+    array: Event[],
+    itemsPerPage: number,
+    currentPage: number
+  ) => {
+    if (itemsPerPage >= array.length) return array;
+    if (
+      currentPage > getPageAmount(array.length, itemsPerPage) ||
+      currentPage < 0
+    )
+      return [];
+    return array.slice(
+      currentPage * itemsPerPage,
+      currentPage * itemsPerPage + itemsPerPage
+    );
+  };
+
+  const handleSearch = (query: string) => {
+    const lowerQuery = query.toLowerCase();
+    if (lowerQuery === "") {
+      setFilteredEvents(eventsData);
+    } else {
+      const filtered = eventsData.filter(
+        (event) =>
+          event.name.toLowerCase().includes(lowerQuery) ||
+          dayjs(event.date)
+            .format("dddd MMMM D YYYY")
+            .toLowerCase()
+            .includes(lowerQuery)
+      );
+      setFilteredEvents(filtered);
+    }
+    setCurrentPage(0);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
+        <h1 className="text-2xl font-bold">Events - Guardian Consent</h1>
+        <div className="text-center">Loading events...</div>
+      </div>
+    );
   }
-}
 
-export default async function GuardianEventsPage() {
-  const events = await getEvents()
+  const paginatedEvents = getPaginatedEvents(
+    filteredEvents,
+    itemsInTable,
+    currentPage
+  );
 
   return (
-    <div className="flex flex-col flex-1 m-3 sm:m-4 lg:m-5">
-      {/* Header */}
-      <section className="flex flex-col sm:flex-row lg:flex-row space-between h-fit sm:h-20 lg:h-24 p-4 border border-gray-400 rounded-lg mb-3 sm:mb-4 lg:mb-5">
-        <div className="flex-1 content-center text-left">
-          <h1 className="text-lg font-bold pb-2 sm:pb-0 lg:pb-0">Events - Guardian Consent</h1>
-        </div>
-      </section>
+    <div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
+      <h1 className="text-2xl font-bold">Events - Guardian Consent</h1>
 
-      <div className="flex flex-col justify-between flex-1 border border-gray-400 rounded-lg p-4">
+      <section className="flex flex-col justify-between flex-1">
         <main className="mb-3 sm:mb-4 lg:mb-5">
           <div className="flex flex-row justify-between mb-3 sm:mb-4 lg:mb-5">
-            <div className="content-center relative w-full">
+            <div className="relative flex-1 max-w-md">
               <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 size-4" />
               <input
                 type="text"
                 placeholder="Search for Events..."
-                className="pl-10 pr-2 py-2 hover:bg-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent"
+                className="pl-10 pr-2 py-2 hover:bg-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent w-full"
+                onChange={(e) => handleSearch(e.target.value)}
               />
             </div>
           </div>
@@ -209,44 +190,77 @@ export default async function GuardianEventsPage() {
                   <th className="text-left p-2 px-4 w-80">Event Name</th>
                   <th className="text-left p-2 px-4 w-60">Date</th>
                   <th className="text-left p-2 px-4 w-60">Consent</th>
+                  <th className="text-left p-2 px-4 w-40">Actions</th>
                 </tr>
               </thead>
 
               <tbody>
-                {events.length > 0 ? (
-                  events.map((event, index) => (
-                    <tr key={index} className="w-20 border-gray-100 hover:bg-gray-50 transition-colors">
-                      <th scope="row" className="p-4 text-left">
-                        <Link
-                          href={`/guardian/events/${event.ID}`}
-                          className="hover:underline cursor-pointer font-normal"
-                        >
-                          {event.title || event.name || "No Title"}
-                        </Link>
-                      </th>
+                {paginatedEvents.length > 0 ? (
+                  paginatedEvents.map((event) => {
+                    const eventDate = dayjs(event.date);
+                    const consentStatus = getConsentStatus(event.eventId);
 
-                      <td className="p-4 text-left">
-                        {event.startDate
-                          ? (() => {
-                              // Handle DynamoDB string format by extracting the actual timestamp
-                              const timestamp = typeof event.startDate === "string" ? event.startDate : ""
-                              const numericTimestamp = Number.parseInt(timestamp)
-                              return !isNaN(numericTimestamp)
-                                ? dayjs.unix(numericTimestamp).format("DD/MM/YYYY")
-                                : "Invalid Date"
-                            })()
-                          : "No Date"}
-                      </td>
-
-                      <td className="p-4 text-left">
-                        <ConsentButton eventId={event.ID || ""} currentConsent="Pending" />
-                      </td>
-                    </tr>
-                  ))
+                    return (
+                      <tr
+                        key={`${event.eventId}-${currentPage}`}
+                        className="w-20 border-gray-100 transition-colors hover:bg-gray-50"
+                      >
+                        <td className="p-4">
+                          <Link
+                            href={`/guardian/events/${event.eventId}`}
+                            className="hover:underline cursor-pointer text-blue-600"
+                          >
+                            {event.name}
+                          </Link>
+                        </td>
+                        <td className="p-4 flex flex-col gap-1">
+                          {eventDate.format("dddd, MMMM D, YYYY")}
+                          <span
+                            className={`inline-block px-1 py-1 rounded text-white text-sm text-center w-[80px] ${
+                              eventDate.isAfter(dayjs(), "day")
+                                ? "bg-green-600"
+                                : "bg-red-600"
+                            }`}
+                          >
+                            {eventDate.isAfter(dayjs(), "day")
+                              ? "Upcoming"
+                              : "Previous"}
+                          </span>
+                        </td>
+                        <td className="p-4">
+                          <span className={`px-2 py-1 rounded text-sm ${
+                            consentStatus === "Approved" ? "bg-green-100 text-green-800" :
+                            consentStatus === "Declined" ? "bg-red-100 text-red-800" :
+                            "bg-yellow-100 text-yellow-800"
+                          }`}>
+                            {consentStatus}
+                          </span>
+                        </td>
+                        <td className="p-4">
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => updateConsent(event.eventId, "Approved")}
+                              className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 rounded text-sm"
+                              disabled={consentStatus === "Approved"}
+                            >
+                              Approve
+                            </button>
+                            <button
+                              onClick={() => updateConsent(event.eventId, "Declined")}
+                              className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-sm"
+                              disabled={consentStatus === "Declined"}
+                            >
+                              Decline
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
                 ) : (
                   <tr>
-                    <td colSpan={3} className="p-4 text-center text-gray-500">
-                      No events found.
+                    <td colSpan={4} className="p-4 text-center text-gray-500">
+                      No events to display.
                     </td>
                   </tr>
                 )}
@@ -254,7 +268,45 @@ export default async function GuardianEventsPage() {
             </table>
           </div>
         </main>
-      </div>
+
+        <div className="flex gap-4 justify-center pb-4 mt-3 sm:mt-4 lg:mt-5">
+          <button
+            onClick={() => setCurrentPage(currentPage - 1)}
+            disabled={currentPage === 0}
+            className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <ChevronLeftIcon className="w-4 h-4" />
+          </button>
+
+          {[...Array(getPageAmount(filteredEvents.length, itemsInTable)).keys()].map(
+            (page) => (
+              <button
+                key={page}
+                onClick={() => setCurrentPage(page)}
+                className={`px-4 py-2 rounded-md transition-colors cursor-pointer ${
+                  currentPage === page
+                    ? "bg-emerald-700 text-white hover:bg-green-800"
+                    : "text-black border border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                {page + 1}
+              </button>
+            )
+          )}
+
+          <button
+            onClick={() => setCurrentPage(currentPage + 1)}
+            disabled={
+              currentPage + 1 ===
+                getPageAmount(filteredEvents.length, itemsInTable) ||
+              getPageAmount(filteredEvents.length, itemsInTable) === 0
+            }
+            className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <ChevronRightIcon className="w-4 h-4" />
+          </button>
+        </div>
+      </section>
     </div>
-  )
+  );
 }

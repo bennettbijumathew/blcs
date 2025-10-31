@@ -17,6 +17,7 @@ interface Event {
   name: string;
   location: string;
   desc: string;
+  viewPermissions: string[];
 }
 
 interface EventsClientProps {
@@ -133,6 +134,7 @@ export default function EventsClient({ eventsData }: EventsClientProps) {
                       <th className="text-left p-2 px-4 w-80">Name</th>
                       <th className="text-left p-2 px-4 w-60">Date</th>
                       <th className="text-left p-2 px-4 w-60">Start Time</th>
+                      <th className="text-left p-2 px-4 w-40">Viewers</th>
                       <th className="text-left p-2 px-4 w-40">Actions</th>
                     </tr>
                   </thead>
@@ -167,6 +169,18 @@ export default function EventsClient({ eventsData }: EventsClientProps) {
                               {eventTime ? eventTime.format("h:mmA") : "N/A"}
                             </td>
                             <td className="p-4">
+                              <div className="flex flex-wrap gap-1">
+                                {event.viewPermissions.map((permission) => (
+                                  <span
+                                    key={permission}
+                                    className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded"
+                                  >
+                                    {permission}
+                                  </span>
+                                ))}
+                              </div>
+                            </td>
+                            <td className="p-4">
                               <button
                                 onClick={() =>
                                   router.push(
@@ -183,7 +197,7 @@ export default function EventsClient({ eventsData }: EventsClientProps) {
                       })
                     ) : (
                       <tr>
-                        <td colSpan={4} className="p-4 text-center text-gray-500">
+                        <td colSpan={5} className="p-4 text-center text-gray-500">
                           No events to display.
                         </td>
                       </tr>

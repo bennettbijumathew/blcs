@@ -24,8 +24,8 @@ interface AnnouncementsClientProps {
     initialAnnouncements: Announcement[]
 }
 
-type FilterOption = "All" | "Important" | "Tasks" | "Assignments" | "Notices"
-const filterOptions: FilterOption[] = ["All", "Important", "Tasks", "Assignments", "Notices"]
+type FilterOption = "All" | "Not Read" | "Important" | "Tasks" | "Assignments" | "Notices"
+const filterOptions: FilterOption[] = ["All", "Not Read", "Important", "Tasks", "Assignments", "Notices"]
 
 // Calculates the total number of pages based on item amount and items per page.
 const getPageAmount = (itemAmount: number, itemsPerPage: number) => {
@@ -50,6 +50,7 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
     const [activeFilter, setActiveFilter] = useState<FilterOption>("All")
     const [currentPage, setCurrentPage] = useState<number>(0)
     const [announcements] = useState<Announcement[]>(props.initialAnnouncements)
+    const [readAnnouncements, setReadAnnouncements] = useState<Set<string>>(new Set())
     const router = useRouter()
     const itemsPerPage = 5
 
@@ -65,6 +66,8 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
         // Checks if the announcement matches the active filter
         if (activeFilter === "All") {
             matchesFilter = true
+        } else if (activeFilter === "Not Read") {
+            matchesFilter = !readAnnouncements.has(announcement.pageId)
         } else if (activeFilter === "Important") {
             matchesFilter = announcement.priority === "Important"
         } else {
@@ -92,9 +95,10 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
         setCurrentPage(page)
     }
 
-    // Navigates to the specific announcement page.
-    const navigateToAnnouncement = (announcement: string): void => {
-        router.push(`/teacher/class/announcements/${announcement}`)
+    // Navigates to the specific announcement page and marks as read.
+    const navigateToAnnouncement = (announcementId: string): void => {
+        setReadAnnouncements(prev => new Set(prev).add(announcementId))
+        router.push(`/teacher/class/announcements/${announcementId}`)
     }
 
     return (        
@@ -177,7 +181,13 @@ export default function AnnouncementsClient(props: AnnouncementsClientProps) {
                                     >
                                         <td className="p-4 text-black">
                                             <div className="flex items-center gap-2">
-                                                <span>{announcement.title}</span>
+                                                <span className={readAnnouncements.has(announcement.pageId) ? "" : "font-semibold"}>
+                                                    {announcement.title}
+                                                </span>
+                                                
+                                                {!readAnnouncements.has(announcement.pageId) && (
+                                                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                                )}
                                                 
                                                 {announcement.priority === "Important" && (
                                                     <div className="content-center w-20 pl-2 pr-2 py-0.5 border border-red-400 rounded-sm bg-red-300">

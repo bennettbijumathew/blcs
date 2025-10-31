@@ -14,6 +14,9 @@ export default class StudentClassAnnouncementRouter {
 		// Get all announcements for a specific class
 		this.routes.get("/classes/:classId/announcements", this.getClassAnnouncements);
 		
+		// Get all announcements from all classes
+		this.routes.get("/classes/announcements", this.getAllAnnouncements);
+		
 		// Get a specific announcement from a specific class
 		this.routes.get("/classes/:classId/announcements/:announcementId", this.getSpecificAnnouncement);
 	}
@@ -42,6 +45,42 @@ export default class StudentClassAnnouncementRouter {
 			}
 
 			res.status(200).send(result.Items);
+		} 
+		catch (err) {
+			HttpError.isHttpError(err)
+				? res.status(err.status).send({ message: err.message })
+				: res.status(500).send({ message: "Unknown error" });
+		}
+	};
+
+	// Get all announcements from all classes
+	getAllAnnouncements = async (req: express.Request, res: express.Response) => {
+		try {
+			// Scan for all announcements across all classes
+			const { ScanCommand } = await import("@aws-sdk/lib-dynamodb");
+			const command = new ScanCommand({
+				TableName: "Classes",
+				FilterExpression: "begins_with(METADATA, :sortKey)",
+				ExpressionAttributeValues: {
+					":sortKey": "Announcement::",
+				}
+			});
+
+			const result = await ddbDocClient.send(command);
+			
+			// If no announcements found, return empty array
+			if (!result.Items || result.Items.length === 0) {
+				return res.status(200).send([]);
+			}
+
+			// Sort by creation date (newest first)
+			const sortedAnnouncements = result.Items.sort((a, b) => {
+				const dateA = parseInt(a.creationDate || "0");
+				const dateB = parseInt(b.creationDate || "0");
+				return dateB - dateA;
+			});
+
+			res.status(200).send(sortedAnnouncements);
 		} 
 		catch (err) {
 			HttpError.isHttpError(err)

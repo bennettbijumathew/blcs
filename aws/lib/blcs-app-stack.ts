@@ -3,8 +3,12 @@ import { Construct } from 'constructs';
 
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 
+interface BlcsAppStackProps extends cdk.StackProps {
+  backendUrl?: string;
+}
+
 export class BlcsAppStack extends cdk.Stack {
-  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
+  constructor(scope: Construct, id: string, props?: BlcsAppStackProps) {
     super(scope, id, props);
     
 
@@ -16,7 +20,8 @@ export class BlcsAppStack extends cdk.Stack {
       layers:[lambda.LayerVersion.fromLayerVersionArn(this, "lambda-adapter", `arn:aws:lambda:${cdk.Aws.REGION}:753240598075:layer:LambdaAdapterLayerX86:25`)],
       environment: {
         PORT: "8000",
-        AWS_LAMBDA_EXEC_WRAPPER: "/opt/bootstrap"
+        AWS_LAMBDA_EXEC_WRAPPER: "/opt/bootstrap",
+        NEXT_PUBLIC_EXPRESS_JS_API_LINK: props?.backendUrl || "http://localhost:3000"
       },
       memorySize: 256,
       timeout: cdk.Duration.seconds(30),

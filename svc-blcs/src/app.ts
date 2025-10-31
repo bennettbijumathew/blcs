@@ -8,7 +8,8 @@ import {
   guardianCommunicationRouter,
   guardianAttendanceRouter,
   guardianBehaviourRouter,
-  guardianDashboardRouter
+  guardianDashboardRouter,
+  guardianEventRouter
 } from "./routes/guardian/index.ts"
 
 // Teacher routes
@@ -17,7 +18,8 @@ import {
   teacherClassStudentsRouter,
   teacherClassRouter,
   teacherEventRouter,
-  teacherZoomRouter
+  teacherZoomRouter,
+  teacherAttendanceRouter
 } from "./routes/teacher/index.ts"
 
 // Student routes
@@ -64,10 +66,28 @@ import backlogRouter from "./routes/admin/backlog.ts"
 // Admin stats routes
 import adminStatsRouter from "./routes/admin/admin-stats.ts"
 
+// Teacher events routes
+import teacherEventsRouter from "./routes/teacher-events.ts"
+
+// Event consents routes
+import eventConsentsRouter from "./routes/event-consents.ts"
+
+// Zoom sessions routes
+import zoomSessionsRouter from "./routes/zoom-sessions.ts"
+
+// Teacher schoolactions routes
+import teacherSchoolActionsRouter from "./routes/teacher-schoolactions.ts"
+
+// Admin timetable routes
+import adminTimetableRouter from "./routes/admin-timetable.ts"
+
 const app = express();
 
 app.use(cors({
-  origin: "http://localhost:3001",
+  origin: [
+    "http://localhost:3001",
+    "https://vnncacowuakelx5vehzumlfhki0jrelc.lambda-url.ap-southeast-2.on.aws"
+  ],
   credentials: true,
 }));
 
@@ -83,6 +103,10 @@ app
   .use("/guardian/", guardianAttendanceRouter)
   .use("/guardian/", guardianBehaviourRouter)
   .use("/guardian/", guardianDashboardRouter)
+  .use("/guardian/", guardianEventRouter)
+  .use("/teacher/", teacherClassAnnouncementRouter)
+  .use("/teacher/", teacherZoomRouter)
+  .use("/teacher/", teacherAttendanceRouter)
 
   // Student routes
   .use("/student/", studentEventRouter)
@@ -126,5 +150,20 @@ app
 
   // Admin stats routes
   .use("/api/admin", adminStatsRouter)
+
+  // Teacher events routes
+  .use("/teacher/events", teacherEventsRouter)
+
+  // Event consents routes
+  .use("/teacher/events", eventConsentsRouter)
+
+  // Zoom sessions routes
+  .use("/teacher/zoom", zoomSessionsRouter)
+
+  // Teacher schoolactions routes
+  .use("/teacher/schoolactions", teacherSchoolActionsRouter)
+
+  // Admin timetable routes
+  .use("/admin/timetable", adminTimetableRouter)
 
 export default app;

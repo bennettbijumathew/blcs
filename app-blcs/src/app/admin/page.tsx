@@ -6,7 +6,7 @@ import {
   UserGroupIcon,
   UsersIcon,
   BookOpenIcon,
-  EnvelopeIcon,
+  ClipboardDocumentIcon,
   DocumentTextIcon,
   ArchiveBoxIcon,
   CalendarDaysIcon
@@ -20,8 +20,7 @@ const stats = [
 
 const quickActions = [
   { title: "Moodle", icon: <BookOpenIcon className="w-8 h-8" />, href: "/admin/moodle" },
-  { title: "Messages", icon: <EnvelopeIcon className="w-8 h-8" />, href: "/admin/messages" },
-  { title: "Reports", icon: <DocumentTextIcon className="w-8 h-8" />, href: "/admin/reports" },
+  { title: "Feedback", icon: <ClipboardDocumentIcon className="w-5 h-5" />, href: "/admin/feedback" },
   { title: "Backlog", icon: <ArchiveBoxIcon className="w-8 h-8" />, href: "/admin/backlog" },
   { title: "Events", icon: <CalendarDaysIcon className="w-8 h-8" />, href: "/admin/events" },
 ];

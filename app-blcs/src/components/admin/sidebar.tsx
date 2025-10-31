@@ -25,7 +25,6 @@ const navLinks = [
   { name: "Students", href: "/admin/students", icon: <UsersIcon className="w-5 h-5" /> },
   { name: "Teachers", href: "/admin/teachers", icon: <UserGroupIcon className="w-5 h-5" /> },
   { name: "Guardians", href: "/admin/guardians", icon: <ShieldCheckIcon className="w-5 h-5" /> },
-  { name: "Reports", href: "/admin/reports", icon: <DocumentTextIcon className="w-5 h-5" /> },
   { name: "Backlog", href: "/admin/backlog", icon: <ArchiveBoxIcon className="w-5 h-5" /> },
   { name: "Feedback", href: "/admin/feedback", icon: <ClipboardDocumentIcon className="w-5 h-5" /> },
 ];

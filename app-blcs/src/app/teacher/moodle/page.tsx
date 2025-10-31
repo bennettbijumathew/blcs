@@ -1,5 +1,5 @@
 import Image from "next/image";
-import MoodleLogo from "../../../../../public/moodle-logo.png"
+import MoodleLogo from "../../../../public/moodle-logo.png"
 
 // This is the school website component for the school homepage.
 // This component will be placed in the homepage layout once the user accesses the page link.

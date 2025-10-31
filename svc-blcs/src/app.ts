@@ -74,10 +74,19 @@ import eventConsentsRouter from "./routes/event-consents.ts"
 // Zoom sessions routes
 import zoomSessionsRouter from "./routes/zoom-sessions.ts"
 
+// Teacher schoolactions routes
+import teacherSchoolActionsRouter from "./routes/teacher-schoolactions.ts"
+
+// Admin timetable routes
+import adminTimetableRouter from "./routes/admin-timetable.ts"
+
 const app = express();
 
 app.use(cors({
-  origin: "http://localhost:3001",
+  origin: [
+    "http://localhost:3001",
+    "https://vnncacowuakelx5vehzumlfhki0jrelc.lambda-url.ap-southeast-2.on.aws"
+  ],
   credentials: true,
 }));
 
@@ -146,5 +155,11 @@ app
 
   // Zoom sessions routes
   .use("/teacher/zoom", zoomSessionsRouter)
+
+  // Teacher schoolactions routes
+  .use("/teacher/schoolactions", teacherSchoolActionsRouter)
+
+  // Admin timetable routes
+  .use("/admin/timetable", adminTimetableRouter)
 
 export default app;

@@ -29,13 +29,10 @@ export default function EventDetailPage() {
   useEffect(() => {
     const fetchEventDetail = async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events`);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/guardian/events/Event::${eventId}`);
         
         if (response.ok) {
-          const data = await response.json();
-          const eventData = data.find((item: any) => 
-            item.METADATA === 'Details' && item.ID?.replace('Event::', '') === eventId
-          );
+          const eventData = await response.json();
           
           if (eventData) {
             setEvent({
@@ -54,46 +51,28 @@ export default function EventDetailPage() {
       }
     };
 
-    // Load saved consent from localStorage
-    const savedConsents = localStorage.getItem('guardian-consents');
-    if (savedConsents) {
+    const fetchConsent = async () => {
       try {
-        const consents = JSON.parse(savedConsents);
-        const savedConsent = consents.find((c: any) => c.eventId === eventId);
-        if (savedConsent) {
-          setConsent(savedConsent);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/guardian/events/Event::${eventId}/consent`);
+        if (response.ok) {
+          const data = await response.json();
+          setConsent({
+            eventId,
+            status: data.consentGiven === true ? "Approved" : data.consentGiven === false ? "Declined" : "Pending"
+          });
         }
       } catch (error) {
-        console.error('Error loading saved consent:', error);
+        console.error('Error fetching consent:', error);
       }
-    }
+    };
 
     fetchEventDetail();
+    fetchConsent();
   }, [eventId]);
 
   const updateConsent = async (status: "Approved" | "Declined") => {
     // Update local state immediately
     setConsent({ eventId, status });
-    
-    // Save to localStorage as backup
-    const savedConsents = localStorage.getItem('guardian-consents');
-    let consents = [];
-    if (savedConsents) {
-      try {
-        consents = JSON.parse(savedConsents);
-      } catch (error) {
-        console.error('Error parsing saved consents:', error);
-      }
-    }
-    
-    const existingIndex = consents.findIndex((c: any) => c.eventId === eventId);
-    if (existingIndex >= 0) {
-      consents[existingIndex] = { eventId, status };
-    } else {
-      consents.push({ eventId, status });
-    }
-    
-    localStorage.setItem('guardian-consents', JSON.stringify(consents));
     
     // Save to DynamoDB via API
     try {

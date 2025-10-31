@@ -103,7 +103,7 @@ export default function ZoomSessionsClient() {
       endTime: endDate.format('HH:mm'),
       zoomLink: session.zoomLink,
       recordingLink: session.recordingLink,
-      recurring: session.recurring
+      recurring: session.recurring || "one-time"
     });
     setShowModal(true);
   };
@@ -210,7 +210,6 @@ export default function ZoomSessionsClient() {
               <tr>
                 <th className="text-left p-4 font-medium text-gray-700">Name</th>
                 <th className="text-left p-4 font-medium text-gray-700">Date & Time</th>
-                <th className="text-left p-4 font-medium text-gray-700">Recurring</th>
                 <th className="text-left p-4 font-medium text-gray-700">Link</th>
                 <th className="text-left p-4 font-medium text-gray-700">Actions</th>
               </tr>
@@ -232,15 +231,6 @@ export default function ZoomSessionsClient() {
                       <div className="text-sm text-gray-500">
                         {formatTime(session.startDate)} - {formatTime(session.endDate)}
                       </div>
-                    </td>
-                    <td className="p-4">
-                      {session.recurring !== "one-time" ? (
-                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                          {session.recurring}
-                        </span>
-                      ) : (
-                        <span className="text-gray-500">One-time</span>
-                      )}
                     </td>
                     <td className="p-4">
                       {(activeTab === "sessions" ? session.zoomLink : session.recordingLink) ? (
@@ -276,7 +266,7 @@ export default function ZoomSessionsClient() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-gray-500">
+                  <td colSpan={4} className="p-8 text-center text-gray-500">
                     No {activeTab} found. Click "Add {activeTab === "sessions" ? "Session" : "Recording"}" to create one.
                   </td>
                 </tr>
@@ -385,7 +375,7 @@ export default function ZoomSessionsClient() {
               {activeTab === "recordings" && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Recording Link (YouTube/Video)
+                    Recording Link
                   </label>
                   <input
                     type="url"
@@ -393,25 +383,27 @@ export default function ZoomSessionsClient() {
                     value={formData.recordingLink}
                     onChange={(e) => setFormData({...formData, recordingLink: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    placeholder="https://youtube.com/watch?v=..."
+                    placeholder="https://example.com/recording"
                   />
                 </div>
               )}
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Recurring</label>
-                <select
-                  value={formData.recurring}
-                  onChange={(e) => setFormData({...formData, recurring: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                >
-                  <option value="one-time">One-time</option>
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="bi-weekly">Bi-weekly</option>
-                  <option value="monthly">Monthly</option>
-                </select>
-              </div>
+              {activeTab === "sessions" && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Recurring</label>
+                  <select
+                    value={formData.recurring}
+                    onChange={(e) => setFormData({...formData, recurring: e.target.value})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  >
+                    <option value="one-time">One-time</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="bi-weekly">Bi-weekly</option>
+                    <option value="monthly">Monthly</option>
+                  </select>
+                </div>
+              )}
 
               <div className="flex gap-3 pt-4">
                 <button

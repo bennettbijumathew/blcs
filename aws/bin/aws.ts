@@ -11,10 +11,11 @@ import { TeacherResourcesStack } from "../lib/teacher/resources";
 import { AttendanceStack } from "../lib/teacher/attendance-stack";
 import { AdminBacklogStack } from "../lib/admin/backlog";
 
-import { ZoomSessionsStack } from "../lib/zoom-sessions/zoom-sessions-stack";
+
 import { ClassesStack } from "../lib/core/classes-stack";
 import { EventsStack } from "../lib/core/events-stack";
 import { UsersStack } from "../lib/core/users-stack";
+import { TimetableStack } from "../lib/core/timetable-stack";
 import { FckNatStack } from "../lib/moodle/fck-nat-stack";
 import { MoodleFargateStack } from "../lib/moodle/moodle-fargate-stack";
 import { MoodleEfsStack } from "../lib/moodle/moodle-efs-stack";
@@ -50,11 +51,21 @@ const envConfig = {
 };
 
 // ===== Core Stacks =====
+// Deploy service stack first to get the backend URL
+const svcStack = new BlcsSvcStack(app, `${environment}-${stackId}-blcs-svc`, {
+  stackName: `${environment}-${stackId}-blcs-svc`,
+  env: envConfig,
+  tags: defaultTags,
+  description: "blcs service stack",
+});
+
+// Deploy frontend stack with backend URL
 new BlcsAppStack(app, `${environment}-${stackId}-blcs-app`, {
   stackName: `${environment}-${stackId}-blcs-app`,
   env: envConfig,
   tags: defaultTags,
   description: "blcs app stack",
+  backendUrl: svcStack.functionUrl,
 });
 
 new FeedbackStack(app, `${environment}-${stackId}-blcs-feedback`, {
@@ -121,17 +132,6 @@ new AdminBacklogStack(
 
 
 
-new ZoomSessionsStack(
-  app,
-  `${environment}-${stackId}-zoom-sessions`,
-  {
-    stackName: `${environment}-${stackId}-zoom-sessions`,
-    env: envConfig,
-    tags: defaultTags,
-    description: "Zoom sessions DynamoDB stack",
-  }
-);
-
 new ClassesStack(
   app,
   `${environment}-${stackId}-classes`,
@@ -165,6 +165,17 @@ new UsersStack(
   }
 );
 
+new TimetableStack(
+  app,
+  `${environment}-${stackId}-timetable`,
+  {
+    stackName: `${environment}-${stackId}-timetable`,
+    env: envConfig,
+    tags: defaultTags,
+    description: "Timetable DynamoDB stack for class scheduling",
+  }
+);
+
 new DatabaseStack(app, `${environment}-${stackId}-blcs-db`, {
   stackId,
   stackName: `${environment}-${stackId}-blcs-db`,
@@ -179,14 +190,6 @@ new cognitoStack(app, `${environment}-${stackId}-blcs-cognito`, {
   tags: defaultTags,
   description: "blcs cognito stack",
 });
-
-// Temporarily commented out until zip file is ready
-// new BlcsSvcStack(app, `${environment}-${stackId}-blcs-svc`, {
-//   stackName: `${environment}-${stackId}-blcs-svc`,
-//   env: envConfig,
-//   tags: defaultTags,
-//   description: "blcs service stack",
-// });
 
 // ===== Moodle Infrastructure =====
 const fckNatStack = new FckNatStack(

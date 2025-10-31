@@ -18,6 +18,11 @@ interface Event {
   desc: string;
 }
 
+interface Consent {
+  eventId: string;
+  status: "Pending" | "Approved" | "Declined";
+}
+
 interface DynamoDBEvent {
   ID: string;
   METADATA: string;
@@ -35,6 +40,7 @@ export default function TeacherEventsClient() {
   const router = useRouter();
   const [eventsData, setEventsData] = useState<Event[]>([]);
   const [filteredEvents, setFilteredEvents] = useState<Event[]>([]);
+  const [consents, setConsents] = useState<Consent[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const itemsInTable = 8;
@@ -49,17 +55,9 @@ export default function TeacherEventsClient() {
       }
 
       const data: DynamoDBEvent[] = await response.json();
-      console.log('Raw events data:', data);
-      console.log('Raw data length:', data.length);
       
       // Filter only Details entries and transform data
-      const detailsOnly = data.filter(item => {
-        console.log('Checking item:', item.ID, 'METADATA:', item.METADATA);
-        return item.METADATA === 'Details';
-      });
-      console.log('Details entries:', detailsOnly);
-      console.log('Details entries length:', detailsOnly.length);
-      
+      const detailsOnly = data.filter(item => item.METADATA === 'Details');
       const transformedData: Event[] = detailsOnly.map((item, index) => ({
         eventId: item.ID?.replace('Event::', '') || `unknown-${index}`,
         name: item.title || "Untitled Event",
@@ -69,9 +67,16 @@ export default function TeacherEventsClient() {
         desc: item.description || "",
       }));
       
-      console.log('Transformed events:', transformedData);
+      // Filter Teacher entries for consents
+      const teacherEntries = data.filter(item => item.METADATA?.startsWith('Teacher::'));
+      const consentData: Consent[] = teacherEntries.map(item => ({
+        eventId: item.ID?.replace('Event::', '') || '',
+        status: item.consentGiven === true ? "Approved" : item.consentGiven === false ? "Declined" : "Pending"
+      }));
+      
       setEventsData(transformedData);
       setFilteredEvents(transformedData);
+      setConsents(consentData);
     } catch (error) {
       console.error("Error fetching events:", error);
     } finally {
@@ -82,6 +87,39 @@ export default function TeacherEventsClient() {
   useEffect(() => {
     fetchEvents();
   }, []);
+
+  const updateConsent = async (eventId: string, status: "Approved" | "Declined") => {
+    // Update local state immediately for UI responsiveness
+    setConsents(prev => {
+      const existing = prev.find(c => c.eventId === eventId);
+      if (existing) {
+        return prev.map(c => c.eventId === eventId ? { ...c, status } : c);
+      }
+      return [...prev, { eventId, status }];
+    });
+    
+    // Save to events table via API
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events/Event::${eventId}/consent`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          consentGiven: status === "Approved",
+          teacherId: "Teacher::1" // This should be the actual teacher ID from session
+        })
+      });
+      
+      if (!response.ok) {
+        console.error("Failed to save consent to database:", response.status);
+      }
+    } catch (error) {
+      console.error("Error saving consent to database:", error);
+    }
+  };
+
+  const getConsentStatus = (eventId: string) => {
+    return consents.find(c => c.eventId === eventId)?.status || "Pending";
+  };
 
   // Pagination helpers
   const getPageAmount = (itemAmount: number, itemsPerPage: number) =>
@@ -167,7 +205,7 @@ export default function TeacherEventsClient() {
                 <tr>
                   <th className="text-left p-2 px-4 w-80">Name</th>
                   <th className="text-left p-2 px-4 w-60">Date</th>
-                  <th className="text-left p-2 px-4 w-60">Start Time</th>
+                  <th className="text-left p-2 px-4 w-60">Consent</th>
                   <th className="text-left p-2 px-4 w-40">Actions</th>
                 </tr>
               </thead>
@@ -176,14 +214,21 @@ export default function TeacherEventsClient() {
                 {paginatedEvents.length > 0 ? (
                   paginatedEvents.map((event) => {
                     const eventDate = dayjs(event.date);
-                    const eventTime = event.time ? dayjs(event.time) : null;
+                    const consentStatus = getConsentStatus(event.eventId);
 
                     return (
                       <tr
                         key={`${event.eventId}-${currentPage}`}
                         className="w-20 border-gray-100 transition-colors hover:bg-gray-50"
                       >
-                        <td className="p-4">{event.name}</td>
+                        <td className="p-4">
+                          <Link
+                            href={`${pageLink}details/${event.eventId}`}
+                            className="hover:underline cursor-pointer text-blue-600"
+                          >
+                            {event.name}
+                          </Link>
+                        </td>
                         <td className="p-4 flex flex-col gap-1">
                           {eventDate.format("dddd, MMMM D, YYYY")}
                           <span
@@ -199,15 +244,31 @@ export default function TeacherEventsClient() {
                           </span>
                         </td>
                         <td className="p-4">
-                          {eventTime ? eventTime.format("h:mmA") : "N/A"}
+                          <span className={`px-2 py-1 rounded text-sm ${
+                            consentStatus === "Approved" ? "bg-green-100 text-green-800" :
+                            consentStatus === "Declined" ? "bg-red-100 text-red-800" :
+                            "bg-yellow-100 text-yellow-800"
+                          }`}>
+                            {consentStatus}
+                          </span>
                         </td>
                         <td className="p-4">
-                          <button
-                            onClick={() => router.push(`${pageLink}details/${event.eventId}`)}
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm cursor-pointer"
-                          >
-                            View Details
-                          </button>
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => updateConsent(event.eventId, "Approved")}
+                              className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 rounded text-sm"
+                              disabled={consentStatus === "Approved"}
+                            >
+                              Approve
+                            </button>
+                            <button
+                              onClick={() => updateConsent(event.eventId, "Declined")}
+                              className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-sm"
+                              disabled={consentStatus === "Declined"}
+                            >
+                              Decline
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );

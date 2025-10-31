@@ -37,7 +37,7 @@ export default function EventDetailsPage() {
 
   const fetchEventDetails = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events/${eventId}`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events/Event::${eventId}`);
       if (response.ok) {
         const data = await response.json();
         setEvent(data);
@@ -49,7 +49,7 @@ export default function EventDetailsPage() {
 
   const fetchMyConsent = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events/${eventId}/my-consent`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events/Event::${eventId}/my-consent`);
       if (response.ok) {
         const data = await response.json();
         setMyConsentStatus(data.status || 'pending');
@@ -63,7 +63,7 @@ export default function EventDetailsPage() {
 
   const updateMyConsent = async (status: 'yes' | 'no') => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events/${eventId}/my-consent`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events/Event::${eventId}/my-consent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })

@@ -9,11 +9,11 @@ export default class TeacherZoomRouter {
   readonly routes: express.Router
 
   constructor() {
-    this.routes = Router()
-    this.routes.get("/classes/:classId/zoom", this.getZoomData)
-    this.routes.post("/classes/:classId/zoom", this.postZoomEntry)
-    this.routes.put("/classes/:classId/:zoomId", this.putZoomEntry)
-    this.routes.delete("/classes/:classId/:zoomId", this.deleteZoomEntry)
+    this.routes = Router();
+    this.routes.get("/classes/:classId/zoom", this.getZoomData);
+    this.routes.post("/classes/:classId/zoom", this.postZoomEntry);
+    this.routes.put("/classes/:classId/:zoomId", this.putZoomEntry);
+    this.routes.delete("/classes/:classId/:zoomId", this.deleteZoomEntry);
   }
 
   // GET all zoom sessions and recordings for a class
@@ -34,7 +34,7 @@ export default class TeacherZoomRouter {
       }
 
       const result = await ddbDocClient.send(new ScanCommand(params))
-      res.json(result.Items ?? [])
+      res.status(200).send(result.Items ?? [])
     } catch (err: unknown) {
       if (HttpError.isHttpError(err)) {
         return res.status(err.status).send({ message: err.message })
@@ -99,7 +99,7 @@ export default class TeacherZoomRouter {
 
       await ddbDocClient.send(putCommand)
 
-      res.status(201).json({ success: true, zoomId: newZoomId })
+      res.status(201).send({ success: true, zoomId: newZoomId })
       return
     } catch (err: unknown) {
       if (HttpError.isHttpError(err)) {
@@ -184,8 +184,7 @@ export default class TeacherZoomRouter {
 
       await ddbDocClient.send(updateCommand)
 
-      res.status(200).json({ success: true })
-      return
+      return res.status(200).send({ success: true })
     } catch (err: unknown) {
       if (HttpError.isHttpError(err)) {
         return res.status(err.status).send({ message: err.message })
@@ -212,7 +211,7 @@ export default class TeacherZoomRouter {
 
       await ddbDocClient.send(deleteCommand)
 
-      res.status(200).json({ success: true })
+      res.status(200).send({ success: true })
       return
     } catch (err: unknown) {
       if (HttpError.isHttpError(err)) {

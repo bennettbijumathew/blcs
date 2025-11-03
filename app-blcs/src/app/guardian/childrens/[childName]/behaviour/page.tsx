@@ -25,6 +25,7 @@ import {
 } from "recharts";
 import dayjs from "dayjs";
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 const fetcher = async (url: string) => {
   const res = await fetch(url, {
@@ -52,7 +53,7 @@ function BehaviorContent() {
   }, []);
 
   const { data: behaviorIncidents = [], error } = useSWR(
-    `http://localhost:3000/guardian/behaviour/${studentId}`,
+    `${apiLink}/guardian/behaviour/${studentId}`,
     fetcher 
   );
 
@@ -70,10 +71,6 @@ function BehaviorContent() {
         .length,
     },
   };
-
-  console.log(
-    behaviorIncidents.filter((item: any) => (item.type == "" && dayjs.unix(item.recordDate).month() == 9))
-  )
 
   const monthlyBehaviorData = Array.from({ length: 12 }, (_, i) => ({
     month: new Date(2024, i, 1).toLocaleString("default", { month: "short" }),

@@ -20,7 +20,7 @@ import AcademicProgressClient from "./AcademicProgress"
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
-const apiLink = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 interface AttendanceItem {
   status: "Present" | "Late" | "Not Present"

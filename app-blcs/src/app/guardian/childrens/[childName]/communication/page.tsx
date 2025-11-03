@@ -11,6 +11,8 @@ interface Teacher {
   email: string
 }
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
+
 export default function ParentCommunicationPage() {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [loading, setLoading] = useState(true);
@@ -18,7 +20,7 @@ export default function ParentCommunicationPage() {
   useEffect(() => {
     const fetchTeachers = async () => {
       try {
-        const response = await fetch("http://localhost:3000/guardian/communication");
+        const response = await fetch(`${apiLink}/guardian/communication`, {cache: "force-cache"});
         if (response.ok) {
           const data = await response.json();
           setTeachers(data);

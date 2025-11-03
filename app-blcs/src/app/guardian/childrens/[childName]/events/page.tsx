@@ -4,11 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { MagnifyingGlassIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import dayjs from "dayjs";
-
-// Frontend to Backend connection 
-import ConsentButton from "@/components/guardian/common/consent-button"
-import { useParams } from "next/navigation";
-// import { cookies } from "next/headers" // Commented out - not used in client component
+import Cookies from "js-cookie";
 
 interface Event {
   eventId: string;
@@ -19,33 +15,7 @@ interface Event {
   consentGiven: boolean;
 }
 
-interface DynamoDBEvent {
-  ID: string;
-  METADATA: string;
-  title?: string;
-  startDate?: string;
-  location?: string;
-  description?: string;
-}
-
-// Commented out incomplete server function
-// async function getEvents(selectedChildId: string): Promise<Event[]> {
-//   try {
-//     const response = await fetch(`http://localhost:3000/guardian/events/child-specific/${selectedChildId}`, {
-//       cache: "no-store",
-//     })
-//     // Missing implementation
-//   } catch (error) {
-//     return [];
-//   }
-// }
-
 const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
-
-interface Consent {
-  eventId: string;
-  status: "Pending" | "Approved" | "Declined";
-}
 
 export default function GuardianEventsPage() {
   const [eventsData, setEventsData] = useState<Event[]>([]);
@@ -53,7 +23,7 @@ export default function GuardianEventsPage() {
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const itemsInTable = 8;
-  const currentChild = useParams<{childName: string}>().childName
+  const currentChild = Cookies.get("selectedChildId") ?? ""
 
   // This function gets the necessary events related to the child
   const fetchEventsAndConsents = async (childId: string) => {
@@ -119,20 +89,6 @@ export default function GuardianEventsPage() {
     } 
     catch (error) {
       console.error("Error saving consent to database:", error);
-    }
-  };
-
-  const getConsentStatus = (status: boolean | null) => {
-    if (status == true) {
-      return "Approved"
-    }
-
-    else if (status == false) {
-      return "Declined"
-    }
-
-    else {
-      return "Pending"
     }
   };
 
@@ -230,7 +186,7 @@ export default function GuardianEventsPage() {
                       >
                         <td className="p-4">
                           <Link
-                            href={`/guardian/events/${event.eventId}`}
+                            href={`/guardian/childrens/${Cookies.get("selectedChildId")}/events/${event.eventId}`}
                             className="hover:underline cursor-pointer text-blue-600"
                           >
                             {event.name}

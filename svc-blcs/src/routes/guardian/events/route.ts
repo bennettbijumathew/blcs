@@ -18,8 +18,8 @@ export default class GuardianEventRouter {
     this.routes.get("/events/child-specific/:childId", this.getAllEventsForChild);
     this.routes.get("/events/:eventId", this.getSingleEvent);
     this.routes.put("/events/:eventId/consent", this.updateConsent);
+    this.routes.get("/events/:eventId/:childId/consent", this.getChildConsentInEvent);
     this.routes.put("/events/:eventId/reset", this.resetConsent);
-    this.routes.get("/event/:id/attendees", this.getEventAttendeesList);
   }
 
   // Get all of the events from the table
@@ -99,7 +99,7 @@ export default class GuardianEventRouter {
         TableName: "Events",
         KeyConditionExpression: "ID = :eventId AND METADATA = :metadata",
         ExpressionAttributeValues: {
-          ":eventId": eventId,
+          ":eventId": `Event::${eventId}`,
           ":metadata": "Details",
         },
       });
@@ -122,8 +122,8 @@ export default class GuardianEventRouter {
 
   updateConsent = async (req: express.Request, res: express.Response) => {
     try {
-      const { eventId, userId } = req.params
-      const { consentGiven } = req.body
+      const { eventId } = req.params
+      const { consentGiven, userId } = req.body
       const token = req.cookies.cognitoIdToken
 
       // Returns an error message for an incore
@@ -146,21 +146,22 @@ export default class GuardianEventRouter {
       const queryCommand = new QueryCommand({
         TableName: "Events",
         KeyConditionExpression: "ID = :eventId AND begins_with(METADATA, :attendeesPrefix)",
-        FilterExpression: "consentGiverId = :guardianId",
+        FilterExpression: "consentGiverId = :guardianId AND userId = :childId",
         ExpressionAttributeValues: {
           ":eventId": eventId,
           ":attendeesPrefix": "Attendees::",
-          ":guardianId": guardianId
+          ":guardianId": guardianId,
+          ":childId": userId,
         }
       })
+
+      // console.log(eventId, guardianId, userId)
 
       const queryResult = await ddbDocClient.send(queryCommand)
 
       if (queryResult.Items && queryResult.Items.length > 0) {
-        const existingItem = queryResult.Items[0]
-
-        console.log(existingItem)
-        
+        const existingItem = queryResult.Items[0]     
+                
         const updateCommand = new UpdateCommand({
           TableName: "Events",
           Key: {
@@ -251,29 +252,27 @@ export default class GuardianEventRouter {
     }
   }
 
-  // Get the attendees that are involved with the event
-  getEventAttendeesList = async (req: express.Request, res: express.Response) => {
+  // This gets a child's events
+  getChildConsentInEvent = async (req: express.Request, res: express.Response) => {
     try {
-      // To access the parameter in the url, the request parameters are accessed.
-      const eventNumber = Number.parseInt(req.params.id)
-
-      // In the table, eventID is the partition key, while the metadata is the sort key.
-      // For this query command, the event id is referenced, and shows sort keys that start with "Attendees#"
+      const { eventId, childId } = req.params
+      
       const command = new QueryCommand({
         TableName: "Events",
-        KeyConditionExpression: "eventId = :pkValue AND begins_with(metadata, :sortKey)",
+        KeyConditionExpression: "ID = :eventId AND begins_with(METADATA, :metadata)",
+        FilterExpression: "userId = :userId",
         ExpressionAttributeValues: {
-          ":pkValue": `Event#${eventNumber}`,
-          ":sortKey": "Attendees#",
-        },
-      })
+          ":eventId": `Event::${eventId}`,
+          ":metadata": "Attendees::",
+          ":userId": childId,
+        }
+      });
 
-      // Sends the query command to the database client.
-      const result = await ddbDocClient.send(command)
+      const result = await ddbDocClient.send(command);
+      return res.status(200).send(result.Items ?? [])
+    }
 
-      // If the api call is successful, the api is able to send the result from the database client.
-      res.status(200).send(result.Items)
-    } catch (err) {
+    catch (err) {
       HttpError.isHttpError(err)
         ? res.status(err.status).send({ message: err.message })
         : res.status(500).send({ message: "Unknown error" })

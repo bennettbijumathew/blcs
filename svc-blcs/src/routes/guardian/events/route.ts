@@ -10,7 +10,7 @@ export default class GuardianEventRouter {
 
   constructor() {
     this.routes = Router()
-    this.routes.get("/events/child-specific/:childId", this.getAllEvents)
+    this.routes.get("/events/child-specific/:childId", this.getAllEventsForChild)
     this.routes.get("/events/:eventId", this.getSingleEvent)
     this.routes.put("/events/:eventId/consent", this.updateConsent)
     this.routes.put("/events/:eventId/reset", this.resetConsent)
@@ -18,41 +18,11 @@ export default class GuardianEventRouter {
   }
 
   // Get all of the events from the table
-  getAllEvents = async (req: express.Request, res: express.Response) => {
+  getAllEventsForChild = async (req: express.Request, res: express.Response) => {
     try {
-      // // This command gets all details of events that is created for guardians
-			// const command = new ScanCommand({
-			// 	TableName: "Events",
-			// 	FilterExpression: "METADATA = :metadata",
-			// 	ExpressionAttributeValues: {
-			// 		":metadata": "Details"
-			// 	}
-			// })
+      const childId = req.params.childId
 
-      // const result = await ddbDocClient.send(command)
-
-      // // Filter events that have viewers array containing "Guardian"
-      // const guardianEvents = result.Items?.filter(item => {
-      //   const viewers = item.viewers
-      //   if (!viewers || !Array.isArray(viewers)) {
-      //     return false
-      //   }
-        
-      //   // Handle both DynamoDB format [{"S": "Guardian"}] and simple format ["Guardian"]
-      //   return viewers.some(viewer => {
-      //     if (typeof viewer === 'string') {
-      //       return viewer === "Guardian"
-      //     }
-      //     if (viewer && typeof viewer === 'object' && viewer.S) {
-      //       return viewer.S === "Guardian"
-      //     }
-      //     return false
-      //   })
-      // }) || []
-
-      // res.status(200).send(guardianEvents)
-      // const { childId } = req.params;
-
+      // Gets a list of attendees for an event with the specified child
       const getChildEvents = new ScanCommand({
         TableName: "Events",
         FilterExpression: "begins_with(METADATA, :attendeesPrefix) AND userId = :studentKey",
@@ -64,12 +34,16 @@ export default class GuardianEventRouter {
       });
 
       const childEventsResult = await ddbDocClient.send(getChildEvents);
+
+      // Gathers all of the data into a list of event ids that the child is in. 
       const childEventIds = (childEventsResult.Items ?? []).map(item => item.ID);
 
+      // Returns an empty array, if there are no events for the student
       if (childEventIds.length === 0) {
         return res.status(200).send([]);
       }
 
+      // Gets a list of events that are viewable to the guardian
       const getGuardianViewableEvents = new ScanCommand({
         TableName: "Events",
         FilterExpression: "METADATA = :details AND contains(viewers, :viewerType)",
@@ -79,13 +53,17 @@ export default class GuardianEventRouter {
         },
       });
 
+      // Gathers all event data relating to the guardian
       const guardianEventsResult = await ddbDocClient.send(getGuardianViewableEvents);
       const guardianEvents = guardianEventsResult.Items ?? [];
 
+      // Creates an event list that the student is attending and the guardian can see
       const filteredEvents = guardianEvents.filter(event => childEventIds.includes(event.ID));
 
-      res.status(200).send(filteredEvents);
-    } catch (err) {
+      // Sends the filtered event list
+      return res.status(200).send(filteredEvents);
+    } 
+    catch (err) {
       console.error("Error in guardian getAllEvents:", err)
       HttpError.isHttpError(err)
         ? res.status(err.status).send({ message: err.message })

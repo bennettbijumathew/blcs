@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 
 // Frontend to Backend connection 
 import ConsentButton from "@/components/guardian/common/consent-button"
+import { useParams } from "next/navigation";
 // import { cookies } from "next/headers" // Commented out - not used in client component
 
 interface Event {
@@ -38,6 +39,8 @@ interface DynamoDBEvent {
 //   }
 // }
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
+
 interface Consent {
   eventId: string;
   status: "Pending" | "Approved" | "Declined";
@@ -50,12 +53,11 @@ export default function GuardianEventsPage() {
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const itemsInTable = 8;
+  const currentChild = useParams<{childName: string}>().childName
 
-
-
-  const fetchEventsAndConsents = async () => {
+  const fetchEventsAndConsents = async (childId: string) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/guardian/events`);
+      const response = await fetch(`${apiLink}/guardian/events/child-specific/${childId}`);
       
       if (!response.ok) {
         console.error(`Failed to fetch events: ${response.status}`);
@@ -92,7 +94,7 @@ export default function GuardianEventsPage() {
   };
 
   useEffect(() => {
-    fetchEventsAndConsents();
+    fetchEventsAndConsents(currentChild);
   }, []);
 
   const updateConsent = async (eventId: string, status: "Approved" | "Declined") => {

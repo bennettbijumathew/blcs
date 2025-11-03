@@ -20,7 +20,7 @@ export default class SessionRouter {
 
         this.routes.use(cors({
             origin: [
-                "http://localhost:3001",
+                websiteLink,
                 "https://vnncacowuakelx5vehzumlfhki0jrelc.lambda-url.ap-southeast-2.on.aws"
             ],
             credentials: true,

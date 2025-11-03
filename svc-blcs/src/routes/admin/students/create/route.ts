@@ -150,7 +150,7 @@ export default class StudentCreateRouter {
                 await ddbDocClient.send(guardianAddCommand);
             }
 
-            res.redirect(302, `${websiteLink}/admin/students/`);
+            res.status(201).json({ message: "Student created successfully" });
             return;
 
         } catch (err: unknown) {

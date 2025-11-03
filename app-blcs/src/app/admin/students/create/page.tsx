@@ -4,9 +4,7 @@ import Link from "next/link";
 import Conditions from "@/components/admin/conditions";
 import Guardians from "@/components/admin/connectGuardians";
 import dayjs from "dayjs";
-import PasswordVisibility from "@/components/admin/passwordVisibility";
 import { useState } from "react";
-
 
 export default function StudentCreate() {
   const [error, setError] = useState<string>("");
@@ -33,7 +31,6 @@ export default function StudentCreate() {
       }
 
       setSuccess("Student created successfully!");
-      // Reset form
       e.currentTarget.reset();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create student");
@@ -121,7 +118,18 @@ export default function StudentCreate() {
                 </div>
 
                 {/* Temp Password */}
-                <PasswordVisibility />
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Temporary Password
+                  </label>
+                  <input
+                    name="tempPassword"
+                    type="password"
+                    required
+                    placeholder="Temp Password"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
               </div>
 
               {/* Right Column */}
@@ -143,9 +151,9 @@ export default function StudentCreate() {
             </div>
 
             {/* Condition Information */}
-            <Conditions/>
+            <Conditions />
             {/* Guardian Section */}
-            <Guardians/>
+            <Guardians />
 
             {/* Action Buttons */}
             <div className="flex space-x-4 mt-8 pt-6 border-t border-gray-200">

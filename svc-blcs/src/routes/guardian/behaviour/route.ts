@@ -21,23 +21,24 @@ export default class StudentBehaviorRouter {
       console.log("Fetching behavior incidents for:", decodedStudentId);
 
       const params = {
-        TableName: "StudentBehavior",
-        KeyConditionExpression: "studentId = :id",
+        TableName: "Users",
+        KeyConditionExpression: "ID = :id AND begins_with(METADATA, :sortKey)",
         ExpressionAttributeValues: {
           ":id": decodedStudentId,
+          ":sortKey": "Incident::"
         },
         ScanIndexForward: false,
       };
 
       const result = await ddbDocClient.send(new QueryCommand(params));
 
+      console.log(result.Items)
+
       const incidents = result.Items?.map((item) => ({
-        recordDate: item.recordDate,
-        type: item.type,
-        reason: item.reason,
-        reportedBy: item.reportedBy,
-        status: item.status || "Resolved",
-        resolution: item.resolution,
+        recordDate: item.incidentDate,
+        type: item.incidentType,
+        reason: item.incidentMessage,
+        reportedBy: item.reporterName != null ? item.reporterName : item.reporter,
       }));
 
       res.status(200).send(incidents ?? []);

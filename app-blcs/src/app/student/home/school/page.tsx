@@ -23,7 +23,7 @@ export default function HomeSchoolView() {
                 <h1 className="font-semibold text-lg w-50 text-center mb-8"> Bengali Language & Cultural School </h1>
 
                 <p> You are about to leave the website </p>
-                <a href="https://blcsmelb.org/">
+                <a href="/">
                     <div className="p-1 px-2 mt-2 border border-gray-500 rounded-lg hover:bg-gray-100 select-none">
                         <p> Go to BLCS Website </p>
                     </div>

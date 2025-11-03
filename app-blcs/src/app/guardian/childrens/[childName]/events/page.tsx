@@ -4,10 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { MagnifyingGlassIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import dayjs from "dayjs";
-
-// Frontend to Backend connection 
-import ConsentButton from "@/components/guardian/common/consent-button"
-// import { cookies } from "next/headers" // Commented out - not used in client component
+import Cookies from "js-cookie";
 
 interface Event {
   eventId: string;
@@ -15,47 +12,23 @@ interface Event {
   date: string;
   location: string;
   desc: string;
+  consentGiven: boolean;
 }
 
-interface DynamoDBEvent {
-  ID: string;
-  METADATA: string;
-  title?: string;
-  startDate?: string;
-  location?: string;
-  description?: string;
-}
-
-// Commented out incomplete server function
-// async function getEvents(selectedChildId: string): Promise<Event[]> {
-//   try {
-//     const response = await fetch(`http://localhost:3000/guardian/events/child-specific/${selectedChildId}`, {
-//       cache: "no-store",
-//     })
-//     // Missing implementation
-//   } catch (error) {
-//     return [];
-//   }
-// }
-
-interface Consent {
-  eventId: string;
-  status: "Pending" | "Approved" | "Declined";
-}
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 export default function GuardianEventsPage() {
   const [eventsData, setEventsData] = useState<Event[]>([]);
   const [filteredEvents, setFilteredEvents] = useState<Event[]>([]);
-  const [consents, setConsents] = useState<Consent[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const itemsInTable = 8;
+  const currentChild = Cookies.get("selectedChildId") ?? ""
 
-
-
-  const fetchEventsAndConsents = async () => {
+  // This function gets the necessary events related to the child
+  const fetchEventsAndConsents = async (childId: string) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/guardian/events`);
+      const response = await fetch(`${apiLink}/guardian/events/child-specific/${childId}`);
       
       if (!response.ok) {
         console.error(`Failed to fetch events: ${response.status}`);
@@ -72,18 +45,11 @@ export default function GuardianEventsPage() {
         date: item.startDate || new Date().toISOString(),
         location: item.location || "TBD",
         desc: item.description || "",
+        consentGiven: item.consentGiven
       }));
-      
-      // Filter Attendees entries for consents
-      const attendeesOnly = data.filter((item: any) => item.METADATA?.startsWith('Attendees::'));
-      const consentData: Consent[] = attendeesOnly.map((item: any) => ({
-        eventId: item.ID?.replace('Event::', '') || '',
-        status: item.consentGiven === true ? "Approved" : item.consentGiven === false ? "Declined" : "Pending"
-      }));
-      
+                      
       setEventsData(transformedData);
       setFilteredEvents(transformedData);
-      setConsents(consentData);
     } catch (error) {
       console.error("Error fetching events:", error);
     } finally {
@@ -92,40 +58,38 @@ export default function GuardianEventsPage() {
   };
 
   useEffect(() => {
-    fetchEventsAndConsents();
+    fetchEventsAndConsents(currentChild);
   }, []);
 
-  const updateConsent = async (eventId: string, status: "Approved" | "Declined") => {
-    // Update local state immediately for UI responsiveness
-    setConsents(prev => {
-      const existing = prev.find(c => c.eventId === eventId);
-      if (existing) {
-        return prev.map(c => c.eventId === eventId ? { ...c, status } : c);
-      }
-      return [...prev, { eventId, status }];
-    });
-    
+  // This function updates the consent status of the event
+  const updateConsent = async (eventId: string, status: boolean) => {    
     // Save to events table via API (creates/updates Attendees entry)
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/guardian/events/Event::${eventId}/consent`, {
+      const response = await fetch(`${apiLink}/guardian/events/Event::${eventId}/consent`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
-          consentGiven: status === "Approved",
-          guardianId: "Guardian::2" // This should be the actual guardian ID from session
-        })
+          consentGiven: status,
+          userId: currentChild
+        }),
+        credentials: "include"
       });
-      
+
       if (!response.ok) {
         console.error("Failed to save consent to database:", response.status);
       }
-    } catch (error) {
+
+      // Update the state to match the new change
+      setEventsData(prev =>
+        prev.map(item => (item.eventId === eventId ? { ...item, consentGiven: status } : item))
+      );
+      setFilteredEvents(prev =>
+        prev.map(item => (item.eventId === eventId ? { ...item, consentGiven: status } : item))
+      );
+    } 
+    catch (error) {
       console.error("Error saving consent to database:", error);
     }
-  };
-
-  const getConsentStatus = (eventId: string) => {
-    return consents.find(c => c.eventId === eventId)?.status || "Pending";
   };
 
   const getPageAmount = (itemAmount: number, itemsPerPage: number) =>
@@ -181,20 +145,6 @@ export default function GuardianEventsPage() {
     currentPage
   );
 
-  // Commented out server component version
-  // export default async function GuardianEventsPage() {
-  //   const cookieStore = await cookies()
-  //   const selectedChildId = cookieStore.get("selectedChildId")?.value
-  // 
-  //   if (!selectedChildId) {
-  //     return (
-  //       <div className="p-6 text-center text-gray-600">
-  //         No child selected. Please choose a child first.
-  //       </div>
-  //     )
-  //   }
-  //   const events = await getEvents(selectedChildId)
-
   return (
     <div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
       <h1 className="text-2xl font-bold">Events - Guardian Consent</h1>
@@ -228,7 +178,6 @@ export default function GuardianEventsPage() {
                 {paginatedEvents.length > 0 ? (
                   paginatedEvents.map((event) => {
                     const eventDate = dayjs(event.date);
-                    const consentStatus = getConsentStatus(event.eventId);
 
                     return (
                       <tr
@@ -237,7 +186,7 @@ export default function GuardianEventsPage() {
                       >
                         <td className="p-4">
                           <Link
-                            href={`/guardian/events/${event.eventId}`}
+                            href={`/guardian/childrens/${Cookies.get("selectedChildId")}/events/${event.eventId}`}
                             className="hover:underline cursor-pointer text-blue-600"
                           >
                             {event.name}
@@ -259,26 +208,24 @@ export default function GuardianEventsPage() {
                         </td>
                         <td className="p-4">
                           <span className={`px-2 py-1 rounded text-sm ${
-                            consentStatus === "Approved" ? "bg-green-100 text-green-800" :
-                            consentStatus === "Declined" ? "bg-red-100 text-red-800" :
+                            event.consentGiven === true ? "bg-green-100 text-green-800" :
+                            event.consentGiven === false ? "bg-red-100 text-red-800" :
                             "bg-yellow-100 text-yellow-800"
                           }`}>
-                            {consentStatus}
+                            {event.consentGiven === true ? "Approved" : event.consentGiven === false ? "Declined" : "Pending"}
                           </span>
                         </td>
                         <td className="p-4">
                           <div className="flex gap-2">
                             <button
-                              onClick={() => updateConsent(event.eventId, "Approved")}
+                              onClick={() => updateConsent(event.eventId, true)}
                               className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 rounded text-sm"
-                              disabled={consentStatus === "Approved"}
                             >
                               Approve
                             </button>
                             <button
-                              onClick={() => updateConsent(event.eventId, "Declined")}
+                              onClick={() => updateConsent(event.eventId, false)}
                               className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-sm"
-                              disabled={consentStatus === "Declined"}
                             >
                               Decline
                             </button>

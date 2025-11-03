@@ -2,6 +2,8 @@ import HttpError from "http-errors"
 import express from "express"
 import { ddbDocClient } from "../../../utils/dynamoClient.ts"
 import { ScanCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb"
+import cookieParser from "cookie-parser"
+import { CognitoJwtVerifier } from "aws-jwt-verify"
 
 const { Router } = express
 
@@ -9,67 +11,41 @@ export default class GuardianEventRouter {
   readonly routes: express.Router
 
   constructor() {
-    this.routes = Router()
-    this.routes.get("/events/child-specific/:childId", this.getAllEvents)
-    this.routes.get("/events/:eventId", this.getSingleEvent)
-    this.routes.put("/events/:eventId/consent", this.updateConsent)
-    this.routes.put("/events/:eventId/reset", this.resetConsent)
-    this.routes.get("/event/:id/attendees", this.getEventAttendeesList)
+    this.routes = Router();
+
+    this.routes.use(cookieParser());
+  
+    this.routes.get("/events/child-specific/:childId", this.getAllEventsForChild);
+    this.routes.get("/events/:eventId", this.getSingleEvent);
+    this.routes.put("/events/:eventId/consent", this.updateConsent);
+    this.routes.get("/events/:eventId/:childId/consent", this.getChildConsentInEvent);
+    this.routes.put("/events/:eventId/reset", this.resetConsent);
   }
 
   // Get all of the events from the table
-  getAllEvents = async (req: express.Request, res: express.Response) => {
+  getAllEventsForChild = async (req: express.Request, res: express.Response) => {
     try {
-      // // This command gets all details of events that is created for guardians
-			// const command = new ScanCommand({
-			// 	TableName: "Events",
-			// 	FilterExpression: "METADATA = :metadata",
-			// 	ExpressionAttributeValues: {
-			// 		":metadata": "Details"
-			// 	}
-			// })
-
-      // const result = await ddbDocClient.send(command)
-
-      // // Filter events that have viewers array containing "Guardian"
-      // const guardianEvents = result.Items?.filter(item => {
-      //   const viewers = item.viewers
-      //   if (!viewers || !Array.isArray(viewers)) {
-      //     return false
-      //   }
-        
-      //   // Handle both DynamoDB format [{"S": "Guardian"}] and simple format ["Guardian"]
-      //   return viewers.some(viewer => {
-      //     if (typeof viewer === 'string') {
-      //       return viewer === "Guardian"
-      //     }
-      //     if (viewer && typeof viewer === 'object' && viewer.S) {
-      //       return viewer.S === "Guardian"
-      //     }
-      //     return false
-      //   })
-      // }) || []
-
-      // res.status(200).send(guardianEvents)
-      // const { childId } = req.params;
+      const childId = req.params.childId
 
       const getChildEvents = new ScanCommand({
         TableName: "Events",
-        FilterExpression: "begins_with(METADATA, :attendeesPrefix) AND userId = :studentKey",
+        FilterExpression: "userId = :studentKey",
         ExpressionAttributeValues: {
-          ":attendeesPrefix": "Attendees::",
            ":studentKey": childId,
         },
-        ProjectionExpression: "ID"
+        ProjectionExpression: "ID, consentGiven"
       });
 
+      // Gathers id and consent status of events into a list of events that the child is in. 
       const childEventsResult = await ddbDocClient.send(getChildEvents);
-      const childEventIds = (childEventsResult.Items ?? []).map(item => item.ID);
+      const childEvents = childEventsResult.Items ?? [];
 
-      if (childEventIds.length === 0) {
+      // Returns an empty array, if there are no events for the student
+      if (childEvents.length === 0) {
         return res.status(200).send([]);
       }
 
+      // Gets a list of events that are viewable to the guardian
       const getGuardianViewableEvents = new ScanCommand({
         TableName: "Events",
         FilterExpression: "METADATA = :details AND contains(viewers, :viewerType)",
@@ -79,13 +55,33 @@ export default class GuardianEventRouter {
         },
       });
 
+      // Gathers all event data relating to the guardian
       const guardianEventsResult = await ddbDocClient.send(getGuardianViewableEvents);
       const guardianEvents = guardianEventsResult.Items ?? [];
 
-      const filteredEvents = guardianEvents.filter(event => childEventIds.includes(event.ID));
+      const filteredEvents = guardianEvents
+        .filter(event => childEvents.some(childEvent => childEvent.ID === event.ID))
+        .map(event => {
+          const currentEvent = childEvents.find(childEvent => childEvent.ID === event.ID)
 
-      res.status(200).send(filteredEvents);
-    } catch (err) {
+          return {
+            location: event.location,
+            viewers: event.viewers,
+            endDate: event.endDate,
+            METADATA: event.METADATA,
+            startDate: event.startDate,
+            createdAt: event.createdAt,
+            description: event.description,
+            ID: event.ID,
+            title: event.title,
+            consentGiven: currentEvent?.consentGiven ?? false
+          }
+        })
+      
+        // Sends the filtered event list
+        return res.status(200).send(filteredEvents);
+    } 
+    catch (err) {
       console.error("Error in guardian getAllEvents:", err)
       HttpError.isHttpError(err)
         ? res.status(err.status).send({ message: err.message })
@@ -103,7 +99,7 @@ export default class GuardianEventRouter {
         TableName: "Events",
         KeyConditionExpression: "ID = :eventId AND METADATA = :metadata",
         ExpressionAttributeValues: {
-          ":eventId": eventId,
+          ":eventId": `Event::${eventId}`,
           ":metadata": "Details",
         },
       });
@@ -127,29 +123,45 @@ export default class GuardianEventRouter {
   updateConsent = async (req: express.Request, res: express.Response) => {
     try {
       const { eventId } = req.params
-      const { consentGiven, guardianId } = req.body
+      const { consentGiven, userId } = req.body
+      const token = req.cookies.cognitoIdToken
 
+      // Returns an error message for an incore
       if (typeof consentGiven !== "boolean") {
         return res.status(400).send({ message: "Invalid consent value. Must be boolean" })
       }
 
-      // First, check if an Attendees entry already exists for this guardian and event
+      // Using the token cookie from the website, the token is verified.
+      const verifier = CognitoJwtVerifier.create({
+        userPoolId: process.env.userPoolId ?? "",
+        tokenUse: "id",
+        clientId: process.env.userPoolClientId ?? "",
+      });
+
+      // Once the token is verified, it can be used to fetch details of the user 
+      const payload = await verifier.verify(token);
+      const guardianId = `Guardian::${payload["cognito:username"]}`
+
+      // First, check if an Attendees entry already exists for this guardian and event. 
       const queryCommand = new QueryCommand({
         TableName: "Events",
         KeyConditionExpression: "ID = :eventId AND begins_with(METADATA, :attendeesPrefix)",
-        FilterExpression: "consentGiverId = :guardianId",
+        FilterExpression: "consentGiverId = :guardianId AND userId = :childId",
         ExpressionAttributeValues: {
           ":eventId": eventId,
           ":attendeesPrefix": "Attendees::",
-          ":guardianId": guardianId
+          ":guardianId": guardianId,
+          ":childId": userId,
         }
       })
 
+      // console.log(eventId, guardianId, userId)
+
       const queryResult = await ddbDocClient.send(queryCommand)
-      
+
       if (queryResult.Items && queryResult.Items.length > 0) {
-        // Update existing entry
-        const existingItem = queryResult.Items[0]
+        const existingItem = queryResult.Items[0]     
+                
         const updateCommand = new UpdateCommand({
           TableName: "Events",
           Key: {
@@ -165,8 +177,10 @@ export default class GuardianEventRouter {
         })
         
         const result = await ddbDocClient.send(updateCommand)
-        res.status(200).send({ message: "Consent updated successfully", item: result.Attributes })
-      } else {
+
+        return res.status(200).send({ message: "Consent updated successfully", item: result.Attributes })
+      } 
+      else {
         // Create new Attendees entry
         // Find the next available Attendees number
         const allAttendeesQuery = new QueryCommand({
@@ -192,7 +206,7 @@ export default class GuardianEventRouter {
             ":consentGiven": consentGiven,
             ":guardianId": guardianId,
             ":role": "Participant",
-            ":userId": guardianId,
+            ":userId": userId,
             ":createdAt": new Date().toISOString(),
             ":updatedAt": new Date().toISOString()
           },
@@ -200,7 +214,7 @@ export default class GuardianEventRouter {
         })
         
         const result = await ddbDocClient.send(putCommand)
-        res.status(201).send({ message: "Consent created successfully", item: result.Attributes })
+        return res.status(201).send({ message: "Consent created successfully", item: result.Attributes })
       }
     } catch (err) {
       HttpError.isHttpError(err)
@@ -238,29 +252,27 @@ export default class GuardianEventRouter {
     }
   }
 
-  // Get the attendees that are involved with the event
-  getEventAttendeesList = async (req: express.Request, res: express.Response) => {
+  // This gets a child's events
+  getChildConsentInEvent = async (req: express.Request, res: express.Response) => {
     try {
-      // To access the parameter in the url, the request parameters are accessed.
-      const eventNumber = Number.parseInt(req.params.id)
-
-      // In the table, eventID is the partition key, while the metadata is the sort key.
-      // For this query command, the event id is referenced, and shows sort keys that start with "Attendees#"
+      const { eventId, childId } = req.params
+      
       const command = new QueryCommand({
         TableName: "Events",
-        KeyConditionExpression: "eventId = :pkValue AND begins_with(metadata, :sortKey)",
+        KeyConditionExpression: "ID = :eventId AND begins_with(METADATA, :metadata)",
+        FilterExpression: "userId = :userId",
         ExpressionAttributeValues: {
-          ":pkValue": `Event#${eventNumber}`,
-          ":sortKey": "Attendees#",
-        },
-      })
+          ":eventId": `Event::${eventId}`,
+          ":metadata": "Attendees::",
+          ":userId": childId,
+        }
+      });
 
-      // Sends the query command to the database client.
-      const result = await ddbDocClient.send(command)
+      const result = await ddbDocClient.send(command);
+      return res.status(200).send(result.Items ?? [])
+    }
 
-      // If the api call is successful, the api is able to send the result from the database client.
-      res.status(200).send(result.Items)
-    } catch (err) {
+    catch (err) {
       HttpError.isHttpError(err)
         ? res.status(err.status).send({ message: err.message })
         : res.status(500).send({ message: "Unknown error" })

@@ -1,37 +1,28 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import dayjs from "dayjs";
 import { cookies } from "next/headers"
-
-interface EventDetail {
-  eventId: string;
-  title: string;
-  startDate: string;
-  endDate: string;
-  description: string;
-  location: string;
-  viewers: string[];
-  metadata: string;
-  consent?: string;
-}
 
 interface EventPageProps {
   params: Promise<{ slug: string }>;
 }
 
-async function getEventDetail(eventId: string): Promise<EventDetail | null> {
-  try {
-    const response = await fetch(`http://localhost:3000/guardian/events/${eventId}`, {
-      cache: "no-store",
-    });
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
-    if (!response.ok) {
-      console.error("Failed to fetch event:", response.status, response.statusText);
+async function getEventDetail(eventId: string, childId: string) {
+  try {
+    const eventResponse = await fetch(`${apiLink}/guardian/events/${eventId}`, {cache: "no-store"});
+    const eventData = await eventResponse.json();
+    
+    const consentResponse = await fetch(`${apiLink}/guardian/events/${eventId}/${childId}/consent`)
+    const consentData = await consentResponse.json()
+    
+    if (!eventResponse.ok || !consentResponse.ok) {
+      console.error("Failed to fetch event:", eventResponse.status, eventResponse.statusText);
       return null;
     }
 
-    const event = await response.json();
-    return event || null;
+    const data = {...eventData, ...consentData[0]}  
+    return data || null;
   } catch (error) {
     console.error("Error fetching event detail:", error);
     return null;
@@ -39,31 +30,18 @@ async function getEventDetail(eventId: string): Promise<EventDetail | null> {
 }
 
 export default async function EventPage({ params }: EventPageProps) {
-  const eventId = (await params).slug;
-  const eventDetail = await getEventDetail(eventId);
-
+  const eventId = (await params).slug;  
   const cookieStore = await cookies();
-  const selectedChildId = cookieStore.get("selectedChildId")?.value;
-
-  if (!eventDetail || !eventId) {
-    notFound();
-  }
+  const selectedChildId = cookieStore.get("selectedChildId")?.value || "";
+  const eventDetail = await getEventDetail(eventId, selectedChildId);
 
   const formatDate = (dateStr: string) => {
     const timestamp = typeof dateStr === "string" ? dateStr : "";
     const numericTimestamp = Number.parseInt(timestamp);
     return !isNaN(numericTimestamp)
-      ? dayjs.unix(numericTimestamp).format("dddd, DD MMMM YYYY")
+      ? dayjs(numericTimestamp).format("dddd, DD MMMM YYYY")
       : "Invalid Date";
   };
-
-  // Compute consent display similarly to the list view
-  const consentValue = eventDetail?.consent;
-  const isYes = typeof consentValue === "string" && consentValue.toLowerCase() === "yes";
-  const isNo = typeof consentValue === "string" && consentValue.toLowerCase() === "no";
-  const consentText = isYes ? "Yes" : isNo ? "No" : "Pending";
-  const badgeClasses =
-    isYes ? "bg-green-200 text-green-900" : isNo ? "bg-red-200 text-red-900" : "bg-yellow-200 text-black";
 
   return (
     <div className="flex flex-col items-stretch w-full max-w-3xl mx-auto">
@@ -109,11 +87,26 @@ export default async function EventPage({ params }: EventPageProps) {
           className="bg-white text-gray-800 py-2 px-4 rounded-lg border border-gray-300 hover:bg-gray-50 transition text-center">
           Return to Event List
         </Link>
-
-        <div
-          className={`py-2 px-4 rounded-lg border font-medium text-sm text-center ${badgeClasses}`}>
-          Consent Status: {consentText}
-        </div>
+        {
+          eventDetail.consentGiven == true
+          ?
+          <div
+            className={`py-2 px-4 rounded-lg border font-medium text-sm text-center bg-green-200 text-green-900`}>
+            Consent Status: Approved
+          </div>
+          :
+          eventDetail.consentGiven == false 
+          ?
+          <div
+            className={`py-2 px-4 rounded-lg border font-medium text-sm text-center bg-red-200 text-red-900`}>
+            Consent Status: Declined
+          </div>
+          :
+          <div
+            className={`py-2 px-4 rounded-lg border font-medium text-sm text-center bg-yellow-200 text-black`}>
+            Consent Status: Pending
+          </div>
+        }
       </div>
     </div>
   );

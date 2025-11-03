@@ -63,6 +63,7 @@ import {
 } from "./routes/session/index.ts"
 
 import adminTimetableRouter from "./routes/admin-timetable.ts"
+import cookieParser from 'cookie-parser';
 
 const app = express();
 const websiteLink = process.env.WEBSITE_LINK
@@ -72,7 +73,7 @@ app
     origin: websiteLink,
     credentials: true,
   }))
-
+    
   .use(express.json())
   .use(express.text())
   .use(express.urlencoded({ extended: false }))

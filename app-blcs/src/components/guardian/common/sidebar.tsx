@@ -88,12 +88,6 @@ export default function ParentSidebar() {
             {item.name}
           </Link>
         ))}
-        
-        {/* Debug info to show which structure is being used */}
-        <div className="px-4 py-2 text-xs text-gray-400 border-t mt-2">
-          <div>Using: {isNewStructure ? 'New Structure' : isOldStructure ? 'Old Structure' : 'Default (New)'}</div>
-          <div>Child ID: {childId || 'N/A'}</div>
-        </div>
       </nav>
     </aside>
   );

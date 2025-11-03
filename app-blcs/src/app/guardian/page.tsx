@@ -5,6 +5,9 @@ import {
   DisclosurePanel,
 } from "@headlessui/react";
 import { MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
+import { cookies } from "next/headers";
+
+const apiLink = process.env.EXPRESS_JS_API_LINK || "";
 
 const CL = [
   {
@@ -75,16 +78,57 @@ const stayConnecteds = [
   },
 ];
 
-export default function Home() {
+async function getUser() {
+  try {
+    const cookieStore = await cookies();
+
+    // Gets the user details from the Cognito Token stored in the cookies
+    const response = await fetch(`${apiLink}/session/getUserDetails`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${cookieStore.get("cognitoIdToken")?.value}`,
+        ContentType: "application/json"
+      },
+      credentials: "include",
+      cache: "force-cache"
+    })
+
+    const data = await response.json()
+
+    return {
+      firstName: data.firstName,
+      lastName: data.lastName
+    }
+  } 
+  catch (error) {
+    console.error(error)
+    return null
+  }
+}
+
+export default async function Home() {
+	const user = await getUser()
+
+
   return (
     <div className="flex flex-col content-end justify-items-center min-h-screen">
       <div className="bg-lime-100 my-12">
         <div className="px-6 py-24 sm:px-6 sm:py-12 lg:px-8">
           <div className="mx-auto max-w-2xl text-center py-4">
-            <h2 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+            <h1 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+              {
+                user != null
+                ?
+                `Welcome, ${user.firstName} ${user.lastName}`
+                :
+                null
+              }
+            </h1>
+
+            <h2 className="text-2xl mt-8 font-semibold tracking-tight text-gray-900">
               For Parents & Guardians.
             </h2>
-            <p className="mx-auto mt-6 max-w-xl text-lg text-gray-600">
+            <p className="mx-auto max-w-xl text-lg text-gray-600">
               Join us in nurturing our children&apos;s connection to Bengali
               Language, culture, and heritage
             </p>

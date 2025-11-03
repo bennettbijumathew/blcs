@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 import Timetable from '@/components/common/timetable/timetable'
 import Event from "../../../../interfaces/event"
 import dayjs from 'dayjs';
+import { cookies } from 'next/headers';
 
 const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
 
@@ -40,7 +41,8 @@ async function getEventData(classId: string) {
 }   
 
 export default async function StudentClassSchedule() {
-	const classId = "2";
+	const cookieStore = await cookies()
+	const classId = cookieStore.get('currentClassId')?.value || ''
 	const events: Event[] = await getEventData(classId);
 
 	return (

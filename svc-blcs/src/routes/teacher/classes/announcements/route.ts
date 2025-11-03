@@ -51,7 +51,7 @@ export default class TeacherClassAnnouncementRouter {
 				return res.status(200).send([]);
 			}
 
-			res.status(200).send(result.Items);
+			return res.status(200).send(result.Items);
 		} 
 		catch (err) {
 			HttpError.isHttpError(err)
@@ -84,7 +84,7 @@ export default class TeacherClassAnnouncementRouter {
 			}
 
 			// Return the single announcement (should only be one item)
-			res.status(200).send(result.Items[0]);
+			return res.status(200).send(result.Items[0]);
 		} 
 		catch (err) {
 			HttpError.isHttpError(err)
@@ -144,7 +144,7 @@ export default class TeacherClassAnnouncementRouter {
 			await ddbDocClient.send(command)
 
 			// Sends a sucessful status for the new announcement addition
-			res.status(201).send({ message: "Announcents created successfully" });
+			return res.status(201).send({ message: "Announcents created successfully" });
 		}
 		catch (err) {
 			HttpError.isHttpError(err)
@@ -192,7 +192,7 @@ export default class TeacherClassAnnouncementRouter {
 			await ddbDocClient.send(command)
 
 			// Sends a sucessful status for the deleted announcement
-			res.status(201).send({ message: "Announcement has been deleted" }); 
+			return res.status(201).send({ message: "Announcement has been deleted" }); 
 		}
 
 		catch (err: any) {
@@ -244,7 +244,7 @@ export default class TeacherClassAnnouncementRouter {
 			await ddbDocClient.send(command)
 
 			// Sends a sucessful status for the new announcement addition
-			res.status(201).send({ message: "Announcement updated successfully" });
+			return res.status(201).send({ message: "Announcement updated successfully" });
 		}
 		catch (err) {
 			HttpError.isHttpError(err)

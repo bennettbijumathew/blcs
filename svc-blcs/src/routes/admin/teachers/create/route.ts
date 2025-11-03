@@ -5,6 +5,7 @@ import HttpError from "http-errors";
 import { AdminCreateUserCommand, AdminAddUserToGroupCommand } from "@aws-sdk/client-cognito-identity-provider";
 import 'dotenv/config'
 import { cognitoClient } from "../../../../utils/cognitoClient.ts";
+import multer from "multer";
 
 const { Router } = express;
 const websiteLink = process.env.WEBSITE_LINK || "";
@@ -25,7 +26,8 @@ export default class TeacherCreateRouter {
 
     constructor() {
         this.routes = Router();
-        this.routes.post("/teachers/create", this.postTeacher);
+        const upload = multer();
+        this.routes.post("/teachers/create", upload.none(), this.postTeacher);
     }
 
     postTeacher = async (req: express.Request, res: express.Response) => {
@@ -74,7 +76,7 @@ export default class TeacherCreateRouter {
             })
             await ddbDocClient.send(teacherDetailsCommand);
 
-            res.redirect(302, `${websiteLink}/admin/teachers/`);
+            res.status(201).json({ message: "Teacher created successfully" });
             return;
 
         } catch (err: unknown) {

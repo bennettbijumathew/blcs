@@ -109,7 +109,7 @@ export default class GuardianCreateRouter {
                 }
             }
 
-            res.redirect(302, `${websiteLink}/admin/guardians/`);
+            res.status(201).json({ message: "Guardian created successfully" });
             return;
 
         } catch (err: unknown) {

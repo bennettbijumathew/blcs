@@ -5,6 +5,7 @@ import HttpError from "http-errors";
 import { AdminCreateUserCommand, AdminAddUserToGroupCommand } from "@aws-sdk/client-cognito-identity-provider";
 import 'dotenv/config'
 import { cognitoClient } from "../../../../utils/cognitoClient.ts";
+import multer from "multer";
 
 const { Router } = express;
 const websiteLink = process.env.WEBSITE_LINK || "";
@@ -26,7 +27,8 @@ export default class GuardianCreateRouter {
 
     constructor() {
         this.routes = Router();
-        this.routes.post("/guardians/create", this.postGuardian);
+        const upload = multer();
+        this.routes.post("/guardians/create", upload.none(), this.postGuardian);
     }
 
     postGuardian = async (req: express.Request, res: express.Response) => {

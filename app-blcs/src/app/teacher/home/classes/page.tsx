@@ -14,18 +14,8 @@ async function getClassesData(teacherId: string) {
 	try {
 		const response = await fetch(`${apiLink}/teacher/${teacherId}/classes`)
 		const data = await response.json()
-		const classList: Class[] = []
-
-		for (let i = 0; i < data.length; i++) {      
-			classList.push({
-				id: data[i].id, 
-				shortname: data[i].shortname, 
-				fullname: data[i].fullname, 
-				courseimage: data[i].courseimage, 
-			})
-		}
 		
-		return classList;
+		return data;
 	} 
 	
 	// This section of the code runs when there is an issue with the code.

@@ -20,11 +20,21 @@ export default class TeacherClassRouter {
             const studentID = req.params.userId.toString();
             const moodleURL = `${moodleAPILink}&wsfunction=core_enrol_get_users_courses&userid=${studentID}`;
 
-            const response = await fetch(moodleURL);
-            
-            const result = await response.json()
+            const classList = []
 
-            res.status(200).send(result);
+            const response = await fetch(moodleURL);
+            const data = await response.json()
+
+            for (let i = 0; i < data.length; i++) {      
+                classList.push({
+                    id: data[i].id, 
+                    shortname: data[i].shortname, 
+                    fullname: data[i].fullname, 
+                    courseimage: data[i].courseimage, 
+                })
+            }
+
+            res.status(200).send(classList);
         } 
         
         catch (err) {

@@ -1,12 +1,14 @@
 import express from 'express';
 import { DynamoDBClient, PutItemCommand, ScanCommand } from '@aws-sdk/client-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
+import multer from 'multer';
 
 const router = express.Router();
+const upload = multer();
 const client = new DynamoDBClient({});
 
 // POST /admin/timetable
-router.post('/', async (req, res) => {
+router.post('/', upload.none(), async (req, res) => {
   try {
     const { classId, className, startTime, endTime, date, recurring } = req.body;
 

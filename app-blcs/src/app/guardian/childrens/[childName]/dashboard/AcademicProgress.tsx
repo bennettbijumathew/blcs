@@ -195,7 +195,7 @@ export default function AcademicProgressClient(props: ProgressClientProps) {
     }
 
     return (
-        <div className="bg-white p-6 rounded-lg shadow">
+        <>
             <div className="flex justify-between items-center">
                 <div> 
                     <span className="inline-flex gap-2 items-center">
@@ -248,6 +248,6 @@ export default function AcademicProgressClient(props: ProgressClientProps) {
                     <p className="font-semibold text-gray-600">There are no results from this class</p>
                 }
             </div>
-        </div>
+        </>
     )
 }

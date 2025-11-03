@@ -152,7 +152,9 @@ const GuardianDashboardPage: NextPage = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
             {/* Academic Progress */} 
-            <AcademicProgressClient studentId={studentId}/>
+            <div className="bg-white p-6 rounded-lg shadow">
+              <AcademicProgressClient studentId={studentId}/>
+            </div>
 
             {/* Attendance */}
             <div className="bg-white p-6 rounded-lg shadow">

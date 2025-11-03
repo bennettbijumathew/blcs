@@ -38,10 +38,6 @@ export default function ParentCommunicationPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
-      <NavHeader />
-      <div className="flex flex-1 overflow-hidden lg:pl-4 pt-4">
-        <Sidebar />
         <div className="flex-1 overflow-hidden">
           <main className="overflow-y-auto px-4 py-6 lg:px-8">
             <div className="w-full lg:max-w-7xl lg:mx-auto">
@@ -49,7 +45,7 @@ export default function ParentCommunicationPage() {
                 Teacher Communication
               </h1>
 
-          <div className="bg-white rounded-lg shadow-sm border">
+          <div className="bg-white rounded-lg shadow">
             <div className="p-6 border-b border-gray-200">
               <h2 className="text-lg font-semibold text-gray-900">
                 Available Teachers
@@ -65,7 +61,7 @@ export default function ParentCommunicationPage() {
                       {teachers.map((teacher, index) => (
                         <div
                           key={index}
-                          className="bg-gray-50 rounded-lg p-4 border hover:shadow-md transition-shadow"
+                          className="bg-gray-100 rounded-lg p-4 hover:shadow-md transition-shadow"
                         >
                           <div className="flex items-center space-x-3">
                             <div className="flex-shrink-0">
@@ -107,8 +103,5 @@ export default function ParentCommunicationPage() {
             </div>
           </main>
         </div>
-      </div>
-      <Footer />
-    </div>
   );
 }

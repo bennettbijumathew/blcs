@@ -23,7 +23,9 @@ import {
   BarChart,
   Bar,
 } from "recharts";
+import dayjs from "dayjs";
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 const fetcher = async (url: string) => {
   const res = await fetch(url, {
@@ -51,7 +53,7 @@ function BehaviorContent() {
   }, []);
 
   const { data: behaviorIncidents = [], error } = useSWR(
-    `http://localhost:3000/guardian/behaviour/${studentId}`,
+    `${apiLink}/guardian/behaviour/${studentId}`,
     fetcher 
   );
 
@@ -72,18 +74,9 @@ function BehaviorContent() {
 
   const monthlyBehaviorData = Array.from({ length: 12 }, (_, i) => ({
     month: new Date(2024, i, 1).toLocaleString("default", { month: "short" }),
-    detentions: behaviorIncidents.filter(
-      (inc: any) =>
-        new Date(inc.recordDate).getMonth() === i && inc.type === "Detention"
-    ).length,
-    incidents: behaviorIncidents.filter(
-      (inc: any) =>
-        new Date(inc.recordDate).getMonth() === i && inc.type === "Incident"
-    ).length,
-    suspensions: behaviorIncidents.filter(
-      (inc: any) =>
-        new Date(inc.recordDate).getMonth() === i && inc.type === "Suspension"
-    ).length,
+    detentions: behaviorIncidents.filter((item: any) => (item.type == "Detention" && dayjs.unix(item.recordDate).month() == i)).length,
+    incidents: behaviorIncidents.filter((item: any) => (item.type == "Incident" && dayjs.unix(item.recordDate).month() == i)).length,
+    suspensions: behaviorIncidents.filter((item: any) => (item.type == "Suspension" && dayjs.unix(item.recordDate).month() == i)).length,
   }));
 
   const behaviorData = [
@@ -109,19 +102,6 @@ function BehaviorContent() {
     studentData.behavior.incidents +
     studentData.behavior.suspensions;
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "Resolved":
-        return "bg-green-100 text-green-800";
-      case "Active":
-        return "bg-red-100 text-red-800";
-      case "Under Review":
-        return "bg-yellow-100 text-yellow-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
   const getTypeColor = (type: string) => {
     if (type === "Suspension") return "bg-red-200 text-red-900";
     if (type === "Incident") return "bg-red-100 text-red-800";
@@ -133,16 +113,16 @@ function BehaviorContent() {
     return <div className="p-4 text-red-600">Failed to load incidents</div>;
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
-      <div className="flex flex-1 overflow-hidden lg:pl-4 pt-4">
+    <div className="flex flex-1 flex-col min-h-screen bg-gray-50">
+      <div className="flex flex-1 overflow-hidden">
         <div className="flex-1 overflow-hidden">
           <main className="overflow-y-auto px-4 py-6 lg:px-8">
             <div className="w-full lg:max-w-7xl lg:mx-auto">
               <h1 className="text-2xl font-bold text-gray-800 mb-6">
-                Behavior
+                Behaviour
               </h1>
 
-              <div className="bg-white rounded-lg shadow-sm border mb-6">
+              <div className="bg-white rounded-lg shadow mb-6">
                 <div className="border-b border-gray-200">
                   <nav className="flex space-x-8 px-6 pt-4">
                     {[
@@ -185,7 +165,7 @@ function BehaviorContent() {
                       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         {/* Behavior Summary */}
                         <div className="lg:col-span-2">
-                          <div className="bg-white rounded-lg border shadow-sm">
+                          <div className="rounded-lg shadow border border-gray-200">
                             <div className="p-6 border-b border-gray-200">
                               <h3 className="text-lg font-semibold flex items-center gap-2">
                                 <ExclamationTriangleIcon className="w-5 h-5" />{" "}
@@ -269,7 +249,7 @@ function BehaviorContent() {
 
                         {/* Recent Activity */}
                         <div>
-                          <div className="bg-white rounded-lg border shadow-sm">
+                          <div className="rounded-lg shadow border border-gray-200">
                             <div className="p-6 border-b border-gray-200">
                               <h3 className="text-lg font-semibold">
                                 Recent Activity
@@ -302,19 +282,12 @@ function BehaviorContent() {
                                           {incident.type}
                                         </span>
                                         <span className="text-xs text-gray-500">
-                                          {incident.recordDate}
+                                          {dayjs.unix(incident.recordDate).format("dddd, MMMM D, YYYY")}
                                         </span>
                                       </div>
                                       <p className="text-sm text-gray-800 line-clamp-2">
                                         {incident.reason}
                                       </p>
-                                      <span
-                                        className={`inline-block mt-1 px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(
-                                          incident.status
-                                        )}`}
-                                      >
-                                        {incident.status}
-                                      </span>
                                     </div>
                                   </div>
                                 ))}
@@ -343,7 +316,7 @@ function BehaviorContent() {
                             (incident: any, idx: number) => (
                               <div
                                 key={idx}
-                                className="bg-white rounded-lg border shadow-sm p-6"
+                                className="bg-white rounded-lg shadow border border-gray-200 p-6"
                               >
                                 <div className="flex justify-between items-start mb-4">
                                   <div className="flex items-center gap-3">
@@ -354,23 +327,16 @@ function BehaviorContent() {
                                     >
                                       {incident.type}
                                     </span>
-                                    <span
-                                      className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(
-                                        incident.status
-                                      )}`}
-                                    >
-                                      {incident.status}
-                                    </span>
                                   </div>
                                   <span className="text-sm text-gray-500">
-                                    {incident.recordDate}
+                                    {dayjs.unix(incident.recordDate).format("dddd, MMMM D, YYYY")}
                                   </span>
                                 </div>
 
                                 <div className="space-y-3">
                                   <div>
-                                    <h4 className="font-medium text-gray-900 mb-1">
-                                      Incident Description
+                                    <h4 className="font-semibold text-gray-900 mb-1">
+                                      Description
                                     </h4>
                                     <p className="text-gray-700">
                                       {incident.reason}
@@ -403,7 +369,7 @@ function BehaviorContent() {
                           )}
                         </div>
                       ) : (
-                        <div className="bg-white rounded-lg border shadow-sm text-center py-12">
+                        <div className="bg-white rounded-lg border border-gray-200 shadow text-center py-12">
                           <DocumentTextIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                           <h3 className="text-lg font-medium text-gray-700 mb-2">
                             No Incidents Recorded
@@ -420,7 +386,7 @@ function BehaviorContent() {
                   {/* Trends Tab */}
                   {activeTab === "trends" && (
                     <div className="space-y-6">
-                      <div className="bg-white rounded-lg border shadow-sm">
+                      <div className="bg-white rounded-lg border border-gray-200 shadow">
                         <div className="p-6 border-b border-gray-200">
                           <h3 className="text-lg font-semibold">
                             Monthly Behavior Trends
@@ -453,34 +419,6 @@ function BehaviorContent() {
                               />
                             </BarChart>
                           </ResponsiveContainer>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="bg-white rounded-lg border shadow-sm p-6 text-center">
-                          <div className="text-2xl font-bold text-green-600 mb-2">
-                            Improving
-                          </div>
-                          <p className="text-sm text-gray-600">
-                            Behavior trend shows positive improvement over
-                            recent months
-                          </p>
-                        </div>
-                        <div className="bg-white rounded-lg border shadow-sm p-6 text-center">
-                          <div className="text-2xl font-bold text-blue-600 mb-2">
-                            {behaviorIncidents.length}
-                          </div>
-                          <p className="text-sm text-gray-600">
-                            Total incidents this academic year
-                          </p>
-                        </div>
-                        <div className="bg-white rounded-lg border shadow-sm p-6 text-center">
-                          <div className="text-2xl font-bold text-orange-600">
-                            Jan
-                          </div>
-                          <p className="text-sm text-gray-600">
-                            Last incident-free month
-                          </p>
                         </div>
                       </div>
                     </div>

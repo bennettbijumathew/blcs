@@ -161,41 +161,37 @@ export default function AcademicProgressClient(props: ProgressClientProps) {
     // Loading State
     if (loading == true) {
         return (
-            <div className="bg-white p-6 rounded-lg">
-                <div className="flex justify-between items-center animate-pulse">
-                    <div> 
-                        <span className="inline-flex gap-2 items-center">
-                            <ChartPieIcon className="size-5"/>
-                            <h2 className="text-lg font-semibold">Academic Progress</h2>
-                        </span>
+            <div className="flex justify-between items-center animate-pulse">
+                <div> 
+                    <span className="inline-flex gap-2 items-center">
+                        <ChartPieIcon className="size-5"/>
+                        <h2 className="text-lg font-semibold">Academic Progress</h2>
+                    </span>
 
-                        <p className="text-sm text-gray-600"> Loading Details... </p>
-                    </div>
+                    <p className="text-sm text-gray-600"> Loading Details... </p>
                 </div>
-            </div>        
+            </div>
         )
     }    
     
     // Error State
     if (error != "" && loading == false) {
         return (
-            <div className="flex flex-col bg-white p-6 rounded-lg">
-                <div className="flex justify-between items-center">
-                    <div> 
-                        <span className="inline-flex gap-2 items-center">
-                            <ChartPieIcon className="size-5"/>
-                            <h2 className="text-lg font-semibold">Academic Progress</h2>
-                        </span>
+            <div className="flex justify-between items-center">
+                <div> 
+                    <span className="inline-flex gap-2 items-center">
+                        <ChartPieIcon className="size-5"/>
+                        <h2 className="text-lg font-semibold">Academic Progress</h2>
+                    </span>
 
-                        <p className="text-sm text-gray-600">{error}</p>
-                    </div>
+                    <p className="text-sm text-gray-600">{error}</p>
                 </div>
             </div>
         )
     }
 
     return (
-        <div className="bg-white p-6 rounded-lg shadow">
+        <>
             <div className="flex justify-between items-center">
                 <div> 
                     <span className="inline-flex gap-2 items-center">
@@ -248,6 +244,6 @@ export default function AcademicProgressClient(props: ProgressClientProps) {
                     <p className="font-semibold text-gray-600">There are no results from this class</p>
                 }
             </div>
-        </div>
+        </>
     )
 }

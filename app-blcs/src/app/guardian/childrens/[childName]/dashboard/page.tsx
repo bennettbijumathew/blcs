@@ -13,11 +13,14 @@ import {
   Tooltip,
   Legend,
 } from "chart.js"
-import { ArrowPathIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline"
+import { ArrowPathIcon, CalendarIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline"
 import AttendanceClient from "./Attendance"
 import DayTimetable from "@/components/common/timetable/event-timetable";
+import AcademicProgressClient from "./AcademicProgress"
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
+
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 interface AttendanceItem {
   status: "Present" | "Late" | "Not Present"
@@ -42,13 +45,6 @@ const GuardianDashboardPage: NextPage = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const [academicProgress] = useState({
-    reading: 85,
-    writing: 70,
-    speaking: 92,
-    cultural: 78,
-  })
-
   useEffect(() => {
     const selectedChildId = Cookies.get("selectedChildId") ?? null;
     const selectedChildFirstName = Cookies.get("selectedChildFirstName") ?? null;
@@ -65,7 +61,7 @@ const GuardianDashboardPage: NextPage = () => {
       setLoading(true)
       setError(null)
       try {
-        const res = await fetch(`http://localhost:3000/guardian/dashboard/${studentId}`, {
+        const res = await fetch(`${apiLink}/guardian/dashboard/${studentId}`, {
           cache: "no-store",
           credentials: "include",
           method: "GET",
@@ -81,7 +77,6 @@ const GuardianDashboardPage: NextPage = () => {
 
         const data: DashboardData = await res.json()
         setDashboardData(data)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (err: any) {
         console.error("Fetch error:", err)
         setError(err.message || "An unknown error occurred while fetching dashboard data.")
@@ -155,38 +150,40 @@ const GuardianDashboardPage: NextPage = () => {
             </div>
           </div>
 
-          {/* Academic Progress */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+            {/* Academic Progress */} 
             <div className="bg-white p-6 rounded-lg shadow">
-              <h2 className="text-lg font-semibold mb-4">Academic Progress</h2>
-              {Object.entries(academicProgress).map(([subject, value]) => (
-                <div key={subject} className="mb-4">
-                  <div className="flex justify-between">
-                    <span className="capitalize">{subject}</span>
-                    <span>{value}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-3">
-                    <div className="bg-green-500 h-3 rounded-full" style={{ width: `${value}%` }} />
-                  </div>
-                </div>
-              ))}
+              <AcademicProgressClient studentId={studentId}/>
             </div>
 
             {/* Attendance */}
-            <div className="bg-white p-6 rounded-lg shadow col-span-1 lg:col-span-2">
+            <div className="bg-white p-6 rounded-lg shadow">
               <AttendanceClient
                 attendanceRecords={dashboardData?.attendance || []}
                 studentName={`${studentFirstName} ${studentLastName}`}
               />
             </div>
+          </div>
 
-            {/* Upcoming Events */}
-            <div className="bg-white p-6 rounded-lg shadow">
+          {/* Timetable */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
+            <div className="col-span-2 bg-white p-6 rounded-lg shadow">
+                <div> 
+                    <span className="inline-flex gap-2 items-center">
+                        <CalendarIcon className="size-5"/>
+                        <h2 className="text-lg font-semibold">Timetable</h2>
+                    </span>
+                </div>
+
+                <DayTimetable events={events} />
+            </div>
+
+            <div className="bg-white p-6 rounded-lg shadow col-span-1">
               <h2 className="text-lg font-semibold mb-4">Upcoming Events</h2>
               <ul className="divide-y divide-gray-200">
                 {upcomingEvents.length > 0 ? (
                   upcomingEvents.map((evt, index) => (
-                    <li key={index} className="py-3 flex justify-between items-center">
+                    <li key={index} className="flex justify-between items-center">
                       <span className="font-medium text-gray-700">{evt.date}</span>
                       <span className="text-gray-800">{evt.title}</span>
                     </li>
@@ -195,14 +192,6 @@ const GuardianDashboardPage: NextPage = () => {
                   <li className="py-3 text-gray-500 text-center">No upcoming events.</li>
                 )}
               </ul>
-            </div>
-          </div>
-
-          {/* Timetable */}
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold mb-4 text-center">Timetable</h2>
-            <div className="bg-white p-6 rounded-lg shadow w-full">
-                 <DayTimetable events={events} />
             </div>
           </div>
         </div>

@@ -14,7 +14,7 @@ interface AttendanceRecord {
   creationDate?: string
 }
 
-const apiLink = "http://localhost:3000";
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 export default function AttendancePage() {
   const [studentId, setStudentId] = useState<string | null>(null);

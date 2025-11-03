@@ -202,73 +202,6 @@ export default function AnnouncementsClient({
                 </div>
             </div>
 
-                <div className="border border-gray-300 rounded-lg overflow-hidden bg-white">
-                    <table className="w-full">
-                        <thead className="bg-gray-100">
-                            <tr>
-                                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                                    Announcement Title
-                                </th>
-                                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                                    <div className="flex items-center gap-2">
-                                        Date
-                                        <ChevronUpIcon className="w-4 h-4" />
-                                    </div>
-                                </th>
-                                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                                    Type
-                                </th>
-                                <th className="text-left p-4 font-medium text-black border-b border-gray-300">
-                                    Posted by:
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {getPaginatedAnnouncements(filteredAnnouncements, itemsPerPage, currentPage).length > 0 ? (
-                                getPaginatedAnnouncements(filteredAnnouncements, itemsPerPage, currentPage).map((announcement: Announcement) => (
-                                    <tr
-                                        key={announcement.id}
-                                        className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
-                                        onClick={() => handleAnnouncementClick(announcement)}
-                                    >
-                                        <td className="p-4 text-black font-semibold">
-                                            <div className="flex items-center gap-2">
-                                                <span
-                                                    className={
-                                                        announcement.read
-                                                            ? "font-normal hover:underline"
-                                                            : "font-semibold hover:underline"
-                                                    }
-                                                >
-                                                    {announcement.title}
-                                                </span>
-                                                {announcement.priority === "important" && (
-                                                    <div className="content-center w-20 pl-2 pr-2 border border-red-400 rounded-sm bg-red-300">
-                                                        <p className="text-center text-xs">Important</p>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td className="p-4 text-black">
-                                            {announcement.date && !isNaN(parseInt(announcement.date)) 
-                                                ? new Date(parseInt(announcement.date) * 1000).toLocaleDateString()
-                                                : 'No date'
-                                            }
-                                        </td>
-                                        <td className="p-4 text-black">{announcement.type || 'N/A'}</td>
-                                        <td className="p-4 text-black">{announcement.author || 'Unknown'}</td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan={4} className="p-4 text-center text-gray-500">
-                                        No announcements to display.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
             <div className="border border-gray-300 rounded-lg overflow-hidden bg-white">
                 <table className="w-full">
                     <thead className="bg-gray-100">
@@ -316,7 +249,12 @@ export default function AnnouncementsClient({
                                             )}
                                         </div>
                                     </td>
-                                    <td className="p-4 text-black">{announcement.date || 'No date'}</td>
+                                    <td className="p-4 text-black">
+                                        {announcement.date && !isNaN(parseInt(announcement.date)) 
+                                            ? new Date(parseInt(announcement.date) * 1000).toLocaleDateString()
+                                            : 'No date'
+                                        }
+                                    </td>
                                     <td className="p-4 text-black">{announcement.type || 'N/A'}</td>
                                     <td className="p-4 text-black">{announcement.author || 'Unknown'}</td>
                                 </tr>
@@ -336,7 +274,7 @@ export default function AnnouncementsClient({
                 <button
                     onClick={() => handlePageChange(currentPage - 1)}
                     disabled={currentPage === 0}
-                    className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="p-3 text-black cursor-pointer border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <ChevronLeftIcon className="w-4 h-4" />
                 </button>
@@ -346,10 +284,10 @@ export default function AnnouncementsClient({
                         <button
                             key={page}
                             onClick={() => handlePageChange(page)}
-                            className={`px-4 py-2 rounded-md transition-colors ${
+                            className={`px-4 py-2 rounded-md transition-colors  ${
                                 currentPage === page
                                 ? "bg-emerald-700 text-white hover:bg-green-700"
-                                : "text-black border border-gray-300 hover:bg-gray-50"
+                                : "text-black border border-gray-300 hover:bg-gray-50 cursor-pointer"
                             }`}
                         >
                             {page + 1}
@@ -360,7 +298,7 @@ export default function AnnouncementsClient({
                     <button
                         onClick={() => handlePageChange(currentPage + 1)}
                         disabled={currentPage + 1 >= getPageAmount(filteredAnnouncements.length, itemsPerPage) || getPageAmount(filteredAnnouncements.length, itemsPerPage) === 0}
-                        className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="p-3 cursor-pointer text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <ChevronRightIcon className="w-4 h-4" />
                     </button>
@@ -384,7 +322,7 @@ export default function AnnouncementsClient({
                                     onClick={() => setSelectedAnnouncement(null)}
                                     className="text-gray-500 hover:text-gray-700 text-2xl"
                                 >
-                                    ×
+                                    x
                                 </button>
                             </div>
                             
@@ -404,13 +342,6 @@ export default function AnnouncementsClient({
                         </div>
                     </div>
                 )}
-                <button
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    disabled={currentPage + 1 >= getPageAmount(filteredAnnouncements.length, itemsPerPage) || getPageAmount(filteredAnnouncements.length, itemsPerPage) === 0}
-                    className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                    <ChevronRightIcon className="w-4 h-4" />
-                </button>
             </div>
         
     )

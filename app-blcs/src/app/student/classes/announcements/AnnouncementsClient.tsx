@@ -306,7 +306,7 @@ export default function AnnouncementsClient({
 
                 {/* Announcement Detail Modal */}
                 {selectedAnnouncement && (
-                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setSelectedAnnouncement(null)}>
+                    <div className="fixed inset-0 bg-black/40 bg-opacity-50 flex items-center justify-center z-50" onClick={() => setSelectedAnnouncement(null)}>
                         <div className="bg-white rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
                             <div className="flex justify-between items-start mb-4">
                                 <div>

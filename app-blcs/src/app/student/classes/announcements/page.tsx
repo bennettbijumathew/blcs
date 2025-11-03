@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { cookies } from "next/headers"
 import AnnouncementsClient from "./AnnouncementsClient"
 
 interface Announcement {
@@ -31,9 +32,9 @@ interface RawAnnouncement {
 
 const apiLink = "http://localhost:3000"
 
-async function getAllAnnouncementsData(): Promise<Announcement[]> {
+async function getClassAnnouncementsData(classId: string): Promise<Announcement[]> {
   try {
-    const response = await fetch(`${apiLink}/student/classes/announcements`)
+    const response = await fetch(`${apiLink}/student/classes/${classId}/announcements`)
     if (!response.ok) {
       console.error(`Failed to fetch announcements: ${response.status}`)
       return []
@@ -65,12 +66,11 @@ async function getAllAnnouncementsData(): Promise<Announcement[]> {
   }
 }
 
-interface PageProps {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
-}
-
 export default async function AnnouncementsPage() {
-  const announcements = await getAllAnnouncementsData()
+  // Gets the class id from the cookies
+  const cookieStore = await cookies()
+  const classId = cookieStore.get('currentClassId')?.value || ''
+  const announcements = await getClassAnnouncementsData(classId)
 
   return (
     <AnnouncementsClient

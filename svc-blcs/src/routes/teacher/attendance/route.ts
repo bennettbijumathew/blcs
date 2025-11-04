@@ -18,13 +18,14 @@ export default class TeacherAttendanceRouter {
 
     this.routes.use(cookieParser());
     
-    this.routes.get("/attendance/:classId", this.getClassAttendance);
+    this.routes.get("/attendance/:classId", this.getClassAttendanceDetails);
     this.routes.post("/attendance/:classId", this.createAttendance);
     this.routes.get("/attendance/:classId/students", this.getStudentsFromMoodle);
+    this.routes.get("/attendance/:classId/:sessionId", this.getSesssionDetails);
   }
 
   // Get attendance records
-  getClassAttendance = async (req: express.Request, res: express.Response) => {
+  getClassAttendanceDetails = async (req: express.Request, res: express.Response) => {
     try {
       const classId = req.params.classId.toString();
 
@@ -155,15 +156,68 @@ export default class TeacherAttendanceRouter {
         })
       }
 
-      // On getting the result, the result is sent as a sucessful response
+      // On getting the result, the result is s ent as a sucessful response
       res.status(200).send(filteredResults);
     } 
     
     // This section runs where there is an issue with moodle, or a network issue
     catch (err) {
-        HttpError.isHttpError(err)
-            ? res.status(err.status).send({ message: err.message })
-            : res.status(500).send({ message: "Unknown error" });
+      HttpError.isHttpError(err)
+        ? res.status(err.status).send({ message: err.message })
+        : res.status(500).send({ message: "Unknown error" });
+    }
+  }
+
+  getSesssionDetails = async (req: express.Request, res: express.Response) => {
+    try {
+      const classId = req.params.classId.toString();
+      const sessionId = req.params.sessionId.toString();
+
+      const command = new QueryCommand({
+          TableName: "Attendance",
+          KeyConditionExpression: "ID = :pkValue",
+          ExpressionAttributeValues: {
+            ":pkValue": `Session::${sessionId}`,
           }
+      });
+
+      const result = await ddbDocClient.send(command)
+
+      let students = []
+      let details = {}
+      
+      for (const item of result.Items ?? []) {
+        if (item.METADATA.includes("Student::")) {
+          students.push({
+            studentId: item.studentId,
+            studentName: item.studentName,
+            notes: item.notes,
+            status: item.status
+          })
+        }
+
+        else if (item.METADATA == "Details") {
+          details = {
+            classId: item.classId,
+            createdAt: item.createdAt,
+            date: item.date,
+            lessonType: item.lessonType,
+            roomNumber: item.roomNumber,
+            teacherId: item.teacherId,
+            time: item.time
+          }
+        }
+      }
+
+      res.status(200).send({
+        details: details,
+        students: students
+      })
+    }
+    catch (err) {
+      HttpError.isHttpError(err)
+        ? res.status(err.status).send({ message: err.message })
+        : res.status(500).send({ message: "Unknown error" });
+    }
   }
 }

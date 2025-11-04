@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { PlusIcon } from "@heroicons/react/24/outline";
 import PageHeader from "@/components/teacher/page/header";
 import Cookies from "js-cookie";
+import { useRouter } from "next/navigation";
 
 interface Student {
 	firstName: string;
@@ -30,7 +31,6 @@ interface AttendanceSession {
 const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 export default function TeacherAttendancePage() {
-	const [students, setStudents] = useState<Student[]>([]);
 	const [sessions, setSessions] = useState<AttendanceSession[]>([]);
 	const [showModal, setShowModal] = useState(false);
 	const [loading, setLoading] = useState(false);
@@ -41,9 +41,9 @@ export default function TeacherAttendancePage() {
 		roomNumber: ""
 	});
 	const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
-
 	const classId = Cookies.get("currentClassId") || ""
-  
+	const router = useRouter()
+
 	useEffect(() => {
 		fetchStudents(classId);
 		fetchSessions(classId);
@@ -56,7 +56,6 @@ export default function TeacherAttendancePage() {
 			
 			if (response.ok) {
 				const data = await response.json();
-				setStudents(data);				
 
 				setAttendance(data.map((student: Student) => ({
 					studentId: student.userId,
@@ -129,6 +128,10 @@ export default function TeacherAttendancePage() {
 		));
 	};
 
+	const navigateToLesson = (lessonId: string) => {
+		router.push(`/teacher/class/attendance/${lessonId.replace("Session::", "")}`)
+	}
+
 	return (
 		<div className="flex flex-1 flex-col gap-3 sm:gap-4 lg:gap-5">
 			<PageHeader title="Attendance">
@@ -156,18 +159,18 @@ export default function TeacherAttendancePage() {
 						<tbody>
 							{sessions.length > 0 ? (
 								sessions.map((session) => (
-								<tr key={session.ID} className="border-b border-gray-100 hover:bg-gray-50">
-									<td className="p-4">{session.date}</td>
-									<td className="p-4">{session.time}</td>
-									<td className="p-4">{session.lessonType}</td>
-									<td className="p-4">{session.roomNumber}</td>
-								</tr>
+									<tr key={session.ID} className="border-b border-gray-100 hover:bg-gray-50" onClick={() => navigateToLesson(session.ID)}>
+										<td className="p-4">{session.date}</td>
+										<td className="p-4">{session.time}</td>
+										<td className="p-4">{session.lessonType}</td>
+										<td className="p-4">{session.roomNumber}</td>
+									</tr>
 								))
 							) : (
 								<tr>
-								<td colSpan={4} className="p-8 text-center text-gray-500">
-									No attendance sessions recorded yet.
-								</td>
+									<td colSpan={4} className="p-8 text-center text-gray-500">
+										No attendance sessions recorded yet.
+									</td>
 								</tr>
 							)}
 						</tbody>
@@ -187,21 +190,21 @@ export default function TeacherAttendancePage() {
 									<div>
 										<label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
 										<input
-										type="date"
-										required
-										value={formData.date}
-										onChange={(e) => setFormData({...formData, date: e.target.value})}
-										className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+											type="date"
+											required
+											value={formData.date}
+											onChange={(e) => setFormData({...formData, date: e.target.value})}
+											className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
 										/>
 									</div>
 									<div>
 										<label className="block text-sm font-medium text-gray-700 mb-1">Time</label>
 										<input
-										type="time"
-										required
-										value={formData.time}
-										onChange={(e) => setFormData({...formData, time: e.target.value})}
-										className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+											type="time"
+											required
+											value={formData.time}
+											onChange={(e) => setFormData({...formData, time: e.target.value})}
+											className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
 										/>
 									</div>
 								</div>
@@ -256,7 +259,7 @@ export default function TeacherAttendancePage() {
 												>
 													<option value="present">Present</option>
 													<option value="late">Late</option>
-													<option value="absent">Absent</option>
+													<option value="notpresent">Absent</option>
 												</select>
 												</td>
 												<td className="p-3">

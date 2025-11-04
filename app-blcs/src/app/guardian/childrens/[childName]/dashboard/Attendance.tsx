@@ -5,7 +5,7 @@ import { CalendarIcon } from "@heroicons/react/24/outline"
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts"
 
 interface AttendanceRecord {
-  status: "Present" | "Late" | "Not Present"
+  status: "present" | "absent" | "late"
 }
 
 interface AttendanceClientProps {
@@ -15,9 +15,9 @@ interface AttendanceClientProps {
 
 export default function AttendanceClient({ attendanceRecords, studentName }: AttendanceClientProps) {
   const attendanceStats = useMemo(() => {
-    const present = attendanceRecords.filter(r => r.status === "Present").length
-    const late = attendanceRecords.filter(r => r.status === "Late").length
-    const absent = attendanceRecords.filter(r => r.status === "Not Present").length
+    const present = attendanceRecords.filter(r => r.status === "present").length
+    const late = attendanceRecords.filter(r => r.status === "late").length
+    const absent = attendanceRecords.filter(r => r.status === "absent").length
 
     return { present, late, absent }
   }, [attendanceRecords])

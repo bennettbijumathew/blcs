@@ -38,6 +38,7 @@ export default function AttendancePage() {
       try {
         const res = await fetch(`${apiLink}/guardian/attendance/${studentId}`, { cache: 'no-store', credentials: "include" });
         const data = await res.json();
+        console.log(data)
         setAttendanceRecords(data || []);
       } catch (err) {
         console.error(err);

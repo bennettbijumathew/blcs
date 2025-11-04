@@ -24,10 +24,9 @@ export default class GuardianDashboardRouter {
             const currentTime = Math.floor(Date.now() / 1000); 
 
             const attendanceParams = {
-				TableName: "Classes",
-				FilterExpression: "contains(METADATA, :attendance) AND studentId = :studentId",
+				TableName: "Attendance",
+				FilterExpression: "METADATA = :studentId",
 				ExpressionAttributeValues: {
-					":attendance": "Attendance::",
 					":studentId": studentId,
 				}
 			};

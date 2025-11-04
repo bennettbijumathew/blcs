@@ -19,25 +19,53 @@ export default class GuardianAttendanceRouter {
 	getStudentAttendance = async (req: express.Request, res: express.Response) => {
 		try {
 			const studentId = req.params.studentId;
+			console.log(studentId)
 
 			// Scan the Attendance table for records with matching studentId
 			const params = {
 				TableName: "Attendance",
-				FilterExpression: "begins_with(METADATA, :student) AND studentId = :studentId",
+				FilterExpression: "METADATA = :studentMetadata OR METADATA = :detailsMetadata",
 				ExpressionAttributeValues: {
-					":attendance": "Attendance::",
-					":studentId": studentId,
+					":studentMetadata": studentId,
+					":detailsMetadata": "Details",
 				}
 			};
 
 			const command = new ScanCommand(params);
 			const result = await ddbDocClient.send(command);
 			
+			
 			// If no attendance records found, return empty array
 			if (!result.Items || result.Items.length === 0) {
 				return res.status(200).send([]);
 			}
+			
+			let details = {}
+			let records = []
 
+			for (const item of result.Items ?? []) {
+				if (item.METADATA.includes("Student::")) {
+					records.push({
+						studentId: item.studentId,
+						studentName: item.studentName,
+						notes: item.notes,
+						status: item.status
+					})
+				}
+
+				else if (item.METADATA == "Details") {
+					details = {
+						classId: item.classId,
+						createdAt: item.createdAt,
+						date: item.date,
+						lessonType: item.lessonType,
+						roomNumber: item.roomNumber,
+						teacherId: item.teacherId,
+						time: item.time
+					}
+				}
+			}
+			
 			// Sort by creation date if available, otherwise by METADATA
 			const sortedItems = result.Items.sort((a, b) => {
 				if (a.creationDate && b.creationDate) {
@@ -47,7 +75,10 @@ export default class GuardianAttendanceRouter {
 				return (b.METADATA ?? "").localeCompare(a.METADATA ?? "");
 			});
 
-			res.status(200).send(sortedItems);
+			res.status(200).send({
+				details, 
+				records
+			});
 		} 
 		catch (err) {
 			console.error("Error fetching attendance:", err);

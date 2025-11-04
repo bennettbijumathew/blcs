@@ -102,7 +102,7 @@ export default function AddZoomSessionPage() {
                         type="text"
                         minLength={1}
                         maxLength={150}
-                        placeholder="Enter title (e.g., Lecture One!)"
+                        placeholder="The Zoom link"
                         className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                         required
                     />

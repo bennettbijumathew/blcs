@@ -3,6 +3,7 @@
 import { StarIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import useSWR from "swr";
+import { useAuth } from "@/lib/useAuth";
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
@@ -11,7 +12,13 @@ export default function SchoolActions() {
 		acknowledgedByCurrentTeacher: boolean;
 	}
 	
-	const { data: actions = [] } = useSWR(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions?teacherId=teacher1`, fetcher)
+	const { user } = useAuth();
+	const teacherId = user?.userId || 'teacher1';
+	
+	const { data: actions = [] } = useSWR(
+		teacherId ? `${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions?teacherId=${teacherId}` : null, 
+		fetcher
+	)
     const pendingCount = actions.filter((action: Action) => !action.acknowledgedByCurrentTeacher).length
 
     return (

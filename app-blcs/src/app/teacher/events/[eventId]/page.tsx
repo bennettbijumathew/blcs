@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import dayjs from "dayjs";
+import PageHeader from "@/components/teacher/page/header";
+import { ChevronLeftIcon } from "@heroicons/react/24/outline";
 
 interface EventData {
   ID: string;
@@ -119,19 +121,18 @@ export default function EventDetailsPage() {
 
   return (
     <div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Event Details</h1>
-        <Link href="/teacher/events">
-          <button className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md transition">
-            Back to Events
-          </button>
-        </Link>
-      </div>
+      <PageHeader title={event.title}>
+          <Link
+              href="/teacher/events"
+              className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2"
+          >
+              <ChevronLeftIcon className="w-4 h-4" />
+              Back to Events
+          </Link>
+      </PageHeader>
 
       {/* Event Information */}
-      <div className="bg-white rounded-lg border border-gray-300 p-6">
-        <h2 className="text-xl font-semibold mb-4">{event.title}</h2>
-        
+      <div className="bg-white rounded-lg border border-gray-400 p-6">        
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Start Date & Time</label>
@@ -165,7 +166,7 @@ export default function EventDetailsPage() {
       </div>
 
       {/* My Consent */}
-      <div className="bg-white rounded-lg border border-gray-300 p-6">
+      <div className="bg-white rounded-lg border border-gray-400 p-6">
         <h3 className="text-lg font-semibold mb-4">My Consent for this Event</h3>
         
         <div className="flex items-center gap-4">

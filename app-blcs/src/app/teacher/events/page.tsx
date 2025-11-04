@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MagnifyingGlassIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import dayjs from "dayjs";
 import Cookies from "js-cookie";
+import PageHeader from "@/components/teacher/page/header";
 
 interface Event {
   eventId: string;
@@ -22,7 +23,7 @@ export default function TeacherEventsPage() {
   const [filteredEvents, setFilteredEvents] = useState<Event[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [loading, setLoading] = useState(true);
-  const itemsInTable = 8;
+  const itemsInTable = 5;
 
   // This function gets the necessary events related to the child
   const fetchEventsAndConsents = async () => {
@@ -147,22 +148,20 @@ export default function TeacherEventsPage() {
 
   return (
     <div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
-      <h1 className="text-2xl font-bold">Events</h1>
+      <PageHeader title="Events">
+        <div className="relative flex-1 max-w-md">
+          <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 size-4" />
+          <input
+            type="text"
+            placeholder="Search for Events..."
+            className="pl-10 pr-2 py-2 hover:bg-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent w-full"
+            onChange={(e) => handleSearch(e.target.value)}
+          />
+        </div>
+      </PageHeader>
 
-      <section className="flex flex-col justify-between flex-1">
+      <section className="flex flex-col justify-between flex-1 border border-gray-400 rounded-lg p-4">
         <main className="mb-3 sm:mb-4 lg:mb-5">
-          <div className="flex flex-row justify-between mb-3 sm:mb-4 lg:mb-5">
-            <div className="relative flex-1 max-w-md">
-              <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 size-4" />
-              <input
-                type="text"
-                placeholder="Search for Events..."
-                className="pl-10 pr-2 py-2 hover:bg-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-transparent w-full"
-                onChange={(e) => handleSearch(e.target.value)}
-              />
-            </div>
-          </div>
-
           <div className="border border-gray-300 rounded-md overflow-x-scroll sm:overflow-auto">
             <table className="w-full">
               <thead className="bg-gray-100 border-b border-gray-300">

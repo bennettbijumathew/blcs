@@ -70,7 +70,7 @@ export default function TeacherResourcesPage() {
     
     const fetchResources = async () => {
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? 'http://localhost:3000'}/api/resources`);
+            const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? 'http://localhost:3000'}/teacher/resources`);
             
             if (!response.ok) {
                 const errorText = await response.text();
@@ -98,7 +98,7 @@ export default function TeacherResourcesPage() {
             const formData = new FormData();
             formData.append('file', selectedFile);
             
-            const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/api/resources/upload`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/resources/upload`, {
                 method: 'POST',
                 body: formData
             });

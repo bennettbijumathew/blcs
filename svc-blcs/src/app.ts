@@ -64,6 +64,7 @@ import {
 
 import adminTimetableRouter from "./routes/admin-timetable.ts"
 import teacherSchoolActionsRouter from "./routes/teacher-schoolactions.ts"
+import teacherResourcesRouter from "./routes/resources.ts"
 import cookieParser from 'cookie-parser';
 
 const app = express();
@@ -132,5 +133,8 @@ app
 
   // Teacher school actions routes
   .use("/teacher/schoolactions", teacherSchoolActionsRouter)
+
+  // Teacher resources routes
+  .use("/teacher/resources", teacherResourcesRouter)
 
 export default app;

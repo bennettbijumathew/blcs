@@ -1,4 +1,4 @@
-name: ProjectA-B-build
+name: BLCS-build
 on: [push]
 jobs: 
   build:

@@ -1,4 +1,4 @@
-name: ProjectA-B-deploy
+name: BLCS-deploy
 on: 
  push:
     branches:

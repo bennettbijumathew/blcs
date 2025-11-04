@@ -54,7 +54,6 @@ export default class GuardianAttendanceRouter {
 				}
 
 				else if (item.METADATA == "Details") {
-					console.log(item)
 					details.push({
 						sessionId: item.ID,
 						classId: item.classId,

@@ -50,7 +50,7 @@ export default function AttendanceClient({
     const present = attendanceRecords.filter(r => r.status === "present").length
     const late = attendanceRecords.filter(r => r.status === "absent").length
     const absent = attendanceRecords.filter(r => r.status === "late").length
-    const percentage = total > 0 ? Math.ceil((present / total) * 100) : 0
+    const percentage = total > 0 ? Math.round((present / total) * 100) : 0
     
     return {
       total,

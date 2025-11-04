@@ -1,8 +1,6 @@
 # BLCS - Bengali Language & Cultural School Management System
 
-[![Build Status](https://github.com/joonochakma/blcs/workflows/ProjectA-B-build/badge.svg)](https://github.com/joonochakma/blcs/actions)
-[![Security Scan](https://github.com/joonochakma/blcs/workflows/CodeQL/badge.svg)](https://github.com/joonochakma/blcs/security/code-scanning)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 
 A comprehensive school management system built for Bengali Language & Cultural School, featuring multi-role dashboards, integrated Moodle LMS, and cloud-native architecture.
 

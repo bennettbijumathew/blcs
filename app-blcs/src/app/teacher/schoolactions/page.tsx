@@ -1,11 +1,12 @@
 'use client'
 
 import PageHeader from "@/components/teacher/page/header";
-import { CheckCircleIcon, ExclamationTriangleIcon, InformationCircleIcon, PlusIcon } from "@heroicons/react/24/outline";
+import { CheckCircleIcon, ExclamationTriangleIcon, InformationCircleIcon, PlusIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { CheckCircleIcon as CheckCircleIconSolid } from "@heroicons/react/24/solid";
 import dayjs from "dayjs";
 import { useState} from "react";
 import useSWR, { mutate } from "swr";
+import Link from "next/link";
 
 interface SchoolAction {
   id: string;
@@ -224,20 +225,21 @@ export default function TeacherSchoolActionsPage() {
                 key={action.id}
                 className={`border rounded-lg p-6 ${getPriorityColor(action.priority)} ${
                   action.acknowledgedByCurrentTeacher ? 'opacity-75 bg-gray-50' : ''
-                }`}
+                } hover:shadow-md transition-shadow cursor-pointer`}
               >
                 <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-start gap-3">
+                  <Link href={`/teacher/schoolactions/${action.id}`} className="flex items-start gap-3 flex-1">
                     {getPriorityIcon(action.priority)}
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900">
+                      <h3 className="text-lg font-semibold text-gray-900 hover:text-green-600 transition-colors">
                         {action.title}
                       </h3>
                       <p className="text-sm text-gray-600">
                         {dayjs(action.createdAt).format('MMM D, YYYY')}
                       </p>
                     </div>
-                  </div>
+                    <ChevronRightIcon className="w-5 h-5 text-gray-400 ml-auto" />
+                  </Link>
                   
                   <div className="flex flex-col items-end gap-2">
                     {action.acknowledgedByCurrentTeacher ? (
@@ -262,9 +264,11 @@ export default function TeacherSchoolActionsPage() {
                   </div>
                 </div>
 
-                <p className="text-gray-700 leading-relaxed mb-4">
-                  {action.description}
-                </p>
+                <Link href={`/teacher/schoolactions/${action.id}`}>
+                  <p className="text-gray-700 leading-relaxed mb-4 hover:text-gray-900 transition-colors">
+                    {action.description}
+                  </p>
+                </Link>
 
                 <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                   action.priority === 'high' 

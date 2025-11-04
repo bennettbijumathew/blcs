@@ -1,8 +1,10 @@
 import dayjs from "dayjs"
 import PageHeader from "@/components/teacher/page/header"
-import { CalendarIcon, PlusIcon, VideoCameraIcon } from "@heroicons/react/24/outline"
+import { CalendarIcon, PlusIcon, TrashIcon, VideoCameraIcon } from "@heroicons/react/24/outline"
 import { cookies } from "next/headers"
 import Link from "next/link"
+import { redirect } from "next/navigation"
+import Form from "next/form"
 
 const apiLink = process.env.EXPRESS_JS_API_LINK ?? ""
 
@@ -16,6 +18,39 @@ interface ZoomItem {
   recordingLink?: string
   description?: string
   recurruring: string
+}
+
+async function deleteZoomEntry(formData: FormData) {
+    "use server"
+
+    // Gets the class details from the stored cookie.
+    const cookieStore = await cookies();
+    const classId = cookieStore.get('currentClassId')?.value || '';
+
+    const data = {
+      "zoomId": formData.get("zoomId"),
+    }
+    
+    // Deletes the zoom entry
+    const response = await fetch(`${apiLink}/teacher/classes/${classId}/${data.zoomId}`, {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${cookieStore.get("cognitoIdToken")?.value}`,
+            ContentType: "application/json"
+        },
+        body: JSON.stringify(data),
+        credentials: "include"
+    });
+
+    // If the zoom entry has been deleted, head to the announcements list
+    if (await response.status == 201 || await response.status == 200) {
+      redirect(`/teacher/class/zoom?tab=${formData.get("entryType")}`);
+    }
+    else {
+      const newError = await response.json()
+      console.log(newError)
+      redirect(`/teacher/class/zoom?tab=${formData.get("entryType")}&error=${encodeURIComponent(newError.message)}`);
+    }
 }
 
 async function getZoomData(classId: string) {
@@ -47,7 +82,7 @@ function formatDate(dateString: string) {
 export default async function TeacherZoomPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>
+  searchParams: Promise<{ tab?: string, error?: string }>
 }) {
   // Gets the class id from the cookies
   const cookieStore = await cookies()
@@ -55,6 +90,7 @@ export default async function TeacherZoomPage({
   const zoomData = await getZoomData(classId)
   const params = await searchParams
   const activeTab = params.tab || "sessions"
+  const error = params.error || "";
 
   // Separate sessions (with zoomLink) and recordings (with recordingLink)
   const sessions = zoomData
@@ -97,7 +133,9 @@ export default async function TeacherZoomPage({
   return (
     <div className="flex flex-col flex-1 gap-3 sm:gap-4 lg:gap-5">
       <PageHeader title="Zoom">
-        <div className="flex gap-x-2">
+        {
+          activeTab === "sessions" 
+          ? 
           <Link
             href="/teacher/class/zoom/add-session"
             className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2"
@@ -105,6 +143,7 @@ export default async function TeacherZoomPage({
             <PlusIcon className="w-4 h-4" />
             Add Session
           </Link>
+          :
           <Link
             href="/teacher/class/zoom/add-recording"
             className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2"
@@ -112,7 +151,7 @@ export default async function TeacherZoomPage({
             <PlusIcon className="w-4 h-4" />
             Add Recording
           </Link>
-        </div>
+        }
       </PageHeader>
 
       <div className="flex-1 border border-gray-400 rounded-lg p-6 bg-white">
@@ -155,6 +194,7 @@ export default async function TeacherZoomPage({
                   <th className="text-left p-4 font-medium text-gray-700">Date & Time</th>
                   <th className="text-left p-4 font-medium text-gray-700">Recurring</th>
                   <th className="text-left p-4 font-medium text-gray-700">Link</th>
+                  <th className="text-left p-4 font-medium text-gray-700">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -196,11 +236,38 @@ export default async function TeacherZoomPage({
                           <span className="text-gray-400">No link</span>
                         )}
                       </td>
+                      <td className="p-4">
+                        <Form action={deleteZoomEntry}>
+                          <input 
+                            name="zoomId"
+                            defaultValue={session.id}
+                            type="text" 
+                            aria-disabled 
+                            hidden
+                          />
+
+                          <input 
+                            name="entryType"
+                            defaultValue={"sessions"}
+                            type="text" 
+                            aria-disabled 
+                            hidden
+                          />
+
+                          <button
+                            type="submit"
+                            className="flex items-center gap-2 px-3 py-1 cursor-pointer border border-red-300 text-red-600 rounded-md hover:bg-red-50 transition-colors"
+                          >
+                              <TrashIcon className="size-5"/>
+                              Delete
+                          </button>
+                        </Form>
+                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={4} className="p-8 text-center text-gray-500">
+                    <td colSpan={5} className="p-8 text-center text-gray-500">
                       No sessions found in database.
                     </td>
                   </tr>
@@ -217,6 +284,7 @@ export default async function TeacherZoomPage({
                   <th className="text-left p-4 font-medium text-gray-700">Date</th>
                   <th className="text-left p-4 font-medium text-gray-700">Duration</th>
                   <th className="text-left p-4 font-medium text-gray-700">Link</th>
+                  <th className="text-left p-4 font-medium text-gray-700">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -243,11 +311,38 @@ export default async function TeacherZoomPage({
                           Watch Recording
                         </a>
                       </td>
+                      <td className="p-4">
+                        <Form action={deleteZoomEntry}>
+                          <input 
+                            name="zoomId"
+                            defaultValue={recording.id}
+                            type="text" 
+                            aria-disabled 
+                            hidden
+                          />
+
+                          <input 
+                            name="entryType"
+                            defaultValue={"recordings"}
+                            type="text" 
+                            aria-disabled 
+                            hidden
+                          />
+
+                          <button
+                            type="submit"
+                            className="flex items-center gap-2 px-3 py-1 cursor-pointer border border-red-300 text-red-600 rounded-md hover:bg-red-50 transition-colors"
+                          >
+                              <TrashIcon className="size-5"/>
+                              Delete
+                          </button>
+                        </Form>
+                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={4} className="p-8 text-center text-gray-500">
+                    <td colSpan={5} className="p-8 text-center text-gray-500">
                       No recordings found in database.
                     </td>
                   </tr>
@@ -257,6 +352,16 @@ export default async function TeacherZoomPage({
           )}
         </div>
       </div>
+      {
+        error == ""
+        ?
+        null
+        :
+        <div className="w-full bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
+            <h1 className="font-bold block">Error</h1>
+            <p className="text-sm mt-1">{error}</p>
+        </div>
+      }
     </div>
   )
 }

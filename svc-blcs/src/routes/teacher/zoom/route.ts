@@ -2,6 +2,7 @@ import express from "express"
 import { ddbDocClient } from "../../../utils/dynamoClient.ts"
 import { ScanCommand, PutCommand, UpdateCommand, DeleteCommand, QueryCommand} from "@aws-sdk/lib-dynamodb"
 import HttpError from "http-errors"
+import { CognitoJwtVerifier } from "aws-jwt-verify"
 
 const { Router } = express
 
@@ -245,6 +246,28 @@ export default class TeacherZoomRouter {
   deleteZoomEntry = async (req: express.Request, res: express.Response) => {
     try {
       const { zoomId, classId } = req.params
+      const authHeader = req.headers.authorization;
+      
+      // Returns an error message for when no token is provided
+      if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        return res.status(401).json({ message: "No Bearer token provided" });
+      }
+
+      // Verifys the given token and is then used to fetch the current user's name and id.
+      const token = authHeader.replace("Bearer ", "");
+
+      const verifier = CognitoJwtVerifier.create({
+        userPoolId: process.env.userPoolId ?? "",
+        tokenUse: "id",
+        clientId: process.env.userPoolClientId ?? "",
+      });
+
+      const payload = await verifier.verify(token);
+
+      // Exits the function if a the user deleting the entry is not a teacher
+      if (payload["cognito:groups"]?.includes("teacher") == false) {
+        return res.status(500).send({ message: "Not authorized to delete the zoom entry" })
+      }
 
       const deleteCommand = new DeleteCommand({
         TableName: "Classes",
@@ -256,9 +279,9 @@ export default class TeacherZoomRouter {
 
       await ddbDocClient.send(deleteCommand)
 
-      res.status(200).send({ success: true })
-      return
-    } catch (err: unknown) {
+      return res.status(201).send({ message: "Announcement has been deleted" })
+    } 
+    catch (err: unknown) {
       if (HttpError.isHttpError(err)) {
         return res.status(err.status).send({ message: err.message })
       }

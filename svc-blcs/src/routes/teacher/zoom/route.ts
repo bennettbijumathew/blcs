@@ -12,6 +12,7 @@ export default class TeacherZoomRouter {
     this.routes = Router();
     this.routes.get("/classes/:classId/zoom", this.getZoomData);
     this.routes.post("/classes/:classId/zoom/session", this.postZoomSession);
+    this.routes.post("/classes/:classId/zoom/recording", this.postZoomRecording);
     this.routes.put("/classes/:classId/:zoomId", this.putZoomEntry);
     this.routes.delete("/classes/:classId/:zoomId", this.deleteZoomEntry);
   }
@@ -46,7 +47,7 @@ export default class TeacherZoomRouter {
     }
   }
 
-  // POST METHOD, create new zoom session for
+  // POST METHOD, create new zoom session for the class
   postZoomSession = async (req: express.Request, res: express.Response) => {
     try {
       const classId = req.params.classId
@@ -84,6 +85,61 @@ export default class TeacherZoomRouter {
           description: description,
           recurring: recurring, 
           zoomLink: zoomLink
+        },
+      })
+
+      await ddbDocClient.send(putCommand)
+
+      return res.status(201).send({ success: true, zoomId: newZoomId })
+    } catch (err: unknown) {
+      if (HttpError.isHttpError(err)) {
+        return res.status(err.status).send({ message: err.message })
+      }
+      if (err instanceof Error) {
+        return res.status(500).send({ message: err.message })
+      }
+      return res.status(500).send({ message: "Unknown Error" })
+    }
+  }
+
+  // POST METHOD, create new zoom recording for the class
+  postZoomRecording = async (req: express.Request, res: express.Response) => {
+    try {
+      const classId = req.params.classId
+      const { title, startDate, endDate, recordingLink, description, recurring } = JSON.parse(req.body)
+
+      const queryParams = {
+        TableName: "Classes",
+        KeyConditionExpression: "ID = :classId AND begins_with(#metadata, :zoom)",
+        ExpressionAttributeNames: {
+          "#metadata": "METADATA",
+        },
+        ExpressionAttributeValues: {
+          ":classId": `Class::${classId}`,
+          ":zoom": "Zoom::",
+        },
+      }
+
+      const existingItems = await ddbDocClient.send(new QueryCommand(queryParams))
+      const maxId =
+        existingItems.Items?.reduce((max, item) => {
+          const id = Number.parseInt((item.METADATA as string).split("::")[1])
+          return id > max ? id : max
+        }, 0) ?? 0
+
+      const newZoomId = maxId + 1
+
+      const putCommand = new PutCommand({
+        TableName: "Classes",
+        Item: {
+          ID: `Class::${classId}`,
+          METADATA: `Zoom::${newZoomId}`,
+          title: title,
+          startDate: startDate,
+          endDate: endDate,
+          description: description,
+          recurring: recurring, 
+          recordingLink: recordingLink
         },
       })
 

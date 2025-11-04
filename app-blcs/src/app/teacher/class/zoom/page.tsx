@@ -1,4 +1,3 @@
-// Frontend to Backend connection 
 import dayjs from "dayjs"
 import PageHeader from "@/components/teacher/page/header"
 import { CalendarIcon, PlusIcon, VideoCameraIcon } from "@heroicons/react/24/outline"
@@ -98,7 +97,7 @@ export default async function TeacherZoomPage({
   return (
     <div className="flex flex-col flex-1 gap-3 sm:gap-4 lg:gap-5">
       <PageHeader title="Zoom">
-        <div className="flex gap-x-4">
+        <div className="flex gap-x-2">
           <Link
             href="/teacher/class/zoom/add-session"
             className="px-4 py-2 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2"

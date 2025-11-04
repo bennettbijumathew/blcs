@@ -11,7 +11,7 @@ export default function SchoolActions() {
 		acknowledgedByCurrentTeacher: boolean;
 	}
 	
-	const { data: actions = [] } = useSWR('/api/schoolactions?teacherId=teacher1', fetcher)
+	const { data: actions = [] } = useSWR(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions?teacherId=teacher1`, fetcher)
     const pendingCount = actions.filter((action: Action) => !action.acknowledgedByCurrentTeacher).length
 
     return (

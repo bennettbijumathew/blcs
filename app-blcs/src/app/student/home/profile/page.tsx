@@ -1,126 +1,94 @@
-'use client'
+import BehaviourGraph from "@/components/student/home/behaviour-graph";
+import { cookies } from "next/headers";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 
-import Link from "next/link"
-import { Chart, CategoryScale, LinearScale, BarElement } from 'chart.js';
-import { Bar } from 'react-chartjs-2';
+const apiLink = process.env.EXPRESS_JS_API_LINK || "";
 
-// This is used to register the things needed to run the charts.
-Chart.register(CategoryScale, LinearScale, BarElement);
+async function getProfileData() {
+    const cookieStore = await cookies();
+    const token = cookieStore.get("cognitoIdToken")?.value;
 
-// These variables are temporary data structures that are used throughout the website.
-const student = {
-	name: 'Cameron Wolley',
-	email: 'camwol@gmail.com',
-	yearLevel: 4,
-	gender: 'Male',
-	age: '15 years, 5 months',
-	dateOfBirth: '23/04/2010'
+    if (!token) redirect("/login?error=missingToken");
+
+    const res = await fetch(`${apiLink}/student`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+    });
+
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ message: "Unknown error" }));
+        redirect(`/login?error=${encodeURIComponent(err.message)}`);
+    }
+
+    return res.json();
 }
 
-const academicProgress = [
-	{name: "Overall Progress", result: 85},
-	{name: "Reading", result: 95},
-	{name: "Writing", result: 55},
-	{name: "Speaking", result: 65}
-]
+export default async function ProfilePage() {
+    const data = await getProfileData();
 
-// This is the profile component for the school homepage.
-// This component will be placed in the homepage layout once the user accesses the page link.
-export default function HomeProfileView() {
-	return (
-		<>
-            <div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
+    const detentions = data.incidents.filter((item: any) => (item.incidentType == "Detention")).length;
+    const incidents = data.incidents.filter((item: any) => (item.incidentType == "Incident")).length;
+    const suspensions = data.incidents.filter((item: any) => (item.incidentType == "Suspension")).length;
+
+        return (
+		<>			
+			<div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
 				<h1 className="font-bold text-lg"> 
 					Profile
 				</h1>
-
-				<Link 
+                
+                <Link 
 					href="/student/profile" 
 					className="flex border border-gray-300 pl-2 pr-2 rounded-sm hover:bg-gray-100 transition-colors"
 				>
                     <p className="text-sm self-center select-none"> View More </p>
 				</Link>
+
 			</div>
 
             {/* Student Information */}
             <div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md">
                 <div className="content-center">
                     <h2 className="text-lg font-bold"> 
-                        {student.name} 
+                        {data.cognito.firstName} {data.cognito.lastName} 
                     </h2>
 
                     <p className="text-sm"> 
-                        Email: {student.email} 
+                        Email: {data.cognito.email} 
                     </p>
-
-                    <p className="text-sm"> 
-                        Year Level: {student.yearLevel} 
-                    </p>
-                </div>
-
-                <div className="h-16 w-16 rounded-sm bg-gray-400"> </div>
+                </div>                
             </div>
 
-            {/* Extra Student Information */}
-            <div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md">
-                <div className="flex-1 text-center">
-                    <h3 className="font-bold">
-                        Gender: 
-                    </h3>
+            <div className="flex flex-col flex-1 space-between p-4 border border-gray-400 rounded-md">
+                <h2 className="text-lg font-bold"> 
+                    Behaviour
+                </h2>
 
-                    <p> 
-                        {student.gender} 
-                    </p>
+                <BehaviourGraph detentions={detentions} incidents={incidents} suspensions={suspensions}/>
+
+                <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="bg-orange-100 p-2 rounded">
+                        <div className="text-lg font-bold text-orange-800">{detentions}</div>
+                        <div className="text-xs text-orange-600">Detentions</div>
+                    </div>
+
+                    <div className="bg-red-100 p-2 rounded">
+                        <div className="text-lg font-bold text-red-800">{incidents}</div>
+                        <div className="text-xs text-red-600">Incidents</div>
+                    </div>
+                    
+                    <div className="bg-red-200 p-2 rounded">
+                        <div className="text-lg font-bold text-red-900">{suspensions}</div>
+                        <div className="text-xs text-red-700">Suspensions</div>
+                    </div>
                 </div>
 
-                <div className="flex-1 text-center">
-                    <h3 className="font-bold">
-                        Age: 
-                    </h3>
-
-                    <p> 
-                        {student.age} 
-                    </p>
-                </div>
-
-                <div className="flex-1 text-center">
-                    <h3 className="font-bold">
-                        Date of Birth: 
-                    </h3>
-
-                    <p> 
-                        {student.dateOfBirth} 
-                    </p>
-                </div>
             </div>
 
-            {/* Progress Bars */}
-            <div className="flex flex-col flex-1 content-center p-4 border border-gray-400 rounded-md">					
-                <h3 className="font-bold pb-1 text-center">Academic Progress</h3>
+        </>
 
-                <div className="overflow-hidden h-100 md:h-40 lg:h-40 w-full flex-grow flex justify-center">
-                    <Bar 
-                        className="h-40"
-                        options={{
-                            plugins: {
-                                legend: {
-                                    display: false
-                                },
-                                title: {
-                                    display: false,
-                                },
-                            },
-                        }}
-                        data={{
-                            labels: academicProgress.map((item) => item.name),
-                            datasets: [{
-                                data: academicProgress.map((item) => item.result),
-                                backgroundColor: 'rgba(0, 122, 85, 1)',
-                            }],
-                        }}
-                    />
-                </div>
-            </div>            
-		</>
-	)
+
+
+    )
 }

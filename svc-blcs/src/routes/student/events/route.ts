@@ -21,10 +21,9 @@ export default class StudentEventRouter {
 			// This command gets all details of events that is created for students and guardians
 			const command = new ScanCommand({
 				TableName: "Events",
-				FilterExpression: "contains(viewers, :studentType) OR contains(viewers, :guardianType)",
+				FilterExpression: "contains(viewers, :studentType)",
 				ExpressionAttributeValues: {
 					":studentType": "Student",
-					":guardianType": "Guardian"
 				}
 			})
 

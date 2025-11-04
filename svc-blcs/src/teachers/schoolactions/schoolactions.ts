@@ -24,32 +24,27 @@ export async function getSchoolActions(teacherId: string) {
   );
 
   const actions = result.Items?.map((item) => ({
-    id: item.id.S,
-    title: item.title.S,
-    description: item.description.S,
-    priority: item.priority.S as 'high' | 'medium' | 'low',
-    createdAt: item.createdAt.S,
+    id: item.id,
+    title: item.title,
+    description: item.description,
+    priority: item.priority as 'high' | 'medium' | 'low',
+    createdAt: item.createdAt,
   })) ?? [];
 
-  // Filter out actions with missing IDs and check acknowledgments
-  const validActions = actions.filter(action => action.id);
-  
   const actionsWithAcknowledgments = await Promise.all(
-    validActions.map(async (action) => {
-      if (!action.id) return null;
-      
+    actions.map(async (action) => {
       const ackResult = await ddbDocClient.send(
         new QueryCommand({
           TableName: "TeacherAcknowledgments",
           KeyConditionExpression: "actionId = :actionId",
           ExpressionAttributeValues: {
-            ":actionId": { S: action.id },
+            ":actionId": action.id,
           },
         })
       );
 
       const acknowledgedByCurrentTeacher = ackResult.Items?.some(
-        (ack) => ack.teacherId.S === teacherId
+        (ack) => ack.teacherId === teacherId
       ) ?? false;
 
       return {
@@ -60,7 +55,7 @@ export async function getSchoolActions(teacherId: string) {
     })
   );
 
-  return actionsWithAcknowledgments.filter(action => action !== null);
+  return actionsWithAcknowledgments;
 }
 
 export async function createSchoolAction(action: Omit<SchoolAction, 'id' | 'createdAt' | 'acknowledgedByCurrentTeacher' | 'totalAcknowledgments'>) {
@@ -71,11 +66,11 @@ export async function createSchoolAction(action: Omit<SchoolAction, 'id' | 'crea
     new PutCommand({
       TableName: "SchoolActions",
       Item: {
-        id: { S: id },
-        title: { S: action.title },
-        description: { S: action.description },
-        priority: { S: action.priority },
-        createdAt: { S: createdAt },
+        id,
+        title: action.title,
+        description: action.description,
+        priority: action.priority,
+        createdAt,
       },
     })
   );
@@ -88,9 +83,9 @@ export async function acknowledgeAction(actionId: string, teacherId: string) {
     new PutCommand({
       TableName: "TeacherAcknowledgments",
       Item: {
-        actionId: { S: actionId },
-        teacherId: { S: teacherId },
-        acknowledgedAt: { S: new Date().toISOString() },
+        actionId,
+        teacherId,
+        acknowledgedAt: new Date().toISOString(),
       },
     })
   );

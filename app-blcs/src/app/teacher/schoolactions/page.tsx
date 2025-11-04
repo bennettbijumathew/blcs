@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 import { useState} from "react";
 import useSWR, { mutate } from "swr";
 import Link from "next/link";
+import { useAuth } from "@/lib/useAuth";
 
 interface SchoolAction {
   id: string;
@@ -21,7 +22,13 @@ interface SchoolAction {
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 export default function TeacherSchoolActionsPage() {
-  const { data: actions = [], error } = useSWR<SchoolAction[]>(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions`, fetcher);
+  const { user, loading } = useAuth();
+  const teacherId = user?.userId || 'teacher1';
+  
+  const { data: actions = [], error } = useSWR<SchoolAction[]>(
+    teacherId ? `${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions?teacherId=${teacherId}` : null, 
+    fetcher
+  );
   const [filter, setFilter] = useState<'all' | 'pending' | 'acknowledged'>('all');
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [formData, setFormData] = useState({
@@ -37,9 +44,9 @@ export default function TeacherSchoolActionsPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ teacherId: 'teacher1' }),
+        body: JSON.stringify({ teacherId }),
       });
-      mutate(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions`);
+      mutate(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions?teacherId=${teacherId}`);
     } catch (error) {
       console.error('Error acknowledging action:', error);
     }
@@ -57,7 +64,7 @@ export default function TeacherSchoolActionsPage() {
       });
       setFormData({ title: '', description: '', priority: 'medium' });
       setShowCreateForm(false);
-      mutate(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions`);
+      mutate(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/schoolactions?teacherId=${teacherId}`);
     } catch (error) {
       console.error('Error creating action:', error);
     }
@@ -97,7 +104,9 @@ export default function TeacherSchoolActionsPage() {
 
   const pendingCount = actions.filter(action => !action.acknowledgedByCurrentTeacher).length;
 
+  if (loading) return <div className="p-4">Loading...</div>;
   if (error) return <div className="p-4 text-red-600">Failed to load school actions</div>;
+  if (!user) return <div className="p-4 text-red-600">Please log in to view school actions</div>;
 
   return (
     <div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">

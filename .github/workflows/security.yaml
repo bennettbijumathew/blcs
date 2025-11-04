@@ -1,0 +1,108 @@
+# Security Scanning Workflow
+# NOTE: CodeQL requires either a public repository or GitHub Enterprise/Organization plan
+# This workflow is disabled by default for private repositories
+# To enable: Make repository public OR upgrade to GitHub Enterprise/Organization
+
+name: Security Scan
+on:
+  # Uncomment the lines below when repository is public or has Enterprise access
+  # push:
+  #   branches: [ "main" ]
+  # pull_request:
+  #   branches: [ "main" ]
+  # schedule:
+  #   - cron: '0 0 * * 1'  # Weekly scan
+
+  # Manual trigger only for private repos
+  workflow_dispatch:
+
+jobs:
+  codeql:
+    name: CodeQL Analysis
+    runs-on: ubuntu-latest
+    # Only run if repository is public or has Enterprise access
+    if: github.repository_visibility == 'public' || github.repository_owner_type == 'Organization'
+    
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ 'javascript' ]
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@v3
+      with:
+        languages: ${{ matrix.language }}
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Install dependencies
+      run: |
+        cd app-blcs && npm install
+        cd ../svc-blcs && npm install
+
+    - name: Autobuild
+      uses: github/codeql-action/autobuild@v3
+
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@v3
+      with:
+        category: "/language:${{matrix.language}}"
+
+  basic-security:
+    name: Basic Security Checks
+    runs-on: ubuntu-latest
+    # Always run basic security checks
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Install dependencies - Frontend
+      working-directory: ./app-blcs
+      run: npm install
+
+    - name: Install dependencies - Backend
+      working-directory: ./svc-blcs
+      run: npm install
+
+    - name: Run npm audit - Frontend
+      working-directory: ./app-blcs
+      run: npm audit --audit-level moderate
+      continue-on-error: true
+
+    - name: Run npm audit - Backend
+      working-directory: ./svc-blcs
+      run: npm audit --audit-level moderate
+      continue-on-error: true
+
+    - name: Check for common security issues
+      run: |
+        echo "Checking for common security patterns..."
+        # Check for hardcoded secrets (basic patterns)
+        if grep -r "password.*=" --include="*.js" --include="*.ts" --include="*.json" . | grep -v node_modules | grep -v ".git"; then
+          echo "⚠️  Potential hardcoded passwords found"
+        fi
+        
+        # Check for API keys
+        if grep -r "api.*key.*=" --include="*.js" --include="*.ts" --include="*.json" . | grep -v node_modules | grep -v ".git"; then
+          echo "⚠️  Potential API keys found"
+        fi
+        
+        echo "✅ Basic security check completed"

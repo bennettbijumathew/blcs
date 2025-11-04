@@ -108,6 +108,8 @@ npx cdk deploy --all
 - **Authentication**: Cognito
 - **Monitoring**: CloudWatch
 
+> **Note**: Full CodeQL security scanning requires either a public repository or GitHub Enterprise/Organization plan. Basic security checks (npm audit, dependency scanning) are available for private repositories.
+
 
 
 

@@ -1,7 +1,8 @@
 import express from "express"
 import { ddbDocClient } from "../../../utils/dynamoClient.ts"
-import { ScanCommand, PutCommand, UpdateCommand, DeleteCommand } from "@aws-sdk/lib-dynamodb"
+import { ScanCommand, PutCommand, UpdateCommand, DeleteCommand, QueryCommand} from "@aws-sdk/lib-dynamodb"
 import HttpError from "http-errors"
+import { CognitoJwtVerifier } from "aws-jwt-verify"
 
 const { Router } = express
 
@@ -11,7 +12,8 @@ export default class TeacherZoomRouter {
   constructor() {
     this.routes = Router();
     this.routes.get("/classes/:classId/zoom", this.getZoomData);
-    this.routes.post("/classes/:classId/zoom", this.postZoomEntry);
+    this.routes.post("/classes/:classId/zoom/session", this.postZoomSession);
+    this.routes.post("/classes/:classId/zoom/recording", this.postZoomRecording);
     this.routes.put("/classes/:classId/:zoomId", this.putZoomEntry);
     this.routes.delete("/classes/:classId/:zoomId", this.deleteZoomEntry);
   }
@@ -46,23 +48,15 @@ export default class TeacherZoomRouter {
     }
   }
 
-  // POST create new zoom session/recording for Class::1
-  postZoomEntry = async (req: express.Request, res: express.Response) => {
+  // POST METHOD, create new zoom session for the class
+  postZoomSession = async (req: express.Request, res: express.Response) => {
     try {
       const classId = req.params.classId
-      const { title, startDate, endDate, zoomLink, recordingLink, description, recurring } = req.body as {
-        title: string
-        startDate: string
-        endDate: string
-        zoomLink?: string
-        recordingLink?: string
-        description: string
-        recurring: boolean
-      }
+      const { title, startDate, endDate, zoomLink, description, recurring } = JSON.parse(req.body)
 
-      const scanParams = {
+      const queryParams = {
         TableName: "Classes",
-        FilterExpression: "ID = :classId AND begins_with(#metadata, :zoom)",
+        KeyConditionExpression: "ID = :classId AND begins_with(#metadata, :zoom)",
         ExpressionAttributeNames: {
           "#metadata": "METADATA",
         },
@@ -72,7 +66,7 @@ export default class TeacherZoomRouter {
         },
       }
 
-      const existingItems = await ddbDocClient.send(new ScanCommand(scanParams))
+      const existingItems = await ddbDocClient.send(new QueryCommand(queryParams))
       const maxId =
         existingItems.Items?.reduce((max, item) => {
           const id = Number.parseInt((item.METADATA as string).split("::")[1])
@@ -85,22 +79,74 @@ export default class TeacherZoomRouter {
         TableName: "Classes",
         Item: {
           ID: `Class::${classId}`,
-          // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
           METADATA: `Zoom::${newZoomId}`,
-          title,
-          startDate,
-          endDate,
-          description,
-          recurring, 
-          ...(zoomLink && { zoomLink }),
-          ...(recordingLink && { recordingLink }),
+          title: title,
+          startDate: startDate,
+          endDate: endDate,
+          description: description,
+          recurring: recurring, 
+          zoomLink: zoomLink
         },
       })
 
       await ddbDocClient.send(putCommand)
 
-      res.status(201).send({ success: true, zoomId: newZoomId })
-      return
+      return res.status(201).send({ success: true, zoomId: newZoomId })
+    } catch (err: unknown) {
+      if (HttpError.isHttpError(err)) {
+        return res.status(err.status).send({ message: err.message })
+      }
+      if (err instanceof Error) {
+        return res.status(500).send({ message: err.message })
+      }
+      return res.status(500).send({ message: "Unknown Error" })
+    }
+  }
+
+  // POST METHOD, create new zoom recording for the class
+  postZoomRecording = async (req: express.Request, res: express.Response) => {
+    try {
+      const classId = req.params.classId
+      const { title, startDate, endDate, recordingLink, description, recurring } = JSON.parse(req.body)
+
+      const queryParams = {
+        TableName: "Classes",
+        KeyConditionExpression: "ID = :classId AND begins_with(#metadata, :zoom)",
+        ExpressionAttributeNames: {
+          "#metadata": "METADATA",
+        },
+        ExpressionAttributeValues: {
+          ":classId": `Class::${classId}`,
+          ":zoom": "Zoom::",
+        },
+      }
+
+      const existingItems = await ddbDocClient.send(new QueryCommand(queryParams))
+      const maxId =
+        existingItems.Items?.reduce((max, item) => {
+          const id = Number.parseInt((item.METADATA as string).split("::")[1])
+          return id > max ? id : max
+        }, 0) ?? 0
+
+      const newZoomId = maxId + 1
+
+      const putCommand = new PutCommand({
+        TableName: "Classes",
+        Item: {
+          ID: `Class::${classId}`,
+          METADATA: `Zoom::${newZoomId}`,
+          title: title,
+          startDate: startDate,
+          endDate: endDate,
+          description: description,
+          recurring: recurring, 
+          recordingLink: recordingLink
+        },
+      })
+
+      await ddbDocClient.send(putCommand)
+
+      return res.status(201).send({ success: true, zoomId: newZoomId })
     } catch (err: unknown) {
       if (HttpError.isHttpError(err)) {
         return res.status(err.status).send({ message: err.message })
@@ -131,7 +177,7 @@ export default class TeacherZoomRouter {
         zoomLink?: string
         recordingLink?: string
         description?: string
-        recurring?: boolean
+        recurring?: string
       }
 
       const updateExpression: string[] = []
@@ -200,6 +246,28 @@ export default class TeacherZoomRouter {
   deleteZoomEntry = async (req: express.Request, res: express.Response) => {
     try {
       const { zoomId, classId } = req.params
+      const authHeader = req.headers.authorization;
+      
+      // Returns an error message for when no token is provided
+      if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        return res.status(401).json({ message: "No Bearer token provided" });
+      }
+
+      // Verifys the given token and is then used to fetch the current user's name and id.
+      const token = authHeader.replace("Bearer ", "");
+
+      const verifier = CognitoJwtVerifier.create({
+        userPoolId: process.env.userPoolId ?? "",
+        tokenUse: "id",
+        clientId: process.env.userPoolClientId ?? "",
+      });
+
+      const payload = await verifier.verify(token);
+
+      // Exits the function if a the user deleting the entry is not a teacher
+      if (payload["cognito:groups"]?.includes("teacher") == false) {
+        return res.status(500).send({ message: "Not authorized to delete the zoom entry" })
+      }
 
       const deleteCommand = new DeleteCommand({
         TableName: "Classes",
@@ -211,9 +279,9 @@ export default class TeacherZoomRouter {
 
       await ddbDocClient.send(deleteCommand)
 
-      res.status(200).send({ success: true })
-      return
-    } catch (err: unknown) {
+      return res.status(201).send({ message: "Announcement has been deleted" })
+    } 
+    catch (err: unknown) {
       if (HttpError.isHttpError(err)) {
         return res.status(err.status).send({ message: err.message })
       }

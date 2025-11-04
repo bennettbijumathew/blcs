@@ -1,33 +1,35 @@
 import express from "express"
 import { ddbDocClient } from "../../../utils/dynamoClient.ts";
-import { ScanCommand } from "@aws-sdk/lib-dynamodb"
+import { QueryCommand, ScanCommand } from "@aws-sdk/lib-dynamodb"
 import HttpError from "http-errors"
 
 export default class StudentZoomRouter {
   readonly routes: express.Router
 
   constructor() {
-    this.routes = express.Router()
-    this.routes.get("/zoom", this.getZoomSessions)
+    this.routes = express.Router();
+    this.routes.get("/classes/:classId/zoom", this.getZoomSessions);
   }
 
-  // GET all zoom sessions for Class::1 (read-only for students)
+  // GET all zoom sessions
   getZoomSessions = async (req: express.Request, res: express.Response) => {
     try {
-      const params = {
+      const classId = req.params.classId
+
+      const queryParams = {
         TableName: "Classes",
-        FilterExpression: "ID = :classId AND begins_with(#metadata, :zoom)",
+        KeyConditionExpression: "ID = :classId AND begins_with(#metadata, :zoom)",
         ExpressionAttributeNames: {
           "#metadata": "METADATA",
         },
         ExpressionAttributeValues: {
-          ":classId": "Class::1",
+          ":classId": `Class::${classId}`,
           ":zoom": "Zoom::",
         },
       }
 
-      const result = await ddbDocClient.send(new ScanCommand(params))
-      res.json(result.Items || [])
+      const result = await ddbDocClient.send(new QueryCommand(queryParams))
+      return res.status(200).send(result.Items || [])
     } catch (err: unknown) {
       if (HttpError.isHttpError(err)) {
         return res.status(err.status).send({ message: err.message })

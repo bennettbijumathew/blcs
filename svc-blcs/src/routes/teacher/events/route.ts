@@ -21,7 +21,6 @@ export default class TeacherEventRouter {
     this.routes.put("/events/:eventId/consent", this.updateConsent);
     this.routes.get("/events/:eventId/consent", this.getTeacherConsentInEvent);
   }
-
   // Get all of the events from the table
   getAllEvents = async (req: express.Request, res: express.Response) => {
     try {
@@ -130,7 +129,7 @@ export default class TeacherEventRouter {
   }
 
   updateConsent = async (req: express.Request, res: express.Response) => {
-    try {
+    // try {
       const { eventId } = req.params
       const { consentGiven } = req.body
       const token = req.cookies.cognitoIdToken
@@ -221,11 +220,11 @@ export default class TeacherEventRouter {
         const result = await ddbDocClient.send(putCommand)
         return res.status(201).send({ message: "Consent created successfully", item: result.Attributes })
       }
-    } catch (err) {
-      HttpError.isHttpError(err)
-        ? res.status(err.status).send({ message: err.message })
-        : res.status(500).send({ message: "Unknown error" })
-    }
+    // } catch (err) {
+    //   HttpError.isHttpError(err)
+    //     ? res.status(err.status).send({ message: err.message })
+    //     : res.status(500).send({ message: "Unknown error" })
+    // }
   }
 
   getTeacherConsentInEvent = async (req: express.Request, res: express.Response) => {

@@ -186,7 +186,7 @@ export default function TeacherEventsPage() {
                       >
                         <td className="p-4">
                           <Link
-                            href={`/teacher/events/details/${event.eventId}`}
+                            href={`/teacher/events/${event.eventId}`}
                             className="hover:underline cursor-pointer text-blue-600"
                           >
                             {event.name}

@@ -1,6 +1,7 @@
 // Frontend to Backend connection
 import Link from "next/link"
 import dayjs from "dayjs"
+import { cookies } from "next/headers"
 
 interface ZoomSession {
   ID: string
@@ -14,9 +15,9 @@ interface ZoomSession {
   recurring?: string
 }
 
-async function getZoomData() {
+async function getZoomData(classId: string) {
   try {
-    const res = await fetch("http://localhost:3000/student/zoom", {
+    const res = await fetch(`http://localhost:3000/student/classes/${classId}/zoom`, {
       cache: "no-store",
     })
     if (!res.ok) return []
@@ -32,7 +33,12 @@ export default async function StudentZoomPage({
 }: {
   searchParams: Promise<{ tab?: string }>
 }) {
-  const zoomData = await getZoomData()
+  
+  // Gets the class details from the stored cookie.
+  const cookieStore = await cookies();
+  const classId = cookieStore.get('currentClassId')?.value || '';
+  
+  const zoomData = await getZoomData(classId)
   const { tab } = await searchParams
   const activeTab = tab || "sessions"
 

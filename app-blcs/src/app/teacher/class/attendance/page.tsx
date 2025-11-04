@@ -259,7 +259,7 @@ export default function TeacherAttendancePage() {
 												>
 													<option value="present">Present</option>
 													<option value="late">Late</option>
-													<option value="notpresent">Absent</option>
+													<option value="absent">Absent</option>
 												</select>
 												</td>
 												<td className="p-3">

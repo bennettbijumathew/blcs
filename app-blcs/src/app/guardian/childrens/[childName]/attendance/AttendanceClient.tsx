@@ -16,15 +16,21 @@ import {
   Pie,
   Cell,
 } from "recharts"
+import dayjs from "dayjs"
 
 interface AttendanceRecord {
-  ID: string
-  METADATA: string
-  status: "Present" | "Late" | "Not Present"
+  classId: string
+  createdAt: string
+  date: string
+  lessonType: string
+  notes: string
+  roomNumber: string
+  sessionId: string
+  status: "present" | "absent" | "late"
   studentId: string
+  studentName: string
   teacherId: string
-  notes?: string
-  creationDate?: string
+  time: string
 }
 
 interface AttendanceClientProps {
@@ -41,11 +47,11 @@ export default function AttendanceClient({
 
   const attendanceStats = useMemo(() => {
     const total = attendanceRecords.length
-    const present = attendanceRecords.filter(r => r.status === "Present").length
-    const late = attendanceRecords.filter(r => r.status === "Late").length
-    const absent = attendanceRecords.filter(r => r.status === "Not Present").length
-    const percentage = total > 0 ? Math.round(((present + late) / total) * 100) : 0
-
+    const present = attendanceRecords.filter(r => r.status === "present").length
+    const late = attendanceRecords.filter(r => r.status === "absent").length
+    const absent = attendanceRecords.filter(r => r.status === "late").length
+    const percentage = total > 0 ? Math.ceil((present / total) * 100) : 0
+    
     return {
       total,
       present,
@@ -61,27 +67,27 @@ export default function AttendanceClient({
     { name: "Absent", value: attendanceStats.absent, color: "#ef4444" },
   ]
 
-  const displayRecords = useMemo(() => {
-    return attendanceRecords.map(record => {
-      const lessonMatch = record.METADATA?.match(/Lesson::(\d+)/)
-      const lessonNumber = lessonMatch ? lessonMatch[1] : "N/A"
+  // const displayRecords = useMemo(() => {
+  //   return attendanceRecords.map(record => {
+  //     const lessonMatch = record.sessionId?.match(/Lesson::(\d+)/)
+  //     const lessonNumber = lessonMatch ? lessonMatch[1] : "N/A"
       
-      return {
-        date: record.creationDate || `Lesson ${lessonNumber}`,
-        status: record.status,
-        reason: record.notes,
-        note: record.status === "Late" ? record.notes : undefined
-      }
-    }).reverse()
-  }, [attendanceRecords])
+  //     return {
+  //       date: record.createdAt || `Lesson ${lessonNumber}`,
+  //       status: record.status,
+  //       reason: record.notes,
+  //       note: record.status === "late" ? record.notes : undefined
+  //     }
+  //   }).reverse()
+  // }, [attendanceRecords])
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "Present":
+      case "present":
         return "bg-green-100 text-green-800"
-      case "Not Present":
+      case "absent":
         return "bg-red-100 text-red-800"
-      case "Late":
+      case "late":
         return "bg-yellow-100 text-yellow-800"
       default:
         return "bg-gray-100 text-gray-800"
@@ -90,11 +96,11 @@ export default function AttendanceClient({
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case "Present":
+      case "present":
         return <CheckCircleIcon className="w-4 h-4 text-green-600" />
-      case "Not Present":
+      case "absent":
         return <XCircleIcon className="w-4 h-4 text-red-600" />
-      case "Late":
+      case "late":
         return <ExclamationTriangleIcon className="w-4 h-4 text-yellow-600" />
       default:
         return <ClockIcon className="w-4 h-4 text-gray-600" />
@@ -202,7 +208,7 @@ export default function AttendanceClient({
                               className={`font-bold ${
                                 attendanceStats.percentage >= 95
                                   ? "text-green-600"
-                                  : attendanceStats.percentage >= 90
+                                  : attendanceStats.percentage >= 70
                                     ? "text-yellow-600"
                                     : "text-red-600"
                               }`}
@@ -215,7 +221,7 @@ export default function AttendanceClient({
                               className={`h-2 rounded-full ${
                                 attendanceStats.percentage >= 95
                                   ? "bg-green-500"
-                                  : attendanceStats.percentage >= 90
+                                  : attendanceStats.percentage >= 70
                                     ? "bg-yellow-500"
                                     : "bg-red-500"
                               }`}
@@ -225,7 +231,7 @@ export default function AttendanceClient({
                           <div className="text-xs text-gray-500">
                             {attendanceStats.percentage >= 95
                               ? "Excellent attendance!"
-                              : attendanceStats.percentage >= 90
+                              : attendanceStats.percentage >= 70
                                 ? "Good attendance"
                                 : "Needs improvement"}
                           </div>
@@ -267,26 +273,26 @@ export default function AttendanceClient({
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h3 className="text-lg font-semibold">Attendance Records</h3>
-                  <span className="text-sm text-gray-500">{displayRecords.length} total records</span>
+                  <span className="text-sm text-gray-500">{attendanceRecords.length} total records</span>
                 </div>
 
-                {displayRecords.length > 0 ? (
+                {attendanceRecords.length > 0 ? (
                   <div className="space-y-3">
-                    {displayRecords.map((record, index) => (
+                    {attendanceRecords.map((record, index) => (
                       <div key={index} className="bg-white rounded-lg border shadow-sm p-4">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-4">
                             {getStatusIcon(record.status)}
                             <div>
-                              <div className="font-medium">{record.date}</div>
-                              <div className="text-sm text-gray-600">
-                                {record.status === "Present" || record.status === "Late" ? (
+                              <div className="font-medium">{dayjs(record.date).format("dddd, MMMM D, YYYY, hh:mmA")}</div>
+                              {/* <div className="text-sm text-gray-600">
+                                {record.status === "present" || record.status === "late" ? (
                                   <>Status: {record.status}</>
                                 ) : (
-                                  record.reason || "No reason provided"
+                                  record.notes || "No reason provided"
                                 )}
-                              </div>
-                              {record.note && <div className="text-xs text-yellow-600 mt-1">{record.note}</div>}
+                              </div> */}
+                              {record.notes && <div className="text-sm text-gray-600 mt-1">{record.notes}</div>}
                             </div>
                           </div>
                           <span

@@ -5,13 +5,18 @@ import Cookies from "js-cookie";
 import AttendanceClient from "./AttendanceClient";
 
 interface AttendanceRecord {
-  ID: string
-  METADATA: string
-  status: "Present" | "Late" | "Not Present"
+  classId: string
+  createdAt: string
+  date: string
+  lessonType: string
+  notes: string
+  roomNumber: string
+  sessionId: string
+  status: "present" | "absent" | "late"
   studentId: string
+  studentName: string
   teacherId: string
-  notes?: string
-  creationDate?: string
+  time: string
 }
 
 const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
@@ -38,9 +43,9 @@ export default function AttendancePage() {
       try {
         const res = await fetch(`${apiLink}/guardian/attendance/${studentId}`, { cache: 'no-store', credentials: "include" });
         const data = await res.json();
-        console.log(data)
         setAttendanceRecords(data || []);
-      } catch (err) {
+      } 
+      catch (err) {
         console.error(err);
       }
     };

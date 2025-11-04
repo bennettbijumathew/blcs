@@ -105,7 +105,7 @@ export default class TeacherAttendanceRouter {
             Item: {
               ID: sessionId,
               METADATA: `Student::${user}`,
-              studentId: student.studentId,
+              studentId: user,
               studentName: student.studentName,
               status: student.status,
               notes: student.notes || "",

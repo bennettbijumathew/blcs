@@ -19,7 +19,6 @@ export default class GuardianAttendanceRouter {
 	getStudentAttendance = async (req: express.Request, res: express.Response) => {
 		try {
 			const studentId = req.params.studentId;
-			console.log(studentId)
 
 			// Scan the Attendance table for records with matching studentId
 			const params = {
@@ -34,18 +33,19 @@ export default class GuardianAttendanceRouter {
 			const command = new ScanCommand(params);
 			const result = await ddbDocClient.send(command);
 			
-			
 			// If no attendance records found, return empty array
 			if (!result.Items || result.Items.length === 0) {
 				return res.status(200).send([]);
 			}
 			
-			let details = {}
+			let details = []
 			let records = []
 
 			for (const item of result.Items ?? []) {
 				if (item.METADATA.includes("Student::")) {
 					records.push({
+						sessionId: item.ID,
+						classId: item.META,
 						studentId: item.studentId,
 						studentName: item.studentName,
 						notes: item.notes,
@@ -54,7 +54,9 @@ export default class GuardianAttendanceRouter {
 				}
 
 				else if (item.METADATA == "Details") {
-					details = {
+					console.log(item)
+					details.push({
+						sessionId: item.ID,
 						classId: item.classId,
 						createdAt: item.createdAt,
 						date: item.date,
@@ -62,23 +64,16 @@ export default class GuardianAttendanceRouter {
 						roomNumber: item.roomNumber,
 						teacherId: item.teacherId,
 						time: item.time
-					}
+					})
 				}
 			}
 			
-			// Sort by creation date if available, otherwise by METADATA
-			const sortedItems = result.Items.sort((a, b) => {
-				if (a.creationDate && b.creationDate) {
-					return new Date(b.creationDate).getTime() - new Date(a.creationDate).getTime();
-				}
-				// Fallback to sorting by METADATA
-				return (b.METADATA ?? "").localeCompare(a.METADATA ?? "");
-			});
+			const combined = records.map((record) => {
+				let matchingObj2 = details.find(obj2 => obj2.sessionId === record.sessionId);
+				return { ...record, ...matchingObj2 };
+			})
 
-			res.status(200).send({
-				details, 
-				records
-			});
+			res.status(200).send(combined);
 		} 
 		catch (err) {
 			console.error("Error fetching attendance:", err);

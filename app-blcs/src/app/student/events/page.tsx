@@ -43,7 +43,7 @@ export default function StudentEventsPage() {
 
     const fetchEventsWithConsent = async () => {
       try {
-        const response = await fetch("http://localhost:3000/teacher/events", {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/student/events`, {
           cache: "no-store",
         })
 
@@ -142,16 +142,29 @@ export default function StudentEventsPage() {
                       </th>
 
                       <td className="p-4 text-left">
-                        {event.startDate
-                          ? (() => {
-                              // Handle DynamoDB string format by extracting the actual timestamp
-                              const timestamp = typeof event.startDate === "string" ? event.startDate : ""
-                              const numericTimestamp = Number.parseInt(timestamp)
-                              return !isNaN(numericTimestamp)
-                                ? dayjs.unix(numericTimestamp).format("DD/MM/YYYY")
-                                : "Invalid Date"
-                            })()
-                          : "No Date"}
+                        {(() => {
+                          // Debug: log the raw startDate value
+                          console.log('Raw startDate:', event.startDate, 'Type:', typeof event.startDate)
+                          
+                          if (!event.startDate || event.startDate === "0" || event.startDate === 0) {
+                            return "No Date Set"
+                          }
+                          
+                          const timestamp = typeof event.startDate === "string" ? event.startDate : String(event.startDate)
+                          const numericTimestamp = Number(timestamp)
+                          
+                          if (!isNaN(numericTimestamp) && numericTimestamp > 0) {
+                            // If timestamp is in seconds (Unix), convert to milliseconds
+                            const date = numericTimestamp < 10000000000 
+                              ? dayjs.unix(numericTimestamp) 
+                              : dayjs(numericTimestamp)
+                            return date.format("DD/MM/YYYY")
+                          }
+                          
+                          // Try parsing as ISO string
+                          const isoDate = dayjs(event.startDate)
+                          return isoDate.isValid() ? isoDate.format("DD/MM/YYYY") : "Invalid Date"
+                        })()}
                       </td>
 
                       <td className="p-4 text-left">{event.location || "No Location"}</td>

@@ -18,12 +18,13 @@ export default class StudentEventRouter {
 	// Get all of the events from the table
 	getAllEvents = async (req: express.Request, res: express.Response) => {
 		try {
-			// This command gets all details of events that is created for students
+			// This command gets all details of events that is created for students and guardians
 			const command = new ScanCommand({
 				TableName: "Events",
-				FilterExpression: "contains(viewers, :viewerType)",
+				FilterExpression: "contains(viewers, :studentType) OR contains(viewers, :guardianType)",
 				ExpressionAttributeValues: {
-					":viewerType": "Student"
+					":studentType": "Student",
+					":guardianType": "Guardian"
 				}
 			})
 

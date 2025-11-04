@@ -23,10 +23,10 @@ export default class GuardianAttendanceRouter {
 			// Scan the Attendance table for records with matching studentId
 			const params = {
 				TableName: "Attendance",
-				FilterExpression: "begins_with(METADATA, :student) AND studentId = :studentId",
+				FilterExpression: "METADATA = :studentMetadata OR METADATA = :detailsMetadata",
 				ExpressionAttributeValues: {
-					":attendance": "Attendance::",
-					":studentId": studentId,
+					":studentMetadata": studentId,
+					":detailsMetadata": "Details",
 				}
 			};
 
@@ -37,17 +37,42 @@ export default class GuardianAttendanceRouter {
 			if (!result.Items || result.Items.length === 0) {
 				return res.status(200).send([]);
 			}
+			
+			let details = []
+			let records = []
 
-			// Sort by creation date if available, otherwise by METADATA
-			const sortedItems = result.Items.sort((a, b) => {
-				if (a.creationDate && b.creationDate) {
-					return new Date(b.creationDate).getTime() - new Date(a.creationDate).getTime();
+			for (const item of result.Items ?? []) {
+				if (item.METADATA.includes("Student::")) {
+					records.push({
+						sessionId: item.ID,
+						classId: item.META,
+						studentId: item.studentId,
+						studentName: item.studentName,
+						notes: item.notes,
+						status: item.status
+					})
 				}
-				// Fallback to sorting by METADATA
-				return (b.METADATA ?? "").localeCompare(a.METADATA ?? "");
-			});
 
-			res.status(200).send(sortedItems);
+				else if (item.METADATA == "Details") {
+					details.push({
+						sessionId: item.ID,
+						classId: item.classId,
+						createdAt: item.createdAt,
+						date: item.date,
+						lessonType: item.lessonType,
+						roomNumber: item.roomNumber,
+						teacherId: item.teacherId,
+						time: item.time
+					})
+				}
+			}
+			
+			const combined = records.map((record) => {
+				let matchingObj2 = details.find(obj2 => obj2.sessionId === record.sessionId);
+				return { ...record, ...matchingObj2 };
+			})
+
+			res.status(200).send(combined);
 		} 
 		catch (err) {
 			console.error("Error fetching attendance:", err);

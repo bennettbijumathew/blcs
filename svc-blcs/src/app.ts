@@ -14,6 +14,7 @@ import {
   guardianBehaviourRouter,
   guardianDashboardRouter,
   guardianEventRouter,
+  guardianProfileRouter,
 } from "./routes/guardian/index.ts"
 
 import { 
@@ -65,7 +66,6 @@ import {
 import adminTimetableRouter from "./routes/admin-timetable.ts"
 import teacherSchoolActionsRouter from "./routes/teacher-schoolactions.ts"
 import teacherResourcesRouter from "./routes/resources.ts"
-import cookieParser from 'cookie-parser';
 
 const app = express();
 const websiteLink = process.env.WEBSITE_LINK
@@ -88,6 +88,7 @@ app
   .use("/guardian/", guardianBehaviourRouter)
   .use("/guardian/", guardianDashboardRouter)
   .use("/guardian/", guardianEventRouter)
+  .use("/guardian/", guardianProfileRouter)
 
   // Routes that are used by the student pages
   .use("/student/", studentClassRouter)

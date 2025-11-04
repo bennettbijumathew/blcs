@@ -23,7 +23,7 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 interface AttendanceItem {
-  status: "Present" | "Late" | "Not Present"
+  status: "present" | "absent" | "late"
 }
 
 interface UpcomingEvent {

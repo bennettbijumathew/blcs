@@ -146,7 +146,7 @@ export default function StudentEventsPage() {
                           // Debug: log the raw startDate value
                           console.log('Raw startDate:', event.startDate, 'Type:', typeof event.startDate)
                           
-                          if (!event.startDate || event.startDate === "0" || event.startDate === 0) {
+                          if (!event.startDate || event.startDate === "0") {
                             return "No Date Set"
                           }
                           

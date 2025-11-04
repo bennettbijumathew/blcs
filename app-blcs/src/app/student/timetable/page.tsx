@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 import Timetable from '@/components/common/timetable/timetable'
 import Event from "../../../interfaces/event"
 import dayjs from 'dayjs';
+import PageHeader from '@/components/student/page/header';
 
 const apiLink = "http://localhost:3000"
 
@@ -19,8 +20,8 @@ async function getEventData(): Promise<Event[]> {
             events.push({
                 id: data[i].eventId,
                 title: data[i].title,
-                start: dayjs.unix(data[i].startDate).toISOString(),
-                end: data[i].endDate == undefined ? undefined : dayjs.unix(data[i].endDate).toISOString(),
+                start: data[i].startDate,
+                end: data[i].endDate == undefined ? undefined : data[i].endDate,
                 extendedProps: {
                     type: 'event',
                 },
@@ -39,10 +40,14 @@ async function getEventData(): Promise<Event[]> {
 
 export default async function StudentTimetable() {
     const events: Event[] = await getEventData()
-
+    
     return (
-        <div>
-            <Timetable events={events} />
+        <div className="flex flex-col flex-1 m-3 sm:m-4 lg:m-5 gap-y-3 sm:gap-y-4 lg:gap-y-5">
+            <PageHeader title="Events Timetable"/>
+
+            <div className="flex flex-col justify-between flex-1 border border-gray-400 rounded-lg p-4">
+                <Timetable events={events} />
+             </div>
         </div>
     )
 }

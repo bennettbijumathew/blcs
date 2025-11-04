@@ -1,5 +1,5 @@
 import express from 'express';
-import { getSchoolActions, createSchoolAction, acknowledgeAction } from '../teachers/schoolactions/schoolactions';
+import { getSchoolActions, createSchoolAction, acknowledgeAction } from '../teachers/schoolactions/schoolactions.ts';
 
 const router = express.Router();
 

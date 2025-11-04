@@ -1,12 +1,10 @@
 import {
-  DynamoDBClient,
   ScanCommand,
-  PutItemCommand,
+  PutCommand,
   QueryCommand,
-} from "@aws-sdk/client-dynamodb";
+} from "@aws-sdk/lib-dynamodb";
 import { v4 as uuidv4 } from "uuid";
-
-const client = new DynamoDBClient({});
+import { ddbDocClient } from "../../utils/dynamoClient.ts";
 
 export interface SchoolAction {
   id: string;
@@ -19,7 +17,7 @@ export interface SchoolAction {
 }
 
 export async function getSchoolActions(teacherId: string) {
-  const result = await client.send(
+  const result = await ddbDocClient.send(
     new ScanCommand({
       TableName: "SchoolActions",
     })
@@ -40,7 +38,7 @@ export async function getSchoolActions(teacherId: string) {
     validActions.map(async (action) => {
       if (!action.id) return null;
       
-      const ackResult = await client.send(
+      const ackResult = await ddbDocClient.send(
         new QueryCommand({
           TableName: "TeacherAcknowledgments",
           KeyConditionExpression: "actionId = :actionId",
@@ -69,8 +67,8 @@ export async function createSchoolAction(action: Omit<SchoolAction, 'id' | 'crea
   const id = uuidv4();
   const createdAt = new Date().toISOString();
 
-  await client.send(
-    new PutItemCommand({
+  await ddbDocClient.send(
+    new PutCommand({
       TableName: "SchoolActions",
       Item: {
         id: { S: id },
@@ -86,8 +84,8 @@ export async function createSchoolAction(action: Omit<SchoolAction, 'id' | 'crea
 }
 
 export async function acknowledgeAction(actionId: string, teacherId: string) {
-  await client.send(
-    new PutItemCommand({
+  await ddbDocClient.send(
+    new PutCommand({
       TableName: "TeacherAcknowledgments",
       Item: {
         actionId: { S: actionId },

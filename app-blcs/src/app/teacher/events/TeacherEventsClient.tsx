@@ -47,36 +47,29 @@ export default function TeacherEventsClient() {
 
   const fetchEvents = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events/`);
       
       if (!response.ok) {
         console.error(`Failed to fetch events: ${response.status}`);
         return;
       }
-
-      const data: DynamoDBEvent[] = await response.json();
       
-      // Filter only Details entries and transform data
-      const detailsOnly = data.filter(item => item.METADATA === 'Details');
-      const transformedData: Event[] = detailsOnly.map((item, index) => ({
+      const data = await response.json();
+      
+      // Filter Details entries for events
+      const detailsOnly = data.filter((item: any) => item.METADATA === 'Details');
+      const transformedData: Event[] = detailsOnly.map((item: any, index: number) => ({
         eventId: item.ID?.replace('Event::', '') || `unknown-${index}`,
         name: item.title || "Untitled Event",
         date: item.startDate || new Date().toISOString(),
-        time: item.endDate || item.startDate || new Date().toISOString(),
         location: item.location || "TBD",
         desc: item.description || "",
+        consentGiven: item.consentGiven
       }));
-      
-      // Filter Teacher entries for consents
-      const teacherEntries = data.filter(item => item.METADATA?.startsWith('Teacher::'));
-      const consentData: Consent[] = teacherEntries.map(item => ({
-        eventId: item.ID?.replace('Event::', '') || '',
-        status: item.consentGiven === true ? "Approved" : item.consentGiven === false ? "Declined" : "Pending"
-      }));
-      
+                            
       setEventsData(transformedData);
       setFilteredEvents(transformedData);
-      setConsents(consentData);
+      // setConsents(consentData);
     } catch (error) {
       console.error("Error fetching events:", error);
     } finally {

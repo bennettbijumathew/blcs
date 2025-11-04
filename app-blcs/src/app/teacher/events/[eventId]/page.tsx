@@ -12,6 +12,8 @@ interface EventData {
   endDate: string;
 }
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
+
 export default function EditEventPage() {
   const router = useRouter();
   const params = useParams();
@@ -35,7 +37,7 @@ export default function EditEventPage() {
 
   const fetchEvent = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/events/${eventId}`);
+      const response = await fetch(`${apiLink}/teacher/events/${eventId}/edit`);
       
       if (!response.ok) {
         throw new Error('Failed to fetch event');

@@ -140,12 +140,12 @@ export default function TimetableClient({ timetableData }: TimetableClientProps)
 
                   <tbody>
                     {paginatedTimetables.length > 0 ? (
-                      paginatedTimetables.map((timetable) => {
+                      paginatedTimetables.map((timetable, index) => {
                         const timetableDate = dayjs(timetable.date);
 
                         return (
                           <tr
-                            key={`${timetable.id}-${currentPage}`}
+                            key={index}
                             className="w-20 border-gray-100 transition-colors"
                           >
                             <td className="p-4">{timetable.classId}</td>

@@ -24,7 +24,7 @@ export default class GuardianEventRouter {
 
   // Get all of the events from the table
   getAllEventsForChild = async (req: express.Request, res: express.Response) => {
-    try {
+    try { 
       const childId = req.params.childId
 
       const getChildEvents = new ScanCommand({
@@ -48,10 +48,11 @@ export default class GuardianEventRouter {
       // Gets a list of events that are viewable to the guardian
       const getGuardianViewableEvents = new ScanCommand({
         TableName: "Events",
-        FilterExpression: "METADATA = :details AND contains(viewers, :viewerType)",
+        FilterExpression: "METADATA = :details AND contains(viewers, :guardianViewerType) AND contains(viewers, :studentViewerType)",
         ExpressionAttributeValues: {
           ":details": "Details",
-          ":viewerType": "Guardian",
+          ":guardianViewerType": "Guardian",
+          ":studentViewerType": "Student",
         },
       });
 
@@ -60,7 +61,7 @@ export default class GuardianEventRouter {
       const guardianEvents = guardianEventsResult.Items ?? [];
 
       const filteredEvents = guardianEvents
-        .filter(event => childEvents.some(childEvent => childEvent.ID === event.ID))
+        // .filter(event => childEvents.some(childEvent => childEvent.ID === event.ID))
         .map(event => {
           const currentEvent = childEvents.find(childEvent => childEvent.ID === event.ID)
 
@@ -74,7 +75,7 @@ export default class GuardianEventRouter {
             description: event.description,
             ID: event.ID,
             title: event.title,
-            consentGiven: currentEvent?.consentGiven ?? false
+            consentGiven: currentEvent?.consentGiven ?? null
           }
         })
       

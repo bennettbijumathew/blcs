@@ -19,31 +19,17 @@ interface Event {
   consentStatus?: "Pending" | "Approved" | "Declined"
 }
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK;
+
 export default function StudentEventsPage() {
   const [events, setEvents] = useState<Event[]>([])
-  const [studentId, setStudentId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Get student ID from URL or cookies
-    const pathSegments = window.location.pathname.split('/')
-    if (pathSegments[1] === 'student' && pathSegments[2] === 'events') {
-      // For /student/events, get from cookies or session
-      const cookieStudentId = Cookies.get('selectedChildId') || Cookies.get('studentId')
-      setStudentId(cookieStudentId || 'Student::5') // fallback for testing
-    } else {
-      // For other URL patterns
-      const currentStudentId = pathSegments[2]
-      setStudentId(currentStudentId)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!studentId) return
-
     const fetchEventsWithConsent = async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/student/events`, {
+        const response = await fetch(`${apiLink}/student/events`, {
+          credentials: "include",
           cache: "no-store",
         })
 
@@ -85,7 +71,7 @@ export default function StudentEventsPage() {
     }
 
     fetchEventsWithConsent()
-  }, [studentId])
+  }, [])
 
   if (loading) {
     return (
@@ -142,10 +128,7 @@ export default function StudentEventsPage() {
                       </th>
 
                       <td className="p-4 text-left">
-                        {(() => {
-                          // Debug: log the raw startDate value
-                          console.log('Raw startDate:', event.startDate, 'Type:', typeof event.startDate)
-                          
+                        {(() => {                          
                           if (!event.startDate || event.startDate === "0") {
                             return "No Date Set"
                           }

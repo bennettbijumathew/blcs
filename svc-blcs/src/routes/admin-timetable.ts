@@ -1,11 +1,11 @@
 import express from 'express';
-import { DynamoDBClient, PutItemCommand, ScanCommand } from '@aws-sdk/client-dynamodb';
+import { PutCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 import multer from 'multer';
+import { ddbDocClient } from '../utils/dynamoClient.ts';
 
 const router = express.Router();
 const upload = multer();
-const client = new DynamoDBClient({});
 
 // POST /admin/timetable
 router.post('/', upload.none(), async (req, res) => {
@@ -23,8 +23,8 @@ router.post('/', upload.none(), async (req, res) => {
       createdAt: { S: new Date().toISOString() }
     };
 
-    await client.send(
-      new PutItemCommand({
+    await ddbDocClient.send(
+      new PutCommand({
         TableName: 'Timetable',
         Item: timetableEntry,
       })
@@ -43,21 +43,25 @@ router.post('/', upload.none(), async (req, res) => {
 // GET /admin/timetable
 router.get('/', async (req, res) => {
   try {
-    const result = await client.send(
+    const result = await ddbDocClient.send(
       new ScanCommand({
-        TableName: 'Timetable',
+        TableName: 'Timetable'
       })
     );
 
-    const timetables = result.Items?.map(item => ({
-      id: item.id?.S,
-      classId: item.classId?.S,
-      className: item.className?.S,
-      startTime: item.startTime?.S,
-      endTime: item.endTime?.S,
-      date: item.date?.S,
-      recurring: item.recurring?.S,
-      createdAt: item.createdAt?.S
+    if (result.Items === undefined) {
+      return res.status(500).json({ error: 'Failed to fetch timetables' });
+    }
+
+    const timetables = result.Items.map(item => ({
+      id: item.id,
+      classId: item.classId,
+      className: item.className,
+      startTime: item.startTime,
+      endTime: item.endTime,
+      date: item.date,
+      recurring: item.recurring,
+      createdAt: item.createdAt
     })) || [];
 
     res.json(timetables);

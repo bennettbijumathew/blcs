@@ -12,7 +12,7 @@ interface Event {
   date: string;
   location: string;
   desc: string;
-  consentGiven: boolean;
+  consentGiven: boolean | null;
 }
 
 const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
@@ -45,10 +45,11 @@ export default function GuardianEventsPage() {
         date: item.startDate || new Date().toISOString(),
         location: item.location || "TBD",
         desc: item.description || "",
-        consentGiven: item.consentGiven
+        consentGiven: item.consentGiven ?? null
       }));
                       
       setEventsData(transformedData);
+      console.log(transformedData)
       setFilteredEvents(transformedData);
     } catch (error) {
       console.error("Error fetching events:", error);

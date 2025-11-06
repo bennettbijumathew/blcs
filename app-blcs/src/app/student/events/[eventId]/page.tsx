@@ -56,22 +56,23 @@ export default async function StudentEventDetailPage({
   const consentValue = eventDetail?.consent
   const isYes = typeof consentValue === "string" && consentValue.toLowerCase() === "yes"
   const isNo = typeof consentValue === "string" && consentValue.toLowerCase() === "no"
-  const consentText = isYes ? "Yes" : isNo ? "No" : "Pending"
-  const badgeClasses = isYes
-    ? "bg-green-200 text-green-900"
-    : isNo
-      ? "bg-red-200 text-red-900"
-      : "bg-yellow-200 text-black"
 
   return (
     <>
       <section className="flex h-fit sm:h-20 lg:h-24 mb-0 sm:mb-0 lg:mb-0 m-3 sm:m-4 lg:m-5 p-4 border border-gray-400 rounded-lg bg-green-100">
-        <div className="flex-1 content-center text-left">
+        <div className="flex justify-between items-center flex-1 content-center text-left">
           <h1 className="font-bold text-lg">{eventDetail?.title || "Untitled Event"}</h1>
+
+            <Link 
+              href="/student/events"
+              className="bg-white hover:bg-gray-100 text-black py-2 px-4 rounded-lg border border-gray-400"
+            >
+              Return to Event List
+            </Link>
         </div>
       </section>
 
-      <section className="flex h-fit sm:h-20 lg:h-200 mb-0 m-3 sm:mb-0 sm:m-4 lg:mb-0 lg:m-5 p-4 border border-gray-400 rounded-lg">
+      <section className="flex flex-1 m-3 sm:m-4 lg:m-5 p-4 border border-gray-400 rounded-lg">
         <div className="flex-1 text-left">
           <h1 className="font-bold">Event Description</h1>
           <p>{eventDetail?.description || "No description available for this event."}</p>
@@ -86,16 +87,6 @@ export default async function StudentEventDetailPage({
           <p>{eventDetail?.location || "Location not specified"}</p>
         </div>
       </section>
-
-      <div className="flex justify-between m-3 sm:m-4 lg:m-5">
-        <div className="bg-white text-black py-2 px-4 rounded-xl border border-gray-400">
-          <Link href="/student/events">Return to Event List</Link>
-        </div>
-
-        <div className={`py-2 px-4 rounded-xl border border-gray-400 ${badgeClasses}`}>
-          Consent Status: {consentText}
-        </div>
-      </div>
     </>
   )
 }

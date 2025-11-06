@@ -1,25 +1,19 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import express from 'express';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner'; // for advanced permissions
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, PutCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
+import { PutObjectCommand } from '@aws-sdk/client-s3';
+import { PutCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { randomUUID } from 'crypto';
 import multer from 'multer';
+import { ddbDocClient } from '../utils/dynamoClient.ts';
+import { s3Client } from '../utils/s3Client.ts';
 
 const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage() });
 
-const s3Client = new S3Client({ region: process.env.AWS_REGION });
-const dynamoClient = new DynamoDBClient({ region: process.env.AWS_REGION });
-const docClient = DynamoDBDocumentClient.from(dynamoClient);
-
-
-
 // GET /api/resources - List all resources
 router.get('/', async (req, res) => {
   try {
-    const result = await docClient.send(new ScanCommand({
+    const result = await ddbDocClient.send(new ScanCommand({
       TableName: process.env.TEACHER_RESOURCES_TABLE
     }));
 
@@ -59,7 +53,7 @@ router.post('/upload', upload.single('file'), async (req, res) => {
     const downloadUrl = `https://${process.env.TEACHER_RESOURCES_BUCKET}.s3.${process.env.AWS_REGION}.amazonaws.com/${key}`;
 
     // Save metadata to DynamoDB
-    await docClient.send(new PutCommand({
+    await ddbDocClient.send(new PutCommand({
       TableName: process.env.TEACHER_RESOURCES_TABLE,
       Item: {
         id: fileId,

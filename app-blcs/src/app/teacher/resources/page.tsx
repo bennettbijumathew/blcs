@@ -16,7 +16,7 @@ interface Resource {
 }
 
 
-
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 // This function is used to get the page amount for the pagination table. 
 const getPageAmount = (itemAmount: number, itemsPerPage: number) => {
@@ -70,7 +70,7 @@ export default function TeacherResourcesPage() {
     
     const fetchResources = async () => {
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? 'http://localhost:3000'}/teacher/resources`);
+            const response = await fetch(`${apiLink}/teacher/resources`);
             
             if (!response.ok) {
                 const errorText = await response.text();
@@ -98,7 +98,7 @@ export default function TeacherResourcesPage() {
             const formData = new FormData();
             formData.append('file', selectedFile);
             
-            const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/teacher/resources/upload`, {
+            const response = await fetch(`${apiLink}/teacher/resources/upload`, {
                 method: 'POST',
                 body: formData
             });
@@ -180,9 +180,9 @@ export default function TeacherResourcesPage() {
                                 paginatedResources(filteredResources, itemsInTable, currentPage, sortMode).length > 0
                                 ?
                                 // If the items in the pagniated resources are greater than 0, show the full table 
-                                paginatedResources(filteredResources, itemsInTable, currentPage, sortMode).map((resource) => (
+                                paginatedResources(filteredResources, itemsInTable, currentPage, sortMode).map((resource, index) => (
                                     <tr
-                                        key={resource.name}
+                                        key={index}
                                         className="w-20 border-gray-100 hover:bg-gray-50 transition-colors"
                                     >
                                         <td className="p-4">{resource.name}</td>
@@ -252,7 +252,7 @@ export default function TeacherResourcesPage() {
 			
 			{/* Upload Modal */}
 			{showUploadModal && (
-				<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+				<div className="fixed inset-0 bg-gray-500/50 bg-opacity-50 flex items-center justify-center z-50">
 					<div className="bg-white rounded-lg p-6 w-96">
 						<h3 className="text-lg font-semibold mb-4">Upload Resource</h3>
 						

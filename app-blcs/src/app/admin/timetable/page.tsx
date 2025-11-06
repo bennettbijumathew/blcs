@@ -36,5 +36,6 @@ async function getTimetableData(): Promise<Timetable[]> {
 
 export default async function TimetablePage() {
   const timetableData = await getTimetableData();
+  console.log(timetableData)
   return <TimetableClient timetableData={timetableData} />;
 }

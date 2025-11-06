@@ -14,9 +14,11 @@ interface EventDetail {
   consent?: string
 }
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK;
+
 async function getEventDetail(eventId: string): Promise<EventDetail | null> {
   try {
-    const response = await fetch(`http://localhost:3000/student/events/${eventId}`, {
+    const response = await fetch(`${apiLink}/student/events/${eventId}`, {
       cache: "no-store",
     })
 

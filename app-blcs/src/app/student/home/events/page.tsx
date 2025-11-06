@@ -1,63 +1,63 @@
 import Link from "next/link";
 import dayjs from "dayjs";
-
-interface RemoteEvent {
-  ID: string;
-  title?: string;
-  name?: string;
-  startDate: string | null;
-  endDate?: string | null;
-  consentGiven: boolean;
-}
+import { cookies } from "next/headers";
 
 interface Event {
-  id: string;
-  name: string;
-  date: dayjs.Dayjs | null;
-  consentGiven: boolean;
+  ID: string;
+  METADATA: string
+  consentGiven: boolean | null
+  endDate: dayjs.Dayjs | string | null;
+  title: string;
+  location: string;
+  startDate: dayjs.Dayjs | string | null;
 }
+
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK;
 
 // Fetch events from the backend
 async function getEvents(): Promise<Event[]> {
   try {
-    const response = await fetch("http://localhost:3000/student/events", {
-      cache: "no-store",
+    const cookieStore = await cookies()
+
+    const response = await fetch(`${apiLink}/student/events`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${cookieStore.get("cognitoIdToken")?.value}`,
+        ContentType: "application/json"
+      },
+      credentials: "include",
+      // cache: 'force-cache'
     });
 
     if (!response.ok) {
       throw new Error("Failed to fetch events");
     }
 
-    const remoteEvents: RemoteEvent[] = await response.json();
+    const data = await response.json()
 
-    // Normalize to the internal Event shape with robust date parsing
-    const mapped: Event[] = remoteEvents.map((ev) => {
-      const title = ev.title ?? ev.name ?? "Untitled Event";
-
-      // Try to parse startDate as Unix timestamp (seconds) or as an ISO/array string
-      let start: dayjs.Dayjs | null = null;
-      if (ev.startDate) {
-        const asNum = Number(ev.startDate);
-        if (!Number.isNaN(asNum) && Number.isFinite(asNum)) {
-          // If it's a numeric string, treat as Unix timestamp (seconds)
-          // dayjs.unix expects seconds
-          start = dayjs.unix(asNum);
-        } else {
-          // Fallback: try parsing as ISO/date string
-          const maybeParsed = dayjs(ev.startDate);
-          start = maybeParsed.isValid() ? maybeParsed : null;
-        }
-      }
+    // Filter Details entries for events
+    const detailsOnly = data.filter((item: any) => item.METADATA === 'Details')
+    
+    // Filter Attendees entries for consents (all consent records)
+    const attendeesOnly = data.filter((item: any) => 
+      item.METADATA?.startsWith('Attendees::')
+    )
+    
+    // Show all events with their consent status
+    const eventsWithConsent = detailsOnly.map((event: any) => {
+      const eventId = event.ID?.replace('Event::', '')
+      const consent = attendeesOnly.find((attendee: any) => 
+        attendee.ID?.replace('Event::', '') === eventId
+      )
 
       return {
-        id: ev.ID,
-        name: title,
-        date: start,
-        consentGiven: ev.consentGiven,
-      };
-    });
+        ...event,
+        consentGiven: consent?.consentGiven === true ? true : 
+                      consent?.consentGiven === false ? false : null
+      }
+    })
 
-    return mapped;
+    return eventsWithConsent;
   } catch (error) {
     console.error("Error fetching events:", error as Error);
     return [];
@@ -66,7 +66,7 @@ async function getEvents(): Promise<Event[]> {
 
 // Main component - server component fetching data from backend
 export default async function HomeEventsView() {
-  const events = await getEvents();
+  const events: Event[] = await getEvents();
 
   return (
     <>
@@ -83,13 +83,13 @@ export default async function HomeEventsView() {
 
       <div className="overflow-y-scroll h-100 md:h-40 lg:h-40 flex-grow">
         {events.length > 0 ? (
-          events.map((item) => {
+          events.map((item, index) => {
             // Compute consent text with a fallback to "Pending" if not clearly defined
             const consentText =
               item.consentGiven === true
                 ? "Yes"
                 : item.consentGiven === false
-                ? "No"
+                ? "No"  
                 : "Pending";
 
             // Determine badge color based on consent status
@@ -102,19 +102,19 @@ export default async function HomeEventsView() {
 
             // Format date safely
             const formattedDate =
-              item.date && item.date.isValid()
-                ? item.date.format("dddd, DD MMMM YYYY")
+              dayjs(item.startDate) && dayjs(item.startDate).isValid()
+                ? dayjs(item.startDate).format("dddd, DD MMMM YYYY")
                 : "Unknown Date";
 
             return (
-              <Link key={item.id} href={`/student/events/${item.id}`}>
+              <Link key={index} href={`/student/events/${item.ID}`}>
                 <div className="flex justify-between mb-4 p-4 border border-gray-400 rounded-md hover:bg-gray-100 transition-colors">
                   <div className="content-center">
-                    <h2 className="text-md font-bold">{item.name}</h2>
-                    <p className="text-sm">{formattedDate}</p>
+                    <h2 className="text-md font-bold">{item.title}</h2>
+                    <p className="text-sm">{formattedDate != undefined && formattedDate}</p>
                   </div>
 
-                  <div className={`py-2 px-4 rounded-xl border border-gray-400 ${badgeClasses}`}>
+                  <div className={`py-1 flex items-center justify-center rounded-lg border border-gray-400 ${badgeClasses} min-w-52`}>
                     Consent Status: {consentText}
                   </div>
                 </div>

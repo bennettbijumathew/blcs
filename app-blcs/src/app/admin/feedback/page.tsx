@@ -21,7 +21,7 @@ interface Feedback {
   createdAt?: string;
 }
 
-const apiLink = "http://localhost:3000"
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 // Helper function to get status styling
 const getStatusStyling = (status: string) => {

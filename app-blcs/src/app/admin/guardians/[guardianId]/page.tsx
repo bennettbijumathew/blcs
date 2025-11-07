@@ -40,7 +40,7 @@ interface PageProps {
   params: Promise<{ guardianId: string }>;
 }
 
-const apiLink = "http://localhost:3000";
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 /* Fetch full guardian data */
 async function getGuardianData(guardianId: string): Promise<GuardianData | null> {

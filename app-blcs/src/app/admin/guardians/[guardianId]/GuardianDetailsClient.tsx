@@ -358,7 +358,7 @@ export default function GuardianDetailsClient({
               {/* Behaviour Summary (unchanged visuals) */}
               <div className="space-y-6">
                 <div className="bg-gray-100 p-4 rounded-lg border border-gray-400">
-                  <h4 className="font-semibold mb-4 text-black font-bold text-xl">
+                  <h4 className="mb-4 text-black font-bold text-xl">
                     Children Behaviour Summary
                   </h4>
 

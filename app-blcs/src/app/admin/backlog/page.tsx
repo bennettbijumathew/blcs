@@ -11,6 +11,8 @@ interface BacklogItem {
   lastAdded: Dayjs;
 }
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
+
 export default function Backlog() {
   const [files, setFiles] = useState<BacklogItem[]>([]);
   const [dragOver, setDragOver] = useState(false);
@@ -19,7 +21,7 @@ export default function Backlog() {
 
   const fetchBacklogItems = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/admin/backlog`);
+      const response = await fetch(`${apiLink}/admin/backlog`);
       
       if (!response.ok) {
         const errorText = await response.text();
@@ -48,7 +50,7 @@ export default function Backlog() {
         const formData = new FormData();
         formData.append('file', file);
         
-        const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/admin/backlog/upload`, {
+        const response = await fetch(`${apiLink}/admin/backlog/upload`, {
           method: 'POST',
           body: formData
         });

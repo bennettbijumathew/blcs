@@ -3,6 +3,8 @@ import AdminSidebar from "@/components/admin/sidebar";
 import Link from "next/link";
 import { useState } from "react";
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
+
 export default function TeacherCreate() {
   const [error, setError] = useState<string>("");
   const [success, setSuccess] = useState<string>("");
@@ -17,7 +19,7 @@ export default function TeacherCreate() {
     const formData = new FormData(e.currentTarget);
     
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/admin/teachers/create`, {
+      const response = await fetch(`${apiLink}/admin/teachers/create`, {
         method: 'POST',
         body: formData
       });
@@ -48,8 +50,7 @@ export default function TeacherCreate() {
               Create Teacher
             </h1>
             <div className="flex items-center space-x-3">
-              <span className="text-gray-700 font-medium">Admin User</span>
-              <div className="w-10 h-10 bg-gray-400 rounded-full"></div>
+              <span className="text-gray-700 font-medium">School Management System</span>
             </div>
           </div>
         </div>

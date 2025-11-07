@@ -9,7 +9,9 @@ import {
   BookOpenIcon,
   ClipboardDocumentIcon,
   ArchiveBoxIcon,
-  CalendarDaysIcon
+  CalendarDaysIcon,
+  HomeIcon,
+  ClockIcon
 } from "@heroicons/react/24/outline";
 
 interface AdminStats {
@@ -24,7 +26,11 @@ const quickActions = [
   { title: "Feedback", icon: <ClipboardDocumentIcon className="w-8 h-8" />, href: "/admin/feedback" },
   { title: "Backlog", icon: <ArchiveBoxIcon className="w-8 h-8" />, href: "/admin/backlog" },
   { title: "Events", icon: <CalendarDaysIcon className="w-8 h-8" />, href: "/admin/events" },
+  { title: "Timetable", icon: <ClockIcon className="w-8 h-8" />, href: "/admin/timetable" },
+  { title: "Homepage", icon: <HomeIcon className="w-8 h-8" />, href: "/" },
 ];
+
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState<AdminStats>({ students: 0, teachers: 0, guardians: 0, total: 0 });
@@ -32,8 +38,7 @@ export default function AdminDashboard() {
 
   const fetchStats = async () => {
     try {
-      const url = `${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/admin/stats`;
-      console.log('Fetching stats from:', url);
+      const url = `${apiLink}/admin/stats`;
       
       const response = await fetch(url);
       
@@ -43,7 +48,7 @@ export default function AdminDashboard() {
       }
       
       const data = await response.json();
-      console.log('Received stats data:', data);
+      console.log('Received stats data');
       setStats(data);
     } catch (error) {
       console.error('Error fetching stats:', error);
@@ -84,13 +89,10 @@ export default function AdminDashboard() {
       {/* Main Content */}
       <div className="flex-1">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-6 py-4">
+        <div className="bg-white border-b border-gray-200 px-6 py-5">
           <div className="flex justify-between items-center">
-            <h1 className="text-2xl font-semibold text-gray-900">Welcome, John</h1>
-            <div className="flex items-center space-x-3">
-              <span className="text-gray-700 font-medium">John Smith</span>
-              <div className="w-10 h-10 bg-gray-400 rounded-full"></div>
-            </div>
+            <h1 className="text-2xl font-semibold text-gray-900">Welcome!</h1>
+            <span className="text-gray-700 font-medium">School Management Website</span>
           </div>
         </div>
 
@@ -102,12 +104,12 @@ export default function AdminDashboard() {
         {/* Dashboard Content */}
         <div className="p-6">
           {/* Stats Cards - Live data from Cognito */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             {statsCards.map((stat, index) => (
               <Link
                 key={index}
                 href={stat.href}
-                className="bg-white rounded-lg border border-gray-300 p-3 hover:shadow-md transition-shadow cursor-pointer group block"
+                className="bg-white rounded-lg border border-gray-300 px-6 py-4 hover:shadow-md transition-shadow cursor-pointer group block"
               >
                 <div className="flex items-center justify-between">
                   <div>

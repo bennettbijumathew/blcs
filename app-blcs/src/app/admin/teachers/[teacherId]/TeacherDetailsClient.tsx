@@ -43,7 +43,7 @@ export default function TeacherDetailsClient({
   const [allClasses, setAllClasses] = useState<TeacherClass[]>([]);
   const [selectedClass, setSelectedClass] = useState("");
 
-  const apiLink = "http://localhost:3000";
+  const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
   // Fetch all available classes for dropdown
   const fetchClasses = async () => {
@@ -144,14 +144,13 @@ export default function TeacherDetailsClient({
       <AdminSidebar />
       <div className="flex-1">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-6 py-4">
+        <div className="bg-white border-b border-gray-200 px-6 py-5">
           <div className="flex justify-between items-center">
             <h1 className="text-2xl font-semibold text-gray-900">
-              Welcome, Admin
+              Welcome!
             </h1>
             <div className="flex items-center space-x-3">
-              <span className="text-gray-700 font-medium">Admin User</span>
-              <div className="w-10 h-10 bg-gray-400 rounded-full"></div>
+              <span className="text-gray-700 font-medium">School Management System</span>
             </div>
           </div>
         </div>

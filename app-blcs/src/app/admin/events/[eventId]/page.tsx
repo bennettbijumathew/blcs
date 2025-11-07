@@ -1,6 +1,9 @@
 export const dynamic = "force-dynamic"
 
+import AdminSidebar from "@/components/admin/sidebar";
 import EventEditClient from "./EventEditClient"
+import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
 
 interface Attendees {
   firstName: string;
@@ -21,7 +24,7 @@ interface PageProps {
   params: Promise<{ eventId: string }>;
 }
 
-const apiLink = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? "";
 
 async function getEventData(eventId: string): Promise<Event | null> {
   try {
@@ -35,15 +38,14 @@ async function getEventData(eventId: string): Promise<Event | null> {
     }
     
     const data = await response.json()
-    console.log("Received event data:", data)
-    
+
     return {
-      eventId: data.eventId || `Event#${eventId}`,
-      name: data.name || '',
+      eventId: data.ID || '',
+      name: data.title || '',
       location: data.location || '',
-      desc: data.desc || '',
-      date: data.date || new Date().toISOString(),
-      time: data.time || new Date().toISOString(),
+      desc: data.description || '',
+      date: data.startDate || new Date().toISOString(),
+      time: data.startDate || new Date().toISOString(),
     }
   } catch (error) {
     console.error("Error fetching event:", error)
@@ -91,6 +93,53 @@ export default async function EventEditPage({ params }: PageProps) {
   if (isEditMode) {
     eventData = await getEventData(eventId)
     attendeesData = await getEventAttendees(eventId)
+
+    if (eventData == null) {
+      return (
+        <div className="flex min-h-screen bg-gray-100">
+          <AdminSidebar />
+          
+          {/* Main Content */}
+          <div className="flex-1">
+            {/* Header */}
+            <div className="bg-white border-b border-gray-200 px-6 py-5">
+              <div className="flex justify-between items-center">
+                <h1 className="text-2xl font-semibold text-gray-900">Welcome!</h1>
+                <div className="flex items-center space-x-3">
+                  <span className="text-gray-700 font-medium">School Management System</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="text-white px-6 py-6" style={{backgroundColor: '#fb2c36'}}>
+              <h2 className="text-3xl font-bold">
+                {isEditMode ? "Edit Event" : "Create New Event"}
+              </h2>
+            </div>
+
+            <div className="p-6">
+              <div className="flex justify-between bg-white rounded-lg border border-gray-300 p-6">
+                <div className="flex items-center gap-x-4">
+                  <ExclamationTriangleIcon className="h-8 w-8 text-red-500" />
+
+                  <div> 
+                    <h2 className="font-semibold"> Cannot find event </h2>
+                    <p> The events does not exist </p>
+                  </div>
+                </div>
+
+                <Link 
+                  href="/admin/events"
+                  className="bg-white flex items-center text-black border border-gray-300 cursor-pointer px-6 py-2 rounded-lg hover:bg-gray-100 transition"
+                >
+                  Back to Events
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    }
   }
 
   return (

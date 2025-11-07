@@ -146,15 +146,10 @@ export default function GuardianDetailsClient({
 
       <div className="flex-1">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-6 py-4">
+        <div className="bg-white border-b border-gray-200 px-6 py-5">
           <div className="flex justify-between items-center">
-            <h1 className="text-2xl font-semibold text-gray-900">
-              Welcome, Admin
-            </h1>
-            <div className="flex items-center space-x-3">
-              <span className="text-gray-700 font-medium">Admin User</span>
-              <div className="w-10 h-10 bg-gray-400 rounded-full"></div>
-            </div>
+            <h1 className="text-2xl font-semibold text-gray-900">Welcome!</h1>
+            <span className="text-gray-700 font-medium">School Management Website</span>
           </div>
         </div>
 
@@ -363,7 +358,7 @@ export default function GuardianDetailsClient({
               {/* Behaviour Summary (unchanged visuals) */}
               <div className="space-y-6">
                 <div className="bg-gray-100 p-4 rounded-lg border border-gray-400">
-                  <h4 className="font-semibold mb-4 text-black font-bold text-xl">
+                  <h4 className="mb-4 text-black font-bold text-xl">
                     Children Behaviour Summary
                   </h4>
 

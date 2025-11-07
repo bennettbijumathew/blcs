@@ -26,7 +26,7 @@ interface DynamoDBEvent {
   viewers?: string[];
 }
 
-const apiLink = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? "";
 
 async function getEventsData(): Promise<Event[]> {
   try {
@@ -44,7 +44,7 @@ async function getEventsData(): Promise<Event[]> {
 
     // Transform DynamoDB data to match EventsClient interface
     const transformedData: Event[] = data.map((item, index) => ({
-      eventId: `${item.ID || item.METADATA || "unknown"}-${index}`,
+      eventId: item.ID,
       name: item.title || "Untitled Event",
       date: item.startDate || new Date().toISOString(),
       time: item.startDate || new Date().toISOString(),

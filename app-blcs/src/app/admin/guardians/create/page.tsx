@@ -4,6 +4,8 @@ import Link from "next/link";
 import Children from "@/components/admin/connectChildren";
 import { useState } from "react";
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
+
 export default function GuardianCreate() {
   const [error, setError] = useState<string>("");
   const [success, setSuccess] = useState<string>("");
@@ -18,7 +20,7 @@ export default function GuardianCreate() {
     const formData = new FormData(e.currentTarget);
     
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/admin/guardians/create`, {
+      const response = await fetch(`${apiLink}/admin/guardians/create`, {
         method: 'POST',
         body: formData
       });
@@ -43,15 +45,10 @@ export default function GuardianCreate() {
 
       <div className="flex-1">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-6 py-4">
+        <div className="bg-white border-b border-gray-200 px-6 py-5">
           <div className="flex justify-between items-center">
-            <h1 className="text-2xl font-semibold text-gray-900">
-              Create Guardian
-            </h1>
-            <div className="flex items-center space-x-3">
-              <span className="text-gray-700 font-medium">Admin User</span>
-              <div className="w-10 h-10 bg-gray-400 rounded-full"></div>
-            </div>
+            <h1 className="text-2xl font-semibold text-gray-900">Create Guardian</h1>
+            <span className="text-gray-700 font-medium">School Management Website</span>
           </div>
         </div>
 

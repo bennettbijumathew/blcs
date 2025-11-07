@@ -39,7 +39,7 @@ interface PageProps {
   params: Promise<{ teacherId: string }>;
 }
 
-const apiLink = "http://localhost:3000";
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 async function getTeacherData(teacherId: string): Promise<TeacherData | null> {
   try {

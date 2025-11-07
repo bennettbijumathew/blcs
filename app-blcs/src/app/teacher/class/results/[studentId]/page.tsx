@@ -32,7 +32,7 @@ async function getStudentAssignmentGrades(classId: string, userId: string) {
                     gradedDate: data.gradeitems[i].gradedategraded,
                     submitDate: data.gradeitems[i].gradedatesubmitted,
                     mark: data.gradeitems[i].percentageformatted,
-                    link: `${process.env.MOODLE_LINK}/mod/assign/view.php?id=${data.gradeitems[i].cmid}`
+                    link: `${process.env.NEXT_PUBLIC_MOODLE_LINK}/mod/assign/view.php?id=${data.gradeitems[i].cmid}`
                 })
             }
         }

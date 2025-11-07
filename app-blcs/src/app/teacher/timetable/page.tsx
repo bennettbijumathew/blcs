@@ -6,7 +6,7 @@ import Event from "../../../interfaces/event"
 import dayjs from 'dayjs';
 import PageHeader from '@/components/teacher/page/header';
 
-const apiLink = "http://localhost:3000"
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? "";
 
 // This function fetches the events data from the ExpressJS API Route.
 async function getEventData() {

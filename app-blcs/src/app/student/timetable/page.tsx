@@ -1,12 +1,8 @@
-// TODO: This command is used to remove issues in the build
-export const dynamic = "force-dynamic";
-
 import Timetable from '@/components/common/timetable/timetable'
 import Event from "../../../interfaces/event"
-import dayjs from 'dayjs';
 import PageHeader from '@/components/student/page/header';
 
-const apiLink = "http://localhost:3000"
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? "";
 
 // This function fetches the events data from the ExpressJS API Route.
 async function getEventData(): Promise<Event[]> {

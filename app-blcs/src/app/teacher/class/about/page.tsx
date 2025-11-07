@@ -3,7 +3,7 @@ import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import { cookies } from "next/headers";
 import Link from "next/link";
 
-const apiLink = process.env.EXPRESS_JS_API_LINK ?? "http://localhost:3000"
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? "";
 
 async function getClassDetails(classId: string) {
   const response = await fetch(`${apiLink}/class/${classId}/about`, {"cache": "no-store"})

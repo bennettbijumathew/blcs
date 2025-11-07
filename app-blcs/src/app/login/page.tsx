@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { fetchAuthSession } from "aws-amplify/auth";
 import "../../app/cognito-login/aws-login-config";
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? "";
+
 function LoginPage() {
   const router = useRouter();
 
@@ -17,7 +19,7 @@ function LoginPage() {
         const token = tokens?.idToken?.toString();
         if (!token) throw new Error("No Token Found");
        
-        await fetch("http://localhost:3000/session/getToken", {
+        await fetch(`${apiLink}/session/getToken`, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -25,7 +27,7 @@ function LoginPage() {
           credentials: "include"
         });
 
-        const moodleResponse = await fetch("http://localhost:3000/session/getMoodleId", {
+        const moodleResponse = await fetch(`${apiLink}/session/getMoodleId`, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,

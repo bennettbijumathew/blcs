@@ -20,7 +20,7 @@ interface RawStudent {
   birthDate?: number;
 }
 
-const apiLink = "http://localhost:3000";
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 async function getStudentsData(): Promise<StudentData[]> {
   try {

@@ -11,7 +11,7 @@ interface PageProps {
   params: Promise<{ studentId: string }>;
 }
 
-const apiLink = "http://localhost:3000";
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 // fetch student
 async function getStudentData(studentId: string) {

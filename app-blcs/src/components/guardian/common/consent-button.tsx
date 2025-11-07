@@ -7,6 +7,8 @@ interface ConsentButtonProps {
   currentConsent: string
 }
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? "";
+
 export default function ConsentButton({ eventId, currentConsent }: ConsentButtonProps) {
   const [consent, setConsent] = useState(currentConsent)
   const [isUpdating, setIsUpdating] = useState(false)
@@ -17,7 +19,7 @@ export default function ConsentButton({ eventId, currentConsent }: ConsentButton
 
     setIsUpdating(true)
     try {
-      const response = await fetch(`http://localhost:3000/guardian/events/${eventId}/consent`, {
+      const response = await fetch(`${apiLink}/guardian/events/${eventId}/consent`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -44,7 +46,7 @@ export default function ConsentButton({ eventId, currentConsent }: ConsentButton
   const resetConsent = async () => {
     setIsUpdating(true)
     try {
-      const response = await fetch(`http://localhost:3000/guardian/events/${eventId}/reset`, {
+      const response = await fetch(`${apiLink}/guardian/events/${eventId}/reset`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

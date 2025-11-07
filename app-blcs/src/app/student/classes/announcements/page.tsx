@@ -30,7 +30,7 @@ interface RawAnnouncement {
   priority?: string
 }
 
-const apiLink = "http://localhost:3000"
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? "";
 
 async function getClassAnnouncementsData(classId: string): Promise<Announcement[]> {
   try {

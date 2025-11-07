@@ -17,6 +17,8 @@ interface Student {
 	notes: string
 };
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
+
 export default function TeacherClassAttendanceLessonPage() {
 	const [studentsArray, setStudentsArray] = useState<Student[]>([]);
 	const [allStudents, setAllStudents] = useState<Student[]>([]);
@@ -39,7 +41,7 @@ export default function TeacherClassAttendanceLessonPage() {
 	useEffect(() => {
 		const fetchStudents = async () => {
 			try {
-				const response = await fetch(`http://localhost:3000/teacher/attendance/${classId}/${sessionId}`);
+				const response = await fetch(`${apiLink}/teacher/attendance/${classId}/${sessionId}`);
 
 				if (response.ok) {
 					const result = await response.json();

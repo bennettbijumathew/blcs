@@ -28,7 +28,7 @@ async function getClassAssignments(classId: string) {
 				title: data[i].name,
 				dueDate: data[i].duedate,
 				closeDate: data[i].gradingduedate,
-				link: `${process.env.MOODLE_LINK}/mod/assign/view.php?id=${data[i].cmid}`
+				link: `${process.env.NEXT_PUBLIC_MOODLE_LINK}/mod/assign/view.php?id=${data[i].cmid}`
 			})
 		}
 		

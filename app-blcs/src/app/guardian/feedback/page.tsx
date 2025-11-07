@@ -3,6 +3,8 @@
 import { useState, useRef } from "react";
 import Link from "next/link";
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
+
 const FeedbackPage = () => {
   const [rating, setRating] = useState<number>(0);
   const [submitted, setSubmitted] = useState(false);
@@ -74,7 +76,7 @@ const FeedbackPage = () => {
 
     try {
       console.log('Submitting payload:', payload);
-      const res = await fetch("http://localhost:3000/guardian/feedback", {
+      const res = await fetch(`${apiLink}/guardian/feedback`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

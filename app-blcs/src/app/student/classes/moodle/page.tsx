@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 export default async function Moodle() {
   const cookieStore = await cookies()
   const classId = cookieStore.get('currentClassId')?.value || ''
-  const moodleLink = `${process.env.MOODLE_LINK}/course/view.php?id=${classId}`
+  const moodleLink = `${process.env.NEXT_PUBLIC_MOODLE_LINK}/course/view.php?id=${classId}`
 
   return (
     <div className="flex-1 flex flex-col gap-3 sm:gap-4 lg:gap-5">				

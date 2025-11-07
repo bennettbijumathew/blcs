@@ -7,18 +7,15 @@ const moodleLink = process.env.NEXT_PUBLIC_MOODLE_LINK
 export default function AdminMoodle() {
   	return (
     	<div className="flex min-h-screen bg-gray-100">
-				<AdminSidebar/>
+			<AdminSidebar/>
 						
 				{/* Main Content */}
-				<div className="flex-1">
+			<div className="flex-1">
 					{/* Header */}
-					<div className="bg-white border-b border-gray-200 px-6 py-4">
-						<div className="flex justify-between items-center">
-							<h1 className="text-2xl font-semibold text-gray-900">Welcome, John</h1>
-							<div className="flex items-center space-x-3">
-							<span className="text-gray-700 font-medium">John Smith</span>
-							<div className="w-10 h-10 bg-gray-400 rounded-full"></div>
-						</div>
+				<div className="bg-white border-b border-gray-200 px-6 py-5">
+					<div className="flex justify-between items-center">
+						<h1 className="text-2xl font-semibold text-gray-900">Welcome!</h1>
+						<span className="text-gray-700 font-medium">School Management Website</span>
 					</div>
 				</div>
 			
@@ -28,7 +25,7 @@ export default function AdminMoodle() {
 				</div>
 
 				{/* Main Content Container */}
-				<div className="flex gap-x-4 flex-1 p-6 space-y-4">
+				<div className="flex gap-x-4 flex-1 p-6">
 					<div className="flex-1 bg-green-50 p-4 rounded-lg border border-green-200">
 						<h2 className="font-semibold text-md mb-2">Moodle Website</h2>
 						<p className="text-gray-700 mb-3">

@@ -4,6 +4,8 @@ import Link from "next/link";
 import Children from "@/components/admin/connectChildren";
 import { useState } from "react";
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
+
 export default function GuardianCreate() {
   const [error, setError] = useState<string>("");
   const [success, setSuccess] = useState<string>("");
@@ -18,7 +20,7 @@ export default function GuardianCreate() {
     const formData = new FormData(e.currentTarget);
     
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || 'http://localhost:3000'}/admin/guardians/create`, {
+      const response = await fetch(`${apiLink}/admin/guardians/create`, {
         method: 'POST',
         body: formData
       });

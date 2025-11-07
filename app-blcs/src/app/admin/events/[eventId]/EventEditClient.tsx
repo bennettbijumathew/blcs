@@ -27,10 +27,10 @@ interface EventEditClientProps {
   isEditMode: boolean;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
 export default function EventEditClient({ eventData, attendeesData, isEditMode }: EventEditClientProps) {
-    const [eventId, setEventId] = useState(eventData?.eventId.replace('Event#', '') || "");
+    const [eventId, setEventId] = useState(eventData?.eventId.replace('Event::', '') || "");
     const [eventName, setEventName] = useState(eventData?.name || "");
     const [eventLocation, setEventLocation] = useState(eventData?.location || "");
     const [eventDesc, setEventDesc] = useState(eventData?.desc || "");
@@ -90,8 +90,8 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
         console.log("Sending event data:", eventDataToSend);
 
         const url = isEditMode 
-          ? `${API_BASE_URL}/admin/events/${eventId}`
-          : `${API_BASE_URL}/admin/events`;
+          ? `${apiLink}/admin/events/${eventId}`
+          : `${apiLink}/admin/events`;
         
         const method = isEditMode ? "PUT" : "POST";
 
@@ -134,7 +134,7 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
 
       try {
         setLoading(true);
-        const response = await fetch(`${API_BASE_URL}/admin/events/${eventId}`, {
+        const response = await fetch(`${apiLink}/admin/events/${eventId}`, {
           method: "DELETE",
         });
 

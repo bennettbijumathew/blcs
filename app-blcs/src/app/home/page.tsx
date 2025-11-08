@@ -131,7 +131,7 @@ export default function HomePage() {
               <span className="text-emerald-700"> Empower Futures</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-xl leading-8 font-bold  text-gray-700">
-              Melbourne's premier Bengali language and cultural school, nurturing the next generation's connection to their roots.
+              Melbourne&apos;s premier Bengali language and cultural school, nurturing the next generation&apos;s connection to their roots.
             </p>
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <a
@@ -217,7 +217,7 @@ export default function HomePage() {
                 Building Community Through Language
               </p>
               <p className="mt-6 text-lg text-emerald-100 leading-relaxed">
-                Founded by passionate community members, BLCS has grown into Melbourne's leading institution for Bengali language and cultural education. We serve over 200 families, offering comprehensive programs from preschool to secondary school levels.
+                Founded by passionate community members, BLCS has grown into Melbourne&apos;s leading institution for Bengali language and cultural education. We serve over 200 families, offering comprehensive programs from preschool to secondary school levels.
               </p>
               <p className="mt-4 text-lg text-emerald-100 leading-relaxed">
                 Our mission extends beyond language learning - we create a vibrant community where children develop pride in their heritage while thriving in multicultural Australia.
@@ -324,7 +324,7 @@ export default function HomePage() {
               Get Involved
             </p>
             <p className="mt-6 text-lg text-gray-600">
-              Join us in nurturing our children's connection to Bengali language, culture, and heritage
+              Join us in nurturing our children&apos;s connection to Bengali language, culture, and heritage
             </p>
           </div>
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-3">

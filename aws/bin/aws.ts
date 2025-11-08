@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import * as cdk from "aws-cdk-lib";
 import { BlcsAppStack } from "../lib/blcs-app-stack";
-import { DatabaseStack } from "../lib/aurora-db-stack";
+
 import { BlcsSvcStack } from "../lib/blcs-svc-stack";
 import { cognitoStack } from "../lib/cognito-stack";
 import { FeedbackStack } from "../lib/guardian/feedback-dynamo-db-stack";
@@ -177,13 +177,7 @@ new TimetableStack(
   }
 );
 
-new DatabaseStack(app, `${environment}-${stackId}-blcs-db`, {
-  stackId,
-  stackName: `${environment}-${stackId}-blcs-db`,
-  env: envConfig,
-  tags: defaultTags,
-  description: "blcs database stack",
-});
+
 
 new cognitoStack(app, `${environment}-${stackId}-blcs-cognito`, {
   stackName: `${environment}-${stackId}-blcs-cognito`,

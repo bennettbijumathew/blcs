@@ -21,6 +21,7 @@ import { MoodleFargateStack } from "../lib/moodle/moodle-fargate-stack";
 import { MoodleEfsStack } from "../lib/moodle/moodle-efs-stack";
 import { MoodleDbStack } from "../lib/moodle/moodle-db-stack";
 import { IamUserStack } from "../lib/role/iam-user-stack";
+import { IamDeploymentStack } from "../lib/iam-deployment-stack";
 import * as ec2 from "aws-cdk-lib/aws-ec2";
 
 const app = new cdk.App();
@@ -241,6 +242,14 @@ new IamUserStack(app, `${environment}-${stackId}-iam-user`, {
   env: envConfig,
   tags: defaultTags,
   description: "IAM User for blcs-AWS-Role",
+});
+
+// ✅ IAM Deployment Stack (Deploy this first with root account)
+new IamDeploymentStack(app, `${environment}-${stackId}-iam-deployment`, {
+  stackName: `${environment}-${stackId}-iam-deployment`,
+  env: envConfig,
+  tags: defaultTags,
+  description: "IAM users for CDK deployment and GitHub Actions",
 });
 
 

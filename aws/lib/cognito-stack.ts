@@ -9,26 +9,54 @@ export class cognitoStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    //trigger
-    const autoVerifyFn = new cdk.aws_lambda.Function(this, "autoVerifyFn", {
-      runtime: cdk.aws_lambda.Runtime.NODEJS_LATEST,
-      handler: "index.handler",
-      code: cdk.aws_lambda.Code.fromAsset(path.join(__dirname, "lambda")),
-    });
-
     //cognito
     const pool = new cdk.aws_cognito.UserPool(this, "myuserpool", {
       userPoolName: "blcs-UserPool-Prod",
-      selfSignUpEnabled: false,
-      removalPolicy: cdk.RemovalPolicy.DESTROY, //Am I doing it right?
-      lambdaTriggers: {
-        preSignUp: autoVerifyFn, //check this part
+      selfSignUpEnabled: true,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      // Enable automatic email verification
+      autoVerify: {
+        email: true,
       },
+      // Configure email verification settings
+      userVerification: {
+        emailSubject: 'BLCS - Verify your email address',
+        emailBody: 'Hello,\n\nPlease verify your email address by clicking the link below:\n\n{##Verify Email##}\n\nThank you,\nBLCS Team',
+        emailStyle: cognito.VerificationEmailStyle.LINK,
+      },
+      // Configure account recovery
+      accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
+    });
+
+    // Create user groups
+    const adminGroup = new cognito.CfnUserPoolGroup(this, "AdminGroup", {
+      userPoolId: pool.userPoolId,
+      groupName: "admin",
+      description: "Admin users with full system access",
+    });
+
+    const guardianGroup = new cognito.CfnUserPoolGroup(this, "GuardianGroup", {
+      userPoolId: pool.userPoolId,
+      groupName: "guardian",
+      description: "Guardian users with access to their children's information",
+    });
+
+    const studentGroup = new cognito.CfnUserPoolGroup(this, "StudentGroup", {
+      userPoolId: pool.userPoolId,
+      groupName: "student",
+      description: "Student users with access to their own information",
+    });
+
+    const teacherGroup = new cognito.CfnUserPoolGroup(this, "TeacherGroup", {
+      userPoolId: pool.userPoolId,
+      groupName: "teacher",
+      description: "Teacher users with access to class management",
     });
 
     const client = pool.addClient("customer-app-client", {
       authFlows: {
         userPassword: true,
+        userSrp: true,
       },
       oAuth: {
         callbackUrls: ["http://localhost:3000/login"],
@@ -97,6 +125,110 @@ export class cognitoStack extends cdk.Stack {
     });
 
     roleAttachment.addDependency(identityPool);
+
+    // Create test users with permanent passwords
+    const adminUser = new cognito.CfnUserPoolUser(this, "AdminUser", {
+      userPoolId: pool.userPoolId,
+      username: "admin",
+      messageAction: "SUPPRESS",
+    });
+
+    const guardianUser = new cognito.CfnUserPoolUser(this, "GuardianUser", {
+      userPoolId: pool.userPoolId,
+      username: "guardian",
+      messageAction: "SUPPRESS",
+    });
+
+    const studentUser = new cognito.CfnUserPoolUser(this, "StudentUser", {
+      userPoolId: pool.userPoolId,
+      username: "student",
+      messageAction: "SUPPRESS",
+    });
+
+    const teacherUser = new cognito.CfnUserPoolUser(this, "TeacherUser", {
+      userPoolId: pool.userPoolId,
+      username: "teacher",
+      messageAction: "SUPPRESS",
+    });
+
+    // Custom resource to set permanent passwords
+    const setPasswordsFunction = new cdk.aws_lambda.Function(this, "SetPasswordsFunction", {
+      runtime: cdk.aws_lambda.Runtime.NODEJS_LATEST,
+      handler: "index.handler",
+      code: cdk.aws_lambda.Code.fromInline(`
+        const { CognitoIdentityProviderClient, AdminSetUserPasswordCommand } = require('@aws-sdk/client-cognito-identity-provider');
+        const { send, SUCCESS, FAILED } = require('cfn-response');
+        
+        exports.handler = async (event, context) => {
+          try {
+            if (event.RequestType === 'Create' || event.RequestType === 'Update') {
+              const client = new CognitoIdentityProviderClient({ region: process.env.AWS_REGION });
+              const userPoolId = event.ResourceProperties.UserPoolId;
+              const users = ['admin', 'guardian', 'student', 'teacher'];
+              
+              for (const username of users) {
+                await client.send(new AdminSetUserPasswordCommand({
+                  UserPoolId: userPoolId,
+                  Username: username,
+                  Password: 'Testing123!',
+                  Permanent: true
+                }));
+              }
+            }
+            await send(event, context, SUCCESS);
+          } catch (error) {
+            console.error(error);
+            await send(event, context, FAILED);
+          }
+        };
+      `),
+      initialPolicy: [
+        new iam.PolicyStatement({
+          actions: ['cognito-idp:AdminSetUserPassword'],
+          resources: [pool.userPoolArn]
+        })
+      ]
+    });
+
+    new cdk.CustomResource(this, "SetPasswordsCustomResource", {
+      serviceToken: setPasswordsFunction.functionArn,
+      properties: {
+        UserPoolId: pool.userPoolId
+      }
+    });
+
+    // Add users to groups (with dependencies)
+    const adminUserToGroup = new cognito.CfnUserPoolUserToGroupAttachment(this, "AdminUserToGroup", {
+      userPoolId: pool.userPoolId,
+      username: adminUser.username!,
+      groupName: adminGroup.groupName!,
+    });
+    adminUserToGroup.addDependency(adminUser);
+    adminUserToGroup.addDependency(adminGroup);
+
+    const guardianUserToGroup = new cognito.CfnUserPoolUserToGroupAttachment(this, "GuardianUserToGroup", {
+      userPoolId: pool.userPoolId,
+      username: guardianUser.username!,
+      groupName: guardianGroup.groupName!,
+    });
+    guardianUserToGroup.addDependency(guardianUser);
+    guardianUserToGroup.addDependency(guardianGroup);
+
+    const studentUserToGroup = new cognito.CfnUserPoolUserToGroupAttachment(this, "StudentUserToGroup", {
+      userPoolId: pool.userPoolId,
+      username: studentUser.username!,
+      groupName: studentGroup.groupName!,
+    });
+    studentUserToGroup.addDependency(studentUser);
+    studentUserToGroup.addDependency(studentGroup);
+
+    const teacherUserToGroup = new cognito.CfnUserPoolUserToGroupAttachment(this, "TeacherUserToGroup", {
+      userPoolId: pool.userPoolId,
+      username: teacherUser.username!,
+      groupName: teacherGroup.groupName!,
+    });
+    teacherUserToGroup.addDependency(teacherUser);
+    teacherUserToGroup.addDependency(teacherGroup);
 
     new SsmStringParameter(this, "IdentityPoolIdParam", {
       name: "IdentityPoolId",

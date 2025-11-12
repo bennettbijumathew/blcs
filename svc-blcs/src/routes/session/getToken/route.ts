@@ -28,16 +28,14 @@ export default class SessionRouter {
 
             const token = header.replace("Bearer ", "");
 
-            res.setHeader('Set-Cookie', `cognitoIdToken=${token}; Max-Age=${60 * 60 * 1000}; HttpOnly; Secure; SameSite: None; Domain: ${websiteLink};`);
+            res.cookie("cognitoIdToken", token, {
+                httpOnly: true,
+                secure: true,
+                sameSite: "lax",
+                maxAge: 60 * 60 * 8000,
+                path: "/"
+            })
 
-            // res.cookie("cognitoIdToken", token, {
-            //     httpOnly: true,
-            //     secure: true,
-            //     sameSite: "none",
-            //     domain: websiteLink,
-            //     maxAge: 60 * 60 * 1000,
-            //     path: "/"
-            // })
             console.log("Token saved in cookie");
             return res.json({ ok: true });
         } catch (err) {
@@ -83,17 +81,14 @@ export default class SessionRouter {
                 return res.status(400).json({ message: "Could not get the Moodle ID of the user" });
             }
 
-            res.setHeader('Set-Cookie', `moodleId=${result[0].id}; Max-Age=${60 * 60 * 1000}; HttpOnly; Secure; SameSite: None; Domain: ${websiteLink};`);
-
             // Grabbing the moodle id, and putting it into a cookie called "moodleId"
-            // res.cookie("moodleId", result[0].id, {
-            //     httpOnly: true,
-            //     secure: true,
-            //     sameSite: "none",
-            //     domain: websiteLink,
-            //     maxAge: 60 * 60 * 1000,
-            //     path: "/"
-            // });
+            res.cookie("moodleId", result[0].id, {
+                httpOnly: true,
+                secure: true,
+                sameSite: "lax",
+                maxAge: 60 * 60 * 1000,
+                path: "/"
+            });
 
             console.log("User's Moodle Id saved as cookie");
 

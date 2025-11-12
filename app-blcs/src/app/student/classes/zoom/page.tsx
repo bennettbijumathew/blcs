@@ -15,9 +15,11 @@ interface ZoomSession {
   recurring?: string
 }
 
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK || "";
+
 async function getZoomData(classId: string) {
   try {
-    const res = await fetch(`http://localhost:3000/student/classes/${classId}/zoom`, {
+    const res = await fetch(`${apiLink}/student/classes/${classId}/zoom`, {
       cache: "no-store",
     })
     if (!res.ok) return []

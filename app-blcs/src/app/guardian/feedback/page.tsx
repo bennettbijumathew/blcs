@@ -112,7 +112,7 @@ const FeedbackPage = () => {
               <div>
                 <label className="block font-medium text-gray-700 mb-2">
                   How satisfied are you with your child’s overall experience
-                  at our language school? *
+                  at our language school?
                 </label>
                 <div className="space-x-4">
                   {[
@@ -143,7 +143,7 @@ const FeedbackPage = () => {
               <div>
                 <label className="block font-medium text-gray-700 mb-2">
                   Are you seeing the progress you hoped for in your child’s
-                  language learning? Please explain. *
+                  language learning? Please explain.
                 </label>
                 <div className="space-x-4 mb-2">
                   <label className="inline-flex items-center">
@@ -181,7 +181,6 @@ const FeedbackPage = () => {
               <div>
                 <label className="block font-medium text-gray-700 mb-2">
                   What do you value most about our community language school?
-                  *
                 </label>
                 <textarea
                   name="textarea1"

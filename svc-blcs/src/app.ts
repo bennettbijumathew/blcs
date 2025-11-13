@@ -30,7 +30,8 @@ import {
   studentDetailRouter,
   studentClassAnnouncementRouter,
   studentZoomRouter,
-  studentProfileRouter
+  studentProfileRouter,
+  studentTimetableRouter
 } from "./routes/student/index.ts"
 
 import {
@@ -98,6 +99,7 @@ app
   .use("/api/student/", studentClassAnnouncementRouter)
   .use("/api/student/", studentZoomRouter)
   .use("/api/student/", studentProfileRouter)
+  .use("/api/student/", studentTimetableRouter)
 
   // Teacher routes
   .use("/api/teacher/", teacherProfileRouter)

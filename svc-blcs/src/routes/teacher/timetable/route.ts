@@ -1,9 +1,7 @@
 import HttpError from "http-errors";
 import express from "express";
 import { ddbDocClient } from "../../../utils/dynamoClient.ts";
-import { ScanCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
-import { CognitoJwtVerifier } from "aws-jwt-verify";
-import cookieParser from "cookie-parser";
+import { ScanCommand } from "@aws-sdk/lib-dynamodb";
 
 const { Router } = express;
 

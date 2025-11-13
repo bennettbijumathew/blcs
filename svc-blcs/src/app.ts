@@ -1,8 +1,5 @@
- 
- 
- 
-
 import express from 'express';
+import cors from 'cors';
 
 // Guardian routes
 import { 
@@ -68,11 +65,21 @@ import teacherResourcesRouter from "./routes/resources.ts"
 
 const app = express();
 
+// If it is a local usage, then the cors middleware is set so that the code can work.
+if (process.env.NODE_ENV === "local") { 
+  app.use(cors({
+    origin: process.env.WEBSITE_LINK,
+    allowedHeaders: ["Authorization", "Content-Type"],
+    methods: ["GET", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"],
+    credentials: true,
+  }))
+}
+
 app      
   .use(express.json())
   .use(express.text())
   .use(express.urlencoded({ extended: false }))
-
+  
   // Routes that are used by the guardian pages
   .use("/api/guardian/", guardianFeedbackRouter)
   .use("/api/guardian/", guardianChangeChildRouter)

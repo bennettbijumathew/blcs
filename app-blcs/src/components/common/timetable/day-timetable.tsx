@@ -5,18 +5,18 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
 import { useState } from 'react'
-import Event from "../../../interfaces/event"
+import TimetableEvent from '@/interfaces/timetable'
 
 // The page may take in a list of events to display on the page
 interface TimetableProps {
-  events?: Event[]
+  events?: TimetableEvent[]
 }
 
 export default function DayTimetable(props: TimetableProps) {
   // Sets the events to either the events given from the caller or an empty array, if none is given
-  const [events] = useState<Event[]>(props.events || [])
+  const [events] = useState<TimetableEvent[]>(props.events || [])
 
-  return (
+  return (  
     <div className="max-w-7xl mx-auto p-4">
       <FullCalendar
         plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
@@ -36,12 +36,8 @@ export default function DayTimetable(props: TimetableProps) {
         selectable={false} 
         height="auto"
         eventContent={(eventInfo) => (
-          <div className="text-xs leading-snug">
+          <div className="text-md p-2 leading-snug">
             <strong>{eventInfo.event.title}</strong>
-            
-            <div className="text-gray-600">
-              {eventInfo.event.extendedProps.classInfo}
-            </div>
           </div>
         )}
       />

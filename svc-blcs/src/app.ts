@@ -21,6 +21,7 @@ import {
   teacherZoomRouter,
   teacherProfileRouter,
   teacherAttendanceRouter,
+  teacherTimetableRouter
 } from "./routes/teacher/index.ts"
 
 import {
@@ -106,6 +107,7 @@ app
   .use("/api/teacher/", teacherZoomRouter)
   .use("/api/teacher/", teacherClassStudentsRouter)
   .use("/api/teacher/", teacherAttendanceRouter)
+  .use("/api/teacher/", teacherTimetableRouter)
 
   // Admin routes
   .use("/api/admin/", studentCreateRouter)

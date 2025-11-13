@@ -2,35 +2,31 @@
 export const dynamic = "force-dynamic";
 
 import Timetable from '@/components/common/timetable/timetable'
-import Event from "../../../interfaces/event"
+import TimetableEvent from "../../../interfaces/timetable"
 import dayjs from 'dayjs';
 import PageHeader from '@/components/teacher/page/header';
 
 const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? "";
 
-// This function fetches the events data from the ExpressJS API Route.
-async function getEventData() {
+// This function fetches the timetable data from the ExpressJS API Route.
+async function getTimetableData() {
     // This section of the code runs when there is no issues in running that piece of code.
     try {
-        const response = await fetch(`${apiLink}/teacher/events`)
+        const response = await fetch(`${apiLink}/teacher/timetable`)
         const data = await response.json()
-        const events: Event[] = []
+        const timetable: TimetableEvent[] = []
         
-        // On getting the data from the API route, the data is filtered into the Event interface.
+        // On getting the data from the API route, the data is filtered into the Timetable interface.
         for (let i = 0; i < data.length; i++) {      
-            events.push({
+            timetable.push({
                 id: data[i].eventId,
-                title: data[i].title,
-                start: data[i].startDate,
-                end: data[i].endDate == undefined ? undefined : data[i].endDate,
-                extendedProps: {
-                    type: 'event',
-                },
-                description: data[i].description
+                title: data[i].className,
+                start: `${data[i].date}T${data[i].startTime}:00.000Z`,
+                end: `${data[i].date}T${data[i].endTime}:00.000Z`,
             })
         }
 
-        return events; 
+        return timetable; 
     } 
     
     // This section of the code runs when there is an issue with the code.
@@ -41,14 +37,14 @@ async function getEventData() {
 }   
 
 export default async function TeacherTimetable() {
-    // Fetches events data from the DynamoDB through the ExpressJS API
-    const events: Event[] = await getEventData()
+    // Fetches timetable data from the DynamoDB through the ExpressJS API
+    const timetable: TimetableEvent[] = await getTimetableData()
 
     // Fetches data from yesterday to the next 12 days
     const getUpcomingEvents = () => {
         const maxAmountOfItems = 5
 
-        return events.filter((item, index) => {
+        return timetable.filter((item, index) => {
             if (index < maxAmountOfItems) {
                 const startDate = dayjs(item.start)
             
@@ -60,61 +56,61 @@ export default async function TeacherTimetable() {
     }
 
 	return (
-		<div className="h-auto m-3 sm:m-4 lg:m-5">
+		<div className="h-auto m-3 sm:m-4 lg:m-5 ">
             {/* Welcome Bar */}
             <PageHeader title="Timetable"/>
 
             <section className="flex-1 mt-3 sm:mt-4 lg:mt-5">
-                <div className="flex flex-col lg:flex-row gap-x-3 sm:gap-x-4 lg:gap-x-5">
-                    <div className="flex-2 border border-gray-400 rounded-lg p-2">
-                        <Timetable events={events}/>
+                <div className="flex flex-col lg:flex-row gap-3 sm:gap-4 lg:gap-5">
+                    <div className="flex-2 border border-gray-400 rounded-lg p-4">
+                        <div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
+                            <h1 className="font-bold text-lg"> 
+                                Calendar
+                            </h1>
+                        </div>
+
+                        <Timetable events={timetable}/>
                     </div>
                 
-                    <section className="max-h-full flex-1 border border-gray-400 rounded-lg">
-                        <div className="p-4">
-                            <h2 className="text-lg font-semibold mb-4">
-                                Upcoming Dates
-                            </h2>
-
-                            {
-                                getUpcomingEvents().length > 0
-                                ?
-                                getUpcomingEvents().map((item, index) => (
-                                    <div 
-                                        key={index} 
-                                        className="flex flex-1 flex-col border border-gray-400 rounded-lg p-3 mb-3"
-                                    >
-                                        <h1 className="font-semibold text-md">
-                                            {item.title}
-                                        </h1>
-
-                                        <div className="text-sm text-gray-700 mb-1">
-                                            <p> {item.description} </p>
-                                        </div>
-
-                                        <div className="text-sm text-gray-500 flex flex-col mt-2">
-                                            <p className='inline-block'> 
-                                                <span className="font-semibold"> Start of Event: </span>
-                                                {dayjs(item.start).format('dddd, MMMM D, YYYY, hh:mmA')}
-                                            </p> 
-
-                                            {
-                                                item.end == undefined
-                                                ?
-                                                undefined
-                                                :
-                                                <p className='inline-block'> 
-                                                    <span className="font-semibold"> End of Event: </span>
-                                                    {dayjs(item.end).format('dddd, MMMM D, YYYY, hh:mmA')}
-                                                </p>
-                                            } 
-                                        </div>
-                                    </div>
-                                ))
-                                :
-                                <h1> There are no upcoming events </h1>
-                            }
+                    <section className="max-h-full flex-1 border border-gray-400 rounded-lg p-4">
+                        <div className="flex justify-between h-fit mb-5 pb-3 border-b-2 border-gray-500">
+                            <h1 className="font-bold text-lg"> 
+                                Upcoming Timetable Events
+                            </h1>
                         </div>
+
+                        {
+                            getUpcomingEvents().length > 0
+                            ?
+                            getUpcomingEvents().map((item, index) => (
+                                <div 
+                                    key={index} 
+                                    className="flex flex-1 flex-col border border-gray-400 rounded-lg p-3 mb-3"
+                                >
+                                    <h1 className="font-semibold text-md">
+                                        {item.title}
+                                    </h1>
+
+                                    <div className="text-sm text-gray-500 flex flex-col">
+                                        <p className='inline-block'> 
+                                            {dayjs(item.start).format('dddd, MMMM D, YYYY')}
+                                        </p> 
+
+                                        {
+                                            item.end == undefined
+                                            ?
+                                            undefined
+                                            :
+                                            <p className='inline-block'> 
+                                                {`${dayjs(item.start).format('hh:mmA')} - ${dayjs(item.end).format('hh:mmA')}`}
+                                            </p>
+                                        } 
+                                    </div>
+                                </div>
+                            ))
+                            :
+                            <h1> There are no upcoming events </h1>
+                        }
                     </section>
                 </div>
             </section>

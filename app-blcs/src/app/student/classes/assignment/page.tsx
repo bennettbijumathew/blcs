@@ -56,28 +56,28 @@ export default async function StudentClassAssignments(props: AssignmentsProps) {
 	const filteredUpcoming = () => {
 		// Returns the upcoming assignments.
 		if (!query) {
-			return assignments.filter((assignment: Assignment) => (dayjs(assignment.dueDate).isAfter(dayjs()) || dayjs(assignment.dueDate).isSame(dayjs())))
+			return assignments.filter((assignment: Assignment) => dayjs.unix(assignment.dueDate || 0).isAfter(dayjs()))
 		}
 
 		// Returns the upcoming assignments that have been filtered by the search query
 		return assignments.filter((assignment: Assignment) => 
-			(assignment.title.toLowerCase().includes(query))
+			assignment.title.toLowerCase().includes(query)
 			&&
-			(dayjs(assignment.dueDate).isAfter(dayjs()) || dayjs(assignment.dueDate).isSame(dayjs()))
+			dayjs.unix(assignment.dueDate || 0).isAfter(dayjs())
 		)
 	}
 
 	const filteredPrevious = () => {
 		// Returns the full array, if the query is not avaliable
 		if (!query) {
-			return assignments.filter((assignment: Assignment) => (dayjs(assignment.dueDate).isBefore(dayjs()) || dayjs(assignment.dueDate).isSame(dayjs())))
+			return assignments.filter((assignment: Assignment) => dayjs.unix(assignment.dueDate || 0).isBefore(dayjs()))
 		}
 
 		// Filters the array to have items that are related to query and is before today. 
 		return assignments.filter((assignment: Assignment) => 
-			(assignment.title.toLowerCase().includes(query))
+			assignment.title.toLowerCase().includes(query)
 			&&
-			(dayjs(assignment.dueDate).isBefore(dayjs()) || dayjs(assignment.dueDate).isSame(dayjs()))	
+			dayjs.unix(assignment.dueDate || 0).isBefore(dayjs())	
 		)
 	}
 

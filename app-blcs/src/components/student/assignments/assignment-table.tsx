@@ -59,7 +59,7 @@ export default function AssignmentTable (props: AssignmentTableProps) {
                                             ?
                                             // If the assignment has a due date, display a message with the due date.
                                             <td className="px-4 py-3 text-sm">
-                                                {dayjs.unix(assignment.dueDate).format('dddd, MMMM D')}
+                                                {dayjs.unix(assignment.dueDate).format('dddd, MMMM D, hh:mmA')}
                                             </td>
                                             :
                                             // If the assignment has not been submitted, display a message with no due date.
@@ -73,7 +73,7 @@ export default function AssignmentTable (props: AssignmentTableProps) {
                                             ?
                                             // If the assignment has a closing date, display a message with the closing date.
                                             <td className="px-4 py-3 text-sm">
-                                                {dayjs.unix(assignment.closeDate).format('dddd, MMMM D')}
+                                                {dayjs.unix(assignment.closeDate).format('dddd, MMMM D, hh:mmA')}
                                             </td>
                                             :
                                             // If the assignment has no closing date, display a message with no due date.

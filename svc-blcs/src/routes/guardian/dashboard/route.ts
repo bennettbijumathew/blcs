@@ -21,8 +21,7 @@ export default class GuardianDashboardRouter {
         try {
             const { studentId } = req.params;
 
-            const currentTime = Math.floor(Date.now() / 1000); 
-
+            // Getting the attendance data of the student
             const attendanceParams = {
 				TableName: "Attendance",
 				FilterExpression: "METADATA = :studentId",
@@ -41,52 +40,26 @@ export default class GuardianDashboardRouter {
                 }
                 return (b.METADATA || "").localeCompare(a.METADATA || "");
             });
-
-            const attendeeParams = {
-                TableName: "Events",
-                FilterExpression: "begins_with(METADATA, :attendeesPrefix) AND userId = :studentKey",
-                ExpressionAttributeValues: {
-                    ":attendeesPrefix": "Attendees::",
-                     ":studentKey": studentId,
-                },
-                ProjectionExpression: "ID"
-            };
-
-            const attendeesCommand = new ScanCommand(attendeeParams);
-            const attendeesResult = await ddbDocClient.send(attendeesCommand);
             
-            const eventIds = attendeesResult.Items?.map(item => item.ID as string).filter(Boolean) ?? [];
 
-            const eventDetailsParams = {
+            // Getting the events for the guardians
+            const getGuardianViewableEvents = new ScanCommand({
                 TableName: "Events",
-                FilterExpression: "METADATA = :details",
+                FilterExpression: "METADATA = :details AND contains(viewers, :guardianViewerType) AND contains(viewers, :studentViewerType)",
                 ExpressionAttributeValues: {
                     ":details": "Details",
-                }
-            };
+                    ":guardianViewerType": "Guardian",
+                    ":studentViewerType": "Student",
+                },
+            });
 
-            const eventDetailsResult = await ddbDocClient.send(new ScanCommand(eventDetailsParams));
-            
-            const filteredEventDetails = (eventDetailsResult.Items ?? []).filter(event =>
-                eventIds.includes(event.ID)
-            );
-
-            const upcomingEvents = filteredEventDetails
-            .filter(e => Number(e.startDate ?? 0) > currentTime)
-            .sort((a, b) => Number(a.startDate ?? 0) - Number(b.startDate ?? 0))
-            .map(e => ({
-                title: e.title,
-                calendarDate: new Date(Number(e.startDate) * 1000).toISOString(),
-                date: new Date(Number(e.startDate) * 1000).toLocaleDateString('en-AU', {
-                    day: '2-digit',
-                    month: 'short',
-                    timeZone: 'Australia/Melbourne',
-                }),
-            }));
+            // Gathers all event data relating to the guardian
+            const guardianEventsResult = await ddbDocClient.send(getGuardianViewableEvents);
+            const events = guardianEventsResult.Items ?? [];
 
             res.status(200).send({
                 attendance: sortedAttendance, 
-                upcomingEvents
+                events: events
             });
         } 
         catch (err: unknown) {

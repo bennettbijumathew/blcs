@@ -33,7 +33,6 @@ export default function StudentCreate() {
       }
 
       setSuccess("Student created successfully!");
-      e.currentTarget.reset();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create student");
     } finally {

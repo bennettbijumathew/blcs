@@ -52,15 +52,6 @@ const FeedbackPage = () => {
         firstErrorField = form.querySelector("#rating-stars") as HTMLElement;
     }
 
-    // Validate textareas
-    const textAreas = form.querySelectorAll("textarea");
-    textAreas.forEach((ta, idx) => {
-      if (!(ta as HTMLTextAreaElement).value.trim()) {
-        newErrors[`textarea${idx}`] = true;
-        if (!firstErrorField) firstErrorField = ta;
-      }
-    });
-
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) {
       firstErrorField?.scrollIntoView({ behavior: "smooth", block: "center" });

@@ -6,12 +6,6 @@ import { useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
-interface Attendees {
-  firstName: string;
-  lastName: string;
-  role: "Teacher" | "Caregiver" | "Staff - Other";
-}
-
 interface Event {
   eventId: string;
   name: string;
@@ -19,17 +13,17 @@ interface Event {
   desc: string;
   date: string;
   time: string;
+  viewers: string[];
 }
 
 interface EventEditClientProps {
   eventData: Event | null;
-  attendeesData: Attendees[];
   isEditMode: boolean;
 }
 
 const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
 
-export default function EventEditClient({ eventData, attendeesData, isEditMode }: EventEditClientProps) {
+export default function EventEditClient({ eventData, isEditMode }: EventEditClientProps) {
     const [eventId, setEventId] = useState(eventData?.eventId.replace('Event::', '') || "");
     const [eventName, setEventName] = useState(eventData?.name || "");
     const [eventLocation, setEventLocation] = useState(eventData?.location || "");
@@ -37,10 +31,7 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
     const [eventDate, setEventDate] = useState<Date | null>(
       eventData?.date ? new Date(eventData.date) : null
     );
-    const [eventTime, setEventTime] = useState<Date | null>(
-      eventData?.time ? new Date(eventData.time) : null
-    );
-    const [showAddAttendee, setShowAddAttendee] = useState(false);
+    const [eventViewers, setEventViewers] = useState<string[]>(eventData?.viewers ?? []);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
@@ -155,36 +146,6 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
       }
     };
 
-    const [attendees, setAttendees] = useState<Attendees[]>(attendeesData);
-
-    const [newAttendee, setNewAttendee] = useState<Attendees>({
-      firstName: "",
-      lastName: "",
-      role: "Staff - Other",
-    });
-
-    const Add = () => {
-      if (!newAttendee.firstName || !newAttendee.lastName) {
-        alert("Please fill in attendee name");
-        return;
-      }
-      setAttendees([...attendees, newAttendee]);
-      setNewAttendee({firstName: "", lastName: "", role: "Staff - Other"});
-      setShowAddAttendee(false);
-    };
-
-    const Edit = (i: number, field: keyof Attendees, value: string) => {
-      const Updated = [...attendees];
-      Updated[i] = {...Updated[i], [field]: value};
-      setAttendees(Updated);
-    };
-
-    const Remove = (index: number) => {
-      setAttendees(attendees.filter((_, i) => i !== index));
-    };
-
-    const [isEditing, setIsEditing] = useState(false);
-
   return (
     <div className="flex min-h-screen bg-gray-100">
       <AdminSidebar />
@@ -288,12 +249,12 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
                     </svg>
                 </div>
                 <DatePicker
-                id="default-datepicker" 
-                selected={eventDate}
-                onChange={(date) => setEventDate(date)}
-                className="bg-gray-50 border border-gray-300 hover:bg-gray-100 text-black text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-2.5 placeholder-gray-500" 
-                placeholderText="Select Date"
-                required
+                  id="default-datepicker" 
+                  selected={eventDate}
+                  onChange={(date) => setEventDate(date)}
+                  className="bg-gray-50 border border-gray-300 hover:bg-gray-100 text-black text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-2.5 placeholder-gray-500" 
+                  placeholderText="Select Date"
+                  required
                 />
             </div>
 
@@ -327,14 +288,16 @@ export default function EventEditClient({ eventData, attendeesData, isEditMode }
                     <input
                       type="checkbox"
                       name="viewerGuardian"
+                      defaultChecked={isEditMode == true && (eventViewers.includes("Guardian") || eventViewers.includes("Student")) ? true : false}
                       className="mr-2"
                     />
-                    Guardian
+                    Guardian / Student
                   </label>
                   <label className="flex items-center">
                     <input
                       type="checkbox"
                       name="viewerTeacher"
+                      defaultChecked={isEditMode == true && eventViewers.includes("Teacher") ? true : false}
                       className="mr-2"
                     />
                     Teacher

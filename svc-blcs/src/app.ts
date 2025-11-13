@@ -1,9 +1,5 @@
- 
- 
- 
-
 import express from 'express';
-import cors from "cors";
+import cors from 'cors';
 
 // Guardian routes
 import { 
@@ -25,6 +21,7 @@ import {
   teacherZoomRouter,
   teacherProfileRouter,
   teacherAttendanceRouter,
+  teacherTimetableRouter
 } from "./routes/teacher/index.ts"
 
 import {
@@ -33,7 +30,8 @@ import {
   studentDetailRouter,
   studentClassAnnouncementRouter,
   studentZoomRouter,
-  studentProfileRouter
+  studentProfileRouter,
+  studentTimetableRouter
 } from "./routes/student/index.ts"
 
 import {
@@ -68,74 +66,80 @@ import teacherSchoolActionsRouter from "./routes/teacher-schoolactions.ts"
 import teacherResourcesRouter from "./routes/resources.ts"
 
 const app = express();
-const websiteLink = process.env.WEBSITE_LINK
 
-app
-  .use(cors({
-    origin: websiteLink,
+// If it is a local usage, then the cors middleware is set so that the code can work.
+if (process.env.NODE_ENV === "local") { 
+  app.use(cors({
+    origin: process.env.WEBSITE_LINK,
+    allowedHeaders: ["Authorization", "Content-Type"],
+    methods: ["GET", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"],
     credentials: true,
   }))
-    
+}
+
+app      
   .use(express.json())
   .use(express.text())
   .use(express.urlencoded({ extended: false }))
-
+  
   // Routes that are used by the guardian pages
-  .use("/guardian/", guardianFeedbackRouter)
-  .use("/guardian/", guardianChangeChildRouter)
-  .use("/guardian/", guardianCommunicationRouter)
-  .use("/guardian/", guardianAttendanceRouter)
-  .use("/guardian/", guardianBehaviourRouter)
-  .use("/guardian/", guardianDashboardRouter)
-  .use("/guardian/", guardianEventRouter)
-  .use("/guardian/", guardianProfileRouter)
+  .use("/api/guardian/", guardianFeedbackRouter)
+  .use("/api/guardian/", guardianChangeChildRouter)
+  .use("/api/guardian/", guardianCommunicationRouter)
+  .use("/api/guardian/", guardianAttendanceRouter)
+  .use("/api/guardian/", guardianBehaviourRouter)
+  .use("/api/guardian/", guardianDashboardRouter)
+  .use("/api/guardian/", guardianEventRouter)
+  .use("/api/guardian/", guardianProfileRouter)
 
   // Routes that are used by the student pages
-  .use("/student/", studentClassRouter)
-  .use("/student/", studentEventRouter)
-  .use("/student/", studentDetailRouter)
-  .use("/student/", studentClassAnnouncementRouter)
-  .use("/student/", studentZoomRouter)
-  .use("/student/", studentProfileRouter)
+  .use("/api/student/", studentClassRouter)
+  .use("/api/student/", studentEventRouter)
+  .use("/api/student/", studentDetailRouter)
+  .use("/api/student/", studentClassAnnouncementRouter)
+  .use("/api/student/", studentZoomRouter)
+  .use("/api/student/", studentProfileRouter)
+  .use("/api/student/", studentTimetableRouter)
 
   // Teacher routes
-  .use("/teacher/", teacherProfileRouter)
-  .use("/teacher/", teacherEventRouter)
-  .use("/teacher/", teacherClassRouter)
-  .use("/teacher/", teacherClassAnnouncementRouter)
-  .use("/teacher/", teacherZoomRouter)
-  .use("/teacher/", teacherClassStudentsRouter)
-  .use("/teacher/", teacherAttendanceRouter)
+  .use("/api/teacher/", teacherProfileRouter)
+  .use("/api/teacher/", teacherEventRouter)
+  .use("/api/teacher/", teacherClassRouter)
+  .use("/api/teacher/", teacherClassAnnouncementRouter)
+  .use("/api/teacher/", teacherZoomRouter)
+  .use("/api/teacher/", teacherClassStudentsRouter)
+  .use("/api/teacher/", teacherAttendanceRouter)
+  .use("/api/teacher/", teacherTimetableRouter)
 
   // Admin routes
-  .use("/admin/", studentCreateRouter)
-  .use("/admin/", guardianCreateRouter)
-  .use("/admin/", teacherCreateRouter)
-  .use("/admin/", adminFeedbackRouter)
-  .use("/admin/", adminEventRouter)
-  .use("/admin/", adminStudentsRouter)
-  .use("/admin/", adminTeachersRouter)
-  .use("/admin/", adminGuardiansRouter)
-  .use("/admin/", adminStatsRouter)
-  .use("/admin/backlog", adminBacklogRouter)
+  .use("/api/admin/", studentCreateRouter)
+  .use("/api/admin/", guardianCreateRouter)
+  .use("/api/admin/", teacherCreateRouter)
+  .use("/api/admin/", adminFeedbackRouter)
+  .use("/api/admin/", adminEventRouter)
+  .use("/api/admin/", adminStudentsRouter)
+  .use("/api/admin/", adminTeachersRouter)
+  .use("/api/admin/", adminGuardiansRouter)
+  .use("/api/admin/", adminStatsRouter)
+  .use("/api/admin/backlog", adminBacklogRouter)
 
   // Class routes
-  .use("/class/", classAboutRouter)
-  .use("/class/", classScheduleRouter)
-  .use("/class/", classResultRouter)
-  .use("/class/", classDetailsRouter)
-  .use("/class/", classSyncRouter)
+  .use("/api/class/", classAboutRouter)
+  .use("/api/class/", classScheduleRouter)
+  .use("/api/class/", classResultRouter)
+  .use("/api/class/", classDetailsRouter)
+  .use("/api/class/", classSyncRouter)
 
   // Session routes
-  .use("/session/", sessionRouter)
+  .use("/api/session/", sessionRouter)
 
   // Admin timetable routes
-  .use("/admin/timetable", adminTimetableRouter)
+  .use("/api/admin/timetable", adminTimetableRouter)
 
   // Teacher school actions routes
-  .use("/teacher/schoolactions", teacherSchoolActionsRouter)
+  .use("/api/teacher/schoolactions", teacherSchoolActionsRouter)
 
   // Teacher resources routes
-  .use("/teacher/resources", teacherResourcesRouter)
+  .use("/api/teacher/resources", teacherResourcesRouter)
 
 export default app;

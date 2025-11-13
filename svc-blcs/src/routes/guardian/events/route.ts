@@ -40,11 +40,6 @@ export default class GuardianEventRouter {
       const childEventsResult = await ddbDocClient.send(getChildEvents);
       const childEvents = childEventsResult.Items ?? [];
 
-      // Returns an empty array, if there are no events for the student
-      if (childEvents.length === 0) {
-        return res.status(200).send([]);
-      }
-
       // Gets a list of events that are viewable to the guardian
       const getGuardianViewableEvents = new ScanCommand({
         TableName: "Events",
@@ -61,7 +56,6 @@ export default class GuardianEventRouter {
       const guardianEvents = guardianEventsResult.Items ?? [];
 
       const filteredEvents = guardianEvents
-        // .filter(event => childEvents.some(childEvent => childEvent.ID === event.ID))
         .map(event => {
           const currentEvent = childEvents.find(childEvent => childEvent.ID === event.ID)
 

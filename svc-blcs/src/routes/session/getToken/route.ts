@@ -16,18 +16,6 @@ export default class SessionRouter {
     constructor() {
         this.routes = Router();
 
-        this.routes.use(cookieParser());
-
-        this.routes.use(cors({
-            origin: [
-                websiteLink,
-                "https://vnncacowuakelx5vehzumlfhki0jrelc.lambda-url.ap-southeast-2.on.aws"
-            ],
-            credentials: true,
-            methods: ["POST", "GET"],
-            allowedHeaders: ["Content-Type", "Authorization"]
-        }));
-
         this.routes.post("/getToken", this.setToken);
         this.routes.post("/getMoodleId", this.setMoodleId);
         this.routes.get("/getUserDetails", this.getUserDetails);
@@ -38,17 +26,16 @@ export default class SessionRouter {
             const header = req.headers.authorization;
             if (!header) return res.status(400).json({ message: "No token provided" });
 
-            // Clears any existing moodleId cookie.
-            res.clearCookie("cognitoIdToken")
-
             const token = header.replace("Bearer ", "");
+
             res.cookie("cognitoIdToken", token, {
                 httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
+                secure: true,
                 sameSite: "lax",
-                maxAge: 60 * 60 * 1000,
+                maxAge: 60 * 60 * 8000,
                 path: "/"
             })
+
             console.log("Token saved in cookie");
             return res.json({ ok: true });
         } catch (err) {
@@ -65,9 +52,6 @@ export default class SessionRouter {
             if (!header) { 
                 return res.status(400).json({ message: "No token provided" });
             }
-
-            // Clears any existing moodleId cookie.
-            res.clearCookie("moodleId")
 
             const token = header.replace("Bearer ", "");
 
@@ -100,7 +84,7 @@ export default class SessionRouter {
             // Grabbing the moodle id, and putting it into a cookie called "moodleId"
             res.cookie("moodleId", result[0].id, {
                 httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
+                secure: true,
                 sameSite: "lax",
                 maxAge: 60 * 60 * 1000,
                 path: "/"
@@ -147,7 +131,7 @@ export default class SessionRouter {
             return res.json({ ok: true });
         } catch (err) {
             console.error(err);
-            return res.status(500).json({ message: "Internal server error" });
+            return res.status(500).json({ message: "Internal server error", error: err });
         }
     };
 

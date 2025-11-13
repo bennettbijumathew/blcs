@@ -30,7 +30,6 @@ export default function TeacherCreate() {
       }
 
       setSuccess("Teacher created successfully!");
-      e.currentTarget.reset();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create teacher");
     } finally {

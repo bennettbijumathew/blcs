@@ -17,6 +17,7 @@ import { ArrowPathIcon, CalendarIcon, ExclamationTriangleIcon } from "@heroicons
 import AttendanceClient from "./Attendance"
 import DayTimetable from "@/components/common/timetable/event-timetable";
 import AcademicProgressClient from "./AcademicProgress"
+import dayjs from "dayjs"
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
@@ -29,12 +30,12 @@ interface AttendanceItem {
 interface UpcomingEvent {
   title: string
   date: string
-  calendarDate: string
+  startDate: string
 }
 
 interface DashboardData {
   attendance: AttendanceItem[]
-  upcomingEvents: UpcomingEvent[]
+  events: UpcomingEvent[]
 }
 
 const GuardianDashboardPage: NextPage = () => {
@@ -88,11 +89,10 @@ const GuardianDashboardPage: NextPage = () => {
     fetchDashboardData()
   }, [studentId])
 
-  const upcomingEvents = dashboardData?.upcomingEvents || []
-  const events = upcomingEvents.map(evt => ({
+  const upcomingEvents = dashboardData?.events.filter(evt => dayjs(evt.startDate).subtract(1, 'day').isAfter(dayjs())) ?? []
+  const calendarEvents = dashboardData?.events.map(evt => ({
     title: evt.title,
-    calendarDate: evt.calendarDate,
-
+    calendarDate: evt.startDate,
   }))
 
   const LoadingOverlay = () => (
@@ -171,27 +171,27 @@ const GuardianDashboardPage: NextPage = () => {
                 <div> 
                     <span className="inline-flex gap-2 items-center">
                         <CalendarIcon className="size-5"/>
-                        <h2 className="text-lg font-semibold">Timetable</h2>
+                        <h2 className="text-lg font-semibold">Events Calendar</h2>
                     </span>
                 </div>
 
-                <DayTimetable events={events} />
+                <DayTimetable events={calendarEvents} />
             </div>
 
             <div className="bg-white p-6 rounded-lg shadow col-span-1">
-              <h2 className="text-lg font-semibold mb-4">Upcoming Events</h2>
-              <ul className="divide-y divide-gray-200">
+              <h2 className="text-lg font-semibold">Upcoming Events</h2>
+              <section className="flex flex-col divide-y divide-gray-200">
                 {upcomingEvents.length > 0 ? (
                   upcomingEvents.map((evt, index) => (
-                    <li key={index} className="flex justify-between items-center">
-                      <span className="font-medium text-gray-700">{evt.date}</span>
-                      <span className="text-gray-800">{evt.title}</span>
-                    </li>
+                    <div key={index} className="py-2">
+                      <h3 className="font-bold text-gray-800">{evt.title}</h3>
+                      <p className="font-medium text-gray-700">{dayjs(evt.startDate).format("dddd, MMMM D, YYYY, hh:mmA")}</p>
+                    </div>
                   ))
                 ) : (
-                  <li className="py-3 text-gray-500 text-center">No upcoming events.</li>
+                  <div className="py-3 text-gray-500">No upcoming events.</div>
                 )}
-              </ul>
+              </section>
             </div>
           </div>
         </div>

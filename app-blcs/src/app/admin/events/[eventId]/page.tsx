@@ -5,12 +5,6 @@ import EventEditClient from "./EventEditClient"
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 
-interface Attendees {
-  firstName: string;
-  lastName: string;
-  role: "Teacher" | "Caregiver" | "Staff - Other";
-}
-
 interface Event {
   eventId: string;
   name: string;
@@ -18,6 +12,7 @@ interface Event {
   desc: string;
   date: string;
   time: string;
+  viewers: string[];
 }
 
 interface PageProps {
@@ -46,40 +41,13 @@ async function getEventData(eventId: string): Promise<Event | null> {
       desc: data.description || '',
       date: data.startDate || new Date().toISOString(),
       time: data.startDate || new Date().toISOString(),
+      viewers: data.viewers
     }
   } catch (error) {
     console.error("Error fetching event:", error)
     return null
   }
 } 
-
-async function getEventAttendees(eventId: string): Promise<Attendees[]> {
-  try {
-    const response = await fetch(`${apiLink}/admin/events/${eventId}/attendees`, {
-      cache: 'no-store'
-    })
-    
-    if (!response.ok) {
-      console.error(`Failed to fetch attendees: ${response.status}`)
-      return []
-    }
-    
-    const data: Partial<Attendees>[] = await response.json();
-    console.log("Received attendees data:", data);
-
-    // Transform the data from your backend format
-    const transformedData: Attendees[] = data.map((item) => ({
-      firstName: item.firstName ?? '',
-      lastName: item.lastName ?? '',
-      role: item.role ?? 'Staff - Other',
-    }));
-    
-    return transformedData || []
-  } catch (error) {
-    console.error("Error fetching attendees:", error)
-    return []
-  }
-}
 
 export default async function EventEditPage({ params }: PageProps) {
   // Await params to get the actual values
@@ -88,11 +56,9 @@ export default async function EventEditPage({ params }: PageProps) {
   const isEditMode = eventId !== "create"
 
   let eventData: Event | null = null
-  let attendeesData: Attendees[] = []
 
   if (isEditMode) {
     eventData = await getEventData(eventId)
-    attendeesData = await getEventAttendees(eventId)
 
     if (eventData == null) {
       return (
@@ -145,7 +111,6 @@ export default async function EventEditPage({ params }: PageProps) {
   return (
     <EventEditClient
       eventData={eventData}
-      attendeesData={attendeesData}
       isEditMode={isEditMode}
     />
   )

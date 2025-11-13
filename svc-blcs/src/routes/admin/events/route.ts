@@ -109,6 +109,11 @@ export default class AdminEventRouter {
       
       console.log("Received event data:", req.body);
       console.log("Viewers field:", viewers);
+      
+      // If a guardian is selected, a student is also selected
+      if (viewers.includes("Guardian") == true) {
+        viewers.push("Student")
+      }
 
       if (!eventId || !eventName || !eventLocation || !eventDate) {
         return res.status(400).send({ message: "Missing required fields" });

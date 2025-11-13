@@ -147,11 +147,12 @@ export default function GuardianEventsPage() {
   );
 
   return (
-    <div className="flex flex-1 flex-col m-3 sm:m-4 lg:m-5 gap-3 sm:gap-4 lg:gap-5">
-      <h1 className="text-2xl font-bold">Events - Guardian Consent</h1>
+    <div className="flex-1 overflow-hidden relative">
+      <div className="w-full lg:max-w-7xl lg:mx-auto pt-4">     
+        <div className="flex justify-between">
 
-      <section className="flex flex-col justify-between flex-1">
-        <main className="mb-3 sm:mb-4 lg:mb-5">
+          <h1 className="text-2xl font-bold">Events - Guardian Consent</h1>
+          
           <div className="flex flex-row justify-between mb-3 sm:mb-4 lg:mb-5">
             <div className="relative flex-1 max-w-md">
               <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 size-4" />
@@ -163,128 +164,132 @@ export default function GuardianEventsPage() {
               />
             </div>
           </div>
-
-          <div className="border border-gray-300 rounded-md overflow-x-scroll sm:overflow-auto">
-            <table className="w-full">
-              <thead className="bg-gray-100 border-b border-gray-300">
-                <tr>
-                  <th className="text-left p-2 px-4 w-80">Event Name</th>
-                  <th className="text-left p-2 px-4 w-60">Date</th>
-                  <th className="text-left p-2 px-4 w-60">Consent</th>
-                  <th className="text-left p-2 px-4 w-40">Actions</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {paginatedEvents.length > 0 ? (
-                  paginatedEvents.map((event) => {
-                    const eventDate = dayjs(event.date);
-
-                    return (
-                      <tr
-                        key={`${event.eventId}-${currentPage}`}
-                        className="w-20 border-gray-100 transition-colors hover:bg-gray-50"
-                      >
-                        <td className="p-4">
-                          <Link
-                            href={`/guardian/childrens/${Cookies.get("selectedChildId")}/events/${event.eventId}`}
-                            className="hover:underline cursor-pointer text-blue-600"
-                          >
-                            {event.name}
-                          </Link>
-                        </td>
-                        <td className="p-4 flex flex-col gap-1">
-                          {eventDate.format("dddd, MMMM D, YYYY")}
-                          <span
-                            className={`inline-block px-1 py-1 rounded text-white text-sm text-center w-[80px] ${
-                              eventDate.isAfter(dayjs(), "day")
-                                ? "bg-green-600"
-                                : "bg-red-600"
-                            }`}
-                          >
-                            {eventDate.isAfter(dayjs(), "day")
-                              ? "Upcoming"
-                              : "Previous"}
-                          </span>
-                        </td>
-                        <td className="p-4">
-                          <span className={`px-2 py-1 rounded text-sm ${
-                            event.consentGiven === true ? "bg-green-100 text-green-800" :
-                            event.consentGiven === false ? "bg-red-100 text-red-800" :
-                            "bg-yellow-100 text-yellow-800"
-                          }`}>
-                            {event.consentGiven === true ? "Approved" : event.consentGiven === false ? "Declined" : "Pending"}
-                          </span>
-                        </td>
-                        <td className="p-4">
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => updateConsent(event.eventId, true)}
-                              className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 rounded text-sm"
-                            >
-                              Approve
-                            </button>
-                            <button
-                              onClick={() => updateConsent(event.eventId, false)}
-                              className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-sm"
-                            >
-                              Decline
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                ) : (
-                  <tr>
-                    <td colSpan={4} className="p-4 text-center text-gray-500">
-                      No events to display.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </main>
-
-        <div className="flex gap-4 justify-center pb-4 mt-3 sm:mt-4 lg:mt-5">
-          <button
-            onClick={() => setCurrentPage(currentPage - 1)}
-            disabled={currentPage === 0}
-            className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <ChevronLeftIcon className="w-4 h-4" />
-          </button>
-
-          {[...Array(getPageAmount(filteredEvents.length, itemsInTable)).keys()].map(
-            (page) => (
-              <button
-                key={page}
-                onClick={() => setCurrentPage(page)}
-                className={`px-4 py-2 rounded-md transition-colors cursor-pointer ${
-                  currentPage === page
-                    ? "bg-emerald-700 text-white hover:bg-green-800"
-                    : "text-black border border-gray-300 hover:bg-gray-50"
-                }`}
-              >
-                {page + 1}
-              </button>
-            )
-          )}
-
-          <button
-            onClick={() => setCurrentPage(currentPage + 1)}
-            disabled={
-              currentPage + 1 ===
-                getPageAmount(filteredEvents.length, itemsInTable) ||
-              getPageAmount(filteredEvents.length, itemsInTable) === 0
-            }
-            className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <ChevronRightIcon className="w-4 h-4" />
-          </button>
         </div>
-      </section>
+
+        <section className="flex flex-col justify-between flex-1">
+          <main className="mb-3 sm:mb-4 lg:mb-5">
+            <div className="border border-gray-300 rounded-md overflow-x-scroll sm:overflow-auto">
+              <table className="w-full">
+                <thead className="bg-gray-100 border-b border-gray-300">
+                  <tr>
+                    <th className="text-left p-2 px-4 w-80">Event Name</th>
+                    <th className="text-left p-2 px-4 w-60">Date</th>
+                    <th className="text-left p-2 px-4 w-60">Consent</th>
+                    <th className="text-left p-2 px-4 w-40">Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {paginatedEvents.length > 0 ? (
+                    paginatedEvents.map((event) => {
+                      const eventDate = dayjs(event.date);
+
+                      return (
+                        <tr
+                          key={`${event.eventId}-${currentPage}`}
+                          className="w-20 border-gray-100 transition-colors hover:bg-gray-50"
+                        >
+                          <td className="p-4">
+                            <Link
+                              href={`/guardian/childrens/${Cookies.get("selectedChildId")}/events/${event.eventId}`}
+                              className="hover:underline cursor-pointer text-blue-600"
+                            >
+                              {event.name}
+                            </Link>
+                          </td>
+                          <td className="p-4 flex flex-col gap-1">
+                            {eventDate.format("dddd, MMMM D, YYYY")}
+                            <span
+                              className={`inline-block px-1 py-1 rounded text-white text-sm text-center w-[80px] ${
+                                eventDate.isAfter(dayjs(), "day")
+                                  ? "bg-green-600"
+                                  : "bg-red-600"
+                              }`}
+                            >
+                              {eventDate.isAfter(dayjs(), "day")
+                                ? "Upcoming"
+                                : "Previous"}
+                            </span>
+                          </td>
+                          <td className="p-4">
+                            <span className={`px-2 py-1 rounded text-sm ${
+                              event.consentGiven === true ? "bg-green-100 text-green-800" :
+                              event.consentGiven === false ? "bg-red-100 text-red-800" :
+                              "bg-yellow-100 text-yellow-800"
+                            }`}>
+                              {event.consentGiven === true ? "Approved" : event.consentGiven === false ? "Declined" : "Pending"}
+                            </span>
+                          </td>
+                          <td className="p-4">
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => updateConsent(event.eventId, true)}
+                                className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 rounded text-sm"
+                              >
+                                Approve
+                              </button>
+                              <button
+                                onClick={() => updateConsent(event.eventId, false)}
+                                className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-sm"
+                              >
+                                Decline
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan={4} className="p-4 text-center text-gray-500">
+                        No events to display.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </main>
+
+          <div className="flex gap-4 justify-center pb-4 mt-3 sm:mt-4 lg:mt-5">
+            <button
+              onClick={() => setCurrentPage(currentPage - 1)}
+              disabled={currentPage === 0}
+              className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronLeftIcon className="w-4 h-4" />
+            </button>
+
+            {[...Array(getPageAmount(filteredEvents.length, itemsInTable)).keys()].map(
+              (page) => (
+                <button
+                  key={page}
+                  onClick={() => setCurrentPage(page)}
+                  className={`px-4 py-2 rounded-md transition-colors cursor-pointer ${
+                    currentPage === page
+                      ? "bg-emerald-700 text-white hover:bg-green-800"
+                      : "text-black border border-gray-300 hover:bg-gray-50"
+                  }`}
+                >
+                  {page + 1}
+                </button>
+              )
+            )}
+
+            <button
+              onClick={() => setCurrentPage(currentPage + 1)}
+              disabled={
+                currentPage + 1 ===
+                  getPageAmount(filteredEvents.length, itemsInTable) ||
+                getPageAmount(filteredEvents.length, itemsInTable) === 0
+              }
+              className="p-3 text-black border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronRightIcon className="w-4 h-4" />
+            </button>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

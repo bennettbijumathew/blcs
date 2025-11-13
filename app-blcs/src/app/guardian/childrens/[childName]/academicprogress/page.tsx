@@ -113,17 +113,19 @@ export default async function AcademicProgress(props: PageProps) {
   }
 
   return (
-    <div className="flex-1">     
-      <h1 className="text-2xl font-bold text-gray-800 mb-4">Academic Progress</h1> 
+    <div className="flex-1 overflow-hidden relative">
+        <div className="w-full lg:max-w-7xl lg:mx-auto pt-4">     
+          <h1 className="text-2xl font-bold text-gray-800 mb-4">Academic Progress</h1> 
 
-      {/* This gets the classes and results for each of the classes */}
-      {classes.map(async (classItem: Class) => {
-        const results = await getResults(classItem.id.toString(), studentMoodleId);
+          {/* This gets the classes and results for each of the classes */}
+          {classes.map(async (classItem: Class) => {
+            const results = await getResults(classItem.id.toString(), studentMoodleId);
 
-        return (
-          <ResultsTable assignments={results} title={classItem.fullname} key={classItem.id} />
-        )
-      })}
+            return (
+              <ResultsTable assignments={results} title={classItem.fullname} key={classItem.id} />
+            )
+          })}
+        </div>
     </div>
   )
 }

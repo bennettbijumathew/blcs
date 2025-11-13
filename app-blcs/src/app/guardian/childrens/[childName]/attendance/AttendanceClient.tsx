@@ -112,7 +112,7 @@ export default function AttendanceClient({
       <div className="w-full lg:max-w-7xl lg:mx-auto">
         <h1 className="text-2xl font-bold text-gray-800 mb-6">Attendance</h1>
 
-        <div className="bg-white rounded-lg shadow-sm border mb-6">
+        <div className="bg-white rounded-lg shadow-md mb-6">
           <div className="border-b border-gray-200">
             <nav className="flex space-x-8 px-6 pt-4">
               {[
@@ -140,7 +140,7 @@ export default function AttendanceClient({
               <div className="space-y-6">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   <div className="lg:col-span-2">
-                    <div className="bg-white rounded-lg border shadow-sm">
+                    <div className="rounded-lg shadow border border-gray-200">
                       <div className="p-6 border-b border-gray-200">
                         <h3 className="text-lg font-semibold flex items-center gap-2">
                           <CalendarIcon className="w-5 h-5" />
@@ -196,7 +196,7 @@ export default function AttendanceClient({
                   </div>
 
                   <div className="space-y-4">
-                    <div className="bg-white rounded-lg border shadow-sm">
+                    <div className="rounded-lg shadow border border-gray-200">
                       <div className="p-6 border-b border-gray-200">
                         <h3 className="text-lg font-semibold">Attendance Status</h3>
                       </div>
@@ -239,7 +239,7 @@ export default function AttendanceClient({
                       </div>
                     </div>
 
-                    <div className="bg-white rounded-lg border shadow-sm">
+                    <div className="rounded-lg shadow border border-gray-200">
                       <div className="p-6 border-b border-gray-200">
                         <h3 className="text-lg font-semibold">Total Records</h3>
                       </div>
@@ -285,13 +285,6 @@ export default function AttendanceClient({
                             {getStatusIcon(record.status)}
                             <div>
                               <div className="font-medium">{dayjs(record.date).format("dddd, MMMM D, YYYY, hh:mmA")}</div>
-                              {/* <div className="text-sm text-gray-600">
-                                {record.status === "present" || record.status === "late" ? (
-                                  <>Status: {record.status}</>
-                                ) : (
-                                  record.notes || "No reason provided"
-                                )}
-                              </div> */}
                               {record.notes && <div className="text-sm text-gray-600 mt-1">{record.notes}</div>}
                             </div>
                           </div>

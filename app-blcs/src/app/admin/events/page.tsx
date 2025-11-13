@@ -40,7 +40,6 @@ async function getEventsData(): Promise<Event[]> {
     }
 
     const data: DynamoDBEvent[] = await response.json();
-    console.log("Received events data:", data);
 
     // Transform DynamoDB data to match EventsClient interface
     const transformedData: Event[] = data.map((item, index) => ({

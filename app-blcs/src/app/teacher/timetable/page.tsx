@@ -1,4 +1,3 @@
-// TODO: This command is used to remove issues in the build
 export const dynamic = "force-dynamic";
 
 import Timetable from '@/components/common/timetable/timetable'

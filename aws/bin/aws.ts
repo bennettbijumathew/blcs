@@ -10,8 +10,7 @@ import { TeacherSchoolActionsDynamoDbStack } from "../lib/teacher/teacher-school
 import { TeacherResourcesStack } from "../lib/teacher/resources";
 import { AttendanceStack } from "../lib/teacher/attendance-stack";
 import { AdminBacklogStack } from "../lib/admin/backlog";
-
-
+import { BlcsApiStack } from "../lib/blcs-api-stack";
 import { ClassesStack } from "../lib/core/classes-stack";
 import { EventsStack } from "../lib/core/events-stack";
 import { UsersStack } from "../lib/core/users-stack";
@@ -22,7 +21,7 @@ import { MoodleEfsStack } from "../lib/moodle/moodle-efs-stack";
 import { MoodleDbStack } from "../lib/moodle/moodle-db-stack";
 import { IamUserStack } from "../lib/role/iam-user-stack";
 import { IamDeploymentStack } from "../lib/iam-deployment-stack";
-import * as ec2 from "aws-cdk-lib/aws-ec2";
+
 
 const app = new cdk.App();
 
@@ -39,7 +38,7 @@ if (!validEnvironments.includes(environment)) {
   throw new Error("ENVIRONMENT must be one of 'dev', 'tst', or 'prd'");
 }
 
-// ===== Tags =====
+
 const defaultTags = {
   Owner: "Joono",
   Project: "blcs",
@@ -68,6 +67,17 @@ new BlcsAppStack(app, `${environment}-${stackId}-blcs-app`, {
   description: "blcs app stack",
   backendUrl: svcStack.functionUrl,
 });
+
+// Add this after your BlcsAppStack and BlcsSvcStack creation
+new BlcsApiStack(app, `${environment}-${stackId}-blcs-api-gateway`, {
+  stackName: `${environment}-${stackId}-blcs-api`,
+  env: envConfig,
+  frontendUrl: "https://7g42i45wcbar2czds4pbgax6bm0weqth.lambda-url.ap-southeast-2.on.aws/",
+  backendUrl: "https://qtk64vufbuqmuojgkf4udtjsli0oikln.lambda-url.ap-southeast-2.on.aws/",
+  tags: defaultTags,
+});
+
+
 
 new FeedbackStack(app, `${environment}-${stackId}-blcs-feedback`, {
   stackName: `${environment}-${stackId}-blcs-feedback`,

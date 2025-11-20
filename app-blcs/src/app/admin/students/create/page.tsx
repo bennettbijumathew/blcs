@@ -6,7 +6,7 @@ import Guardians from "@/components/admin/connectGuardians";
 import dayjs from "dayjs";
 import { useState } from "react";
 
-const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? ""
+const apiLink = process.env.NEXT_PUBLIC_EXPRESS_JS_API_LINK ?? "";
 
 export default function StudentCreate() {
   const [error, setError] = useState<string>("");
@@ -19,12 +19,21 @@ export default function StudentCreate() {
     setSuccess("");
     setLoading(true);
 
-    const formData = new FormData(e.currentTarget);
-    
+    const form = e.currentTarget;
+    const data = {
+      username: form.username.value,
+      email: form.email.value,
+      firstName: form.firstName.value,
+      lastName: form.lastName.value,
+      tempPassword: form.tempPassword.value,
+      dateOfBirth: form.dateOfBirth.value,
+    };
+
     try {
       const response = await fetch(`${apiLink}/admin/students/create`, {
-        method: 'POST',
-        body: formData
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
       });
 
       if (!response.ok) {
@@ -52,7 +61,9 @@ export default function StudentCreate() {
               Create Student
             </h1>
             <div className="flex items-center space-x-3">
-              <span className="text-gray-700 font-medium">School Management Website</span>
+              <span className="text-gray-700 font-medium">
+                School Management Website
+              </span>
             </div>
           </div>
         </div>
@@ -70,21 +81,35 @@ export default function StudentCreate() {
               {success}
             </div>
           )}
-          
+
           <form onSubmit={handleSubmit} className="max-w-4xl space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 bg-white rounded-lg border border-gray-300 p-6">
               {/* Left Column */}
               <div className="space-y-6">
-                {/* Student ID */}
+                {/* Username */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Student ID
+                    Username
                   </label>
                   <input
-                    name="studentId"
+                    name="username"
                     type="text"
                     required
-                    placeholder="ID"
+                    placeholder="Username"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                {/* Email */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Email
+                  </label>
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    placeholder="Email"
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
@@ -152,6 +177,7 @@ export default function StudentCreate() {
 
             {/* Condition Information */}
             <Conditions />
+
             {/* Guardian Section */}
             <Guardians />
 

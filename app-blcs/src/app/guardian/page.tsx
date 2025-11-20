@@ -116,13 +116,9 @@ export default async function Home() {
         <div className="px-6 py-24 sm:px-6 sm:py-12 lg:px-8">
           <div className="mx-auto max-w-2xl text-center py-4">
             <h1 className="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
-              {
-                user != null
-                ?
-                `Welcome, ${user.firstName} ${user.lastName}`
-                :
-                null
-              }
+              {user != null
+                ? `Welcome, ${user.firstName} ${user.lastName}`
+                : null}
             </h1>
 
             <h2 className="text-2xl mt-8 font-semibold tracking-tight text-gray-900">
@@ -246,6 +242,8 @@ export default async function Home() {
           <a
             href="https://maps.app.goo.gl/Sy3ReGKLGh4V499o9"
             className="-m-1.5 p-1.5 "
+            target="_blank"
+            rel="noopener noreferrer"
           >
             <Image
               alt={"Map"}

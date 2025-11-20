@@ -5,11 +5,12 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
   
   // Set CORS headers
   const corsHeaders = {
-    'Access-Control-Allow-Origin': 'https://vnncacowuakelx5vehzumlfhki0jrelc.lambda-url.ap-southeast-2.on.aws',
-    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    'Access-Control-Allow-Credentials': 'true',
-  };
+		"Access-Control-Allow-Origin":
+			"https://t3czgxliyd67lggf7775bunx5m0ptvoa.lambda-url.ap-southeast-2.on.aws",
+		"Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+		"Access-Control-Allow-Headers": "Content-Type, Authorization",
+		"Access-Control-Allow-Credentials": "true",
+	};
   
   // Handle preflight requests
   if (httpMethod === 'OPTIONS') {

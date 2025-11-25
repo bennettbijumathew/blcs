@@ -150,11 +150,28 @@ export default function AnnouncementsClient({
     const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null)
 
     const handleAnnouncementClick = (announcement: Announcement): void => {
-        setSelectedAnnouncement(announcement)
-        setAnnouncements(prev => prev.map(ann => 
-            ann.id === announcement.id ? { ...ann, read: true } : ann
-        ))
-    }
+      setSelectedAnnouncement(announcement);
+
+      setAnnouncements((prev) => {
+        const updated = prev.map((ann) =>
+          ann.id === announcement.id ? { ...ann, read: true } : ann
+        );
+
+        // Save this single ID to localStorage
+        const savedReads = JSON.parse(
+          localStorage.getItem("readAnnouncements") || "[]"
+        );
+
+        if (!savedReads.includes(announcement.id)) {
+          localStorage.setItem(
+            "readAnnouncements",
+            JSON.stringify([...savedReads, announcement.id])
+          );
+        }
+
+        return updated;
+      });
+    };
 
     return (        
         <div className="flex-1 border border-gray-400 rounded-lg p-6">

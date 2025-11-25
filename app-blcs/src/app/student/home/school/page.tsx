@@ -1,5 +1,6 @@
 import Image from "next/image";
 import BLCSLogo from "../../../../../public/blcs-alt-logo.png"
+import Link from "next/dist/client/link";
 
 // This is the school website component for the school homepage.
 // This component will be placed in the homepage layout once the user accesses the page link.
@@ -19,11 +20,11 @@ export default function HomeSchoolView() {
           </h1>
 
           <p> You are about to leave the website </p>
-          <a href="/" target="_blank" rel="noopener noreferrer">
+          <Link href="/" >
             <div className="p-1 px-2 mt-2 border border-gray-500 rounded-lg hover:bg-gray-100 select-none">
               <p> Go to BLCS Website </p>
             </div>
-          </a>
+          </Link>
         </div>
       </>
     );

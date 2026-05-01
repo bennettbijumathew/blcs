@@ -1,21 +1,21 @@
-# BLCS - Bengali Language & Cultural School Management System
+# BLCS - School Management System
 
 
 
-A comprehensive school management system built for Bengali Language & Cultural School, featuring multi-role dashboards, integrated Moodle LMS, and cloud-native architecture.
+A comprehensive school management system built for a school, featuring multi-role dashboards, integrated Moodle LMS, and cloud-native architecture.
 
 ## Architecture Overview
 
 ```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Frontend      │    │   Backend       │    │   Cloud         │
-│   (Next.js)     │◄──►│   (Express.js)  │◄──►│   (AWS)         │
-│                 │    │                 │    │                 │
-│ • Admin Portal  │    │ • REST APIs     │    │ • Lambda        │
-│ • Teacher Portal│    │ • Authentication│    │ • DynamoDB      │
-│ • Guardian Portal│   │ • File Upload   │    │ • S3            │
-│ • Student Portal│    │ • Moodle Sync   │    │ • Cognito       │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
+┌──────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Frontend       │    │   Backend       │    │   Cloud         │
+│   (Next.js)      │◄──►│   (Express.js)  │◄──►│   (AWS)         │
+│                  │    │                 │    │                 │
+│ • Admin Portal   │    │ • REST APIs     │    │ • Lambda        │
+│ • Teacher Portal │    │ • Authentication│    │ • DynamoDB      │
+│ • Guardian Portal│    │ • File Upload   │    │ • S3            │
+│ • Student Portal │    │ • Moodle Sync   │    │ • Cognito       │
+└──────────────────┘    └─────────────────┘    └─────────────────┘
 ```
 
 ##  Project Structure
